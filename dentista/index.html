@@ -365,8 +365,7 @@ function aplicarIdioma() {
   document.documentElement.lang = idioma;
   document.querySelectorAll("[data-t]").forEach(el => { el.textContent = T(el.dataset.t); });
   $("tit1").innerHTML = `${TX[idioma].tit[0]}<span>${TX[idioma].tit[1]}</span>`;
-  const conLogo = idioma !== "en";   // el logo en inglés todavía no está: en inglés se muestra el título escrito
-  $("logo").hidden = !conLogo; $("tit1").hidden = conLogo; $("logo").alt = T("nombre");
+  $("logo").src = `img/logo_${idioma === "en" ? "en" : "es"}.webp`; $("logo").alt = T("nombre"); $("tit1").hidden = true;   // "Uma Médica" (es/pt) o "Uma Doctor" (en)
   document.title = T("nombre"); $("bIdioma").textContent = idioma.toUpperCase();
 }
 function iconosAjustes() { $("bSonido").innerHTML = ICO.sonido(prog.sonido); $("bMusica").innerHTML = ICO.musica(prog.musica); $("bTienda").innerHTML = ICO.tienda; }
@@ -766,7 +765,7 @@ aplicarIdioma(); iconosAjustes();
   const lista = ["nene_limpio", "nene_flojo", "nene_hueco", "nena_limpia", "nena_feliz", "nene_dienteflojo:png", "nene_dientes:png", "nena_dientes:png",
     "nene_comida0:png", "nene_comida1:png", "nene_comida2:png", "nena_comida0:png", "nena_comida1:png", "nena_comida2:png",
     "espejo", "pinza", "aspira", "cepillo", "torno", "relleno", "lampara", "agua", "bicho_verde", "bicho_violeta", "bicho_aplastado", "dra", "dra_ok", "raton",
-    "fo_fachada", "fo_sala", "logo_es", "fo_consultorio", "nene_cara", "nena_cara", "nene_carafeliz", "nena_carafeliz"];
+    "fo_fachada", "fo_sala", "logo_es", "logo_en", "fo_consultorio", "nene_cara", "nena_cara", "nene_carafeliz", "nena_carafeliz"];
   let ok = 0; const fin = () => { ok++; $("carga").querySelector("i").style.width = (ok / lista.length * 100) + "%";
     if (ok === lista.length) { $("carga").remove(); irTitulo(); } };
   lista.forEach(s => { const [n, ext] = s.split(":"); const im = new Image(); im.onload = im.onerror = fin; im.src = `img/${n}.${ext || "webp"}`; IM[n] = im; });
