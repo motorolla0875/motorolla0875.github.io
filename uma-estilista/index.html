@@ -238,7 +238,22 @@ const LEVELS=[
  {c:"nene",style:"jopo",acc:"corona"},{c:"sra",style:"rodete",color:"rosa",acc:"flor"},{c:"nena",style:"trenzas",color:"violeta",acc:"mariposa"},{c:"nene",style:"liso",color:"rubio",acc:"estrella"},{c:"sra",style:"liso",color:"azul",acc:"tiara"},{c:"nena",style:"corto",color:"rosa",acc:"corazon"},
  {c:"nena",style:"colita",color:"azul",acc:"pompon"},{c:"sra",style:"rulos",color:"rubio",acc:"corona"},{c:"nene",style:"jopo",color:"violeta",acc:"estrella"},{c:"nena",style:"rulos",color:"violeta",acc:"tiara"}
 ];
-const ZONE=n=>n<=8?"fondo1":n<=16?"fondo2":"fondo3";
+// niveles 23 a 120: se arman solos (siempre iguales), cada vez con más pedidos
+(function(){let seed=7;const rnd=()=>{seed=(seed*16807)%2147483647;return (seed-1)/2147483646};
+  const order=["nena","nene","sra","nena","sra","nena","nene"],cols=Object.keys(COLORS);
+  let prev="";
+  for(let n=LEVELS.length+1;n<=120;n++){
+    const c=order[n%order.length],sts=["liso",...Object.keys(CLIENTS[c].styles)];
+    let L,key,tries=0;
+    do{const d=Math.min(1,(n-20)/60);
+      L={c,style:sts[Math.floor(rnd()*sts.length)]};
+      if(rnd()<0.45+0.5*d)L.color=cols[Math.floor(rnd()*cols.length)];
+      if(rnd()<0.40+0.5*d)L.acc=ACCS[Math.floor(rnd()*ACCS.length)];
+      key=JSON.stringify(L);}while(key===prev&&++tries<10);
+    prev=key;LEVELS.push(L);
+  }})();
+// cada 8 niveles cambia el salón: rosa, elegante, camarín, y vuelve a empezar
+const ZONE=n=>["fondo1","fondo2","fondo3"][Math.floor((n-1)/8)%3];
 
 /* ============ imágenes ============ */
 const NAMES=[];for(const c in CLIENTS)for(const st of CLIENTS[c].states)NAMES.push(c+"-"+st);
