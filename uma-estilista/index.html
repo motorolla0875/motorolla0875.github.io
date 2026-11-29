@@ -182,7 +182,7 @@ const TX={
   next:"Next",skip:"Skip",done:"Done!",want:"Wanted",got:"Yours",perfect:"Perfect!",great:"Great!",ok:"Nice try!",retry:"Retry",cont:"Next",
   styles:{liso:"Straight",corto:"Short",rulos:"Curls",trenzas:"Braids",colita:"Ponytail",jopo:"Cool cut",rodete:"Bun"},
   colors:{rosa:"pink",azul:"blue",rubio:"blonde",violeta:"purple"},wrong:"Oops! That's not what they wanted",
-  shop:"Shop",gift:"Gift",watch:"Watch video",buy:"Buy",owned:"Yours",free:"Free!",use1:"Watch a video to use it now",orbuy:"or buy it forever",nocoins:"Not enough coins",
+  rateT:"Do you like Uma Hairstyles?",rateD:"Give us 5 stars! It helps us make more levels",rate:"Rate",later:"Later",shop:"Shop",gift:"Gift",watch:"Watch video",buy:"Buy",owned:"Yours",free:"Free!",use1:"Watch a video to use it now",orbuy:"or buy it forever",nocoins:"Not enough coins",
   x2:"x2 coins",fix:"Fix it: 3 stars",vipT:"VIP client!",vipD:"Watch a video and earn x3 coins with this client",noThanks:"No, thanks",
   chestT:"Daily gift!",chestD:"Come back every day for a new gift",claim:"Collect",chestX2:"Double it",chestNext:"Next gift tomorrow",
   zoneT:"Open the new salon",zoneD:"Watch a video to unlock this salon now",unlocked:"Unlocked!",adT:"Video",colorsT:"Magic colors",accsT:"Special accessories",
@@ -193,7 +193,7 @@ const TX={
   next:"Siguiente",skip:"Saltar",done:"¡Listo!",want:"Pidió",got:"Tu peinado",perfect:"¡Perfecto!",great:"¡Muy bien!",ok:"¡Buen intento!",retry:"Repetir",cont:"Siguiente",
   styles:{liso:"Liso",corto:"Corto",rulos:"Rulos",trenzas:"Trenzas",colita:"Colita",jopo:"Corte con jopo",rodete:"Rodete"},
   colors:{rosa:"rosa",azul:"azul",rubio:"rubio",violeta:"violeta"},wrong:"¡Uy! No es lo que pidió",
-  shop:"Tienda",gift:"Regalo",watch:"Ver video",buy:"Comprar",owned:"Tuyo",free:"¡Gratis!",use1:"Mira un video para usarlo ahora",orbuy:"o cómpralo para siempre",nocoins:"No te alcanzan las monedas",
+  rateT:"¿Te gusta Uma Peinados?",rateD:"¡Danos 5 estrellas! Nos ayuda a crear más niveles",rate:"Calificar",later:"Más tarde",shop:"Tienda",gift:"Regalo",watch:"Ver video",buy:"Comprar",owned:"Tuyo",free:"¡Gratis!",use1:"Mira un video para usarlo ahora",orbuy:"o cómpralo para siempre",nocoins:"No te alcanzan las monedas",
   x2:"x2 monedas",fix:"Arreglar: 3 estrellas",vipT:"¡Clienta VIP!",vipD:"Mira un video y gana x3 monedas con esta clienta",noThanks:"No, gracias",
   chestT:"¡Regalo del día!",chestD:"Vuelve cada día por un regalo nuevo",claim:"Recoger",chestX2:"Duplicar",chestNext:"Próximo regalo mañana",
   zoneT:"Abrir el salón nuevo",zoneD:"Mira un video para abrir este salón ya",unlocked:"¡Desbloqueado!",adT:"Video",colorsT:"Colores mágicos",accsT:"Adornos especiales",
@@ -204,7 +204,7 @@ const TX={
   next:"Próximo",skip:"Pular",done:"Pronto!",want:"Pedido",got:"Seu penteado",perfect:"Perfeito!",great:"Muito bem!",ok:"Boa tentativa!",retry:"Repetir",cont:"Próximo",
   styles:{liso:"Liso",corto:"Curto",rulos:"Cachos",trenzas:"Tranças",colita:"Rabo de cavalo",jopo:"Topete",rodete:"Coque"},
   colors:{rosa:"rosa",azul:"azul",rubio:"loiro",violeta:"roxo"},wrong:"Ops! Não é o que pediu",
-  shop:"Loja",gift:"Presente",watch:"Ver vídeo",buy:"Comprar",owned:"Seu",free:"Grátis!",use1:"Veja um vídeo para usar agora",orbuy:"ou compre para sempre",nocoins:"Moedas insuficientes",
+  rateT:"Gostou de Uma Penteados?",rateD:"Dê 5 estrelas! Isso nos ajuda a criar mais níveis",rate:"Avaliar",later:"Mais tarde",shop:"Loja",gift:"Presente",watch:"Ver vídeo",buy:"Comprar",owned:"Seu",free:"Grátis!",use1:"Veja um vídeo para usar agora",orbuy:"ou compre para sempre",nocoins:"Moedas insuficientes",
   x2:"x2 moedas",fix:"Consertar: 3 estrelas",vipT:"Cliente VIP!",vipD:"Veja um vídeo e ganhe x3 moedas com esta cliente",noThanks:"Não, obrigado",
   chestT:"Presente do dia!",chestD:"Volte todo dia para um novo presente",claim:"Pegar",chestX2:"Dobrar",chestNext:"Próximo presente amanhã",
   zoneT:"Abrir o novo salão",zoneD:"Veja um vídeo para abrir este salão agora",unlocked:"Desbloqueado!",adT:"Vídeo",colorsT:"Cores mágicas",accsT:"Enfeites especiais",
@@ -301,6 +301,7 @@ const SND={
  star:i=>tone(700+i*180,.3,.12,"triangle"), bad:()=>sfx("mal")
 };
 
+const today=()=>new Date().toISOString().slice(0,10);
 /* ============ video con recompensa ============ */
 // En el celular se usa el anuncio real (AdMob); en la web, un video de prueba de 3 segundos.
 window.AD_REWARD_ID=window.AD_REWARD_ID||null;
@@ -554,13 +555,30 @@ function finishLevel(){
   drawOrder($("#r-want"),L.c,L.style,L.color,L.acc);
   drawOrder($("#r-got"),L.c,G.style,G.color,G.acc);
   $("#r-coins").innerHTML=coinTxt("+"+coins)+(G.vip?" (VIP x3)":"");
-  resultExtras();
+  resultExtras();if(st===3)maybeRate();
   const sp=[...$("#r-stars").children];sp.forEach(s=>s.classList.remove("on"));
   show("result",true);
   sp.forEach((s,i)=>setTimeout(()=>{if(i<st){s.classList.add("on");SND.star(i)}},300+i*350));
   if(st===0)SND.bad(); else {sfx("gana");setTimeout(()=>sfx("monedas"),300+st*350)}
   $("#r-next").style.display=st>0&&G.n<LEVELS.length?"":"none";
   updCoins();
+}
+/* pedir calificación: tras un nivel con 3 estrellas (desde el nivel 4), hasta que toque Calificar; máx. 1 vez por día */
+window.STORE_URL=window.STORE_URL||null;
+function maybeRate(){
+  if(S.rated||G.n<4||S.rateDay===today())return;
+  S.rateWait=(S.rateWait||0)-1; if(S.rateWait>0){save();return}
+  setTimeout(()=>{if(!$("#result").classList.contains("on"))return;
+    modal(`<img class="ico" src="img/uma.webp" alt="" style="height:130px"><h3>${T.rateT}</h3><div class="stars" style="font-size:38px">⭐⭐⭐⭐⭐</div><p>${T.rateD}</p><div class="col" id="m-c"></div>`,false);
+    S.rateDay=today();save();
+    $("#m-c").appendChild(btn(T.rate,()=>{S.rated=true;save();closeModal();openReview()}));
+    $("#m-c").appendChild(btn(T.later,()=>{S.rateWait=3;save();SND.pop();closeModal()},true));
+  },1900);
+}
+function openReview(){
+  const P=window.Capacitor&&Capacitor.Plugins;
+  if(P&&P.InAppReview){P.InAppReview.requestReview().catch(()=>{});return}
+  if(window.STORE_URL)window.open(STORE_URL,"_blank");
 }
 function resultExtras(){
   const x2=$("#r-x2"),fx=$("#r-fix");
@@ -607,7 +625,6 @@ function renderLevels(){
 $("#b-play").onclick=()=>{ac();SND.pop();music("game");newGame(Math.min(S.unlocked,LEVELS.length))};
 $("#b-levels").onclick=()=>{ac();SND.pop();music("menu");renderLevels()};
 $("#b-mus").onclick=()=>{musOn=!musOn;S.music=musOn;save();$("#b-mus").textContent=musOn?"🎵":"🔇";music(musNow||"menu")};
-const today=()=>new Date().toISOString().slice(0,10);
 function updChest(){const ok=S.chestDay!==today();$("#b-chest").style.display=ok?"":"none"}
 $("#b-chest").onclick=()=>{ac();SND.pop();if(S.chestDay===today())return;
   modal(`<img class="ico" src="img/u-cofre-abierto.webp" alt="" style="width:150px;height:150px"><h3>${T.chestT}</h3><div class="coins">${coinTxt("+30")}</div><div class="col" id="m-c"></div><p style="font-size:14px;opacity:.75;margin-top:12px">${T.chestD}</p>`,false);
