@@ -220,7 +220,7 @@ function tone(fr,dur,vol=.12,type="sine",when=0){const a=ac();if(!a)return;const
 /* sonidos grabados (los mismos de Cocina Uma) */
 const SFX={};["toque","llega","listo","gana","monedas","mal","ingrediente","compra","spray"].forEach(n=>{const a=new Audio(`snd/${n}.mp3`);a.preload="auto";SFX[n]=a});
 function sfx(n,vol=.8){const a=SFX[n];if(!a)return;try{const c=a.cloneNode();c.volume=vol;c.play().catch(()=>{})}catch(e){}}
-const MUS={menu:new Audio("snd/musica-menu.mp3"),game:new Audio("snd/musica-juego.mp3")};Object.values(MUS).forEach(m=>{m.loop=true;m.volume=.35});
+const MUS={menu:new Audio("snd/salon-menu.mp3"),game:new Audio("snd/salon-juego.mp3")};Object.values(MUS).forEach(m=>{m.loop=true;m.volume=.35});
 let musOn=S.music!==false,musNow=null;
 function music(k){musNow=k;Object.entries(MUS).forEach(([n,m])=>{if(n===k&&musOn){m.play().catch(()=>{})}else m.pause()})}
 const LOOP={};["espuma","secador","tijera"].forEach(n=>{const a=new Audio(`snd/${n}.mp3`);a.loop=true;a.preload="auto";a.volume=.55;LOOP[n]=a});
