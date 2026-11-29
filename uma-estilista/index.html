@@ -88,6 +88,38 @@ button{font:inherit;border:0;cursor:pointer;color:inherit}
 .row{display:flex;gap:10px;justify-content:center}
 .toast{position:absolute;left:50%;top:40%;transform:translate(-50%,-50%) scale(.6);background:#fff;color:var(--pink);font-weight:900;font-size:26px;padding:10px 22px;border-radius:999px;box-shadow:0 8px 20px rgba(120,40,90,.3);opacity:0;transition:.25s;z-index:15;pointer-events:none;white-space:nowrap}
 .toast.on{opacity:1;transform:translate(-50%,-50%) scale(1)}
+.swatch{position:relative}
+.swatch .lk,.tool .lk{position:absolute;right:-6px;top:-6px;width:24px;height:24px;object-fit:contain;filter:drop-shadow(0 2px 2px rgba(0,0,0,.25));pointer-events:none}
+.side{position:absolute;right:10px;top:calc(env(safe-area-inset-top,0px) + min(205px,30vh));display:flex;flex-direction:column;gap:10px;z-index:3;align-items:center}
+.side button{width:66px;height:66px;border-radius:20px;background:rgba(255,255,255,.85);box-shadow:0 4px 0 rgba(120,40,90,.2);display:grid;place-items:center;position:relative}
+.side img{width:52px;height:52px;object-fit:contain;pointer-events:none}
+.side small{position:absolute;bottom:-14px;left:-10px;right:-10px;font-size:11px;font-weight:900;color:#a0306e;text-shadow:0 0 3px #fff,0 0 3px #fff}
+.side .chest{animation:wig 1.6s infinite}
+@keyframes wig{0%,70%,100%{transform:rotate(0)}75%{transform:rotate(-8deg)}85%{transform:rotate(8deg)}95%{transform:rotate(-4deg)}}
+#menu .mcoins{position:absolute;left:60px;top:calc(env(safe-area-inset-top,0px) + 12px);z-index:3}
+.modal{position:absolute;inset:0;background:rgba(70,20,60,.55);z-index:30;display:none}
+.modal.on{display:block}
+.modal .card{max-height:86%;overflow-y:auto}
+.modal .ico{width:110px;height:110px;object-fit:contain;display:block;margin:2px auto 6px}
+.modal p{margin:4px 0 14px;font-weight:800;font-size:17px;line-height:1.25}
+.col{display:flex;flex-direction:column;gap:10px;align-items:center}
+.vbtn{display:inline-flex;align-items:center;gap:8px}
+.vbtn img{width:30px;height:30px;object-fit:contain}
+.big.off{opacity:.45;pointer-events:none}
+.x{position:absolute;right:10px;top:10px;width:36px;height:36px;border-radius:50%;background:#fff;box-shadow:0 3px 0 #f1a3c9;font-weight:900;font-size:18px;color:var(--pink)}
+.shopgrid{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-top:8px}
+.shopgrid button{background:#fff;border-radius:18px;box-shadow:0 4px 0 #f1a3c9;padding:8px 4px 6px;display:flex;flex-direction:column;align-items:center;gap:4px;font-weight:900;font-size:14px;color:#a0306e}
+.shopgrid button img,.shopgrid .dot{width:58px;height:58px;object-fit:contain}
+.shopgrid .dot{border-radius:50%;border:4px solid #fff;box-shadow:0 2px 0 rgba(0,0,0,.15)}
+.shopgrid .own{color:#2fa36b}
+.shopgrid h4{grid-column:1/-1;margin:8px 0 0;font-size:16px;text-align:left}
+.adv{position:absolute;inset:0;background:#2a1030;z-index:60;display:none;color:#fff;font-weight:900;text-align:center}
+.adv.on{display:grid;place-items:center}
+.adv img{width:120px;display:block;margin:0 auto 12px}
+.vip{position:absolute;left:-14px;top:-18px;width:46px;filter:drop-shadow(0 3px 3px rgba(0,0,0,.25))}
+.lv .vid{width:34px;height:34px;object-fit:contain}
+.r-extra{display:flex;flex-direction:column;gap:8px;align-items:center;margin-bottom:12px}
+.r-extra .big{font-size:17px;padding:9px 18px}
 .load{position:absolute;inset:0;display:grid;place-items:center;font-weight:900;font-size:22px;color:#fff;background:#f3c4de;z-index:50}
 </style>
 </head>
@@ -100,6 +132,8 @@ button{font:inherit;border:0;cursor:pointer;color:inherit}
     <div class="langs" id="langs"></div><button class="iconbtn" id="b-mus" style="position:absolute;left:10px;top:calc(env(safe-area-inset-top,0px) + 8px);z-index:3">🎵</button>
     <div class="blur"></div><img class="scene" src="img/menu-fondo.webp" alt="">
     <div class="logo"><img class="logoimg" id="t-logo" alt=""><h1 id="t-title">Uma<br>Hairstyles</h1></div>
+    <div class="pill mcoins"><img src="img/u-moneda.webp" alt="" style="width:22px;height:22px"> <span class="coins-v">0</span></div>
+    <div class="side"><button id="b-shop"><img src="img/u-tienda.webp" alt=""><small id="t-shop"></small></button><button id="b-chest" class="chest"><img src="img/u-cofre.webp" alt=""><small id="t-gift"></small></button></div>
     <div class="btns"><button class="big" id="b-play"></button><button class="big alt" id="b-levels"></button></div>
   </div>
 
@@ -114,7 +148,7 @@ button{font:inherit;border:0;cursor:pointer;color:inherit}
   <div class="screen" id="game">
     <canvas id="stage"></canvas>
     <div class="top"><button class="iconbtn" id="g-back">‹</button><div class="pill" id="g-level"></div><div class="grow"></div><div class="pill">🪙 <span class="coins-v">0</span></div></div>
-    <div class="order" id="order"><canvas id="ordc" width="192" height="240"></canvas><div class="t" id="ordt"></div></div>
+    <div class="order" id="order"><img class="vip" id="vipb" src="img/u-vip.webp" alt="" style="display:none"><canvas id="ordc" width="192" height="240"></canvas><div class="t" id="ordt"></div></div>
     <div class="tip" id="tip"><img src="img/uma.webp" alt=""><div class="b" id="tipb"></div></div>
     <div class="tools"><div class="toolrow" id="toolrow"></div><div class="next" id="nextw"></div></div>
     <div class="toast" id="toast"></div>
@@ -127,9 +161,15 @@ button{font:inherit;border:0;cursor:pointer;color:inherit}
       <div class="stars" id="r-stars"><span>⭐</span><span>⭐</span><span>⭐</span></div>
       <div class="compare"><div><canvas id="r-want" width="236" height="296"></canvas><span id="t-want"></span></div><div><canvas id="r-got" width="236" height="296"></canvas><span id="t-got"></span></div></div>
       <div class="coins" id="r-coins"></div>
+      <div class="r-extra"><button class="big vbtn" id="r-x2"></button><button class="big alt vbtn" id="r-fix"></button></div>
       <div class="row"><button class="big alt" id="r-retry"></button><button class="big" id="r-next"></button></div>
     </div>
   </div>
+
+  <!-- VENTANA GENERAL -->
+  <div class="modal" id="modal"><div class="card"><button class="x" id="m-x">✕</button><div id="m-body"></div></div></div>
+  <!-- VIDEO (en la web es una simulación; en el celular, anuncio real) -->
+  <div class="adv" id="adv"><div><img src="img/u-video.webp" alt=""><div id="adv-t" style="font-size:22px"></div><div id="adv-n" style="font-size:54px;margin-top:6px"></div></div></div>
 </div>
 
 <script>
@@ -141,22 +181,37 @@ const TX={
   tips:{wash:"Let's wash her hair! Rub with the shampoo 🧴",rinse:"Now rinse off all the foam 🚿",dry:"Dry her hair with the dryer 💨",style:"Look at her wish and choose the right style ✨",color:"Pick a color and paint her hair 🎨",acc:"Add a pretty accessory, or tap Done",nostyle:"Straight hair is ready! Tap Next"},
   next:"Next",skip:"Skip",done:"Done!",want:"Wanted",got:"Yours",perfect:"Perfect!",great:"Great!",ok:"Nice try!",retry:"Retry",cont:"Next",
   styles:{liso:"Straight",corto:"Short",rulos:"Curls",trenzas:"Braids",colita:"Ponytail",jopo:"Cool cut",rodete:"Bun"},
-  colors:{rosa:"pink",azul:"blue",rubio:"blonde",violeta:"purple"},wrong:"Oops! That's not what they wanted"},
+  colors:{rosa:"pink",azul:"blue",rubio:"blonde",violeta:"purple"},wrong:"Oops! That's not what they wanted",
+  shop:"Shop",gift:"Gift",watch:"Watch video",buy:"Buy",owned:"Yours",free:"Free!",use1:"Watch a video to use it now",orbuy:"or buy it forever",nocoins:"Not enough coins",
+  x2:"x2 coins",fix:"Fix it: 3 stars",vipT:"VIP client!",vipD:"Watch a video and earn x3 coins with this client",noThanks:"No, thanks",
+  chestT:"Daily gift!",chestD:"Come back every day for a new gift",claim:"Collect",chestX2:"Double it",chestNext:"Next gift tomorrow",
+  zoneT:"Open the new salon",zoneD:"Watch a video to unlock this salon now",unlocked:"Unlocked!",adT:"Video",colorsT:"Magic colors",accsT:"Special accessories",
+  spColors:{arcoiris:"rainbow",dorado:"gold",menta:"mint",galaxia:"galaxy"}},
  es:{logo:"logo-es",title:"Uma<br>Peinados",sub:"Juegos de peluquería",play:"Jugar",levels:"Niveles",choose:"Elige un nivel",level:"Nivel",
   tools:{shampoo:"Shampoo",shower:"Enjuagar",dryer:"Secar",scissors:"Cortar",curler:"Rulos",braid:"Trenzas",pony:"Colita",bun:"Rodete",brush:"Color",acc:"Adornos"},
   tips:{wash:"¡A lavar el pelo! Frota con el shampoo 🧴",rinse:"Ahora enjuaga toda la espuma 🚿",dry:"Sécale el pelo con el secador 💨",style:"Mira lo que pide y elige el peinado ✨",color:"Elige un color y pinta el pelo 🎨",acc:"Ponle un adorno lindo, o toca Listo",nostyle:"¡El liso ya está listo! Toca Siguiente"},
   next:"Siguiente",skip:"Saltar",done:"¡Listo!",want:"Pidió",got:"Tu peinado",perfect:"¡Perfecto!",great:"¡Muy bien!",ok:"¡Buen intento!",retry:"Repetir",cont:"Siguiente",
   styles:{liso:"Liso",corto:"Corto",rulos:"Rulos",trenzas:"Trenzas",colita:"Colita",jopo:"Corte con jopo",rodete:"Rodete"},
-  colors:{rosa:"rosa",azul:"azul",rubio:"rubio",violeta:"violeta"},wrong:"¡Uy! No es lo que pidió"},
+  colors:{rosa:"rosa",azul:"azul",rubio:"rubio",violeta:"violeta"},wrong:"¡Uy! No es lo que pidió",
+  shop:"Tienda",gift:"Regalo",watch:"Ver video",buy:"Comprar",owned:"Tuyo",free:"¡Gratis!",use1:"Mira un video para usarlo ahora",orbuy:"o cómpralo para siempre",nocoins:"No te alcanzan las monedas",
+  x2:"x2 monedas",fix:"Arreglar: 3 estrellas",vipT:"¡Clienta VIP!",vipD:"Mira un video y gana x3 monedas con esta clienta",noThanks:"No, gracias",
+  chestT:"¡Regalo del día!",chestD:"Vuelve cada día por un regalo nuevo",claim:"Recoger",chestX2:"Duplicar",chestNext:"Próximo regalo mañana",
+  zoneT:"Abrir el salón nuevo",zoneD:"Mira un video para abrir este salón ya",unlocked:"¡Desbloqueado!",adT:"Video",colorsT:"Colores mágicos",accsT:"Adornos especiales",
+  spColors:{arcoiris:"arcoíris",dorado:"dorado",menta:"menta",galaxia:"galaxia"}},
  pt:{logo:null,title:"Uma<br>Penteados",sub:"Jogos de cabeleireiro",play:"Jogar",levels:"Níveis",choose:"Escolha um nível",level:"Nível",
   tools:{shampoo:"Xampu",shower:"Enxaguar",dryer:"Secar",scissors:"Cortar",curler:"Cachos",braid:"Tranças",pony:"Rabo",bun:"Coque",brush:"Cor",acc:"Enfeites"},
   tips:{wash:"Vamos lavar o cabelo! Esfregue com o xampu 🧴",rinse:"Agora enxágue toda a espuma 🚿",dry:"Seque o cabelo com o secador 💨",style:"Veja o pedido e escolha o penteado ✨",color:"Escolha uma cor e pinte o cabelo 🎨",acc:"Coloque um enfeite lindo, ou toque Pronto",nostyle:"O liso já está pronto! Toque Próximo"},
   next:"Próximo",skip:"Pular",done:"Pronto!",want:"Pedido",got:"Seu penteado",perfect:"Perfeito!",great:"Muito bem!",ok:"Boa tentativa!",retry:"Repetir",cont:"Próximo",
   styles:{liso:"Liso",corto:"Curto",rulos:"Cachos",trenzas:"Tranças",colita:"Rabo de cavalo",jopo:"Topete",rodete:"Coque"},
-  colors:{rosa:"rosa",azul:"azul",rubio:"loiro",violeta:"roxo"},wrong:"Ops! Não é o que pediu"}
+  colors:{rosa:"rosa",azul:"azul",rubio:"loiro",violeta:"roxo"},wrong:"Ops! Não é o que pediu",
+  shop:"Loja",gift:"Presente",watch:"Ver vídeo",buy:"Comprar",owned:"Seu",free:"Grátis!",use1:"Veja um vídeo para usar agora",orbuy:"ou compre para sempre",nocoins:"Moedas insuficientes",
+  x2:"x2 moedas",fix:"Consertar: 3 estrelas",vipT:"Cliente VIP!",vipD:"Veja um vídeo e ganhe x3 moedas com esta cliente",noThanks:"Não, obrigado",
+  chestT:"Presente do dia!",chestD:"Volte todo dia para um novo presente",claim:"Pegar",chestX2:"Dobrar",chestNext:"Próximo presente amanhã",
+  zoneT:"Abrir o novo salão",zoneD:"Veja um vídeo para abrir este salão agora",unlocked:"Desbloqueado!",adT:"Vídeo",colorsT:"Cores mágicas",accsT:"Enfeites especiais",
+  spColors:{arcoiris:"arco-íris",dorado:"dourado",menta:"menta",galaxia:"galáxia"}}
 };
 const SAVE_KEY="umaestilista.v1";
-let S={lang:null,level:1,unlocked:1,stars:{},coins:0};
+let S={lang:null,level:1,unlocked:1,stars:{},coins:0,own:[],chestDay:""};
 try{Object.assign(S,JSON.parse(localStorage.getItem(SAVE_KEY)||"{}"))}catch(e){}
 if(!S.lang){const l=(navigator.language||"en").slice(0,2);S.lang=TX[l]?l:"en"}
 const save=()=>{try{localStorage.setItem(SAVE_KEY,JSON.stringify(S))}catch(e){}};
@@ -165,6 +220,11 @@ const $=s=>document.querySelector(s);
 
 /* ============ niveles ============ */
 const COLORS={rosa:[255,96,176],azul:[70,150,255],rubio:[255,214,120],violeta:[165,95,235]};
+// colores mágicos: varios tonos de arriba a abajo
+const SPECIAL={arcoiris:[[255,70,120],[255,160,50],[255,225,80],[80,215,120],[70,160,255],[165,95,240]],dorado:[[255,236,140],[245,180,40],[200,130,20]],menta:[[150,250,215],[70,215,170],[40,170,150]],galaxia:[[70,50,180],[150,70,225],[245,105,200],[120,200,255]]};
+const PREM=["diamantes","tiaraoro","arcoiris","alas","peonia","unicornio","perlas","varita","lentes"];
+const PRICE_C=60,PRICE_A=80;
+const owns=id=>S.own.includes(id)||(G&&G.tmp&&G.tmp.has(id));
 const ACCS=["mono","corona","vincha","flor","mariposa","estrella","corazon","tiara","pompon"];
 // cada cliente tiene su pelo y sus peinados posibles
 const CLIENTS={
@@ -182,7 +242,7 @@ const ZONE=n=>n<=8?"fondo1":n<=16?"fondo2":"fondo3";
 
 /* ============ imágenes ============ */
 const NAMES=[];for(const c in CLIENTS)for(const st of CLIENTS[c].states)NAMES.push(c+"-"+st);
-const SPR=[...ACCS.map(a=>"a-"+a),"t-shampoo","t-ducha","t-secador","t-tijera","t-rizador","t-peine","t-pincel","t-spray","fondo1","fondo2","fondo3"];
+const SPR=[...ACCS.map(a=>"a-"+a),...PREM.map(a=>"a-"+a),"t-shampoo","t-ducha","t-secador","t-tijera","t-rizador","t-peine","t-pincel","t-spray","fondo1","fondo2","fondo3"];
 const IMG={},MASK={};
 function loadImg(src){return new Promise((ok,ko)=>{const i=new Image();i.onload=()=>ok(i);i.onerror=ko;i.src=src})}
 const IW=768,IH=1376;
@@ -200,10 +260,15 @@ function stats(k){
 function tinted(k,color){
   if(!color||k.endsWith("-espuma"))return IMG[k];
   const ck=k+"|"+color; if(colorCache[ck])return colorCache[ck];
-  const c=canvasOf(IMG[k]),x=c.getContext("2d"),d=x.getImageData(0,0,IW,IH),p=d.data,m=maskData[k],col=COLORS[color];
-  const {mean,sd}=stats(k),base=color==="rubio"?0.92:0.80;
+  const c=canvasOf(IMG[k]),x=c.getContext("2d"),d=x.getImageData(0,0,IW,IH),p=d.data,m=maskData[k];
+  const {mean,sd}=stats(k),base=color==="rubio"||color==="dorado"?0.92:0.80;
+  const stops=SPECIAL[color]||[COLORS[color]];
+  // alto del pelo, para repartir el degradé de punta a punta
+  let y0=IH,y1=0;for(let j=0;j<m.length;j+=IW*0+7)if(m[j]>128){const y=(j/IW)|0;if(y<y0)y0=y;if(y>y1)y1=y}
+  const rows=[];for(let y=0;y<IH;y++){const t=Math.max(0,Math.min(1,(y-y0)/Math.max(1,y1-y0)))*(stops.length-1),i0=Math.floor(t),i1=Math.min(stops.length-1,i0+1),f=t-i0;rows.push(stops[i0].map((v,q)=>v+(stops[i1][q]-v)*f))}
   for(let i=0,j=0;i<p.length;i+=4,j++){
     const a=m[j]/255; if(a<=0)continue;
+    const col=rows[(j/IW)|0];
     const r=p[i],g=p[i+1],b=p[i+2];
     const lum=(0.3*r+0.59*g+0.11*b)/255;
     let L=base+(lum-mean)/sd*0.17; L=Math.max(0.22,Math.min(1.12,L));
@@ -236,6 +301,32 @@ const SND={
  star:i=>tone(700+i*180,.3,.12,"triangle"), bad:()=>sfx("mal")
 };
 
+/* ============ video con recompensa ============ */
+// En el celular se usa el anuncio real (AdMob); en la web, un video de prueba de 3 segundos.
+window.AD_REWARD_ID=window.AD_REWARD_ID||null;
+function rewardVideo(){return new Promise(res=>{
+  const A=window.Capacitor&&Capacitor.Plugins&&Capacitor.Plugins.AdMob;
+  const was=musNow;Object.values(MUS).forEach(m=>m.pause());stopLoop();
+  const back=ok=>{if(was)music(was);res(ok)};
+  if(A&&window.AD_REWARD_ID){A.prepareRewardVideoAd({adId:AD_REWARD_ID}).then(()=>A.showRewardVideoAd()).then(r=>back(!!r)).catch(()=>back(false));return}
+  const v=$("#adv");$("#adv-t").textContent=T.adT;let n=3;$("#adv-n").textContent=n;v.classList.add("on");
+  const t=setInterval(()=>{n--;$("#adv-n").textContent=n;if(n<=0){clearInterval(t);v.classList.remove("on");back(true)}},1000);
+})}
+function vbtn(label,fn,alt){const b=btn("",fn,alt);b.classList.add("vbtn");b.innerHTML=`<img src="img/u-video.webp" alt="">${label}`;return b}
+function coinTxt(n){return `<img src="img/u-moneda.webp" alt="" style="width:24px;height:24px;vertical-align:-5px"> ${n}`}
+function modal(html,closable=true){$("#m-body").innerHTML=html;$("#m-x").style.display=closable?"":"none";$("#modal").classList.add("on");return $("#m-body")}
+function closeModal(){$("#modal").classList.remove("on")}
+$("#m-x").onclick=()=>{SND.pop();closeModal()};
+// algo bloqueado: video para usarlo ahora (solo este nivel) o comprarlo para siempre
+function offer(id,icoHtml,price,onOk){
+  const b=modal(`${icoHtml}<p>${T.use1}</p><div class="col" id="m-c"></div><p style="font-size:14px;margin:12px 0 6px;opacity:.75">${T.orbuy}</p><div class="col" id="m-b"></div>`);
+  $("#m-c").appendChild(vbtn(T.watch,async()=>{closeModal();if(await rewardVideo()){G.tmp.add(id);sfx("compra");onOk()}}));
+  const buy=btn("",()=>{if(S.coins<price){toast(T.nocoins);return}S.coins-=price;S.own.push(id);save();updCoins();sfx("compra");closeModal();onOk()},true);
+  buy.innerHTML=`${T.buy} ${coinTxt(price)}`;if(S.coins<price)buy.classList.add("off");$("#m-b").appendChild(buy);
+}
+const lockIco=()=>`<img class="lk" src="img/u-video.webp" alt="">`;
+const swatchBg=c=>SPECIAL[c]?`linear-gradient(${SPECIAL[c].map(v=>`rgb(${v})`).join(",")})`:`rgb(${COLORS[c]})`;
+
 /* ============ escenario ============ */
 const cv=$("#stage"),cx=cv.getContext("2d");
 let VW=0,VH=0,DPR=1,box={x:0,y:0,w:0,h:0};
@@ -265,13 +356,20 @@ const styleOf=tool=>Object.entries(CLIENTS[G.L.c].styles).find(([s,t])=>t===tool
 const toolImg=(k,size)=>`<img src="img/${TOOLS[k].img}.webp" alt="" style="width:${size}px;height:${size}px;object-fit:contain;pointer-events:none">`;
 function newGame(n){
   const L=LEVELS[n-1];
-  G={n,L,style:"base",color:null,acc:[],phase:"wash",tool:"shampoo",bg:ZONE(n),
+  G={n,L,style:"base",color:null,acc:[],phase:"wash",tool:"shampoo",bg:ZONE(n),tmp:new Set(),vip:false,fixed:false,x2:false,
      rub:null, swatch:null, parts:[], accPick:null, drag:null};
   startRub("shampoo");
   $("#g-level").textContent=T.level+" "+n;
   drawOrder($("#ordc"),L.c,L.style,L.color,L.acc);
   $("#ordt").textContent=orderText(L);
   renderTools(); show("game"); resize(); loop(); sfx("llega"); music("game");
+  $("#vipb").style.display="none";
+  // clienta VIP de vez en cuando (desde el nivel 3)
+  if(n>=3&&Math.random()<0.3)setTimeout(()=>{if(!G||G.n!==n)return;
+    modal(`<img class="ico" src="img/u-vip.webp" alt=""><h3>${T.vipT}</h3><p>${T.vipD}</p><div class="col" id="m-c"></div>`);
+    $("#m-c").appendChild(vbtn(T.watch,async()=>{closeModal();if(await rewardVideo()){G.vip=true;$("#vipb").style.display="";sfx("compra");toast("VIP x3")}}));
+    $("#m-c").appendChild(btn(T.noThanks,()=>{SND.pop();closeModal()},true));
+  },700);
 }
 function orderText(L){let s=T.styles[L.style];if(L.color)s+=" · "+T.colors[L.color];return s}
 
@@ -405,13 +503,17 @@ function renderTools(){
   }
   if(P==="color"){
     tip("color");
-    Object.keys(COLORS).forEach(c=>{const b=document.createElement("button");b.className="swatch"+(G.rub&&G.rub.toColor===c?" sel":"");b.style.background=`rgb(${COLORS[c]})`;b.onclick=()=>{SND.pop();startRub("brush",c);renderTools()};row.appendChild(b)});
+    [...Object.keys(COLORS),...Object.keys(SPECIAL)].forEach(c=>{const b=document.createElement("button");b.className="swatch"+(G.rub&&G.rub.toColor===c?" sel":"");b.style.background=swatchBg(c);
+      const sp=!!SPECIAL[c],id="c:"+c;if(sp&&!owns(id))b.innerHTML=lockIco();
+      b.onclick=()=>{SND.pop();if(sp&&!owns(id)){offer(id,`<div class="ico" style="border-radius:50%;width:96px;height:96px;background:${swatchBg(c)};border:5px solid #fff"></div><h3>${T.spColors[c]}</h3>`,PRICE_C,()=>{startRub("brush",c);renderTools()});return}startRub("brush",c);renderTools()};row.appendChild(b)});
     nx.appendChild(btn(T.skip,()=>{G.rub=null;G.phase="acc";renderTools()},true));
   }
   if(P==="acc"){
     tip("acc");
-    ACCS.forEach(e=>{const b=mk("acc",`<img src="img/a-${e}.webp" alt="" style="width:50px;height:50px;object-fit:contain;pointer-events:none">`,"",G.accPick===e?"sel":"",()=>{SND.pop();G.accPick=e;renderTools()});
-      b.addEventListener("pointerdown",ev=>{G.accPick=e;G.drag={e,x:ev.clientX-cv.getBoundingClientRect().left,y:ev.clientY-cv.getBoundingClientRect().top};})});
+    [...ACCS,...PREM].forEach(e=>{const pr=PREM.includes(e),id="a:"+e,lock=pr&&!owns(id);
+      const b=mk("acc",`<img src="img/a-${e}.webp" alt="" style="width:50px;height:50px;object-fit:contain;pointer-events:none">${lock?lockIco():""}`,"",G.accPick===e?"sel":"",()=>{SND.pop();
+        if(lock){offer(id,`<img class="ico" src="img/a-${e}.webp" alt="">`,PRICE_A,()=>{G.accPick=e;renderTools()});return}G.accPick=e;renderTools()});
+      if(!lock)b.addEventListener("pointerdown",ev=>{G.accPick=e;G.drag={e,x:ev.clientX-cv.getBoundingClientRect().left,y:ev.clientY-cv.getBoundingClientRect().top};})});
     nx.appendChild(btn(T.done,finishLevel));
   }
 }
@@ -444,14 +546,15 @@ function finishLevel(){
   if(styleOk&&colorOk&&accOk)st++;
   if(!styleOk)st=0;
   const best=Math.max(S.stars[G.n]||0,st);S.stars[G.n]=best;
-  const coins=st*10;S.coins+=coins;
+  const coins=st*10*(G.vip?3:1);S.coins+=coins;G.got=coins;G.st=st;
   if(st>0&&G.n>=S.unlocked)S.unlocked=Math.min(LEVELS.length,G.n+1);
   save();
   $("#r-title").textContent=st===3?T.perfect:st===2?T.great:st===1?T.ok:T.wrong;
   stopLoop();
   drawOrder($("#r-want"),L.c,L.style,L.color,L.acc);
   drawOrder($("#r-got"),L.c,G.style,G.color,G.acc);
-  $("#r-coins").textContent=`🪙 +${coins}`;
+  $("#r-coins").innerHTML=coinTxt("+"+coins)+(G.vip?" (VIP x3)":"");
+  resultExtras();
   const sp=[...$("#r-stars").children];sp.forEach(s=>s.classList.remove("on"));
   show("result",true);
   sp.forEach((s,i)=>setTimeout(()=>{if(i<st){s.classList.add("on");SND.star(i)}},300+i*350));
@@ -459,6 +562,19 @@ function finishLevel(){
   $("#r-next").style.display=st>0&&G.n<LEVELS.length?"":"none";
   updCoins();
 }
+function resultExtras(){
+  const x2=$("#r-x2"),fx=$("#r-fix");
+  x2.innerHTML=`<img src="img/u-video.webp" alt="">${T.x2}`;fx.innerHTML=`<img src="img/u-video.webp" alt="">${T.fix}`;
+  x2.style.display=G.got>0&&!G.x2?"":"none";fx.style.display=G.st<3&&!G.fixed?"":"none";
+}
+$("#r-x2").onclick=async()=>{if(await rewardVideo()){G.x2=true;S.coins+=G.got;save();updCoins();sfx("monedas");$("#r-coins").innerHTML=coinTxt("+"+G.got*2);resultExtras()}};
+$("#r-fix").onclick=async()=>{if(!(await rewardVideo()))return;
+  G.fixed=true;const add=(3-G.st)*10*(G.vip?3:1);S.coins+=add;G.got+=add;G.st=3;S.stars[G.n]=3;
+  if(G.n>=S.unlocked)S.unlocked=Math.min(LEVELS.length,G.n+1);save();updCoins();
+  // se muestra el peinado que pidió, ya arreglado
+  drawOrder($("#r-got"),G.L.c,G.L.style,G.L.color,G.L.acc);
+  $("#r-title").textContent=T.perfect;[...$("#r-stars").children].forEach((s,i)=>setTimeout(()=>{s.classList.add("on");SND.star(i)},i*200));
+  $("#r-coins").innerHTML=coinTxt("+"+G.got);$("#r-next").style.display=G.n<LEVELS.length?"":"none";sfx("gana");resultExtras()};
 $("#r-retry").onclick=()=>{hide("result");newGame(G.n)};
 $("#r-next").onclick=()=>{hide("result");newGame(G.n+1)};
 
@@ -471,6 +587,7 @@ function texts(){
   T=TX[S.lang];document.documentElement.lang=S.lang;
   $("#t-title").innerHTML=T.title;
   if(T.logo){$("#t-logo").src=`img/${T.logo}.webp`;$("#t-logo").style.display="";$("#t-title").style.display="none"}else{$("#t-logo").style.display="none";$("#t-title").style.display=""}$("#b-play").textContent=T.play;$("#b-levels").textContent=T.levels;
+  $("#t-shop").textContent=T.shop;$("#t-gift").textContent=T.gift;
   $("#t-choose").textContent=T.choose;$("#t-want").textContent=T.want;$("#t-got").textContent=T.got;$("#r-retry").textContent=T.retry;$("#r-next").textContent=T.cont;
   document.title=T.title.replace("<br>"," ");
   $("#langs").innerHTML="";["en","es","pt"].forEach(l=>{const b=document.createElement("button");b.textContent=l.toUpperCase();b.className=l===S.lang?"on":"";b.onclick=()=>{S.lang=l;save();texts()};$("#langs").appendChild(b)});
@@ -478,15 +595,38 @@ function texts(){
 }
 function renderLevels(){
   const g=$("#grid");g.innerHTML="";
+  const zoneStart=[9,17];
   LEVELS.forEach((L,i)=>{const n=i+1,lock=n>S.unlocked;const b=document.createElement("button");b.className="lv"+(lock?" lock":"");
-    b.innerHTML=lock?"🔒":`${n}<small>${"★".repeat(S.stars[n]||0)}${"☆".repeat(3-(S.stars[n]||0))}</small>`;
+    const early=lock&&zoneStart.includes(n)&&zoneStart.filter(z=>z>S.unlocked)[0]===n;
+    b.innerHTML=early?`<img class="vid" src="img/u-video.webp" alt=""><small>${n}</small>`:lock?"🔒":`${n}<small>${"★".repeat(S.stars[n]||0)}${"☆".repeat(3-(S.stars[n]||0))}</small>`;
+    if(early)b.onclick=()=>{SND.pop();modal(`<img class="ico" src="img/${ZONE(n)}.webp" alt="" style="width:130px;height:190px;object-fit:cover;border-radius:16px"><h3>${T.zoneT}</h3><p>${T.zoneD}</p><div class="col" id="m-c"></div>`);
+      $("#m-c").appendChild(vbtn(T.watch,async()=>{closeModal();if(await rewardVideo()){S.unlocked=n;save();sfx("compra");toast(T.unlocked);renderLevels()}}))};
     if(!lock)b.onclick=()=>{SND.pop();newGame(n)};g.appendChild(b)});
   show("levels");
 }
 $("#b-play").onclick=()=>{ac();SND.pop();music("game");newGame(Math.min(S.unlocked,LEVELS.length))};
 $("#b-levels").onclick=()=>{ac();SND.pop();music("menu");renderLevels()};
 $("#b-mus").onclick=()=>{musOn=!musOn;S.music=musOn;save();$("#b-mus").textContent=musOn?"🎵":"🔇";music(musNow||"menu")};
-$("#lv-back").onclick=()=>{show("menu");music("menu")};
+const today=()=>new Date().toISOString().slice(0,10);
+function updChest(){const ok=S.chestDay!==today();$("#b-chest").style.display=ok?"":"none"}
+$("#b-chest").onclick=()=>{ac();SND.pop();if(S.chestDay===today())return;
+  modal(`<img class="ico" src="img/u-cofre-abierto.webp" alt="" style="width:150px;height:150px"><h3>${T.chestT}</h3><div class="coins">${coinTxt("+30")}</div><div class="col" id="m-c"></div><p style="font-size:14px;opacity:.75;margin-top:12px">${T.chestD}</p>`,false);
+  const give=n=>{S.coins+=n;S.chestDay=today();save();updCoins();updChest();sfx("monedas");closeModal();toast("+"+n)};
+  $("#m-c").appendChild(vbtn(`${T.chestX2} (+60)`,async()=>{if(await rewardVideo())give(60)}));
+  $("#m-c").appendChild(btn(T.claim,()=>give(30),true));
+};
+$("#b-shop").onclick=()=>{ac();SND.pop();openShop()};
+function openShop(){
+  const b=modal(`<h3><img src="img/u-tienda.webp" alt="" style="width:40px;vertical-align:-10px"> ${T.shop}</h3><div class="coins">${coinTxt(S.coins)}</div><div class="shopgrid" id="sg"></div>`);
+  const g=$("#sg");
+  const item=(id,ico,price)=>{const own=S.own.includes(id);const e=document.createElement("button");e.innerHTML=ico+(own?`<span class="own">✓ ${T.owned}</span>`:`<span>${coinTxt(price)}</span>`);
+    e.onclick=()=>{if(own)return;if(S.coins<price){toast(T.nocoins);SND.bad();return}S.coins-=price;S.own.push(id);save();updCoins();sfx("compra");openShop()};g.appendChild(e)};
+  g.insertAdjacentHTML("beforeend",`<h4>${T.colorsT}</h4>`);
+  Object.keys(SPECIAL).forEach(c=>item("c:"+c,`<div class="dot" style="background:${swatchBg(c)}"></div>`,PRICE_C));
+  g.insertAdjacentHTML("beforeend",`<h4>${T.accsT}</h4>`);
+  PREM.forEach(a=>item("a:"+a,`<img src="img/a-${a}.webp" alt="">`,PRICE_A));
+}
+$("#lv-back").onclick=()=>{show("menu");music("menu");updChest()};
 $("#g-back").onclick=()=>{G=null;stopLoop();renderLevels()};
 
 /* ============ arranque ============ */
@@ -495,8 +635,9 @@ $("#g-back").onclick=()=>{G=null;stopLoop();renderLevels()};
   const all=[...NAMES.map(n=>loadImg(`img/${n}.webp`).then(i=>IMG[n]=i)),
     ...NAMES.map(n=>loadImg(`img/${n}-pelo.webp`).then(i=>{const c=canvasOf(i),d=c.getContext("2d").getImageData(0,0,IW,IH).data,m=new Uint8Array(IW*IH);for(let j=0;j<m.length;j++)m[j]=d[j*4];maskData[n]=m})),
     ...SPR.map(n=>loadImg(`img/${n}.webp`).then(i=>IMG[n]=i))];
+  ["u-cofre","u-cofre-abierto","u-moneda","u-monedas","u-video","u-candado","u-tienda","u-arcoiris","u-vip"].forEach(n=>{const i=new Image();i.src=`img/${n}.webp`});
   try{await Promise.all(all)}catch(e){$("#load").textContent="Error";return}
-  $("#load").remove();resize();$("#b-mus").textContent=musOn?"🎵":"🔇";
+  $("#load").remove();resize();updChest();$("#b-mus").textContent=musOn?"🎵":"🔇";
   document.addEventListener("pointerdown",function f(){if(!musNow)music("menu");document.removeEventListener("pointerdown",f)},{once:true});
 })();
 </script>
