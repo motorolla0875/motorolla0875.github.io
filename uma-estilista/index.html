@@ -94,7 +94,7 @@ button{font:inherit;border:0;cursor:pointer;color:inherit}
 
   <!-- MENÚ -->
   <div class="screen on" id="menu">
-    <div class="langs" id="langs"></div>
+    <div class="langs" id="langs"></div><button class="iconbtn" id="b-mus" style="position:absolute;left:10px;top:calc(env(safe-area-inset-top,0px) + 8px);z-index:3">🎵</button>
     <div class="logo"><h1 id="t-title">Uma<br>Hair Salon</h1><h2 id="t-sub"></h2></div>
     <img class="uma" src="img/uma.webp" alt="">
     <div class="btns"><button class="big" id="b-play"></button><button class="big alt" id="b-levels"></button></div>
@@ -199,11 +199,17 @@ let AC=null;
 function ac(){if(!AC){try{AC=new (window.AudioContext||window.webkitAudioContext)()}catch(e){}}return AC}
 function noise(dur,freq,q,vol){const a=ac();if(!a)return;const n=a.createBufferSource(),b=a.createBuffer(1,a.sampleRate*dur,a.sampleRate),d=b.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=Math.random()*2-1;n.buffer=b;const f=a.createBiquadFilter();f.type="bandpass";f.frequency.value=freq;f.Q.value=q;const g=a.createGain();g.gain.setValueAtTime(vol,a.currentTime);g.gain.exponentialRampToValueAtTime(.001,a.currentTime+dur);n.connect(f);f.connect(g);g.connect(a.destination);n.start()}
 function tone(fr,dur,vol=.12,type="sine",when=0){const a=ac();if(!a)return;const o=a.createOscillator(),g=a.createGain();o.type=type;o.frequency.value=fr;const t=a.currentTime+when;g.gain.setValueAtTime(vol,t);g.gain.exponentialRampToValueAtTime(.001,t+dur);o.connect(g);g.connect(a.destination);o.start(t);o.stop(t+dur)}
+/* sonidos grabados (los mismos de Cocina Uma) */
+const SFX={};["toque","llega","listo","gana","monedas","mal","ingrediente","compra"].forEach(n=>{const a=new Audio(`snd/${n}.mp3`);a.preload="auto";SFX[n]=a});
+function sfx(n,vol=.8){const a=SFX[n];if(!a)return;try{const c=a.cloneNode();c.volume=vol;c.play().catch(()=>{})}catch(e){}}
+const MUS={menu:new Audio("snd/musica-menu.mp3"),game:new Audio("snd/musica-juego.mp3")};Object.values(MUS).forEach(m=>{m.loop=true;m.volume=.35});
+let musOn=S.music!==false,musNow=null;
+function music(k){musNow=k;Object.entries(MUS).forEach(([n,m])=>{if(n===k&&musOn){m.play().catch(()=>{})}else m.pause()})}
 const SND={
  scrub:()=>noise(.12,2200,.8,.05), water:()=>noise(.15,5000,.5,.05), wind:()=>noise(.18,900,.4,.06),
  snip:()=>{tone(2400,.05,.08,"square");tone(1800,.05,.06,"square",.05)}, paint:()=>noise(.08,3200,2,.035),
- pop:()=>tone(880,.08,.1,"triangle"), done:()=>[523,659,784,1046].forEach((f,i)=>tone(f,.25,.1,"triangle",i*.09)),
- star:i=>tone(700+i*180,.3,.12,"triangle"), bad:()=>{tone(300,.2,.1,"sawtooth");tone(220,.25,.1,"sawtooth",.12)}
+ pop:()=>sfx("toque",.7), done:()=>sfx("listo"),
+ star:i=>tone(700+i*180,.3,.12,"triangle"), bad:()=>sfx("mal")
 };
 
 /* ============ escenario ============ */
@@ -236,7 +242,7 @@ function newGame(n){
   $("#g-level").textContent=T.level+" "+n;
   drawOrder($("#ordc"),L.style,L.color,L.acc);
   $("#ordt").textContent=orderText(L);
-  renderTools(); show("game"); resize(); loop();
+  renderTools(); show("game"); resize(); loop(); sfx("llega"); music("game");
 }
 function orderText(L){let s=T.styles[L.style];if(L.color)s+=" · "+T.colors[L.color];if(L.acc)s+=" "+L.acc;return s}
 
@@ -392,7 +398,7 @@ function placeAcc(e,p){
   const x=(p.x-box.x)/box.w,y=(p.y-box.y)/box.h;if(x<0||x>1||y<0||y>.7)return;
   // un adorno de cada tipo: si ya está, se mueve
   const old=G.acc.find(a=>a.e===e);if(old){old.x=x;old.y=y}else{if(G.acc.length>=3)G.acc.shift();G.acc.push({e,x,y})}
-  SND.pop();for(let i=0;i<8;i++)spawn("sparks",p.x,p.y);
+  sfx("ingrediente",.8);for(let i=0;i<8;i++)spawn("sparks",p.x,p.y);
 }
 
 /* ============ fin del nivel ============ */
@@ -416,7 +422,7 @@ function finishLevel(){
   const sp=[...$("#r-stars").children];sp.forEach(s=>s.classList.remove("on"));
   show("result",true);
   sp.forEach((s,i)=>setTimeout(()=>{if(i<st){s.classList.add("on");SND.star(i)}},300+i*350));
-  if(st===0)SND.bad();
+  if(st===0)SND.bad(); else {sfx("gana");setTimeout(()=>sfx("monedas"),300+st*350)}
   $("#r-next").style.display=st>0&&G.n<LEVELS.length?"":"none";
   updCoins();
 }
@@ -443,9 +449,10 @@ function renderLevels(){
     if(!lock)b.onclick=()=>{SND.pop();newGame(n)};g.appendChild(b)});
   show("levels");
 }
-$("#b-play").onclick=()=>{ac();SND.pop();newGame(Math.min(S.unlocked,LEVELS.length))};
-$("#b-levels").onclick=()=>{ac();SND.pop();renderLevels()};
-$("#lv-back").onclick=()=>show("menu");
+$("#b-play").onclick=()=>{ac();SND.pop();music("game");newGame(Math.min(S.unlocked,LEVELS.length))};
+$("#b-levels").onclick=()=>{ac();SND.pop();music("menu");renderLevels()};
+$("#b-mus").onclick=()=>{musOn=!musOn;S.music=musOn;save();$("#b-mus").textContent=musOn?"🎵":"🔇";music(musNow||"menu")};
+$("#lv-back").onclick=()=>{show("menu");music("menu")};
 $("#g-back").onclick=()=>{G=null;renderLevels()};
 
 /* ============ arranque ============ */
@@ -455,7 +462,8 @@ $("#g-back").onclick=()=>{G=null;renderLevels()};
     ...NAMES.map(n=>loadImg(`img/${n}-pelo.webp`).then(i=>{const c=canvasOf(i),d=c.getContext("2d").getImageData(0,0,IW,IH).data,m=new Uint8Array(IW*IH);for(let j=0;j<m.length;j++)m[j]=d[j*4];maskData[n]=m})),
     loadImg("img/fondo.webp").then(i=>IMG.fondo=i)];
   try{await Promise.all(all)}catch(e){$("#load").textContent="Error";return}
-  $("#load").remove();resize();
+  $("#load").remove();resize();$("#b-mus").textContent=musOn?"🎵":"🔇";
+  document.addEventListener("pointerdown",function f(){if(!musNow)music("menu");document.removeEventListener("pointerdown",f)},{once:true});
 })();
 </script>
 </body>
