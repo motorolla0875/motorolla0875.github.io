@@ -1,0 +1,462 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<meta name="theme-color" content="#f7c6e0">
+<title>Uma Hair Salon</title>
+<style>
+:root{--pink:#ff5fa8;--pink2:#ffd1e6;--lila:#b48cff;--ink:#4a2650;--cream:#fff7fb}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent;user-select:none;-webkit-user-select:none}
+html,body{margin:0;height:100%;overflow:hidden;background:#f3c4de;font-family:"Baloo 2","Nunito","Trebuchet MS",system-ui,sans-serif;color:var(--ink)}
+#app{position:fixed;inset:0;max-width:520px;margin:0 auto;overflow:hidden;background:#f3c4de}
+canvas#stage{position:absolute;inset:0;width:100%;height:100%;touch-action:none}
+.screen{position:absolute;inset:0;display:none}
+.screen.on{display:block}
+button{font:inherit;border:0;cursor:pointer;color:inherit}
+
+/* barra de arriba */
+.top{position:absolute;left:0;right:0;top:0;padding:calc(env(safe-area-inset-top,0px) + 10px) 12px 8px;display:flex;align-items:center;gap:8px;z-index:5;pointer-events:none}
+.pill{pointer-events:auto;background:rgba(255,255,255,.88);border-radius:999px;padding:6px 12px;font-weight:800;font-size:16px;box-shadow:0 3px 0 rgba(120,40,90,.18);display:flex;align-items:center;gap:6px}
+.iconbtn{pointer-events:auto;width:42px;height:42px;border-radius:50%;background:rgba(255,255,255,.9);box-shadow:0 3px 0 rgba(120,40,90,.18);font-size:20px;display:grid;place-items:center}
+.grow{flex:1}
+
+/* pedido de la clienta */
+.order{position:absolute;right:10px;top:calc(env(safe-area-inset-top,0px) + 62px);z-index:5;background:#fff;border-radius:18px;padding:6px;box-shadow:0 6px 18px rgba(120,40,90,.25);width:108px;text-align:center}
+.order:after{content:"";position:absolute;left:-10px;top:30px;border:10px solid transparent;border-right-color:#fff;border-left:0}
+.order canvas{width:96px;height:120px;display:block;border-radius:12px;background:#ffeef7}
+.order .t{font-size:11px;font-weight:800;line-height:1.15;margin-top:4px}
+
+/* Uma dando indicaciones */
+.tip{position:absolute;left:8px;bottom:calc(150px + env(safe-area-inset-bottom,0px));z-index:5;display:flex;align-items:flex-end;gap:4px;pointer-events:none;max-width:78%}
+.tip img{width:78px;filter:drop-shadow(0 4px 6px rgba(0,0,0,.2))}
+.tip .b{background:#fff;border-radius:16px 16px 16px 4px;padding:8px 12px;font-weight:800;font-size:15px;line-height:1.2;box-shadow:0 4px 12px rgba(120,40,90,.2);margin-bottom:38px}
+
+/* herramientas */
+.tools{position:absolute;left:0;right:0;bottom:0;z-index:6;padding:10px 8px calc(env(safe-area-inset-bottom,0px) + 10px);background:linear-gradient(#fff0,#ffe3f1 30%);}
+.toolrow{display:flex;gap:8px;overflow-x:auto;padding:4px 4px 6px;scrollbar-width:none}
+.toolrow>:first-child{margin-left:auto}.toolrow>:last-child{margin-right:auto}
+.toolrow::-webkit-scrollbar{display:none}
+.tool{flex:0 0 auto;width:66px;height:66px;border-radius:20px;background:#fff;box-shadow:0 4px 0 #f1a3c9;font-size:32px;display:grid;place-items:center;position:relative;transition:transform .12s}
+.tool small{position:absolute;bottom:-2px;left:0;right:0;font-size:10px;font-weight:800;color:#a04a7c}
+.tool.sel{background:var(--pink);box-shadow:0 4px 0 #c43a7d;transform:translateY(-4px)}
+.tool.sel small{color:#fff}
+.tool.done{opacity:.45}
+.tool.hint{animation:pulse 1s infinite}
+@keyframes pulse{50%{transform:scale(1.1)}}
+.swatch{width:46px;height:46px;border-radius:50%;flex:0 0 auto;border:4px solid #fff;box-shadow:0 3px 0 rgba(0,0,0,.15)}
+.swatch.sel{outline:4px solid var(--pink)}
+.next{display:flex;justify-content:center;margin-top:6px}
+.big{background:var(--pink);color:#fff;font-weight:900;font-size:20px;padding:12px 26px;border-radius:999px;box-shadow:0 5px 0 #c43a7d}
+.big.alt{background:#fff;color:var(--pink);box-shadow:0 5px 0 #f1a3c9}
+.big:active{transform:translateY(3px);box-shadow:0 2px 0 #c43a7d}
+
+/* menú */
+#menu{background:radial-gradient(120% 80% at 50% 10%,#ffe6f3,#f6b6d7 60%,#d9a6ff)}
+#menu .logo{position:absolute;top:calc(env(safe-area-inset-top,0px) + 34px);left:0;right:0;text-align:center}
+#menu h1{margin:0;font-size:50px;line-height:.95;color:#ff4f9e;-webkit-text-stroke:2px #fff;paint-order:stroke fill;text-shadow:0 4px 0 #fff,0 6px 0 #c43a7d,0 10px 20px rgba(160,40,110,.35);letter-spacing:.5px;font-weight:900}
+#menu h2{margin:10px auto 0;font-size:17px;color:#fff;background:#b54aa0;display:inline-block;padding:4px 14px;border-radius:999px}
+#menu .uma{position:absolute;left:50%;bottom:150px;transform:translateX(-50%);height:56%;filter:drop-shadow(0 10px 18px rgba(120,30,90,.3));animation:bob 3s ease-in-out infinite}
+@keyframes bob{50%{transform:translate(-50%,-8px)}}
+#menu .btns{position:absolute;left:0;right:0;bottom:calc(env(safe-area-inset-bottom,0px) + 40px);display:flex;flex-direction:column;align-items:center;gap:12px}
+.langs{position:absolute;top:calc(env(safe-area-inset-top,0px) + 8px);right:8px;display:flex;gap:4px;z-index:3}
+.langs button{background:rgba(255,255,255,.7);border-radius:10px;padding:4px 8px;font-weight:800;font-size:13px}
+.langs button.on{background:#fff;color:var(--pink)}
+
+/* niveles */
+#levels{background:linear-gradient(#ffe6f3,#f3c4de)}
+#levels h3{text-align:center;margin:calc(env(safe-area-inset-top,0px) + 66px) 0 12px;font-size:26px}
+.grid{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;padding:0 18px 120px;overflow-y:auto;max-height:calc(100% - 120px)}
+.lv{aspect-ratio:1;border-radius:20px;background:#fff;box-shadow:0 5px 0 #f1a3c9;font-size:24px;font-weight:900;display:flex;flex-direction:column;align-items:center;justify-content:center;color:var(--pink)}
+.lv small{font-size:12px;letter-spacing:1px;color:#f5b400}
+.lv.lock{background:#f6dceb;color:#c9a1b8;box-shadow:0 5px 0 #e9c2d6}
+
+/* resultado */
+#result{background:rgba(70,20,60,.55);z-index:20}
+.card{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:86%;max-width:400px;background:var(--cream);border-radius:28px;padding:18px 16px 20px;text-align:center;box-shadow:0 20px 40px rgba(0,0,0,.3)}
+.card h3{margin:2px 0 8px;font-size:28px}
+.stars{font-size:46px;letter-spacing:6px;margin:4px 0}
+.stars span{display:inline-block;opacity:.2;transform:scale(.6);transition:.4s}
+.stars span.on{opacity:1;transform:scale(1)}
+.compare{display:flex;gap:10px;justify-content:center;margin:8px 0 12px}
+.compare div{font-size:12px;font-weight:800}
+.compare canvas{width:118px;height:148px;border-radius:16px;background:#ffeef7;display:block}
+.coins{font-size:20px;font-weight:900;margin-bottom:12px}
+.row{display:flex;gap:10px;justify-content:center}
+.toast{position:absolute;left:50%;top:40%;transform:translate(-50%,-50%) scale(.6);background:#fff;color:var(--pink);font-weight:900;font-size:26px;padding:10px 22px;border-radius:999px;box-shadow:0 8px 20px rgba(120,40,90,.3);opacity:0;transition:.25s;z-index:15;pointer-events:none;white-space:nowrap}
+.toast.on{opacity:1;transform:translate(-50%,-50%) scale(1)}
+.load{position:absolute;inset:0;display:grid;place-items:center;font-weight:900;font-size:22px;color:#fff;background:#f3c4de;z-index:50}
+</style>
+</head>
+<body>
+<div id="app">
+  <div class="load" id="load">…</div>
+
+  <!-- MENÚ -->
+  <div class="screen on" id="menu">
+    <div class="langs" id="langs"></div>
+    <div class="logo"><h1 id="t-title">Uma<br>Hair Salon</h1><h2 id="t-sub"></h2></div>
+    <img class="uma" src="img/uma.webp" alt="">
+    <div class="btns"><button class="big" id="b-play"></button><button class="big alt" id="b-levels"></button></div>
+  </div>
+
+  <!-- NIVELES -->
+  <div class="screen" id="levels">
+    <div class="top"><button class="iconbtn" id="lv-back">‹</button><div class="grow"></div><div class="pill">🪙 <span class="coins-v">0</span></div></div>
+    <h3 id="t-choose"></h3>
+    <div class="grid" id="grid"></div>
+  </div>
+
+  <!-- JUEGO -->
+  <div class="screen" id="game">
+    <canvas id="stage"></canvas>
+    <div class="top"><button class="iconbtn" id="g-back">‹</button><div class="pill" id="g-level"></div><div class="grow"></div><div class="pill">🪙 <span class="coins-v">0</span></div></div>
+    <div class="order" id="order"><canvas id="ordc" width="192" height="240"></canvas><div class="t" id="ordt"></div></div>
+    <div class="tip" id="tip"><img src="img/uma.webp" alt=""><div class="b" id="tipb"></div></div>
+    <div class="tools"><div class="toolrow" id="toolrow"></div><div class="next" id="nextw"></div></div>
+    <div class="toast" id="toast"></div>
+  </div>
+
+  <!-- RESULTADO -->
+  <div class="screen" id="result">
+    <div class="card">
+      <h3 id="r-title"></h3>
+      <div class="stars" id="r-stars"><span>⭐</span><span>⭐</span><span>⭐</span></div>
+      <div class="compare"><div><canvas id="r-want" width="236" height="296"></canvas><span id="t-want"></span></div><div><canvas id="r-got" width="236" height="296"></canvas><span id="t-got"></span></div></div>
+      <div class="coins" id="r-coins"></div>
+      <div class="row"><button class="big alt" id="r-retry"></button><button class="big" id="r-next"></button></div>
+    </div>
+  </div>
+</div>
+
+<script>
+"use strict";
+/* ============ textos ============ */
+const TX={
+ en:{title:"Uma<br>Hair Salon",sub:"Hair salon game",play:"Play",levels:"Levels",choose:"Choose a level",level:"Level",
+  tools:{shampoo:"Shampoo",shower:"Rinse",dryer:"Dry",scissors:"Cut",curler:"Curls",braid:"Braids",pony:"Ponytail",brush:"Color",acc:"Extras"},
+  tips:{wash:"Let's wash her hair! Rub with the shampoo 🧴",rinse:"Now rinse off all the foam 🚿",dry:"Dry her hair with the dryer 💨",style:"Look at her wish and choose the right style ✨",color:"Pick a color and paint her hair 🎨",acc:"Add a pretty accessory, or tap Done",nostyle:"She wants it straight: it's ready! Tap Next"},
+  next:"Next",skip:"Skip",done:"Done!",want:"Wanted",got:"Yours",perfect:"Perfect!",great:"Great!",ok:"Nice try!",retry:"Retry",cont:"Next",
+  styles:{liso:"Straight",corto:"Short",rulos:"Curls",trenzas:"Braids",colita:"Ponytail"},
+  colors:{rosa:"pink",azul:"blue",rubio:"blonde",violeta:"purple"},wrong:"Oops! That's not what she wanted"},
+ es:{title:"Uma<br>Estilista",sub:"Juegos de peluquería",play:"Jugar",levels:"Niveles",choose:"Elige un nivel",level:"Nivel",
+  tools:{shampoo:"Shampoo",shower:"Enjuagar",dryer:"Secar",scissors:"Cortar",curler:"Rulos",braid:"Trenzas",pony:"Colita",brush:"Color",acc:"Adornos"},
+  tips:{wash:"¡A lavar el pelo! Frota con el shampoo 🧴",rinse:"Ahora enjuaga toda la espuma 🚿",dry:"Sécale el pelo con el secador 💨",style:"Mira lo que pide y elige el peinado ✨",color:"Elige un color y pinta el pelo 🎨",acc:"Ponle un adorno lindo, o toca Listo",nostyle:"Lo quiere liso: ¡ya está! Toca Siguiente"},
+  next:"Siguiente",skip:"Saltar",done:"¡Listo!",want:"Pidió",got:"Tu peinado",perfect:"¡Perfecto!",great:"¡Muy bien!",ok:"¡Buen intento!",retry:"Repetir",cont:"Siguiente",
+  styles:{liso:"Liso",corto:"Corto",rulos:"Rulos",trenzas:"Trenzas",colita:"Colita"},
+  colors:{rosa:"rosa",azul:"azul",rubio:"rubio",violeta:"violeta"},wrong:"¡Uy! No es lo que pidió"},
+ pt:{title:"Uma<br>Cabeleireira",sub:"Jogos de cabeleireiro",play:"Jogar",levels:"Níveis",choose:"Escolha um nível",level:"Nível",
+  tools:{shampoo:"Xampu",shower:"Enxaguar",dryer:"Secar",scissors:"Cortar",curler:"Cachos",braid:"Tranças",pony:"Rabo",brush:"Cor",acc:"Enfeites"},
+  tips:{wash:"Vamos lavar o cabelo! Esfregue com o xampu 🧴",rinse:"Agora enxágue toda a espuma 🚿",dry:"Seque o cabelo com o secador 💨",style:"Veja o pedido e escolha o penteado ✨",color:"Escolha uma cor e pinte o cabelo 🎨",acc:"Coloque um enfeite lindo, ou toque Pronto",nostyle:"Ela quer liso: já está! Toque Próximo"},
+  next:"Próximo",skip:"Pular",done:"Pronto!",want:"Pedido",got:"Seu penteado",perfect:"Perfeito!",great:"Muito bem!",ok:"Boa tentativa!",retry:"Repetir",cont:"Próximo",
+  styles:{liso:"Liso",corto:"Curto",rulos:"Cachos",trenzas:"Tranças",colita:"Rabo de cavalo"},
+  colors:{rosa:"rosa",azul:"azul",rubio:"loiro",violeta:"roxo"},wrong:"Ops! Não é o que ela pediu"}
+};
+const SAVE_KEY="umaestilista.v1";
+let S={lang:null,level:1,unlocked:1,stars:{},coins:0};
+try{Object.assign(S,JSON.parse(localStorage.getItem(SAVE_KEY)||"{}"))}catch(e){}
+if(!S.lang){const l=(navigator.language||"en").slice(0,2);S.lang=TX[l]?l:"en"}
+const save=()=>{try{localStorage.setItem(SAVE_KEY,JSON.stringify(S))}catch(e){}};
+let T=TX[S.lang];
+const $=s=>document.querySelector(s);
+
+/* ============ niveles ============ */
+const COLORS={rosa:[255,96,176],azul:[70,150,255],rubio:[255,214,120],violeta:[165,95,235]};
+const ACCS=["🎀","👑","🌸","⭐","🦋","💎"];
+const LEVELS=[
+ {style:"liso"},{style:"corto"},{style:"rulos"},{style:"trenzas"},{style:"colita"},
+ {style:"liso",color:"rosa"},{style:"corto",color:"azul"},{style:"rulos",acc:"🎀"},{style:"trenzas",color:"rubio"},
+ {style:"colita",color:"violeta"},{style:"corto",acc:"👑"},{style:"liso",color:"azul",acc:"🌸"},
+ {style:"rulos",color:"rosa",acc:"⭐"},{style:"trenzas",color:"violeta",acc:"🦋"},{style:"corto",color:"rubio",acc:"💎"},
+ {style:"colita",color:"rosa",acc:"👑"}
+];
+
+/* ============ imágenes ============ */
+const NAMES=["base","espuma","mojado","liso","corto","rulos","trenzas","colita"];
+const IMG={},MASK={};
+function loadImg(src){return new Promise((ok,ko)=>{const i=new Image();i.onload=()=>ok(i);i.onerror=ko;i.src=src})}
+const IW=768,IH=1376;
+let maskData={};               // máscara de pelo (Uint8) por peinado
+const colorCache={};           // canvas teñido por peinado+color
+function canvasOf(img){const c=document.createElement("canvas");c.width=IW;c.height=IH;c.getContext("2d").drawImage(img,0,0,IW,IH);return c}
+function tinted(style,color){
+  if(!color||style==="espuma")return IMG[style];
+  const k=style+"|"+color; if(colorCache[k])return colorCache[k];
+  const c=canvasOf(IMG[style]),x=c.getContext("2d"),d=x.getImageData(0,0,IW,IH),p=d.data,m=maskData[style],col=COLORS[color];
+  const blond=color==="rubio";
+  for(let i=0,j=0;i<p.length;i+=4,j++){
+    const a=m[j]/255; if(a<=0)continue;
+    const r=p[i],g=p[i+1],b=p[i+2];
+    let L=(0.3*r+0.59*g+0.11*b)/255; L=blond?Math.min(1,L*1.45+0.12):Math.min(1,L*1.25+0.05);
+    const nr=col[0]*L,ng=col[1]*L,nb=col[2]*L;
+    p[i]=r+(nr-r)*a;p[i+1]=g+(ng-g)*a;p[i+2]=b+(nb-b)*a;
+  }
+  x.putImageData(d,0,0); return colorCache[k]=c;
+}
+
+/* ============ sonido ============ */
+let AC=null;
+function ac(){if(!AC){try{AC=new (window.AudioContext||window.webkitAudioContext)()}catch(e){}}return AC}
+function noise(dur,freq,q,vol){const a=ac();if(!a)return;const n=a.createBufferSource(),b=a.createBuffer(1,a.sampleRate*dur,a.sampleRate),d=b.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=Math.random()*2-1;n.buffer=b;const f=a.createBiquadFilter();f.type="bandpass";f.frequency.value=freq;f.Q.value=q;const g=a.createGain();g.gain.setValueAtTime(vol,a.currentTime);g.gain.exponentialRampToValueAtTime(.001,a.currentTime+dur);n.connect(f);f.connect(g);g.connect(a.destination);n.start()}
+function tone(fr,dur,vol=.12,type="sine",when=0){const a=ac();if(!a)return;const o=a.createOscillator(),g=a.createGain();o.type=type;o.frequency.value=fr;const t=a.currentTime+when;g.gain.setValueAtTime(vol,t);g.gain.exponentialRampToValueAtTime(.001,t+dur);o.connect(g);g.connect(a.destination);o.start(t);o.stop(t+dur)}
+const SND={
+ scrub:()=>noise(.12,2200,.8,.05), water:()=>noise(.15,5000,.5,.05), wind:()=>noise(.18,900,.4,.06),
+ snip:()=>{tone(2400,.05,.08,"square");tone(1800,.05,.06,"square",.05)}, paint:()=>noise(.08,3200,2,.035),
+ pop:()=>tone(880,.08,.1,"triangle"), done:()=>[523,659,784,1046].forEach((f,i)=>tone(f,.25,.1,"triangle",i*.09)),
+ star:i=>tone(700+i*180,.3,.12,"triangle"), bad:()=>{tone(300,.2,.1,"sawtooth");tone(220,.25,.1,"sawtooth",.12)}
+};
+
+/* ============ escenario ============ */
+const cv=$("#stage"),cx=cv.getContext("2d");
+let VW=0,VH=0,DPR=1,box={x:0,y:0,w:0,h:0};
+function resize(){
+  const r=$("#app").getBoundingClientRect();DPR=Math.min(2,window.devicePixelRatio||1);VW=r.width;VH=r.height;
+  cv.width=VW*DPR;cv.height=VH*DPR;
+  const h=VH*0.66,w=h*IW/IH; box={w,h,x:(VW-w)/2,y:VH-150-(window.SAFEB||0)-h+VH*0.05};
+}
+window.addEventListener("resize",resize);
+
+/* ============ estado del juego ============ */
+let G=null;
+// pasos: cada herramienta transforma el pelo de un estado a otro frotando
+const TOOLS={
+ shampoo:{ico:"🧴",from:"base",to:"espuma",snd:"scrub",fx:"bubbles",phase:"wash"},
+ shower:{ico:"🚿",from:"espuma",to:"mojado",snd:"water",fx:"drops",phase:"rinse"},
+ dryer:{ico:"💨",from:"mojado",to:"liso",snd:"wind",fx:"wind",phase:"dry"},
+ scissors:{ico:"✂️",to:"corto",snd:"snip",fx:"cuts",phase:"style"},
+ curler:{ico:"🌀",to:"rulos",snd:"wind",fx:"sparks",phase:"style"},
+ braid:{ico:"🪢",to:"trenzas",snd:"scrub",fx:"sparks",phase:"style"},
+ pony:{ico:"🎗️",to:"colita",snd:"scrub",fx:"sparks",phase:"style"}
+};
+function newGame(n){
+  const L=LEVELS[n-1];
+  G={n,L,style:"base",color:null,acc:[],phase:"wash",tool:"shampoo",
+     rub:null, swatch:null, parts:[], accPick:null, drag:null};
+  startRub("shampoo");
+  $("#g-level").textContent=T.level+" "+n;
+  drawOrder($("#ordc"),L.style,L.color,L.acc);
+  $("#ordt").textContent=orderText(L);
+  renderTools(); show("game"); resize(); loop();
+}
+function orderText(L){let s=T.styles[L.style];if(L.color)s+=" · "+T.colors[L.color];if(L.acc)s+=" "+L.acc;return s}
+
+/* frotar para pasar de una imagen a otra: una máscara que se va pintando con el dedo */
+const MW=192,MH=344; // máscara a 1/4
+function startRub(toolKey,color){
+  const t=TOOLS[toolKey]; let to=t?t.to:G.style, toColor=G.color;
+  if(toolKey==="brush"){to=G.style;toColor=color}
+  const from=G.style;
+  const m=document.createElement("canvas");m.width=MW;m.height=MH;
+  // zona que cuenta: el pelo de antes y el de después (agrandada un poco)
+  const need=new Uint8Array(MW*MH); let total=0;
+  const A=maskData[from],B=maskData[to];
+  for(let y=0;y<MH;y++)for(let x=0;x<MW;x++){
+    let v=0;for(let dy=0;dy<4&&!v;dy+=2)for(let dx=0;dx<4&&!v;dx+=2){const j=(y*4+dy)*IW+(x*4+dx);if(A[j]>100||B[j]>100)v=1}
+    if(v){need[y*MW+x]=1;total++}
+  }
+  G.rub={tool:toolKey,from,to,fromColor:G.color,toColor,mask:m,mx:m.getContext("2d"),need,total,got:0,done:false};
+}
+function rubAt(px,py){
+  const R=G.rub;if(!R||R.done)return;
+  const ix=(px-box.x)/box.w*MW,iy=(py-box.y)/box.h*MH;
+  const rad=MW*0.12;
+  R.mx.fillStyle="#fff";R.mx.beginPath();R.mx.arc(ix,iy,rad,0,7);R.mx.fill();
+  // contar progreso cada tanto
+  if(!R.t||performance.now()-R.t>120){R.t=performance.now();
+    const d=R.mx.getImageData(0,0,MW,MH).data;let got=0;
+    for(let j=0;j<R.need.length;j++)if(R.need[j]&&d[j*4+3]>0)got++;
+    R.got=got;
+    if(got/R.total>0.72)finishRub();
+  }
+  const t=TOOLS[R.tool]||{snd:"paint",fx:"sparks"};
+  if(!R.s||performance.now()-R.s>110){R.s=performance.now();SND[t.snd]()}
+  spawn(t.fx,px,py);
+}
+function finishRub(){
+  const R=G.rub;R.done=true;G.style=R.to;G.color=R.toColor;SND.done();
+  for(let i=0;i<18;i++)spawn("sparks",box.x+box.w*(.3+Math.random()*.4),box.y+box.h*(.1+Math.random()*.35));
+  const t=TOOLS[R.tool];
+  if(R.tool==="shampoo"){G.phase="rinse";startRub("shower")}
+  else if(R.tool==="shower"){G.phase="dry";startRub("dryer")}
+  else if(R.tool==="dryer"){G.phase="style";G.rub=null;if(G.L.style==="liso")toast("✨")}
+  else if(t&&t.phase==="style"){G.phase="color";G.rub=null;toast("✨")}
+  else if(R.tool==="brush"){G.phase="acc";G.rub=null}
+  renderTools();
+}
+
+/* ============ partículas ============ */
+function spawn(kind,x,y){
+  const P=G.parts;if(P.length>160)return;
+  if(kind==="bubbles")for(let i=0;i<2;i++)P.push({k:"b",x:x+(Math.random()-.5)*40,y:y+(Math.random()-.5)*30,vx:(Math.random()-.5)*.6,vy:-.6-Math.random(),r:4+Math.random()*9,l:60});
+  if(kind==="drops")for(let i=0;i<3;i++)P.push({k:"d",x:x+(Math.random()-.5)*50,y:y-10,vx:(Math.random()-.5)*.5,vy:3+Math.random()*3,r:3,l:40});
+  if(kind==="wind")for(let i=0;i<2;i++)P.push({k:"w",x,y:y+(Math.random()-.5)*40,vx:3+Math.random()*2,vy:(Math.random()-.5),r:14,l:24});
+  if(kind==="cuts")for(let i=0;i<2;i++)P.push({k:"c",x:x+(Math.random()-.5)*30,y,vx:(Math.random()-.5)*2,vy:1+Math.random()*2,r:10,l:60,a:Math.random()*6});
+  if(kind==="sparks")P.push({k:"s",x:x+(Math.random()-.5)*40,y:y+(Math.random()-.5)*40,vx:(Math.random()-.5)*1.5,vy:-Math.random()*1.5,r:3+Math.random()*5,l:40});
+}
+function drawParts(){
+  const P=G.parts;
+  for(let i=P.length-1;i>=0;i--){const p=P[i];p.x+=p.vx;p.y+=p.vy;p.l--;if(p.k==="c")p.vy+=.08;if(p.l<=0){P.splice(i,1);continue}
+    const al=Math.min(1,p.l/20);cx.globalAlpha=al;
+    if(p.k==="b"){cx.strokeStyle="rgba(140,200,255,.9)";cx.fillStyle="rgba(255,255,255,.55)";cx.lineWidth=1.5;cx.beginPath();cx.arc(p.x,p.y,p.r,0,7);cx.fill();cx.stroke()}
+    if(p.k==="d"){cx.fillStyle="#7cc7ff";cx.beginPath();cx.ellipse(p.x,p.y,p.r,p.r*1.6,0,0,7);cx.fill()}
+    if(p.k==="w"){cx.strokeStyle="rgba(255,255,255,.85)";cx.lineWidth=3;cx.beginPath();cx.moveTo(p.x-p.r,p.y);cx.quadraticCurveTo(p.x,p.y-6,p.x+p.r,p.y);cx.stroke()}
+    if(p.k==="c"){cx.strokeStyle="#8a5a35";cx.lineWidth=2;cx.beginPath();cx.moveTo(p.x,p.y);cx.lineTo(p.x+Math.cos(p.a)*p.r,p.y+Math.sin(p.a)*p.r);cx.stroke()}
+    if(p.k==="s"){cx.fillStyle="#fff6a8";star(p.x,p.y,p.r)}
+  }
+  cx.globalAlpha=1;
+}
+function star(x,y,r){cx.beginPath();for(let i=0;i<8;i++){const a=i*Math.PI/4,rr=i%2?r*.4:r;cx.lineTo(x+Math.cos(a)*rr,y+Math.sin(a)*rr)}cx.closePath();cx.fill()}
+
+/* ============ dibujo ============ */
+let pointer=null,raf=0;
+const tmp=document.createElement("canvas");tmp.width=IW;tmp.height=IH;const tx=tmp.getContext("2d");
+function loop(){cancelAnimationFrame(raf);const f=()=>{if(!G)return;draw();raf=requestAnimationFrame(f)};f()}
+function draw(){
+  cx.setTransform(DPR,0,0,DPR,0,0);cx.clearRect(0,0,VW,VH);
+  // fondo (cubre todo)
+  const bg=IMG.fondo,s=Math.max(VW/bg.width,VH/bg.height);cx.drawImage(bg,(VW-bg.width*s)/2,(VH-bg.height*s)/2,bg.width*s,bg.height*s);
+  // sombra en el piso
+  cx.fillStyle="rgba(90,30,70,.18)";cx.beginPath();cx.ellipse(box.x+box.w/2,box.y+box.h*0.985,box.w*0.42,box.h*0.025,0,0,7);cx.fill();
+  const R=G.rub;
+  const cur=tinted(R?R.from:G.style,R?R.fromColor:G.color);
+  cx.drawImage(cur,box.x,box.y,box.w,box.h);
+  if(R&&!R.done){
+    const nxt=tinted(R.to,R.toColor);
+    tx.globalCompositeOperation="source-over";tx.clearRect(0,0,IW,IH);tx.drawImage(nxt,0,0,IW,IH);
+    tx.globalCompositeOperation="destination-in";tx.drawImage(R.mask,0,0,IW,IH);
+    cx.drawImage(tmp,box.x,box.y,box.w,box.h);
+  }
+  // adornos
+  for(const a of G.acc){cx.font=`${box.w*0.15}px serif`;cx.textAlign="center";cx.textBaseline="middle";cx.fillText(a.e,box.x+a.x*box.w,box.y+a.y*box.h)}
+  if(G.drag){cx.font=`${box.w*0.17}px serif`;cx.textAlign="center";cx.textBaseline="middle";cx.fillText(G.drag.e,G.drag.x,G.drag.y)}
+  drawParts();
+  // herramienta en el dedo
+  if(pointer&&G.rub&&!G.rub.done){const t=TOOLS[G.rub.tool];cx.font="44px serif";cx.textAlign="center";cx.textBaseline="middle";
+    if(G.rub.tool==="brush"){cx.fillStyle=`rgb(${COLORS[G.rub.toColor]})`;cx.beginPath();cx.arc(pointer.x,pointer.y-30,14,0,7);cx.fill();cx.fillText("🖌️",pointer.x+10,pointer.y-44)}
+    else cx.fillText(t.ico,pointer.x+8,pointer.y-40)}
+  // barra de progreso del paso
+  if(G.rub&&!G.rub.done){const pr=Math.min(1,G.rub.got/(G.rub.total*0.72));const w=VW*0.5,x=(VW-w)/2,y=box.y-6;
+    cx.fillStyle="rgba(255,255,255,.8)";rr(x,y,w,12,6);cx.fill();cx.fillStyle="#ff5fa8";rr(x,y,Math.max(12,w*pr),12,6);cx.fill()}
+  // mano de ayuda si no tocó todavía
+  if(G.rub&&!G.rub.done&&G.rub.got===0&&!pointer){const t=performance.now()/600;const hx=box.x+box.w*(.5+Math.sin(t)*.18),hy=box.y+box.h*.2;cx.font="40px serif";cx.textAlign="center";cx.fillText("👆",hx,hy+40)}
+}
+function rr(x,y,w,h,r){cx.beginPath();cx.moveTo(x+r,y);cx.arcTo(x+w,y,x+w,y+h,r);cx.arcTo(x+w,y+h,x,y+h,r);cx.arcTo(x,y+h,x,y,r);cx.arcTo(x,y,x+w,y,r);cx.closePath()}
+
+/* tarjeta del pedido / comparación */
+function drawOrder(c,style,color,acc){
+  const x=c.getContext("2d");x.clearRect(0,0,c.width,c.height);x.fillStyle="#ffeef7";x.fillRect(0,0,c.width,c.height);
+  const img=tinted(style,color);const sw=IW*0.70,sh=sw*c.height/c.width,sx=(IW-sw)/2,sy=IH*0.0;
+  x.drawImage(img,sx,sy,sw,sh,0,0,c.width,c.height);
+  const acs=Array.isArray(acc)?acc:(acc?[{e:acc,x:.62,y:.12}]:[]);
+  for(const a of acs){x.font=`${c.width*0.2}px serif`;x.textAlign="center";x.textBaseline="middle";x.fillText(a.e,(a.x*IW-sx)/sw*c.width,(a.y*IH-sy)/sh*c.height)}
+}
+
+/* ============ herramientas ============ */
+function renderTools(){
+  const row=$("#toolrow"),nx=$("#nextw");row.innerHTML="";nx.innerHTML="";
+  const tip=k=>$("#tipb").textContent=T.tips[k];
+  const mk=(key,ico,label,cls,fn)=>{const b=document.createElement("button");b.className="tool "+(cls||"");b.innerHTML=ico+`<small>${label}</small>`;b.onclick=fn;row.appendChild(b);return b};
+  const P=G.phase;
+  // lavado / enjuague / secado: herramienta fija y marcada
+  ["shampoo","shower","dryer"].forEach(k=>{const ph=TOOLS[k].phase;const order=["wash","rinse","dry"];
+    if(order.includes(P)){const cls=(ph===P?"sel hint":(order.indexOf(ph)<order.indexOf(P)?"done":""));mk(k,TOOLS[k].ico,T.tools[k],cls,()=>{})}});
+  if(P==="wash")tip("wash");if(P==="rinse")tip("rinse");if(P==="dry")tip("dry");
+  if(P==="style"){
+    tip(G.L.style==="liso"?"nostyle":"style");
+    ["scissors","curler","braid","pony"].forEach(k=>mk(k,TOOLS[k].ico,T.tools[k],G.rub&&G.rub.tool===k?"sel":"",()=>{SND.pop();startRub(k);renderTools()}));
+    if(G.L.style==="liso")nx.appendChild(btn(T.next,()=>{G.phase="color";renderTools()}));
+  }
+  if(P==="color"){
+    tip("color");
+    Object.keys(COLORS).forEach(c=>{const b=document.createElement("button");b.className="swatch"+(G.rub&&G.rub.toColor===c?" sel":"");b.style.background=`rgb(${COLORS[c]})`;b.onclick=()=>{SND.pop();startRub("brush",c);renderTools()};row.appendChild(b)});
+    nx.appendChild(btn(T.skip,()=>{G.rub=null;G.phase="acc";renderTools()},true));
+  }
+  if(P==="acc"){
+    tip("acc");
+    ACCS.forEach(e=>{const b=mk("acc",e,"",G.accPick===e?"sel":"",()=>{SND.pop();G.accPick=e;renderTools()});
+      b.addEventListener("pointerdown",ev=>{G.accPick=e;G.drag={e,x:ev.clientX-cv.getBoundingClientRect().left,y:ev.clientY-cv.getBoundingClientRect().top};})});
+    nx.appendChild(btn(T.done,finishLevel));
+  }
+}
+function btn(t,fn,alt){const b=document.createElement("button");b.className="big"+(alt?" alt":"");b.textContent=t;b.onclick=fn;return b}
+
+/* ============ toque en el escenario ============ */
+function pos(e){const r=cv.getBoundingClientRect();return{x:e.clientX-r.left,y:e.clientY-r.top}}
+cv.addEventListener("pointerdown",e=>{ac();pointer=pos(e);
+  if(G.phase==="acc"&&G.accPick){placeAcc(G.accPick,pointer);return}
+  if(G.rub)rubAt(pointer.x,pointer.y)});
+cv.addEventListener("pointermove",e=>{if(!pointer&&!G.drag)return;const p=pos(e);if(G.drag){G.drag.x=p.x;G.drag.y=p.y;return}pointer=p;if(G.rub)rubAt(p.x,p.y)});
+window.addEventListener("pointermove",e=>{if(G&&G.drag){const p=pos(e);G.drag.x=p.x;G.drag.y=p.y}});
+window.addEventListener("pointerup",e=>{if(G&&G.drag){const d=G.drag;G.drag=null;if(d.y<VH-150)placeAcc(d.e,{x:d.x,y:d.y})}pointer=null});
+function placeAcc(e,p){
+  const x=(p.x-box.x)/box.w,y=(p.y-box.y)/box.h;if(x<0||x>1||y<0||y>.7)return;
+  // un adorno de cada tipo: si ya está, se mueve
+  const old=G.acc.find(a=>a.e===e);if(old){old.x=x;old.y=y}else{if(G.acc.length>=3)G.acc.shift();G.acc.push({e,x,y})}
+  SND.pop();for(let i=0;i<8;i++)spawn("sparks",p.x,p.y);
+}
+
+/* ============ fin del nivel ============ */
+function finishLevel(){
+  const L=G.L;let st=0;
+  const styleOk=G.style===L.style;
+  if(styleOk)st=1;
+  const colorOk=(L.color||null)===(G.color||null);
+  const accOk=L.acc?G.acc.some(a=>a.e===L.acc):true;
+  if(styleOk&&colorOk)st++;
+  if(styleOk&&colorOk&&accOk)st++;
+  if(!styleOk)st=0;
+  const best=Math.max(S.stars[G.n]||0,st);S.stars[G.n]=best;
+  const coins=st*10;S.coins+=coins;
+  if(st>0&&G.n>=S.unlocked)S.unlocked=Math.min(LEVELS.length,G.n+1);
+  save();
+  $("#r-title").textContent=st===3?T.perfect:st===2?T.great:st===1?T.ok:T.wrong;
+  drawOrder($("#r-want"),L.style,L.color,L.acc);
+  drawOrder($("#r-got"),G.style==="base"||G.style==="mojado"||G.style==="espuma"?G.style:G.style,G.color,G.acc);
+  $("#r-coins").textContent=`🪙 +${coins}`;
+  const sp=[...$("#r-stars").children];sp.forEach(s=>s.classList.remove("on"));
+  show("result",true);
+  sp.forEach((s,i)=>setTimeout(()=>{if(i<st){s.classList.add("on");SND.star(i)}},300+i*350));
+  if(st===0)SND.bad();
+  $("#r-next").style.display=st>0&&G.n<LEVELS.length?"":"none";
+  updCoins();
+}
+$("#r-retry").onclick=()=>{hide("result");newGame(G.n)};
+$("#r-next").onclick=()=>{hide("result");newGame(G.n+1)};
+
+/* ============ pantallas ============ */
+function show(id,overlay){if(!overlay)document.querySelectorAll(".screen").forEach(s=>s.classList.remove("on"));$("#"+id).classList.add("on")}
+function hide(id){$("#"+id).classList.remove("on")}
+function toast(t){const e=$("#toast");e.textContent=t;e.classList.add("on");setTimeout(()=>e.classList.remove("on"),900)}
+function updCoins(){document.querySelectorAll(".coins-v").forEach(e=>e.textContent=S.coins)}
+function texts(){
+  T=TX[S.lang];document.documentElement.lang=S.lang;
+  $("#t-title").innerHTML=T.title;$("#t-sub").textContent=T.sub;$("#b-play").textContent=T.play;$("#b-levels").textContent=T.levels;
+  $("#t-choose").textContent=T.choose;$("#t-want").textContent=T.want;$("#t-got").textContent=T.got;$("#r-retry").textContent=T.retry;$("#r-next").textContent=T.cont;
+  document.title=T.title.replace("<br>"," ");
+  $("#langs").innerHTML="";["en","es","pt"].forEach(l=>{const b=document.createElement("button");b.textContent=l.toUpperCase();b.className=l===S.lang?"on":"";b.onclick=()=>{S.lang=l;save();texts()};$("#langs").appendChild(b)});
+  updCoins();
+}
+function renderLevels(){
+  const g=$("#grid");g.innerHTML="";
+  LEVELS.forEach((L,i)=>{const n=i+1,lock=n>S.unlocked;const b=document.createElement("button");b.className="lv"+(lock?" lock":"");
+    b.innerHTML=lock?"🔒":`${n}<small>${"★".repeat(S.stars[n]||0)}${"☆".repeat(3-(S.stars[n]||0))}</small>`;
+    if(!lock)b.onclick=()=>{SND.pop();newGame(n)};g.appendChild(b)});
+  show("levels");
+}
+$("#b-play").onclick=()=>{ac();SND.pop();newGame(Math.min(S.unlocked,LEVELS.length))};
+$("#b-levels").onclick=()=>{ac();SND.pop();renderLevels()};
+$("#lv-back").onclick=()=>show("menu");
+$("#g-back").onclick=()=>{G=null;renderLevels()};
+
+/* ============ arranque ============ */
+(async()=>{
+  texts();
+  const all=[...NAMES.map(n=>loadImg(`img/${n}.webp`).then(i=>IMG[n]=i)),
+    ...NAMES.map(n=>loadImg(`img/${n}-pelo.webp`).then(i=>{const c=canvasOf(i),d=c.getContext("2d").getImageData(0,0,IW,IH).data,m=new Uint8Array(IW*IH);for(let j=0;j<m.length;j++)m[j]=d[j*4];maskData[n]=m})),
+    loadImg("img/fondo.webp").then(i=>IMG.fondo=i)];
+  try{await Promise.all(all)}catch(e){$("#load").textContent="Error";return}
+  $("#load").remove();resize();
+})();
+</script>
+</body>
+</html>
