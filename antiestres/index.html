@@ -40,7 +40,7 @@ const T=TXT[LANG]||TXT.en;
 
 // ---------- imágenes ----------
 const IMG={};
-const LIST=["mano","bg-menu","bg-juego","galleta","hipo","pato","papa","gato","tiburon",
+const LIST=["mano","mano-dedo","mano-esponja","bg-menu","bg-juego","galleta","hipo","pato","papa","gato","tiburon",
  "auto-limpio","auto-sucio","celu-limpio","celu-sucio","zapa-limpio","zapa-sucio","alfombra-limpio","alfombra-sucio"];
 let loaded=0;
 LIST.forEach(n=>{const i=new Image();i.onload=()=>{loaded++};i.src="img/"+n+".webp";IMG[n]=i});
@@ -102,7 +102,7 @@ function drawMenu(){
   if(m.id==="popit"){X.translate(0,-62);drawPopitIcon(0,0,56,0)}
   else if(m.id==="galleta")drawFit("galleta",0,0,130,130,true);
   else if(m.id==="dientes")drawFit("hipo",0,0,130,140,true);
-  else if(m.id==="limpiar")drawFit("auto-sucio",0,4,100,135,true);
+  else if(m.id==="limpiar"){X.save();rr(-50,-128,100,128,14);X.clip();drawFit("auto-sucio",0,0,100,128,true);X.restore();rr(-50,-128,100,128,14);X.lineWidth=4;X.strokeStyle="#f7d9a8";X.stroke()}
   X.restore();
   // cartel
   X.save();X.translate(cx,by+30);rr(-62,-16,124,32,10);X.fillStyle="#f7d9a8";X.fill();X.lineWidth=3;X.strokeStyle="#7a3e16";X.stroke();X.fillStyle="#5a2a0c";X.font='900 19px "Trebuchet MS",Arial';X.textAlign="center";X.textBaseline="middle";X.fillText(T[m.id],0,1);X.restore();
@@ -197,7 +197,7 @@ function drawGalleta(){gameFrame(T.galT);
  variantBar(GSH,GAL.shape,i=>{GAL.shape=i;galInit()},(v,cx,cy,r)=>{X.fillStyle="#e8b76a";X.beginPath();X.arc(cx,cy,r,0,6.28);X.fill();const pts=galPath(v,80);X.save();X.translate(cx,cy);X.scale(.3,.3);X.translate(-GC.x,-GC.y);X.beginPath();pts.forEach((p,i)=>i?X.lineTo(p.x,p.y):X.moveTo(p.x,p.y));X.closePath();X.strokeStyle="#6b3a12";X.lineWidth=12;X.stroke();X.restore()})}
 // mano: usa img/mano.webp si existe (punta de la aguja abajo a la izquierda); si no, aguja dibujada
 function drawHand(x,y,pressing){const lift=pressing?0:10;
- if(ok("mano")){const im=IMG.mano,h=300,w=im.naturalWidth*h/im.naturalHeight;X.drawImage(im,x-w*HAND_TIP[0],y-lift-h*HAND_TIP[1],w,h);return}
+ if(handImg("mano",x,y-lift))return;
  X.save();X.translate(x,y-lift);X.rotate(-0.78);
  // aguja metálica
  const g=X.createLinearGradient(0,-4,0,4);g.addColorStop(0,"#eceff1");g.addColorStop(.5,"#90a4ae");g.addColorStop(1,"#546e7a");X.fillStyle=g;
@@ -210,7 +210,9 @@ function drawHand(x,y,pressing){const lift=pressing?0:10;
  X.fillStyle="#f7c6a8";X.beginPath();X.ellipse(70,-15,8,6,-.1,0,6.28);X.fill();
  X.beginPath();X.ellipse(130,0,42,34,0,0,6.28);X.fillStyle="#f2b48f";X.fill();X.stroke();
  X.restore()}
-const HAND_TIP=[0.05,0.95];
+const HANDS={"mano":{tip:[0.003,0.996],h:300},"mano-dedo":{tip:[0.014,0.978],h:250},"mano-esponja":{tip:[0.213,0.845],h:220}};
+function handImg(n,x,y){if(!ok(n))return false;const im=IMG[n],c=HANDS[n],w=im.naturalWidth*c.h/im.naturalHeight;X.drawImage(im,x-w*c.tip[0],y-c.h*c.tip[1],w,c.h);return true}
+let PTR={x:0,y:0,down:false};
 function galMove(x,y){if(GAL.done||GAL.broken)return;GAL.nx=x;GAL.ny=y;let best=1e9;for(const p of GAL.pts){const d=Math.hypot(p.x-x,p.y-y);if(d<best)best=d}
  if(best<16){let any=false;GAL.pts.forEach(p=>{if(!p.c&&Math.hypot(p.x-x,p.y-y)<15){p.c=true;any=true}});if(any&&t-GAL.lastCarve>3){GAL.lastCarve=t;SFX.carve()}
   if(GAL.pts.every(p=>p.c)){GAL.done=true;GAL.down=false;SFX.win();sparkle(GC.x,GC.y);showMsg(T.perfect,"#fff176")}}
@@ -284,17 +286,17 @@ function go(s){scene=s;msg=null;parts.length=0;if(s==="popit")popInit();if(s==="
 // ---------- entrada ----------
 function pos(e){const r=cv.getBoundingClientRect();return{x:(e.clientX-r.left)/r.width*W,y:(e.clientY-r.top)/r.height*H}}
 let down=false;
-cv.addEventListener("pointerdown",e=>{ac();const p=pos(e);down=true;try{cv.setPointerCapture(e.pointerId)}catch(_){}
- for(let i=BTN.length-1;i>=0;i--){const b=BTN[i];if(Math.hypot(p.x-b.x,p.y-b.y)<b.r){b.fn();down=false;return}}
+cv.addEventListener("pointerdown",e=>{ac();const p=pos(e);down=true;PTR.x=p.x;PTR.y=p.y;PTR.down=true;try{cv.setPointerCapture(e.pointerId)}catch(_){}
+ for(let i=BTN.length-1;i>=0;i--){const b=BTN[i];if(Math.hypot(p.x-b.x,p.y-b.y)<b.r){b.fn();down=false;PTR.down=false;return}}
  if(scene==="popit")popAt(p.x,p.y);
  if(scene==="galleta"){GAL.down=true;galMove(p.x,p.y)}
  if(scene==="dientes")dieTap(p.x,p.y);
  if(scene==="limpiar")limScrub(p.x,p.y)});
-cv.addEventListener("pointermove",e=>{if(!down)return;const p=pos(e);
+cv.addEventListener("pointermove",e=>{if(!down)return;const p=pos(e);PTR.x=p.x;PTR.y=p.y;
  if(scene==="popit")popAt(p.x,p.y);
  if(scene==="galleta"&&GAL.down)galMove(p.x,p.y);
  if(scene==="limpiar")limScrub(p.x,p.y)});
-const up=()=>{down=false;GAL.down=false;if(scene==="limpiar")limCheck()};
+const up=()=>{down=false;PTR.down=false;GAL.down=false;if(scene==="limpiar")limCheck()};
 cv.addEventListener("pointerup",up);cv.addEventListener("pointercancel",up);
 
 // ---------- bucle ----------
@@ -306,6 +308,7 @@ function loop(){t++;BTN=[];shake*=.85;if(shake<.3)shake=0;
  else if(scene==="galleta")drawGalleta();
  else if(scene==="dientes")drawDientes();
  else if(scene==="limpiar")drawLimpiar();
+ if(PTR.down){if(scene==="popit"||scene==="dientes")handImg("mano-dedo",PTR.x,PTR.y+4);else if(scene==="limpiar"&&!LIM.done)handImg("mano-esponja",PTR.x,PTR.y)}
  drawParts();drawMsg();
  requestAnimationFrame(loop)}
 loop();
