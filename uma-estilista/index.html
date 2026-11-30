@@ -318,16 +318,35 @@ const SND={
 
 const today=()=>new Date().toISOString().slice(0,10);
 /* ============ video con recompensa ============ */
-// En el celular se usa el anuncio real (AdMob); en la web, un video de prueba de 3 segundos.
-window.AD_REWARD_ID=window.AD_REWARD_ID||null;
-function rewardVideo(){return new Promise(res=>{
-  const A=window.Capacitor&&Capacitor.Plugins&&Capacitor.Plugins.AdMob;
+// En el celular (app de Android) se usa el video con premio de AdMob; en la web, un video de prueba de 3 segundos.
+// AHORA ES EL BLOQUE DE PRUEBA DE GOOGLE. Para producción: poner el bloque bonificado real de AdMob.
+const ADS={premio:"ca-app-pub-3940256099942544/5224354917"};
+const AM=()=>{const C=window.Capacitor;return C&&C.isNativePlatform&&C.isNativePlatform()&&C.getPlatform()==="android"&&C.Plugins&&C.Plugins.AdMob?C.Plugins.AdMob:null};
+let premioCargado=false,adsListos=false;
+function cargarPremio(){const M=AM();if(!M||!adsListos)return;M.prepareRewardVideoAd({adId:ADS.premio}).then(()=>{premioCargado=true}).catch(()=>{premioCargado=false;setTimeout(cargarPremio,30000)})}
+async function arrancarAnuncios(){const M=AM();if(!M)return;
+  try{const ci=await M.requestConsentInfo();if(ci&&ci.isConsentFormAvailable&&ci.status==="REQUIRED")await M.showConsentForm()}catch(e){}
+  try{await M.initialize({tagForChildDirectedTreatment:true,tagForUnderAgeOfConsent:true,maxAdContentRating:"G"})}catch(e){return}
+  adsListos=true;cargarPremio()}
+arrancarAnuncios();
+function rewardVideo(){
   const was=musNow;Object.values(MUS).forEach(m=>m.pause());stopLoop();
-  const back=ok=>{if(was)music(was);res(ok)};
-  if(A&&window.AD_REWARD_ID){A.prepareRewardVideoAd({adId:AD_REWARD_ID}).then(()=>A.showRewardVideoAd()).then(r=>back(!!r)).catch(()=>back(false));return}
-  const v=$("#adv");$("#adv-t").textContent=T.adT;let n=3;$("#adv-n").textContent=n;v.classList.add("on");
-  const t=setInterval(()=>{n--;$("#adv-n").textContent=n;if(n<=0){clearInterval(t);v.classList.remove("on");back(true)}},1000);
-})}
+  const M=AM();
+  if(!M)return new Promise(res=>{const v=$("#adv");$("#adv-t").textContent=T.adT;let n=3;$("#adv-n").textContent=n;v.classList.add("on");
+    const t=setInterval(()=>{n--;$("#adv-n").textContent=n;if(n<=0){clearInterval(t);v.classList.remove("on");if(was)music(was);res(true)}},1000)});
+  return new Promise(async ok=>{
+    let dado=false,fin=false;const hs=[];
+    const terminar=r=>{if(fin)return;fin=true;hs.forEach(h=>{try{h.remove()}catch(e){}});premioCargado=false;cargarPremio();if(was)music(was);ok(r)};
+    try{
+      if(!premioCargado)await M.prepareRewardVideoAd({adId:ADS.premio});
+      hs.push(await M.addListener("onRewardedVideoAdReward",()=>{dado=true}));
+      hs.push(await M.addListener("onRewardedVideoAdDismissed",()=>terminar(dado)));
+      hs.push(await M.addListener("onRewardedVideoAdFailedToShow",()=>terminar(false)));
+      M.showRewardVideoAd().then(()=>{dado=true}).catch(()=>terminar(false));
+    }catch(e){terminar(false)}
+    setTimeout(()=>terminar(dado),150000);
+  });
+}
 function vbtn(label,fn,alt){const b=btn("",fn,alt);b.classList.add("vbtn");b.innerHTML=`<img src="img/u-video.webp" alt="">${label}`;return b}
 function coinTxt(n){return `<img src="img/u-moneda.webp" alt="" style="width:24px;height:24px;vertical-align:-5px"> ${n}`}
 function modal(html,closable=true){$("#m-body").innerHTML=html;$("#m-x").style.display=closable?"":"none";$("#modal").classList.add("on");return $("#m-body")}
@@ -579,7 +598,7 @@ function finishLevel(){
   updCoins();
 }
 /* pedir calificación: tras un nivel con 3 estrellas (desde el nivel 4), hasta que toque Calificar; máx. 1 vez por día */
-window.STORE_URL=window.STORE_URL||null;
+const STORE_URL="https://play.google.com/store/apps/details?id=com.dmithbuilds.umabeautysalon";
 function maybeRate(){
   if(S.rated||G.n<4||S.rateDay===today())return;
   S.rateWait=(S.rateWait||0)-1; if(S.rateWait>0){save();return}
@@ -593,7 +612,7 @@ function maybeRate(){
 function openReview(){
   const P=window.Capacitor&&Capacitor.Plugins;
   if(P&&P.InAppReview){P.InAppReview.requestReview().catch(()=>{});return}
-  if(window.STORE_URL)window.open(STORE_URL,"_blank");
+  if(AM())location.href=STORE_URL;else window.open(STORE_URL,"_blank");
 }
 function resultExtras(){
   const x2=$("#r-x2"),fx=$("#r-fix");
