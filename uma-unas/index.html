@@ -38,7 +38,7 @@ button{font:inherit;border:0;cursor:pointer;color:inherit;background:none;paddin
 .tip img{width:70px;filter:drop-shadow(0 4px 6px rgba(0,0,0,.2))}
 .tip .b{background:#fff;border-radius:16px 16px 16px 4px;padding:7px 11px;font-weight:800;font-size:14.5px;line-height:1.2;box-shadow:0 4px 12px rgba(120,40,90,.2);margin-bottom:30px}
 /* panel de herramientas */
-.tools{position:absolute;left:0;right:0;bottom:0;z-index:6;padding:8px 6px calc(env(safe-area-inset-bottom,0px) + 8px);background:linear-gradient(rgba(255,227,241,0),#ffe3f1 22%);}
+.tools{position:absolute;left:0;right:0;bottom:0;z-index:6;padding:8px 6px calc(env(safe-area-inset-bottom,0px) + 8px);background:linear-gradient(rgba(255,227,241,0),rgba(255,227,241,.55) 30%,rgba(255,227,241,.7));}
 .toolrow{display:flex;gap:7px;overflow-x:auto;padding:6px 4px 6px;scrollbar-width:none}
 .toolrow>:first-child{margin-left:auto}.toolrow>:last-child{margin-right:auto}
 .toolrow::-webkit-scrollbar{display:none}
@@ -234,8 +234,8 @@ const isPremColor=c=>!!SPECIAL[c];
 const owns=id=>S.own.includes(id)||(G&&G.tmp&&G.tmp.has(id));
 
 /* mano: posición de cada uña en la imagen (base = cutícula, ángulo hacia la punta, ancho, largo natural) */
-const HANDS={mano1:{w:746,h:1124,nails:[
- {x:66,y:436,a:-0.95,w:50,n:46},
+const HANDS={mano1:{w:746,h:1910,nails:[
+ {x:66,y:443,a:-0.55,w:44,n:48},
  {x:237,y:134,a:-0.07,w:54,n:54},
  {x:388,y:74,a:0.0,w:58,n:58},
  {x:532,y:143,a:0.12,w:55,n:54},
@@ -436,7 +436,7 @@ function resize(){
   const H=HANDS[G?G.L.hand:"mano1"];
   const top=74,panel=Math.max(150,(document.querySelector(".tools")||{}).offsetHeight||150);
   const avail=VH-top-panel;
-  const s=Math.min(VW*0.86/H.w,avail/(H.h*0.66+100));
+  const s=Math.min(VW*0.86/H.w,avail/(1124*0.66+100));
   box={s,x:(VW-H.w*s)/2+VW*0.02,y:top+100*s};
   if(G)placeNails();
 }
@@ -447,7 +447,7 @@ function nailAt(p,extra=1){let best=-1,bd=1e9;for(let i=0;i<5;i++){const c=nailC
 // zonas de la mano (para lavar y crema): puntos dentro de la mano
 let HANDPTS={};
 function handPoints(key){if(HANDPTS[key])return HANDPTS[key];const im=IMG[key],H=HANDS[key],c=document.createElement("canvas");c.width=H.w/8|0;c.height=H.h/8|0;const x=c.getContext("2d");x.drawImage(im,0,0,c.width,c.height);
-  const d=x.getImageData(0,0,c.width,c.height).data,pts=[];for(let y=0;y<c.height*0.78;y++)for(let X=0;X<c.width;X++)if(d[(y*c.width+X)*4+3]>200)pts.push([X*8+4,y*8+4]);return HANDPTS[key]=pts}
+  const d=x.getImageData(0,0,c.width,c.height).data,pts=[];for(let y=0;y<Math.min(c.height,980/8);y++)for(let X=0;X<c.width;X++)if(d[(y*c.width+X)*4+3]>200)pts.push([X*8+4,y*8+4]);return HANDPTS[key]=pts}
 
 /* =================== estado del juego =================== */
 let G=null;
@@ -566,7 +566,7 @@ function draw(){
   else{const g=cx.createLinearGradient(0,0,0,VH);g.addColorStop(0,"#ffd9ec");g.addColorStop(1,"#f6b9d8");cx.fillStyle=g;cx.fillRect(0,0,VW,VH)}
   // mano
   const H=HANDS[G.L.hand],im=IMG[G.L.hand];
-  cx.save();cx.shadowColor="rgba(90,20,60,.25)";cx.shadowBlur=18;cx.shadowOffsetY=8;cx.drawImage(im,box.x,box.y,H.w*box.s,H.h*box.s);cx.restore();
+  cx.save();cx.shadowColor="rgba(90,20,60,.25)";cx.shadowBlur=18;cx.shadowOffsetX=6;cx.drawImage(im,box.x,box.y,H.w*box.s,H.h*box.s);cx.restore();
   // suciedad / crema
   for(const b of G.blobs){if(b.hp<=0)continue;const x=box.x+b.x*box.s,y=box.y+b.y*box.s,r=b.r*box.s;
     cx.globalAlpha=Math.min(1,b.hp*1.2);
@@ -665,7 +665,7 @@ function finishLevel(){
   updCoins();
 }
 function drawHandShot(c){const x=c.getContext("2d"),H=HANDS[G.L.hand];x.fillStyle="#ffeef7";x.fillRect(0,0,c.width,c.height);
-  const s=Math.min(c.width/H.w*0.95,c.height/(H.h*0.7+80)),ox=(c.width-H.w*s)/2,oy=70*s;x.drawImage(IMG[G.L.hand],ox,oy,H.w*s,H.h*s);
+  const s=Math.min(c.width/H.w*0.95,c.height/(1124*0.7+80)),ox=(c.width-H.w*s)/2,oy=70*s;x.drawImage(IMG[G.L.hand],ox,oy,H.w*s,H.h*s);
   H.nails.forEach((n,i)=>drawNail(x,{x:ox+n.x*s,y:oy+n.y*s,a:n.a,w:n.w*s,n:n.n*s},G.nails[i],1))}
 const STORE_URL="https://play.google.com/store/apps/details?id=com.dmithbuilds.umanails";
 function maybeRate(){
