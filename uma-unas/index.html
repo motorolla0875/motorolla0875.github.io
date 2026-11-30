@@ -131,7 +131,7 @@ button{font:inherit;border:0;cursor:pointer;color:inherit;background:none;paddin
   <!-- MENÚ -->
   <div class="screen on" id="menu">
     <div class="pill mcoins"><img src="img/u-moneda.webp" alt=""><span class="coins-v">0</span></div>
-    <div class="langs" id="langs"></div>
+    <div class="langs" id="langs"></div><button class="iconbtn" id="b-mus" style="position:absolute;left:10px;top:calc(env(safe-area-inset-top,0px) + 56px);z-index:3">🎵</button>
     <div class="logo"><img id="t-logo" alt="Uma Nails"></div>
     <img class="umaM" src="img/uma.webp" alt="">
     <div class="side"><button id="b-shop"><img src="img/u-tienda.webp" alt=""><small id="t-shop"></small></button><button id="b-chest" class="chest"><img src="img/u-cofre.webp" alt=""><small id="t-gift"></small></button></div>
@@ -176,36 +176,36 @@ button{font:inherit;border:0;cursor:pointer;color:inherit;background:none;paddin
 "use strict";
 /* =================== textos =================== */
 const TX={
- en:{logo:"logo-en",title:"Uma Nails",play:"Play",free:"Free design",levels:"Levels",choose:"Choose a level",level:"Level",order:"Wants",
+ en:{logo:"logo-en",title:"Uma Nail Salon",play:"Play",free:"Free design",levels:"Levels",choose:"Choose a level",level:"Level",order:"Wants",
   steps:{lavar:"Wash",quitar:"Remove",limar:"File",cuti:"Cuticles",crema:"Cream",esmalte:"Polish",decorar:"Decorate",secar:"Dry"},
   tips:{lavar:"Her hand is dirty! Scrub it with the sponge 🧽",quitar:"Remove the old polish with the cotton pad",limar:"Pick a shape and length, then file every nail 💅",cuti:"Tap each nail to push back the cuticles",crema:"Rub in the cream until it's soft ✨",esmalte:"Choose a color and finish, then paint every nail 🎨",decorar:"Add stickers or gems: pick one and tap a nail",secar:"Hold the lamp over the nails to dry them 💡",free:"Create any design you like!"},
   shapes:{redonda:"Round",cuadrada:"Square",almendra:"Almond",stiletto:"Stiletto",ataud:"Coffin"},lens:{corta:"Short",media:"Medium",larga:"Long"},
   finishes:{normal:"Glossy",brillos:"Glitter",degrade:"Ombre",francesa:"French",cromo:"Chrome"},
   colors:{rojo:"red",rosa:"pink",coral:"coral",amarillo:"yellow",menta:"mint",celeste:"sky blue",azul:"blue",violeta:"purple",blanco:"white",negro:"black",dorado:"gold",holo:"holo",galaxia:"galaxy",perla:"pearl"},
   next:"Next",done:"Done!",want:"Wanted",got:"Yours",perfect:"Perfect!",great:"Great!",ok:"Nice try!",wrong:"Oops! Not what she wanted",retry:"Retry",cont:"Next",menu:"Menu",beautiful:"Beautiful!",
-  rateT:"Do you like Uma Nails?",rateD:"Give us 5 stars! It helps us create more designs",rate:"Rate ⭐",later:"Later",shop:"Shop",gift:"Gift",watch:"Watch video",buy:"Buy",owned:"Yours",use1:"Watch a video to use it now",orbuy:"or buy it forever",nocoins:"Not enough coins",
+  rateT:"Do you like Uma Nail Salon?",rateD:"Give us 5 stars! It helps us create more designs",rate:"Rate ⭐",later:"Later",shop:"Shop",gift:"Gift",watch:"Watch video",buy:"Buy",owned:"Yours",use1:"Watch a video to use it now",orbuy:"or buy it forever",nocoins:"Not enough coins",
   x2:"x2 coins",fix:"Fix it: 3 stars",vipT:"VIP client!",vipD:"Watch a video and earn x3 coins with this client",noThanks:"No, thanks",
   chestT:"Daily gift!",chestD:"Come back every day for a new gift",claim:"Collect",chestX2:"Double it",
   zoneT:"Unlock these levels",zoneD:"Watch a video to unlock the next levels now",unlocked:"Unlocked!",adT:"Video",colorsT:"Magic colors",finT:"Special finishes",stkT:"Special stickers",gemsT:"Gems",fileAll:"File all nails",paintAll:"Paint all nails"},
- es:{logo:"logo-es",title:"Uma Uñas",play:"Jugar",free:"Diseño libre",levels:"Niveles",choose:"Elige un nivel",level:"Nivel",order:"Pide",
+ es:{logo:"logo-es",title:"Uma Salón de Uñas",play:"Jugar",free:"Diseño libre",levels:"Niveles",choose:"Elige un nivel",level:"Nivel",order:"Pide",
   steps:{lavar:"Lavar",quitar:"Quitar",limar:"Limar",cuti:"Cutículas",crema:"Crema",esmalte:"Esmalte",decorar:"Decorar",secar:"Secar"},
   tips:{lavar:"¡Tiene la mano sucia! Frótala con la esponja 🧽",quitar:"Quita el esmalte viejo con el algodón",limar:"Elige forma y largo, y lima cada uña 💅",cuti:"Toca cada uña para empujar las cutículas",crema:"Frota la crema hasta que la mano quede suave ✨",esmalte:"Elige color y acabado, y pinta todas las uñas 🎨",decorar:"Pon stickers o gemas: elige uno y toca una uña",secar:"Pasa la lámpara sobre las uñas para secarlas 💡",free:"¡Crea el diseño que quieras!"},
   shapes:{redonda:"Redonda",cuadrada:"Cuadrada",almendra:"Almendra",stiletto:"Stiletto",ataud:"Bailarina"},lens:{corta:"Corta",media:"Media",larga:"Larga"},
   finishes:{normal:"Brillante",brillos:"Brillitos",degrade:"Degradé",francesa:"Francesa",cromo:"Cromo"},
   colors:{rojo:"rojo",rosa:"rosa",coral:"coral",amarillo:"amarillo",menta:"menta",celeste:"celeste",azul:"azul",violeta:"violeta",blanco:"blanco",negro:"negro",dorado:"dorado",holo:"holográfico",galaxia:"galaxia",perla:"perla"},
   next:"Siguiente",done:"¡Listo!",want:"Pidió",got:"Tus uñas",perfect:"¡Perfecto!",great:"¡Muy bien!",ok:"¡Buen intento!",wrong:"¡Uy! No es lo que pidió",retry:"Repetir",cont:"Siguiente",menu:"Menú",beautiful:"¡Hermoso!",
-  rateT:"¿Te gusta Uma Uñas?",rateD:"¡Danos 5 estrellas! Nos ayuda a crear más diseños",rate:"Calificar ⭐",later:"Más tarde",shop:"Tienda",gift:"Regalo",watch:"Ver video",buy:"Comprar",owned:"Tuyo",use1:"Mira un video para usarlo ahora",orbuy:"o cómpralo para siempre",nocoins:"No te alcanzan las monedas",
+  rateT:"¿Te gusta Uma Salón de Uñas?",rateD:"¡Danos 5 estrellas! Nos ayuda a crear más diseños",rate:"Calificar ⭐",later:"Más tarde",shop:"Tienda",gift:"Regalo",watch:"Ver video",buy:"Comprar",owned:"Tuyo",use1:"Mira un video para usarlo ahora",orbuy:"o cómpralo para siempre",nocoins:"No te alcanzan las monedas",
   x2:"x2 monedas",fix:"Arreglar: 3 estrellas",vipT:"¡Clienta VIP!",vipD:"Mira un video y gana x3 monedas con esta clienta",noThanks:"No, gracias",
   chestT:"¡Regalo del día!",chestD:"Vuelve cada día por un regalo nuevo",claim:"Recoger",chestX2:"Duplicar",
   zoneT:"Desbloquear niveles",zoneD:"Mira un video para abrir los próximos niveles ya",unlocked:"¡Desbloqueado!",adT:"Video",colorsT:"Colores mágicos",finT:"Acabados especiales",stkT:"Stickers especiales",gemsT:"Gemas",fileAll:"Limar todas",paintAll:"Pintar todas"},
- pt:{logo:"logo-pt",title:"Uma Unhas",play:"Jogar",free:"Design livre",levels:"Níveis",choose:"Escolha um nível",level:"Nível",order:"Pediu",
+ pt:{logo:"logo-pt",title:"Uma Salão de Unhas",play:"Jogar",free:"Design livre",levels:"Níveis",choose:"Escolha um nível",level:"Nível",order:"Pediu",
   steps:{lavar:"Lavar",quitar:"Remover",limar:"Lixar",cuti:"Cutículas",crema:"Creme",esmalte:"Esmalte",decorar:"Decorar",secar:"Secar"},
   tips:{lavar:"A mão está suja! Esfregue com a esponja 🧽",quitar:"Tire o esmalte velho com o algodão",limar:"Escolha formato e tamanho, e lixe cada unha 💅",cuti:"Toque em cada unha para empurrar as cutículas",crema:"Espalhe o creme até a mão ficar macia ✨",esmalte:"Escolha cor e acabamento, e pinte todas as unhas 🎨",decorar:"Coloque adesivos ou joias: escolha um e toque numa unha",secar:"Passe a lâmpada sobre as unhas para secar 💡",free:"Crie o design que quiser!"},
   shapes:{redonda:"Redonda",cuadrada:"Quadrada",almendra:"Amêndoa",stiletto:"Stiletto",ataud:"Bailarina"},lens:{corta:"Curta",media:"Média",larga:"Longa"},
   finishes:{normal:"Brilhante",brillos:"Glitter",degrade:"Degradê",francesa:"Francesinha",cromo:"Cromado"},
   colors:{rojo:"vermelho",rosa:"rosa",coral:"coral",amarillo:"amarelo",menta:"menta",celeste:"azul-claro",azul:"azul",violeta:"roxo",blanco:"branco",negro:"preto",dorado:"dourado",holo:"holográfico",galaxia:"galáxia",perla:"pérola"},
   next:"Próximo",done:"Pronto!",want:"Pediu",got:"Suas unhas",perfect:"Perfeito!",great:"Muito bem!",ok:"Boa tentativa!",wrong:"Ops! Não é o que pediu",retry:"Repetir",cont:"Próximo",menu:"Menu",beautiful:"Lindo!",
-  rateT:"Gostou de Uma Unhas?",rateD:"Dê 5 estrelas! Isso nos ajuda a criar mais designs",rate:"Avaliar ⭐",later:"Mais tarde",shop:"Loja",gift:"Presente",watch:"Ver vídeo",buy:"Comprar",owned:"Seu",use1:"Veja um vídeo para usar agora",orbuy:"ou compre para sempre",nocoins:"Moedas insuficientes",
+  rateT:"Gostou de Uma Salão de Unhas?",rateD:"Dê 5 estrelas! Isso nos ajuda a criar mais designs",rate:"Avaliar ⭐",later:"Mais tarde",shop:"Loja",gift:"Presente",watch:"Ver vídeo",buy:"Comprar",owned:"Seu",use1:"Veja um vídeo para usar agora",orbuy:"ou compre para sempre",nocoins:"Moedas insuficientes",
   x2:"x2 moedas",fix:"Consertar: 3 estrelas",vipT:"Cliente VIP!",vipD:"Veja um vídeo e ganhe x3 moedas com esta cliente",noThanks:"Não, obrigado",
   chestT:"Presente do dia!",chestD:"Volte todo dia para um novo presente",claim:"Pegar",chestX2:"Dobrar",
   zoneT:"Desbloquear níveis",zoneD:"Veja um vídeo para abrir os próximos níveis agora",unlocked:"Desbloqueado!",adT:"Vídeo",colorsT:"Cores mágicas",finT:"Acabamentos especiais",stkT:"Adesivos especiais",gemsT:"Joias",fileAll:"Lixar todas",paintAll:"Pintar todas"}
@@ -265,7 +265,7 @@ const LEVELS=[];
 /* =================== imágenes =================== */
 const IMG={};
 function loadImg(src){return new Promise(ok=>{const i=new Image();i.onload=()=>ok(i);i.onerror=()=>ok(null);i.src=src})}
-const SPR=[...HAND_KEYS,"bg-mesa","t-esponja","t-algodon","t-lima","t-empujador","t-crema","t-pincel","t-lampara","t-pinza","t-brillo",
+const SPR=[...HAND_KEYS,"bg-mesa","bg-mesa2","bg-mesa3","bg-mesa4","t-esponja","t-algodon","t-lima","t-empujador","t-crema","t-pincel","t-lampara","t-pinza","t-brillo",
   ...Object.values(BOTTLE),...[0,1,2,3,4].flatMap(k=>["n"+k+"-sh","n"+k+"-hi"]),...STICKERS.map(s=>"s-"+s),...PREM_STK.map(s=>"s-"+s)];
 const GEM_NAMES=["g-diamante","g-corazon","g-gota","g-estrella","g-perla","g-violeta","g-rubi","g-cuadrado","g-mono"];
 
@@ -278,6 +278,11 @@ const SFX={};["toque","llega","listo","gana","monedas","mal","ingrediente","comp
 function sfx(n,vol=.8){const a=SFX[n];if(!a||!sndOn)return;try{const c=a.cloneNode();c.volume=vol;c.play().catch(()=>{})}catch(e){}}
 const LOOP={};["espuma","secador"].forEach(n=>{const a=new Audio(`snd/${n}.mp3`);a.loop=true;a.preload="auto";a.volume=.5;LOOP[n]=a});
 let loopNow=null,sndOn=S.snd!==false;
+const MUS={menu:new Audio("snd/musica-menu.mp3"),game:new Audio("snd/musica-juego.mp3")};Object.values(MUS).forEach(m=>{m.loop=true;m.volume=.35;m.preload="auto"});
+let musOn=S.music!==false,musNow=null;
+function music(k){musNow=k;Object.entries(MUS).forEach(([n,m])=>{if(n===k&&musOn)m.play().catch(()=>{});else m.pause()})}
+function pauseMusic(){Object.values(MUS).forEach(m=>m.pause())}
+document.addEventListener("visibilitychange",()=>{if(document.hidden)pauseMusic();else if(musNow)music(musNow)});
 function loopSnd(n){if(!sndOn)return;if(loopNow&&loopNow!==LOOP[n])loopNow.pause();loopNow=LOOP[n]||null;if(loopNow&&loopNow.paused)loopNow.play().catch(()=>{})}
 function stopLoop(){if(loopNow)loopNow.pause();loopNow=null}
 const SND={
@@ -314,22 +319,22 @@ function showInterstitial(){
   const M=AM();
   if(!M)return fakeVideo(2);
   return new Promise(ok=>{
-    let fin=false;const done=()=>{if(fin)return;fin=true;interCargado=false;cargarInter();ok()};
+    pauseMusic();let fin=false;const done=()=>{if(fin)return;fin=true;interCargado=false;cargarInter();if(musNow)music(musNow);ok()};
     const go=()=>M.showInterstitial().then(()=>{}).catch(done);
     try{M.addListener("interstitialAdDismissed",done);M.addListener("interstitialAdFailedToShow",done)}catch(e){}
     (interCargado?go():M.prepareInterstitial({adId:ADS.inter}).then(go)).catch(done);
     setTimeout(done,60000);
   });
 }
-function fakeVideo(n){return new Promise(res=>{const v=$("#adv");$("#adv-t").textContent=T.adT+" (test)";$("#adv-n").textContent=n;v.classList.add("on");
-  const t=setInterval(()=>{n--;$("#adv-n").textContent=n;if(n<=0){clearInterval(t);v.classList.remove("on");res(true)}},1000)})}
+function fakeVideo(n){pauseMusic();return new Promise(res=>{const v=$("#adv");$("#adv-t").textContent=T.adT+" (test)";$("#adv-n").textContent=n;v.classList.add("on");
+  const t=setInterval(()=>{n--;$("#adv-n").textContent=n;if(n<=0){clearInterval(t);v.classList.remove("on");if(musNow)music(musNow);res(true)}},1000)})}
 // video con premio
 function rewardVideo(){
   stopLoop();const M=AM();
   if(!M)return fakeVideo(3);
   return new Promise(async ok=>{
     let dado=false,fin=false;const hs=[];
-    const terminar=r=>{if(fin)return;fin=true;hs.forEach(h=>{try{h.remove()}catch(e){}});premioCargado=false;cargarPremio();ADS.last=Date.now();ok(r)};
+    pauseMusic();const terminar=r=>{if(fin)return;fin=true;if(musNow)music(musNow);hs.forEach(h=>{try{h.remove()}catch(e){}});premioCargado=false;cargarPremio();ADS.last=Date.now();ok(r)};
     try{
       if(!premioCargado)await M.prepareRewardVideoAd({adId:ADS.premio});
       hs.push(await M.addListener("onRewardedVideoAdReward",()=>{dado=true}));
@@ -464,11 +469,11 @@ function newGame(n,free){
   G={n,free:!!free,L,steps,si:0,tmp:new Set(),vip:false,fixed:false,x2:false,parts:[],
      nails:[0,1,2,3,4].map(i=>({shape:"redonda",len:"media",lenJag:0.85+rnd()*0.45,coats:[],deco:[],cut:1,old:L.old?1:0,dry:false,fp:0,pp:0})),
      shapeSel:"redonda",lenSel:"corta",colorSel:L.color&&!free?"rosa":"rosa",finishSel:"normal",decoSel:null,
-     blobs:[],dryP:0,NS:[]};
+     blobs:[],dryP:0,NS:[],bg:["bg-mesa","bg-mesa2","bg-mesa3","bg-mesa4"][free?0:Math.floor((n-1)/10)%4]};
   // uñas desparejas al empezar
   G.nails.forEach(s=>{s.len="media"});
   if(L.dirt){const pts=handPoints(L.hand);for(let i=0;i<9;i++){const p=pts[Math.floor(rnd()*pts.length)];G.blobs.push({x:p[0],y:p[1],r:26+rnd()*30,hp:1,k:"dirt",seed:rnd()})}}
-  show("game");resize();
+  show("game");resize();music("game");
   $("#ordh").textContent=T.order;
   if(free){$("#order").style.display="none"}else{$("#order").style.display="";drawOrder($("#ordc"),L);$("#ordt").innerHTML=orderText(L)}
   $("#vipb").style.display="none";
@@ -566,7 +571,7 @@ function loop(){cancelAnimationFrame(raf);const f=()=>{if(!G)return;draw();raf=r
 function draw(){
   const t=performance.now()/1000;
   cx.setTransform(DPR,0,0,DPR,0,0);cx.clearRect(0,0,VW,VH);
-  const bg=IMG["bg-mesa"];
+  const bg=IMG[G.bg]||IMG["bg-mesa"];
   if(bg){const s=Math.max(VW/bg.width,VH/bg.height);cx.drawImage(bg,(VW-bg.width*s)/2,(VH-bg.height*s)/2,bg.width*s,bg.height*s)}
   else{const g=cx.createLinearGradient(0,0,0,VH);g.addColorStop(0,"#ffd9ec");g.addColorStop(1,"#f6b9d8");cx.fillStyle=g;cx.fillRect(0,0,VW,VH)}
   // mano
@@ -699,7 +704,7 @@ $("#r-fix").onclick=async()=>{if(!(await rewardVideo()))return;
   drawHandShot($("#r-got"));$("#r-title").textContent=T.perfect;
   [...$("#r-stars").children].forEach((s,i)=>setTimeout(()=>{s.classList.add("on");SND.star(i)},i*200));
   $("#r-coins").innerHTML=coinTxt("+"+G.got);$("#r-next").style.display=G.n<LEVELS.length?"":"none";sfx("gana");resultExtras()};
-$("#r-retry").onclick=()=>{hide("result");if(G.free){G=null;show("menu");updChest();return}startGame(G.n)};
+$("#r-retry").onclick=()=>{hide("result");if(G.free){G=null;show("menu");updChest();music("menu");return}startGame(G.n)};
 $("#r-next").onclick=()=>{hide("result");if(G.free)startGame(0,true);else startGame(G.n+1)};
 
 /* =================== pantallas =================== */
@@ -725,6 +730,7 @@ function renderLevels(){
     if(!lock)b.onclick=()=>{SND.pop();startGame(n)};g.appendChild(b)});
   show("levels");
 }
+$("#b-mus").onclick=()=>{ac();musOn=!musOn;S.music=musOn;save();$("#b-mus").textContent=musOn?"🎵":"🔇";music(musNow||"menu")};
 $("#b-play").onclick=()=>{ac();SND.pop();startGame(Math.min(S.unlocked,LEVELS.length))};
 $("#b-free").onclick=()=>{ac();SND.pop();startGame(0,true)};
 $("#b-levels").onclick=()=>{ac();SND.pop();renderLevels()};
@@ -749,8 +755,8 @@ function openShop(){
   PREM_STK.forEach(s=>item("d:s-"+s,`<img src="img/s-${s}.webp" alt="">`,PRICE_S));
   PREM_GEMS.forEach(s=>item("d:"+s,`<img src="img/${s}.webp" alt="">`,PRICE_S));
 }
-$("#lv-back").onclick=()=>{SND.pop();show("menu");updChest()};
-$("#g-back").onclick=()=>{SND.pop();G=null;stopLoop();show("menu");updChest()};
+$("#lv-back").onclick=()=>{SND.pop();show("menu");updChest();music("menu")};
+$("#g-back").onclick=()=>{SND.pop();G=null;stopLoop();show("menu");updChest();music("menu")};
 document.addEventListener("backbutton",()=>{if(G){G=null;stopLoop();show("menu")}},false);
 
 /* =================== arranque =================== */
@@ -760,7 +766,8 @@ document.addEventListener("backbutton",()=>{if(G){G=null;stopLoop();show("menu")
     ...GEM_NAMES.map(n=>loadImg(`img/${n}.webp`).then(i=>{if(i)IMG[n]=i}))]);
   GEM_NAMES.forEach((g,i)=>{if(IMG[g])(i<5?GEMS:PREM_GEMS).push(g)});
   if(!IMG.mano1){$("#load").textContent="Error";return}
-  $("#load").remove();resize();updChest();
+  $("#load").remove();resize();updChest();$("#b-mus").textContent=musOn?"🎵":"🔇";
+  document.addEventListener("pointerdown",function f(){if(!musNow)music("menu");document.removeEventListener("pointerdown",f)});
 })();
 </script>
 </body>
