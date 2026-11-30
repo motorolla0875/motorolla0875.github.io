@@ -235,11 +235,11 @@ const owns=id=>S.own.includes(id)||(G&&G.tmp&&G.tmp.has(id));
 
 /* mano: posición de cada uña en la imagen (base = cutícula, ángulo hacia la punta, ancho, largo natural) */
 const HANDS={mano1:{w:688,h:1151,nails:[
- {x:55,y:462,a:-0.58,w:40,n:70},
- {x:230,y:145,a:-0.25,w:46,n:65},
- {x:384,y:88,a:-0.04,w:51,n:67},
- {x:521,y:155,a:0.10,w:48,n:66},
- {x:645,y:288,a:0.39,w:39,n:56}]}};
+ {x:65,y:463,a:-0.66,w:43,n:68,sx:1,sk:0.1},
+ {x:229,y:143,a:-0.24,w:50,n:71},
+ {x:384,y:86,a:-0.05,w:58,n:66},
+ {x:522,y:152,a:0.12,w:52,n:70},
+ {x:646,y:285,a:0.41,w:42,n:59}]}};
 HANDS.mano2={...HANDS.mano1};HANDS.mano3={...HANDS.mano1};
 const HAND_KEYS=["mano1","mano2","mano3"];
 
