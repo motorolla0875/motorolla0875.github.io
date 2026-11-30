@@ -50,19 +50,30 @@ function drawFit(n,cx,cy,maxW,maxH,bottom){if(!ok(n))return null;const im=IMG[n]
 
 // ---------- sonido ----------
 let AC=null;
-function ac(){if(!AC){try{AC=new (window.AudioContext||window.webkitAudioContext)()}catch(e){}}if(AC&&AC.state==="suspended")AC.resume();return AC}
+function ac(){if(!AC){try{AC=new (window.AudioContext||window.webkitAudioContext)()}catch(e){}}if(AC&&AC.state==="suspended")AC.resume();loadBufs();return AC}
 function tone(f1,f2,dur,type,vol){const a=ac();if(!a)return;const o=a.createOscillator(),g=a.createGain();o.type=type||"sine";o.frequency.setValueAtTime(f1,a.currentTime);o.frequency.exponentialRampToValueAtTime(Math.max(30,f2),a.currentTime+dur);g.gain.setValueAtTime(vol||.3,a.currentTime);g.gain.exponentialRampToValueAtTime(.001,a.currentTime+dur);o.connect(g);g.connect(a.destination);o.start();o.stop(a.currentTime+dur+.02)}
 function noise(dur,vol,freq,q){const a=ac();if(!a)return;const n=Math.floor(a.sampleRate*dur),b=a.createBuffer(1,n,a.sampleRate),d=b.getChannelData(0);for(let i=0;i<n;i++)d[i]=(Math.random()*2-1)*(1-i/n);const s=a.createBufferSource();s.buffer=b;const f=a.createBiquadFilter();f.type="bandpass";f.frequency.value=freq||1500;f.Q.value=q||1;const g=a.createGain();g.gain.value=vol||.3;s.connect(f);f.connect(g);g.connect(a.destination);s.start()}
+// archivos de sonido (de Cocina Uma)
+const BUF={};let bufLoaded=false;
+function loadBufs(){if(bufLoaded||!AC)return;bufLoaded=true;["toque","gana","mal","listo"].forEach(n=>{fetch("snd/"+n+".mp3").then(r=>r.arrayBuffer()).then(b=>AC.decodeAudioData(b,d=>{BUF[n]=d})).catch(()=>{})})}
+function play(n,vol){const a=AC;if(!a||!BUF[n])return false;const s=a.createBufferSource();s.buffer=BUF[n];const g=a.createGain();g.gain.value=vol||.6;s.connect(g);g.connect(a.destination);s.start();return true}
+let musicOn=true;try{musicOn=localStorage.getItem("ae_music")!=="0"}catch(e){}
+const MUS={menu:new Audio("snd/musica-menu.mp3"),juego:new Audio("snd/musica-juego.mp3")};
+Object.values(MUS).forEach(m=>{m.loop=true;m.volume=.35;m.preload="auto"});
+let musCur=null;
+function music(which){if(!musicOn){Object.values(MUS).forEach(m=>m.pause());musCur=null;return}if(musCur===which)return;Object.values(MUS).forEach(m=>m.pause());musCur=which;const m=MUS[which];const p=m.play();if(p&&p.catch)p.catch(()=>{musCur=null})}
+document.addEventListener("visibilitychange",()=>{if(document.hidden){Object.values(MUS).forEach(m=>m.pause());musCur=null}else music(scene==="menu"?"menu":"juego")});
 const SFX={
  pop(){tone(700+Math.random()*250,160,.07,"sine",.35);noise(.03,.15,2500,2)},
  unpop(){tone(260,520,.06,"sine",.2)},
  carve(){noise(.05,.08,3200,3)},
  crack(){noise(.25,.5,900,.7);tone(180,60,.2,"square",.12)},
- click(){tone(900,500,.05,"triangle",.25)},
+ click(){if(!play("toque",.7))tone(900,500,.05,"triangle",.25)},
  chomp(){tone(140,40,.3,"sawtooth",.35);noise(.3,.5,500,.8)},
  scrub(){noise(.07,.1,4500,1.5)},
  squeak(){tone(900,1500,.12,"sine",.25)},
- win(){[523,659,784,1047].forEach((f,i)=>setTimeout(()=>tone(f,f,.18,"triangle",.25),i*90))}
+ win(){if(!play("gana",.7))[523,659,784,1047].forEach((f,i)=>setTimeout(()=>tone(f,f,.18,"triangle",.25),i*90))},
+ fail(){play("mal",.8)}
 };
 
 // ---------- utilidades ----------
@@ -96,7 +107,7 @@ const SHELF=[.268,.492,.788];
 const bounce={};
 function drawMenu(){
  if(ok("bg-menu"))drawCover(IMG["bg-menu"]);
- bigText(T.title,W/2,70,46,-0.05,"#fff");
+ bigText(T.title,W/2-22,72,42,-0.05,"#fff");
  MENU.forEach(m=>{const by=SHELF[m.shelf]*H,cx=m.x*W;const b=bounce[m.id]||0;bounce[m.id]=b*.85;const yy=by-4+Math.sin(t*.05+cx)*1.5;
   X.save();X.translate(cx,yy);X.scale(1+b*.15,1-b*.1);
   if(m.id==="popit"){X.translate(0,-62);drawPopitIcon(0,0,56,0)}
@@ -108,6 +119,8 @@ function drawMenu(){
   X.save();X.translate(cx,by+30);rr(-62,-16,124,32,10);X.fillStyle="#f7d9a8";X.fill();X.lineWidth=3;X.strokeStyle="#7a3e16";X.stroke();X.fillStyle="#5a2a0c";X.font='900 19px "Trebuchet MS",Arial';X.textAlign="center";X.textBaseline="middle";X.fillText(T[m.id],0,1);X.restore();
   addBtn(cx,by-70,85,()=>{bounce[m.id]=1;SFX.squeak();setTimeout(()=>go(m.id),160)})});
  DECO.forEach((d,i)=>{const by=SHELF[2]*H,cx=d.x*W;const b=bounce[d.n]||0;bounce[d.n]=b*.88;X.save();X.translate(cx,by+2);X.rotate(Math.sin(t*.03+i)*.03+b*.2*Math.sin(t*.6));X.scale(1+b*.12,1-b*.08);drawFit(d.n,0,0,108,150,true);X.restore();addBtn(cx,by-70,55,()=>{bounce[d.n]=1;SFX.squeak();burst(cx,by-120,"#fff",8,3)})});
+ {const bx=W-46,by=50;X.save();X.shadowColor="rgba(0,0,0,.35)";X.shadowBlur=6;X.shadowOffsetY=3;X.beginPath();X.arc(bx,by,28,0,6.28);X.fillStyle=musicOn?"#ff9f1c":"#8d6e63";X.fill();X.restore();X.font="26px Arial";X.textAlign="center";X.textBaseline="middle";X.fillText(musicOn?"🎵":"🔇",bx,by+1);
+  addBtn(bx,by,34,()=>{musicOn=!musicOn;try{localStorage.setItem("ae_music",musicOn?"1":"0")}catch(e){}musCur=null;music("menu");SFX.click()})}
  X.save();X.translate(W/2,SHELF[2]*H+36);X.font='900 20px "Trebuchet MS",Arial';X.textAlign="center";X.fillStyle="rgba(255,240,210,.85)";X.fillText(T.soon+"…",0,0);X.restore();
 }
 
@@ -217,7 +230,7 @@ function galMove(x,y){if(GAL.done||GAL.broken)return;GAL.nx=x;GAL.ny=y;let best=
  if(best<16){let any=false;GAL.pts.forEach(p=>{if(!p.c&&Math.hypot(p.x-x,p.y-y)<15){p.c=true;any=true}});if(any&&t-GAL.lastCarve>3){GAL.lastCarve=t;SFX.carve()}
   if(GAL.pts.every(p=>p.c)){GAL.done=true;GAL.down=false;SFX.win();sparkle(GC.x,GC.y);showMsg(T.perfect,"#fff176")}}
  else if(best>30&&Math.hypot(x-CK().x,y-CK().y)<CK().r){GAL.down=false;GAL.crack++;SFX.crack();shake=7;if(navigator.vibrate)try{navigator.vibrate(60)}catch(e){}
-  if(GAL.crack>=3){GAL.broken=true;shake=16;const c=CK(),a0=Math.atan2(y-c.y,x-c.x);[0,2.1,4.2].forEach(da=>breakAt(c.x+Math.cos(a0+da)*c.r*.9,c.y+Math.sin(a0+da)*c.r*.9,true));showMsg(T.broke,"#ff8a80")}else breakAt(x,y,false)}}
+  if(GAL.crack>=3){GAL.broken=true;shake=16;SFX.fail();const c=CK(),a0=Math.atan2(y-c.y,x-c.x);[0,2.1,4.2].forEach(da=>breakAt(c.x+Math.cos(a0+da)*c.r*.9,c.y+Math.sin(a0+da)*c.r*.9,true));showMsg(T.broke,"#ff8a80")}else breakAt(x,y,false)}}
 
 // ================= DIENTES =================
 const CHARS=[{n:"hipo",lip:"#a970d8",lipD:"#7d47ad"},{n:"tiburon",lip:"#6fc3f0",lipD:"#3f93c4"},{n:"gato",lip:"#f39a3d",lipD:"#c76c16"},{n:"pato",lip:"#f7c928",lipD:"#d99d0b"}];
@@ -251,7 +264,7 @@ function drawDientes(){gameFrame(T.dieT);const C=CHARS[DIE.ch];
  if(DIE.state==="bite"&&DIE.closed>=1){bigText(T.bite,W/2,MC.y,90,-.12,"#fff176","#c62828")}
  X.save();X.font='900 22px "Trebuchet MS",Arial';X.textAlign="center";X.fillStyle="#ffe9c7";X.fillText("🦷 "+DIE.teeth.filter(q=>q.pressed).length+" / "+(DIE.teeth.length-1),W/2,640);X.restore();
  variantBar(CHARS,DIE.ch,i=>{DIE.ch=i;dieInit()},(v,cx,cy,r)=>{X.fillStyle="#fff6";X.fillRect(cx-r,cy-r,r*2,r*2);drawFit(v.n,cx,cy+r*.15,r*2.1,r*2.1)})}
-function dieTap(x,y){if(DIE.state!=="play")return;for(let i=0;i<DIE.teeth.length;i++){const tt=DIE.teeth[i];if(!tt.pressed&&Math.hypot(x-tt.x,y-(tt.y-20))<30){tt.pressed=true;if(i===DIE.bad){DIE.state="bite";SFX.chomp();shake=16;if(navigator.vibrate)try{navigator.vibrate(120)}catch(e){};setTimeout(()=>{DIE.state="reset"},1400);setTimeout(dieInit,2000)}else{SFX.click();burst(tt.x,tt.y-30,"#fff",5,2);if(DIE.teeth.filter(q=>q.pressed).length===DIE.teeth.length-1){DIE.state="won";SFX.win();sparkle(W/2,MC.y);showMsg(T.saved,"#b9f6ca");setTimeout(dieInit,1800)}}return}}}
+function dieTap(x,y){if(DIE.state!=="play")return;for(let i=0;i<DIE.teeth.length;i++){const tt=DIE.teeth[i];if(!tt.pressed&&Math.hypot(x-tt.x,y-(tt.y-20))<30){tt.pressed=true;if(i===DIE.bad){DIE.state="bite";SFX.chomp();SFX.fail();shake=16;if(navigator.vibrate)try{navigator.vibrate(120)}catch(e){};setTimeout(()=>{DIE.state="reset"},1400);setTimeout(dieInit,2000)}else{SFX.click();burst(tt.x,tt.y-30,"#fff",5,2);if(DIE.teeth.filter(q=>q.pressed).length===DIE.teeth.length-1){DIE.state="won";SFX.win();sparkle(W/2,MC.y);showMsg(T.saved,"#b9f6ca");setTimeout(dieInit,1800)}}return}}}
 
 // ================= LIMPIAR =================
 const CL=["auto","celu","zapa","alfombra"];
@@ -281,12 +294,12 @@ function drawLimpiar(){gameFrame(T.limT);const n=CL[LIM.i];
  variantBar(CL,LIM.i,i=>{LIM.i=i;limInit()},(v,cx,cy,r)=>{if(ok(v+"-sucio")){const im=IMG[v+"-sucio"];const s=Math.max(r*2/im.naturalWidth,r*2/im.naturalHeight)*1.25;X.drawImage(im,cx-im.naturalWidth*s/2,cy-im.naturalHeight*s/2,im.naturalWidth*s,im.naturalHeight*s)}})}
 
 // ---------- escenas ----------
-function go(s){scene=s;msg=null;parts.length=0;if(s==="popit")popInit();if(s==="galleta")galInit();if(s==="dientes")dieInit();if(s==="limpiar")limInit()}
+function go(s){scene=s;msg=null;music(s==="menu"?"menu":"juego");parts.length=0;if(s==="popit")popInit();if(s==="galleta")galInit();if(s==="dientes")dieInit();if(s==="limpiar")limInit()}
 
 // ---------- entrada ----------
 function pos(e){const r=cv.getBoundingClientRect();return{x:(e.clientX-r.left)/r.width*W,y:(e.clientY-r.top)/r.height*H}}
 let down=false;
-cv.addEventListener("pointerdown",e=>{ac();const p=pos(e);down=true;PTR.x=p.x;PTR.y=p.y;PTR.down=true;try{cv.setPointerCapture(e.pointerId)}catch(_){}
+cv.addEventListener("pointerdown",e=>{ac();if(!musCur)music(scene==="menu"?"menu":"juego");const p=pos(e);down=true;PTR.x=p.x;PTR.y=p.y;PTR.down=true;try{cv.setPointerCapture(e.pointerId)}catch(_){}
  for(let i=BTN.length-1;i>=0;i--){const b=BTN[i];if(Math.hypot(p.x-b.x,p.y-b.y)<b.r){b.fn();down=false;PTR.down=false;return}}
  if(scene==="popit")popAt(p.x,p.y);
  if(scene==="galleta"){GAL.down=true;galMove(p.x,p.y)}
