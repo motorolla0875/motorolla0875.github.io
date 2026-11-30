@@ -1,0 +1,762 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<meta name="theme-color" content="#f7c6e0">
+<title>Uma Nails</title>
+<link rel="icon" href="img/uma-cara.webp">
+<style>
+:root{--pink:#ff5fa8;--pink2:#ffd1e6;--lila:#b48cff;--ink:#4a2650;--cream:#fff7fb;--bh:0px}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent;user-select:none;-webkit-user-select:none}
+html,body{margin:0;height:100%;overflow:hidden;background:#2a1030;font-family:"Baloo 2","Nunito","Trebuchet MS",system-ui,sans-serif;color:var(--ink)}
+#app{position:fixed;left:0;right:0;top:0;bottom:var(--bh);max-width:520px;margin:0 auto;overflow:hidden;background:#f3c4de}
+#fakebanner{position:fixed;left:0;right:0;bottom:0;height:50px;background:#333;color:#bbb;font:700 13px Arial,sans-serif;display:none;align-items:center;justify-content:center;z-index:99}
+canvas#stage{position:absolute;inset:0;width:100%;height:100%;touch-action:none}
+.screen{position:absolute;inset:0;display:none}
+.screen.on{display:block}
+button{font:inherit;border:0;cursor:pointer;color:inherit;background:none;padding:0}
+.top{position:absolute;left:0;right:0;top:0;padding:calc(env(safe-area-inset-top,0px) + 8px) 10px 6px;display:flex;align-items:center;gap:8px;z-index:5;pointer-events:none}
+.pill{pointer-events:auto;background:rgba(255,255,255,.9);border-radius:999px;padding:5px 12px;font-weight:800;font-size:16px;box-shadow:0 3px 0 rgba(120,40,90,.18);display:flex;align-items:center;gap:6px}
+.pill img{width:22px;height:22px}
+.iconbtn{pointer-events:auto;width:42px;height:42px;border-radius:50%;background:rgba(255,255,255,.92);box-shadow:0 3px 0 rgba(120,40,90,.18);font-size:22px;font-weight:900;display:grid;place-items:center;color:var(--pink)}
+.grow{flex:1}
+/* pasos */
+.steps{pointer-events:none;display:flex;gap:3px;background:rgba(255,255,255,.75);border-radius:999px;padding:4px 6px;box-shadow:0 3px 0 rgba(120,40,90,.15)}
+.steps i{width:24px;height:24px;border-radius:50%;display:grid;place-items:center;background:#fff;opacity:.45}
+.steps i img{width:19px;height:19px;object-fit:contain}
+.steps i.on{opacity:1;outline:2px solid var(--pink);transform:scale(1.12)}
+.steps i.ok{opacity:1;background:#d8ffe9}
+/* pedido */
+.order{position:absolute;left:8px;top:calc(env(safe-area-inset-top,0px) + 58px);z-index:4;background:#fff;border-radius:16px;padding:5px;box-shadow:0 6px 16px rgba(120,40,90,.25);width:86px;text-align:center}
+.order canvas{width:76px;height:96px;display:block;border-radius:12px;background:#ffeef7}
+.order .t{font-size:10.5px;font-weight:800;line-height:1.12;margin-top:3px}
+.order .h{font-size:11px;font-weight:900;color:var(--pink)}
+.vip{position:absolute;right:-12px;top:-14px;width:40px;filter:drop-shadow(0 3px 3px rgba(0,0,0,.25))}
+/* Uma */
+.tip{position:absolute;left:6px;bottom:150px;z-index:5;display:flex;align-items:flex-end;gap:2px;pointer-events:none;max-width:84%}
+.tip img{width:70px;filter:drop-shadow(0 4px 6px rgba(0,0,0,.2))}
+.tip .b{background:#fff;border-radius:16px 16px 16px 4px;padding:7px 11px;font-weight:800;font-size:14.5px;line-height:1.2;box-shadow:0 4px 12px rgba(120,40,90,.2);margin-bottom:30px}
+/* panel de herramientas */
+.tools{position:absolute;left:0;right:0;bottom:0;z-index:6;padding:8px 6px calc(env(safe-area-inset-bottom,0px) + 8px);background:linear-gradient(rgba(255,227,241,0),#ffe3f1 22%);}
+.toolrow{display:flex;gap:7px;overflow-x:auto;padding:6px 4px 6px;scrollbar-width:none}
+.toolrow>:first-child{margin-left:auto}.toolrow>:last-child{margin-right:auto}
+.toolrow::-webkit-scrollbar{display:none}
+.tool{flex:0 0 auto;width:58px;height:58px;border-radius:18px;background:#fff;box-shadow:0 4px 0 #f1a3c9;display:grid;place-items:center;position:relative;transition:transform .12s}
+.tool img.ic{width:44px;height:44px;object-fit:contain;pointer-events:none}
+.tool canvas{pointer-events:none}
+.tool small{position:absolute;bottom:-3px;left:-4px;right:-4px;font-size:10px;font-weight:900;color:#a04a7c;text-align:center;text-shadow:0 0 3px #fff,0 0 3px #fff}
+.tool.sel{background:var(--pink);box-shadow:0 4px 0 #c43a7d;transform:translateY(-4px)}
+.tool.sel small{color:#fff;text-shadow:none}
+.tool.hint{animation:pulse 1s infinite}
+.tool .lk{position:absolute;right:-6px;top:-6px;width:24px;height:24px;object-fit:contain;filter:drop-shadow(0 2px 2px rgba(0,0,0,.25));pointer-events:none}
+.chip{flex:0 0 auto;padding:7px 13px;border-radius:999px;background:#fff;box-shadow:0 3px 0 #f1a3c9;font-weight:900;font-size:14px;color:#a0306e;position:relative}
+.chip.sel{background:var(--lila);color:#fff;box-shadow:0 3px 0 #7a55c8}
+.chip .lk{position:absolute;right:-8px;top:-10px;width:22px;height:22px}
+@keyframes pulse{50%{transform:scale(1.1)}}
+.next{display:flex;justify-content:center;gap:10px;margin-top:4px;min-height:4px}
+.big{background:var(--pink);color:#fff;font-weight:900;font-size:19px;padding:10px 24px;border-radius:999px;box-shadow:0 5px 0 #c43a7d}
+.big.alt{background:#fff;color:var(--pink);box-shadow:0 5px 0 #f1a3c9}
+.big:active{transform:translateY(3px);box-shadow:0 2px 0 #c43a7d}
+.big.off{opacity:.45;pointer-events:none}
+/* menú */
+#menu{background:#f3cde6 url(img/bg-menu.webp) center/cover}
+#menu .logo{position:absolute;top:calc(env(safe-area-inset-top,0px) + 54px);left:0;right:0;text-align:center;z-index:2}
+#menu .logo img{width:min(86%,400px);filter:drop-shadow(0 6px 10px rgba(120,30,90,.35));animation:bob 3s ease-in-out infinite}
+@keyframes bob{50%{transform:translateY(-6px)}}
+#menu .umaM{position:absolute;left:50%;bottom:calc(env(safe-area-inset-bottom,0px) + 150px);height:min(46%,420px);transform:translateX(-62%);filter:drop-shadow(0 10px 14px rgba(90,20,70,.3))}
+#menu .btns{z-index:2;position:absolute;left:0;right:0;bottom:calc(env(safe-area-inset-bottom,0px) + 26px);display:flex;flex-direction:column;align-items:center;gap:11px}
+#menu .btns .big{min-width:220px}
+.langs{position:absolute;top:calc(env(safe-area-inset-top,0px) + 8px);right:8px;display:flex;gap:4px;z-index:3}
+.langs button{background:rgba(255,255,255,.75);border-radius:10px;padding:4px 8px;font-weight:800;font-size:13px}
+.langs button.on{background:#fff;color:var(--pink)}
+#menu .mcoins{position:absolute;left:10px;top:calc(env(safe-area-inset-top,0px) + 8px);z-index:3}
+.side{position:absolute;right:10px;top:calc(env(safe-area-inset-top,0px) + min(240px,34vh));display:flex;flex-direction:column;gap:16px;z-index:3;align-items:center}
+.side button{width:64px;height:64px;border-radius:20px;background:rgba(255,255,255,.88);box-shadow:0 4px 0 rgba(120,40,90,.2);display:grid;place-items:center;position:relative}
+.side img{width:50px;height:50px;object-fit:contain;pointer-events:none}
+.side small{position:absolute;bottom:-14px;left:-10px;right:-10px;font-size:11px;font-weight:900;color:#a0306e;text-shadow:0 0 3px #fff,0 0 3px #fff}
+.side .chest{animation:wig 1.6s infinite}
+@keyframes wig{0%,70%,100%{transform:rotate(0)}75%{transform:rotate(-8deg)}85%{transform:rotate(8deg)}95%{transform:rotate(-4deg)}}
+/* niveles */
+#levels{background:linear-gradient(#ffe6f3,#f3c4de)}
+#levels h3{text-align:center;margin:calc(env(safe-area-inset-top,0px) + 64px) 0 12px;font-size:26px}
+.grid{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;padding:0 18px 40px;overflow-y:auto;max-height:calc(100% - 120px)}
+.lv{aspect-ratio:1;border-radius:20px;background:#fff;box-shadow:0 5px 0 #f1a3c9;font-size:24px;font-weight:900;display:flex;flex-direction:column;align-items:center;justify-content:center;color:var(--pink)}
+.lv small{font-size:12px;letter-spacing:1px;color:#f5b400}
+.lv.lock{background:#f6dceb;color:#c9a1b8;box-shadow:0 5px 0 #e9c2d6}
+.lv .vid{width:34px;height:34px;object-fit:contain}
+/* resultado */
+#result{background:rgba(70,20,60,.55);z-index:20}
+.card{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:88%;max-width:400px;background:var(--cream);border-radius:28px;padding:16px 14px 18px;text-align:center;box-shadow:0 20px 40px rgba(0,0,0,.3)}
+.card h3{margin:2px 0 6px;font-size:27px}
+.stars{font-size:44px;letter-spacing:6px;margin:2px 0}
+.stars span{display:inline-block;opacity:.2;transform:scale(.6);transition:.4s}
+.stars span.on{opacity:1;transform:scale(1)}
+.compare{display:flex;gap:10px;justify-content:center;margin:6px 0 10px}
+.compare div{font-size:12px;font-weight:800}
+.compare canvas{width:110px;height:140px;border-radius:16px;background:#ffeef7;display:block}
+.compare canvas.wide{width:220px;height:170px}
+.coins{font-size:20px;font-weight:900;margin-bottom:10px}
+.coins img{width:24px;height:24px;vertical-align:-5px}
+.row{display:flex;gap:10px;justify-content:center}
+.r-extra{display:flex;flex-direction:column;gap:8px;align-items:center;margin-bottom:12px}
+.r-extra .big{font-size:16px;padding:8px 18px}
+.vbtn{display:inline-flex;align-items:center;gap:8px}
+.vbtn img{width:28px;height:28px;object-fit:contain}
+.toast{position:absolute;left:50%;top:40%;transform:translate(-50%,-50%) scale(.6);background:#fff;color:var(--pink);font-weight:900;font-size:25px;padding:10px 22px;border-radius:999px;box-shadow:0 8px 20px rgba(120,40,90,.3);opacity:0;transition:.25s;z-index:15;pointer-events:none;white-space:nowrap}
+.toast.on{opacity:1;transform:translate(-50%,-50%) scale(1)}
+.modal{position:absolute;inset:0;background:rgba(70,20,60,.55);z-index:30;display:none}
+.modal.on{display:block}
+.modal .card{max-height:88%;overflow-y:auto}
+.modal .ico{width:110px;height:110px;object-fit:contain;display:block;margin:2px auto 6px}
+.modal p{margin:4px 0 14px;font-weight:800;font-size:17px;line-height:1.25}
+.col{display:flex;flex-direction:column;gap:10px;align-items:center}
+.x{position:absolute;right:10px;top:10px;width:36px;height:36px;border-radius:50%;background:#fff;box-shadow:0 3px 0 #f1a3c9;font-weight:900;font-size:18px;color:var(--pink)}
+.shopgrid{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-top:8px}
+.shopgrid button{background:#fff;border-radius:18px;box-shadow:0 4px 0 #f1a3c9;padding:8px 4px 6px;display:flex;flex-direction:column;align-items:center;gap:4px;font-weight:900;font-size:14px;color:#a0306e}
+.shopgrid button img,.shopgrid .dot{width:54px;height:54px;object-fit:contain}
+.shopgrid .dot{border-radius:50%;border:4px solid #fff;box-shadow:0 2px 0 rgba(0,0,0,.15)}
+.shopgrid .own{color:#2fa36b}
+.shopgrid h4{grid-column:1/-1;margin:8px 0 0;font-size:16px;text-align:left}
+.adv{position:absolute;inset:0;background:#2a1030;z-index:60;display:none;color:#fff;font-weight:900;text-align:center}
+.adv.on{display:grid;place-items:center}
+.adv img{width:110px;display:block;margin:0 auto 12px}
+.load{position:absolute;inset:0;display:grid;place-items:center;font-weight:900;font-size:22px;color:#fff;background:#f3c4de;z-index:50}
+</style>
+</head>
+<body>
+<div id="app">
+  <div class="load" id="load">…</div>
+
+  <!-- MENÚ -->
+  <div class="screen on" id="menu">
+    <div class="pill mcoins"><img src="img/u-moneda.webp" alt=""><span class="coins-v">0</span></div>
+    <div class="langs" id="langs"></div>
+    <div class="logo"><img id="t-logo" alt="Uma Nails"></div>
+    <img class="umaM" src="img/uma.webp" alt="">
+    <div class="side"><button id="b-shop"><img src="img/u-tienda.webp" alt=""><small id="t-shop"></small></button><button id="b-chest" class="chest"><img src="img/u-cofre.webp" alt=""><small id="t-gift"></small></button></div>
+    <div class="btns"><button class="big" id="b-play"></button><button class="big alt" id="b-free"></button><button class="big alt" id="b-levels"></button></div>
+  </div>
+
+  <!-- NIVELES -->
+  <div class="screen" id="levels">
+    <div class="top"><button class="iconbtn" id="lv-back">‹</button><div class="grow"></div><div class="pill"><img src="img/u-moneda.webp" alt=""><span class="coins-v">0</span></div></div>
+    <h3 id="t-choose"></h3>
+    <div class="grid" id="grid"></div>
+  </div>
+
+  <!-- JUEGO -->
+  <div class="screen" id="game">
+    <canvas id="stage"></canvas>
+    <div class="top"><button class="iconbtn" id="g-back">‹</button><div class="steps" id="steps"></div><div class="grow"></div><div class="pill"><img src="img/u-moneda.webp" alt=""><span class="coins-v">0</span></div></div>
+    <div class="order" id="order"><img class="vip" id="vipb" src="img/u-vip.webp" alt="" style="display:none"><div class="h" id="ordh"></div><canvas id="ordc" width="152" height="192"></canvas><div class="t" id="ordt"></div></div>
+    <div class="tip" id="tip"><img src="img/uma-cara.webp" alt=""><div class="b" id="tipb"></div></div>
+    <div class="tools"><div class="toolrow" id="row1"></div><div class="toolrow" id="row2"></div><div class="next" id="nextw"></div></div>
+    <div class="toast" id="toast"></div>
+  </div>
+
+  <!-- RESULTADO -->
+  <div class="screen" id="result">
+    <div class="card">
+      <h3 id="r-title"></h3>
+      <div class="stars" id="r-stars"><span>⭐</span><span>⭐</span><span>⭐</span></div>
+      <div class="compare" id="r-cmp"><div><canvas id="r-want" width="220" height="280"></canvas><span id="t-want"></span></div><div><canvas id="r-got" width="220" height="280"></canvas><span id="t-got"></span></div></div>
+      <div class="coins" id="r-coins"></div>
+      <div class="r-extra"><button class="big vbtn" id="r-x2"></button><button class="big alt vbtn" id="r-fix"></button></div>
+      <div class="row"><button class="big alt" id="r-retry"></button><button class="big" id="r-next"></button></div>
+    </div>
+  </div>
+
+  <div class="modal" id="modal"><div class="card"><button class="x" id="m-x">✕</button><div id="m-body"></div></div></div>
+  <div class="adv" id="adv"><div><img src="img/u-video.webp" alt=""><div id="adv-t" style="font-size:22px"></div><div id="adv-n" style="font-size:54px;margin-top:6px"></div></div></div>
+</div>
+<div id="fakebanner">AdMob banner (test)</div>
+
+<script>
+"use strict";
+/* =================== textos =================== */
+const TX={
+ en:{logo:"logo-en",title:"Uma Nails",play:"Play",free:"Free design",levels:"Levels",choose:"Choose a level",level:"Level",order:"Wants",
+  steps:{lavar:"Wash",quitar:"Remove",limar:"File",cuti:"Cuticles",crema:"Cream",esmalte:"Polish",decorar:"Decorate",secar:"Dry"},
+  tips:{lavar:"Her hand is dirty! Scrub it with the sponge 🧽",quitar:"Remove the old polish with the cotton pad",limar:"Pick a shape and length, then file every nail 💅",cuti:"Tap each nail to push back the cuticles",crema:"Rub in the cream until it's soft ✨",esmalte:"Choose a color and finish, then paint every nail 🎨",decorar:"Add stickers or gems: pick one and tap a nail",secar:"Hold the lamp over the nails to dry them 💡",free:"Create any design you like!"},
+  shapes:{redonda:"Round",cuadrada:"Square",almendra:"Almond",stiletto:"Stiletto",ataud:"Coffin"},lens:{corta:"Short",media:"Medium",larga:"Long"},
+  finishes:{normal:"Glossy",brillos:"Glitter",degrade:"Ombre",francesa:"French",cromo:"Chrome"},
+  colors:{rojo:"red",rosa:"pink",coral:"coral",amarillo:"yellow",menta:"mint",celeste:"sky blue",azul:"blue",violeta:"purple",blanco:"white",negro:"black",dorado:"gold",holo:"holo",galaxia:"galaxy",perla:"pearl"},
+  next:"Next",done:"Done!",want:"Wanted",got:"Yours",perfect:"Perfect!",great:"Great!",ok:"Nice try!",wrong:"Oops! Not what she wanted",retry:"Retry",cont:"Next",menu:"Menu",beautiful:"Beautiful!",
+  rateT:"Do you like Uma Nails?",rateD:"Give us 5 stars! It helps us create more designs",rate:"Rate ⭐",later:"Later",shop:"Shop",gift:"Gift",watch:"Watch video",buy:"Buy",owned:"Yours",use1:"Watch a video to use it now",orbuy:"or buy it forever",nocoins:"Not enough coins",
+  x2:"x2 coins",fix:"Fix it: 3 stars",vipT:"VIP client!",vipD:"Watch a video and earn x3 coins with this client",noThanks:"No, thanks",
+  chestT:"Daily gift!",chestD:"Come back every day for a new gift",claim:"Collect",chestX2:"Double it",
+  zoneT:"Unlock these levels",zoneD:"Watch a video to unlock the next levels now",unlocked:"Unlocked!",adT:"Video",colorsT:"Magic colors",finT:"Special finishes",stkT:"Special stickers",gemsT:"Gems",fileAll:"File all nails",paintAll:"Paint all nails"},
+ es:{logo:"logo-es",title:"Uma Uñas",play:"Jugar",free:"Diseño libre",levels:"Niveles",choose:"Elige un nivel",level:"Nivel",order:"Pide",
+  steps:{lavar:"Lavar",quitar:"Quitar",limar:"Limar",cuti:"Cutículas",crema:"Crema",esmalte:"Esmalte",decorar:"Decorar",secar:"Secar"},
+  tips:{lavar:"¡Tiene la mano sucia! Frótala con la esponja 🧽",quitar:"Quita el esmalte viejo con el algodón",limar:"Elige forma y largo, y lima cada uña 💅",cuti:"Toca cada uña para empujar las cutículas",crema:"Frota la crema hasta que la mano quede suave ✨",esmalte:"Elige color y acabado, y pinta todas las uñas 🎨",decorar:"Pon stickers o gemas: elige uno y toca una uña",secar:"Pasa la lámpara sobre las uñas para secarlas 💡",free:"¡Crea el diseño que quieras!"},
+  shapes:{redonda:"Redonda",cuadrada:"Cuadrada",almendra:"Almendra",stiletto:"Stiletto",ataud:"Bailarina"},lens:{corta:"Corta",media:"Media",larga:"Larga"},
+  finishes:{normal:"Brillante",brillos:"Brillitos",degrade:"Degradé",francesa:"Francesa",cromo:"Cromo"},
+  colors:{rojo:"rojo",rosa:"rosa",coral:"coral",amarillo:"amarillo",menta:"menta",celeste:"celeste",azul:"azul",violeta:"violeta",blanco:"blanco",negro:"negro",dorado:"dorado",holo:"holográfico",galaxia:"galaxia",perla:"perla"},
+  next:"Siguiente",done:"¡Listo!",want:"Pidió",got:"Tus uñas",perfect:"¡Perfecto!",great:"¡Muy bien!",ok:"¡Buen intento!",wrong:"¡Uy! No es lo que pidió",retry:"Repetir",cont:"Siguiente",menu:"Menú",beautiful:"¡Hermoso!",
+  rateT:"¿Te gusta Uma Uñas?",rateD:"¡Danos 5 estrellas! Nos ayuda a crear más diseños",rate:"Calificar ⭐",later:"Más tarde",shop:"Tienda",gift:"Regalo",watch:"Ver video",buy:"Comprar",owned:"Tuyo",use1:"Mira un video para usarlo ahora",orbuy:"o cómpralo para siempre",nocoins:"No te alcanzan las monedas",
+  x2:"x2 monedas",fix:"Arreglar: 3 estrellas",vipT:"¡Clienta VIP!",vipD:"Mira un video y gana x3 monedas con esta clienta",noThanks:"No, gracias",
+  chestT:"¡Regalo del día!",chestD:"Vuelve cada día por un regalo nuevo",claim:"Recoger",chestX2:"Duplicar",
+  zoneT:"Desbloquear niveles",zoneD:"Mira un video para abrir los próximos niveles ya",unlocked:"¡Desbloqueado!",adT:"Video",colorsT:"Colores mágicos",finT:"Acabados especiales",stkT:"Stickers especiales",gemsT:"Gemas",fileAll:"Limar todas",paintAll:"Pintar todas"},
+ pt:{logo:"logo-pt",title:"Uma Unhas",play:"Jogar",free:"Design livre",levels:"Níveis",choose:"Escolha um nível",level:"Nível",order:"Pediu",
+  steps:{lavar:"Lavar",quitar:"Remover",limar:"Lixar",cuti:"Cutículas",crema:"Creme",esmalte:"Esmalte",decorar:"Decorar",secar:"Secar"},
+  tips:{lavar:"A mão está suja! Esfregue com a esponja 🧽",quitar:"Tire o esmalte velho com o algodão",limar:"Escolha formato e tamanho, e lixe cada unha 💅",cuti:"Toque em cada unha para empurrar as cutículas",crema:"Espalhe o creme até a mão ficar macia ✨",esmalte:"Escolha cor e acabamento, e pinte todas as unhas 🎨",decorar:"Coloque adesivos ou joias: escolha um e toque numa unha",secar:"Passe a lâmpada sobre as unhas para secar 💡",free:"Crie o design que quiser!"},
+  shapes:{redonda:"Redonda",cuadrada:"Quadrada",almendra:"Amêndoa",stiletto:"Stiletto",ataud:"Bailarina"},lens:{corta:"Curta",media:"Média",larga:"Longa"},
+  finishes:{normal:"Brilhante",brillos:"Glitter",degrade:"Degradê",francesa:"Francesinha",cromo:"Cromado"},
+  colors:{rojo:"vermelho",rosa:"rosa",coral:"coral",amarillo:"amarelo",menta:"menta",celeste:"azul-claro",azul:"azul",violeta:"roxo",blanco:"branco",negro:"preto",dorado:"dourado",holo:"holográfico",galaxia:"galáxia",perla:"pérola"},
+  next:"Próximo",done:"Pronto!",want:"Pediu",got:"Suas unhas",perfect:"Perfeito!",great:"Muito bem!",ok:"Boa tentativa!",wrong:"Ops! Não é o que pediu",retry:"Repetir",cont:"Próximo",menu:"Menu",beautiful:"Lindo!",
+  rateT:"Gostou de Uma Unhas?",rateD:"Dê 5 estrelas! Isso nos ajuda a criar mais designs",rate:"Avaliar ⭐",later:"Mais tarde",shop:"Loja",gift:"Presente",watch:"Ver vídeo",buy:"Comprar",owned:"Seu",use1:"Veja um vídeo para usar agora",orbuy:"ou compre para sempre",nocoins:"Moedas insuficientes",
+  x2:"x2 moedas",fix:"Consertar: 3 estrelas",vipT:"Cliente VIP!",vipD:"Veja um vídeo e ganhe x3 moedas com esta cliente",noThanks:"Não, obrigado",
+  chestT:"Presente do dia!",chestD:"Volte todo dia para um novo presente",claim:"Pegar",chestX2:"Dobrar",
+  zoneT:"Desbloquear níveis",zoneD:"Veja um vídeo para abrir os próximos níveis agora",unlocked:"Desbloqueado!",adT:"Vídeo",colorsT:"Cores mágicas",finT:"Acabamentos especiais",stkT:"Adesivos especiais",gemsT:"Joias",fileAll:"Lixar todas",paintAll:"Pintar todas"}
+};
+const SAVE_KEY="umanails.v1";
+let S={lang:null,unlocked:1,stars:{},coins:0,own:[],chestDay:"",plays:0};
+try{Object.assign(S,JSON.parse(localStorage.getItem(SAVE_KEY)||"{}"))}catch(e){}
+if(!S.lang){const l=(navigator.language||"en").slice(0,2);S.lang=TX[l]?l:"en"}
+const save=()=>{try{localStorage.setItem(SAVE_KEY,JSON.stringify(S))}catch(e){}};
+let T=TX[S.lang];
+const $=s=>document.querySelector(s);
+const today=()=>new Date().toISOString().slice(0,10);
+
+/* =================== catálogo =================== */
+const COLORS={rojo:"#e8232f",rosa:"#ff7eb6",coral:"#ff7a5c",amarillo:"#ffd33d",menta:"#7fe2bf",celeste:"#5ec4f2",azul:"#2453d6",violeta:"#8e44e0",blanco:"#fbfbfb",negro:"#2b2430"};
+const SPECIAL={dorado:["#fff1a8","#f2b93a","#b8801c"],holo:["#ff9ad5","#a8e6ff","#c9a4ff","#9effd0"],galaxia:["#241a5c","#6b2fc4","#e05fc8","#3a7ae0"],perla:["#fffaf5","#f6e3ef","#e4f1ff"]};
+const BOTTLE={rojo:"f-rojo",rosa:"f-rosa",coral:"f-coral",amarillo:"f-amarillo",menta:"f-menta",celeste:"f-celeste",azul:"f-azul",violeta:"f-violeta",blanco:"f-blanco"};
+const SHAPES=["redonda","cuadrada","almendra","stiletto","ataud"];
+const LENS=["corta","media","larga"],LENF={corta:1.05,media:1.5,larga:1.95};
+const FINISHES=["normal","brillos","degrade","francesa","cromo"],PREM_FIN=["cromo"];
+const STICKERS=["corazon","estrella","flor","mariposa","frutilla","cereza","mono","arcoiris","luna","nube","sol","trebol"];
+const PREM_STK=["corona","diamante","perla","gatito"];
+const GEMS=[],PREM_GEMS=[]; // se completan si están las imágenes de gemas
+const PRICE_C=60,PRICE_F=80,PRICE_S=50;
+const isPremColor=c=>!!SPECIAL[c];
+const owns=id=>S.own.includes(id)||(G&&G.tmp&&G.tmp.has(id));
+
+/* mano: posición de cada uña en la imagen (base = cutícula, ángulo hacia la punta, ancho, largo natural) */
+const HANDS={mano1:{w:746,h:1124,nails:[
+ {x:66,y:436,a:-0.95,w:50,n:46},
+ {x:237,y:134,a:-0.07,w:54,n:54},
+ {x:388,y:74,a:0.0,w:58,n:58},
+ {x:532,y:143,a:0.12,w:55,n:54},
+ {x:693,y:339,a:0.62,w:45,n:43}]}};
+HANDS.mano2={...HANDS.mano1};HANDS.mano3={...HANDS.mano1};
+const HAND_KEYS=["mano1","mano2","mano3"];
+
+/* =================== niveles =================== */
+const LEVELS=[];
+(function(){let seed=11;const rnd=()=>{seed=(seed*16807)%2147483647;return (seed-1)/2147483646};
+  const pick=a=>a[Math.floor(rnd()*a.length)];
+  const base=["rosa","rojo","celeste","violeta","coral","menta","amarillo","azul","blanco","negro"];
+  for(let n=1;n<=80;n++){
+    const d=Math.min(1,(n-1)/40);
+    const L={hand:HAND_KEYS[n%HAND_KEYS.length],
+      shape:n<=2?"redonda":pick(n<6?["redonda","cuadrada","almendra"]:SHAPES),
+      len:n<=3?"corta":pick(n<8?["corta","media"]:LENS),
+      color:n===1?"rosa":pick(base),
+      finish:n<=3?"normal":(rnd()<0.35+0.4*d?pick(["brillos","degrade","francesa"]):"normal"),
+      deco:n<=4?null:(rnd()<0.35+0.5*d?pick(STICKERS):null),
+      dirt:n===1||rnd()<0.75,old:n>=3&&rnd()<0.6};
+    if(L.finish==="francesa"&&L.color==="blanco")L.color="rosa";
+    LEVELS.push(L);
+  }})();
+
+/* =================== imágenes =================== */
+const IMG={};
+function loadImg(src){return new Promise(ok=>{const i=new Image();i.onload=()=>ok(i);i.onerror=()=>ok(null);i.src=src})}
+const SPR=[...HAND_KEYS,"bg-mesa","t-esponja","t-algodon","t-lima","t-empujador","t-crema","t-pincel","t-lampara","t-pinza","t-brillo",
+  ...Object.values(BOTTLE),...STICKERS.map(s=>"s-"+s),...PREM_STK.map(s=>"s-"+s)];
+const GEM_NAMES=["g-diamante","g-corazon","g-gota","g-estrella","g-perla","g-violeta","g-rubi","g-cuadrado","g-mono"];
+
+/* =================== sonido =================== */
+let AC=null;
+function ac(){if(!AC){try{AC=new (window.AudioContext||window.webkitAudioContext)()}catch(e){}}if(AC&&AC.state==="suspended")AC.resume();return AC}
+function noise(dur,freq,q,vol){const a=ac();if(!a)return;const n=a.createBufferSource(),b=a.createBuffer(1,Math.max(1,a.sampleRate*dur|0),a.sampleRate),d=b.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=Math.random()*2-1;n.buffer=b;const f=a.createBiquadFilter();f.type="bandpass";f.frequency.value=freq;f.Q.value=q;const g=a.createGain();g.gain.setValueAtTime(vol,a.currentTime);g.gain.exponentialRampToValueAtTime(.001,a.currentTime+dur);n.connect(f);f.connect(g);g.connect(a.destination);n.start()}
+function tone(fr,dur,vol=.12,type="sine",when=0){const a=ac();if(!a)return;const o=a.createOscillator(),g=a.createGain();o.type=type;o.frequency.value=fr;const t=a.currentTime+when;g.gain.setValueAtTime(vol,t);g.gain.exponentialRampToValueAtTime(.001,t+dur);o.connect(g);g.connect(a.destination);o.start(t);o.stop(t+dur)}
+const SFX={};["toque","llega","listo","gana","monedas","mal","ingrediente","compra","spray"].forEach(n=>{const a=new Audio(`snd/${n}.mp3`);a.preload="auto";SFX[n]=a});
+function sfx(n,vol=.8){const a=SFX[n];if(!a||!sndOn)return;try{const c=a.cloneNode();c.volume=vol;c.play().catch(()=>{})}catch(e){}}
+const LOOP={};["espuma","secador"].forEach(n=>{const a=new Audio(`snd/${n}.mp3`);a.loop=true;a.preload="auto";a.volume=.5;LOOP[n]=a});
+let loopNow=null,sndOn=S.snd!==false;
+function loopSnd(n){if(!sndOn)return;if(loopNow&&loopNow!==LOOP[n])loopNow.pause();loopNow=LOOP[n]||null;if(loopNow&&loopNow.paused)loopNow.play().catch(()=>{})}
+function stopLoop(){if(loopNow)loopNow.pause();loopNow=null}
+const SND={
+ lavar:()=>loopSnd("espuma"), crema:()=>loopSnd("espuma"), secar:()=>loopSnd("secador"),
+ quitar:()=>sndOn&&noise(.12,1800,.7,.05), limar:()=>sndOn&&noise(.09,3200+Math.random()*900,1.2,.07),
+ cuti:()=>sndOn&&tone(900,.06,.08,"triangle"), esmalte:()=>sndOn&&noise(.1,1200,.4,.035),
+ pop:()=>sfx("toque",.7), done:()=>sfx("listo"), stick:()=>sfx("ingrediente",.8),
+ star:i=>sndOn&&tone(700+i*180,.3,.12,"triangle"), bad:()=>sfx("mal")
+};
+
+/* =================== anuncios (AdMob) =================== */
+// AHORA SON LOS BLOQUES DE PRUEBA DE GOOGLE. Para producción: poner los bloques reales de AdMob.
+const ADS={banner:"ca-app-pub-3940256099942544/6300978111",inter:"ca-app-pub-3940256099942544/1033173712",premio:"ca-app-pub-3940256099942544/5224354917",last:Date.now(),gap:120000};
+const AM=()=>{try{const C=window.Capacitor;return C&&C.isNativePlatform&&C.isNativePlatform()&&C.Plugins&&C.Plugins.AdMob?C.Plugins.AdMob:null}catch(e){return null}};
+let premioCargado=false,adsListos=false,interCargado=false;
+function setBH(px){document.documentElement.style.setProperty("--bh",px+"px");setTimeout(resize,50)}
+function cargarPremio(){const M=AM();if(!M||!adsListos)return;M.prepareRewardVideoAd({adId:ADS.premio}).then(()=>{premioCargado=true}).catch(()=>{premioCargado=false;setTimeout(cargarPremio,30000)})}
+function cargarInter(){const M=AM();if(!M||!adsListos)return;M.prepareInterstitial({adId:ADS.inter}).then(()=>{interCargado=true}).catch(()=>{interCargado=false;setTimeout(cargarInter,30000)})}
+async function arrancarAnuncios(){
+  const M=AM();
+  if(!M){$("#fakebanner").style.display="flex";setBH(50);return}
+  try{await M.initialize({})}catch(e){}
+  try{const ci=await M.requestConsentInfo();if(ci&&ci.isConsentFormAvailable&&ci.status==="REQUIRED")await M.showConsentForm()}catch(e){}
+  adsListos=true;setBH(60);
+  try{M.addListener("bannerAdSizeChanged",sz=>{if(sz&&sz.height)setBH(sz.height)})}catch(e){}
+  try{await M.showBanner({adId:ADS.banner,adSize:"ADAPTIVE_BANNER",position:"BOTTOM_CENTER",margin:0})}catch(e){}
+  cargarPremio();cargarInter();
+}
+arrancarAnuncios();
+// anuncio de pantalla completa: al empezar una partida, como máximo uno cada 2 minutos
+function showInterstitial(){
+  if(Date.now()-ADS.last<ADS.gap)return Promise.resolve();
+  ADS.last=Date.now();stopLoop();
+  const M=AM();
+  if(!M)return fakeVideo(2);
+  return new Promise(ok=>{
+    let fin=false;const done=()=>{if(fin)return;fin=true;interCargado=false;cargarInter();ok()};
+    const go=()=>M.showInterstitial().then(()=>{}).catch(done);
+    try{M.addListener("interstitialAdDismissed",done);M.addListener("interstitialAdFailedToShow",done)}catch(e){}
+    (interCargado?go():M.prepareInterstitial({adId:ADS.inter}).then(go)).catch(done);
+    setTimeout(done,60000);
+  });
+}
+function fakeVideo(n){return new Promise(res=>{const v=$("#adv");$("#adv-t").textContent=T.adT+" (test)";$("#adv-n").textContent=n;v.classList.add("on");
+  const t=setInterval(()=>{n--;$("#adv-n").textContent=n;if(n<=0){clearInterval(t);v.classList.remove("on");res(true)}},1000)})}
+// video con premio
+function rewardVideo(){
+  stopLoop();const M=AM();
+  if(!M)return fakeVideo(3);
+  return new Promise(async ok=>{
+    let dado=false,fin=false;const hs=[];
+    const terminar=r=>{if(fin)return;fin=true;hs.forEach(h=>{try{h.remove()}catch(e){}});premioCargado=false;cargarPremio();ADS.last=Date.now();ok(r)};
+    try{
+      if(!premioCargado)await M.prepareRewardVideoAd({adId:ADS.premio});
+      hs.push(await M.addListener("onRewardedVideoAdReward",()=>{dado=true}));
+      hs.push(await M.addListener("onRewardedVideoAdDismissed",()=>terminar(dado)));
+      hs.push(await M.addListener("onRewardedVideoAdFailedToShow",()=>terminar(false)));
+      M.showRewardVideoAd().then(()=>{dado=true}).catch(()=>terminar(false));
+    }catch(e){terminar(false)}
+    setTimeout(()=>terminar(dado),150000);
+  });
+}
+
+/* =================== ventanas =================== */
+function btn(t,fn,alt){const b=document.createElement("button");b.className="big"+(alt?" alt":"");b.textContent=t;b.onclick=fn;return b}
+function vbtn(label,fn,alt){const b=btn("",fn,alt);b.classList.add("vbtn");b.innerHTML=`<img src="img/u-video.webp" alt="">${label}`;return b}
+function coinTxt(n){return `<img src="img/u-moneda.webp" alt="" style="width:24px;height:24px;vertical-align:-5px"> ${n}`}
+function modal(html,closable=true){$("#m-body").innerHTML=html;$("#m-x").style.display=closable?"":"none";$("#modal").classList.add("on");return $("#m-body")}
+function closeModal(){$("#modal").classList.remove("on")}
+$("#m-x").onclick=()=>{SND.pop();closeModal()};
+function offer(id,icoHtml,price,onOk){
+  modal(`${icoHtml}<p>${T.use1}</p><div class="col" id="m-c"></div><p style="font-size:14px;margin:12px 0 6px;opacity:.75">${T.orbuy}</p><div class="col" id="m-b"></div>`);
+  $("#m-c").appendChild(vbtn(T.watch,async()=>{closeModal();if(await rewardVideo()){G.tmp.add(id);sfx("compra");onOk()}}));
+  const buy=btn("",()=>{if(S.coins<price){toast(T.nocoins);return}S.coins-=price;S.own.push(id);save();updCoins();sfx("compra");closeModal();onOk()},true);
+  buy.innerHTML=`${T.buy} ${coinTxt(price)}`;if(S.coins<price)buy.classList.add("off");$("#m-b").appendChild(buy);
+}
+const lockIco=()=>`<img class="lk" src="img/u-video.webp" alt="">`;
+const swatchBg=c=>SPECIAL[c]?`linear-gradient(135deg,${SPECIAL[c].join(",")})`:COLORS[c];
+
+/* =================== dibujo de uñas =================== */
+function nailPath(x,w,L,shape){
+  const hw=w/2;x.beginPath();
+  x.moveTo(-hw,-w*0.06);
+  if(shape==="redonda"){x.lineTo(-hw,-L+hw);x.bezierCurveTo(-hw,-L+hw*0.1,-hw*0.55,-L,0,-L);x.bezierCurveTo(hw*0.55,-L,hw,-L+hw*0.1,hw,-L+hw)}
+  else if(shape==="cuadrada"){const r=w*0.14;x.lineTo(-hw,-L+r);x.quadraticCurveTo(-hw,-L,-hw+r,-L);x.lineTo(hw-r,-L);x.quadraticCurveTo(hw,-L,hw,-L+r)}
+  else if(shape==="almendra"){const y=-L*0.42;x.lineTo(-hw,y);x.bezierCurveTo(-hw,-L*0.8,-hw*0.32,-L,0,-L);x.bezierCurveTo(hw*0.32,-L,hw,-L*0.8,hw,y)}
+  else if(shape==="stiletto"){const y=-L*0.34;x.lineTo(-hw,y);x.bezierCurveTo(-hw*0.98,-L*0.72,-hw*0.18,-L*0.92,0,-L-2);x.bezierCurveTo(hw*0.18,-L*0.92,hw*0.98,-L*0.72,hw,y)}
+  else {const y=-L*0.38,tw=hw*0.52;x.lineTo(-hw,y);x.quadraticCurveTo(-hw*0.86,-L*0.8,-tw,-L);x.lineTo(tw,-L);x.quadraticCurveTo(hw*0.86,-L*0.8,hw,y)}
+  x.lineTo(hw,-w*0.06);x.quadraticCurveTo(0,w*0.2,-hw,-w*0.06);x.closePath();
+}
+// patrón de brillitos fijo
+const GLIT=[];(function(){let s=3;const r=()=>{s=(s*16807)%2147483647;return s/2147483647};for(let i=0;i<70;i++)GLIT.push([r()*2-1,-r(),.6+r()*1.6,r()])})();
+function polishFill(x,w,L,color,finish,t){
+  const hw=w/2;
+  if(finish==="cromo"){const base=SPECIAL[color]?SPECIAL[color][1]:COLORS[color];const g=x.createLinearGradient(-hw,0,hw,0);g.addColorStop(0,shade(base,-0.45));g.addColorStop(.25,shade(base,0.55));g.addColorStop(.45,shade(base,-0.15));g.addColorStop(.7,shade(base,0.7));g.addColorStop(1,shade(base,-0.4));x.fillStyle=g;x.fillRect(-w,-L-6,w*2,L+w);return}
+  if(SPECIAL[color]){const st=SPECIAL[color];const g=x.createLinearGradient(-hw,0,hw,-L);st.forEach((c,i)=>g.addColorStop(i/(st.length-1),c));x.fillStyle=g;x.fillRect(-w,-L-6,w*2,L+w);
+    if(color==="galaxia"){x.fillStyle="#fff";GLIT.forEach(([u,v,s])=>{x.globalAlpha=.8;x.fillRect(u*hw,v*L,s*.7,s*.7)});x.globalAlpha=1}}
+  else{const c=COLORS[color];const g=x.createLinearGradient(-hw,0,hw,0);g.addColorStop(0,shade(c,-0.18));g.addColorStop(.35,c);g.addColorStop(1,shade(c,-0.12));x.fillStyle=g;x.fillRect(-w,-L-6,w*2,L+w)}
+  if(finish==="degrade"){const g=x.createLinearGradient(0,0,0,-L);g.addColorStop(0,"rgba(255,240,246,.95)");g.addColorStop(.55,"rgba(255,240,246,0)");x.fillStyle=g;x.fillRect(-w,-L-6,w*2,L+w)}
+  if(finish==="francesa"){x.fillStyle="#fff7f3";const tip=Math.min(L*0.36,w*0.6);x.beginPath();x.moveTo(-w,-L+tip);x.quadraticCurveTo(0,-L+tip*0.25,w,-L+tip);x.lineTo(w,-L-6);x.lineTo(-w,-L-6);x.closePath();x.fill()}
+  if(finish==="brillos"||color==="holo"){GLIT.forEach(([u,v,s,k])=>{x.globalAlpha=.55+.45*Math.abs(Math.sin(t*2+k*9));x.fillStyle=k<.33?"#ffffff":k<.66?"#fff3b0":"#ffd0ec";x.beginPath();x.arc(u*hw,v*L,s*w/44,0,7);x.fill()});x.globalAlpha=1}
+}
+function shade(hex,f){let c=hex.replace("#","");const n=parseInt(c,16);let r=n>>16,g=n>>8&255,b=n&255;
+  if(f<0){r*=1+f;g*=1+f;b*=1+f}else{r+=(255-r)*f;g+=(255-g)*f;b+=(255-b)*f}return `rgb(${r|0},${g|0},${b|0})`}
+/* dibuja una uña completa. N: geometría (ya escalada), st: estado */
+function drawNail(x,N,st,t){
+  const w=N.w,L=N.n*(LENF[st.len]||1)*(st.fp<1&&st.lenJag?1+(st.lenJag-1)*(1-st.fp):1),shape=st.shape;
+  x.save();x.translate(N.x,N.y);x.rotate(N.a);
+  // uña natural
+  nailPath(x,w,L,shape);x.save();x.clip();
+  const g=x.createLinearGradient(-w/2,0,w/2,0);g.addColorStop(0,"#efb3ac");g.addColorStop(.5,"#f8d0ca");g.addColorStop(1,"#eab0aa");x.fillStyle=g;x.fillRect(-w,-L-8,w*2,L+w);
+  // borde libre (blanco) cuando es más larga que el dedo
+  x.fillStyle="#fbf1e8";x.fillRect(-w,-L-8,w*2,L+8-N.n*0.92);
+  x.fillStyle="rgba(255,255,255,.45)";x.beginPath();x.ellipse(0,-w*0.05,w*0.3,w*0.18,0,0,7);x.fill(); // lúnula
+  // esmalte viejo saltado
+  if(st.old>0){x.globalAlpha=st.old;x.fillStyle="#c0182a";x.beginPath();x.moveTo(-w,0);
+    for(let i=0;i<=8;i++){const yy=-L*(0.55+0.3*((i*37)%7)/7);x.lineTo(-w/2+i*w/8,yy)}x.lineTo(w,0);x.closePath();x.fill();x.globalAlpha=1}
+  // esmalte
+  for(const P of st.coats){if(P.p<=0)continue;x.save();x.beginPath();x.rect(-w,w*0.3,w*2,-(w*0.3+(L+8)*Math.min(1,P.p)));x.clip();polishFill(x,w,L,P.color,P.finish,t);x.restore()}
+  // brillo húmedo / reflejo
+  x.fillStyle=`rgba(255,255,255,${st.coats.length?(st.dry?0.42:0.3):0.25})`;x.beginPath();x.ellipse(-w*0.22,-L*0.5,w*0.09,L*0.32,0.05,0,7);x.fill();
+  x.restore();
+  x.strokeStyle="rgba(150,70,70,.35)";x.lineWidth=Math.max(1,w*0.03);nailPath(x,w,L,shape);x.stroke();
+  // cutículas
+  if(st.cut>0){x.save();nailPath(x,w,L,shape);x.clip();x.globalAlpha=st.cut;const g2=x.createLinearGradient(0,w*0.1,0,-w*0.45);g2.addColorStop(0,"rgba(226,150,135,.95)");g2.addColorStop(.6,"rgba(236,170,155,.7)");g2.addColorStop(1,"rgba(236,170,155,0)");x.fillStyle=g2;x.beginPath();x.moveTo(-w,w*0.3);x.lineTo(-w,-w*0.12);for(let i=0;i<=6;i++){x.quadraticCurveTo(-w/2+(i-0.5)*w/6,-w*0.42,-w/2+i*w/6,-w*0.2)}x.lineTo(w,-w*0.12);x.lineTo(w,w*0.3);x.fill();x.restore()}
+  // decoraciones
+  for(const d of st.deco){const im=IMG[d.k];if(!im)continue;const sz=w*(d.k.startsWith("g-")?0.5:0.72);const ww=im.width>=im.height?sz:sz*im.width/im.height,hh=im.width>=im.height?sz*im.height/im.width:sz;
+    x.drawImage(im,d.u*w/2-ww/2,-d.v*L-hh/2,ww,hh)}
+  // brillos de secado
+  if(st.dry&&st.coats.length){x.fillStyle="#fff";const k=(t*1.5+N.x*0.01)%1;if(k<0.25){const s=w*0.18*Math.sin(k*4*Math.PI);star(x,-w*0.15,-L*0.7,Math.max(0,s))}}
+  x.restore();
+}
+function star(x,px,py,r){x.beginPath();for(let i=0;i<8;i++){const a=i*Math.PI/4,rr=i%2?r*.35:r;x.lineTo(px+Math.cos(a)*rr,py+Math.sin(a)*rr)}x.closePath();x.fill()}
+// iconito de forma (para los botones)
+function shapeIcon(shape,len,sz=44){const c=document.createElement("canvas");c.width=c.height=sz*2;const x=c.getContext("2d");x.scale(2,2);
+  const N={x:sz/2,y:sz*0.92,a:0,w:sz*0.36,n:sz*0.42};drawNail(x,N,{shape,len:len||"larga",coats:[{color:"rosa",finish:"normal",p:1}],deco:[],cut:0,old:0,dry:true},0);
+  c.style.width=c.style.height=sz+"px";return c}
+// tarjeta: una uña grande con el diseño pedido
+function drawOrder(c,o){const x=c.getContext("2d");x.setTransform(1,0,0,1,0,0);x.clearRect(0,0,c.width,c.height);
+  x.fillStyle="#ffeef7";x.fillRect(0,0,c.width,c.height);
+  const s=c.width/150;x.save();x.scale(s,s);
+  // dedo
+  x.fillStyle="#f6c7ad";x.beginPath();x.moveTo(40,200);x.lineTo(40,92);x.quadraticCurveTo(40,58,75,58);x.quadraticCurveTo(110,58,110,92);x.lineTo(110,200);x.fill();
+  const N={x:75,y:150,a:0,w:56,n:62};
+  const coats=o.color?[{color:o.color,finish:o.finish||"normal",p:1}]:[];
+  const deco=o.deco?[{k:o.deco.startsWith("g-")?o.deco:"s-"+o.deco,u:0,v:0.5}]:[];
+  drawNail(x,N,{shape:o.shape||"redonda",len:o.len||"corta",coats,deco,cut:0,old:0,dry:true},0);
+  x.restore();
+}
+
+/* =================== escenario =================== */
+const cv=$("#stage"),cx=cv.getContext("2d");
+let VW=0,VH=0,DPR=1,box={x:0,y:0,s:1};
+function resize(){
+  const r=$("#app").getBoundingClientRect();DPR=Math.min(2,window.devicePixelRatio||1);VW=r.width;VH=r.height;
+  cv.width=VW*DPR;cv.height=VH*DPR;
+  const H=HANDS[G?G.L.hand:"mano1"];
+  const top=74,panel=Math.max(150,(document.querySelector(".tools")||{}).offsetHeight||150);
+  const avail=VH-top-panel;
+  const s=Math.min(VW*0.86/H.w,avail/(H.h*0.66+100));
+  box={s,x:(VW-H.w*s)/2+VW*0.02,y:top+100*s};
+  if(G)placeNails();
+}
+window.addEventListener("resize",resize);
+function placeNails(){const H=HANDS[G.L.hand];G.NS=H.nails.map(n=>({x:box.x+n.x*box.s,y:box.y+n.y*box.s,a:n.a,w:n.w*box.s,n:n.n*box.s}))}
+function nailCenter(i){const N=G.NS[i],st=G.nails[i],L=N.n*(LENF[st.len]||1);return{x:N.x+Math.sin(N.a)*L*0.5,y:N.y-Math.cos(N.a)*L*0.5,r:Math.max(N.w*0.75,L*0.55)}}
+function nailAt(p,extra=1){let best=-1,bd=1e9;for(let i=0;i<5;i++){const c=nailCenter(i);const d=Math.hypot(p.x-c.x,p.y-c.y);if(d<c.r*1.35*extra&&d<bd){bd=d;best=i}}return best}
+// zonas de la mano (para lavar y crema): puntos dentro de la mano
+let HANDPTS={};
+function handPoints(key){if(HANDPTS[key])return HANDPTS[key];const im=IMG[key],H=HANDS[key],c=document.createElement("canvas");c.width=H.w/8|0;c.height=H.h/8|0;const x=c.getContext("2d");x.drawImage(im,0,0,c.width,c.height);
+  const d=x.getImageData(0,0,c.width,c.height).data,pts=[];for(let y=0;y<c.height*0.78;y++)for(let X=0;X<c.width;X++)if(d[(y*c.width+X)*4+3]>200)pts.push([X*8+4,y*8+4]);return HANDPTS[key]=pts}
+
+/* =================== estado del juego =================== */
+let G=null;
+const STEP_ICON={lavar:"t-esponja",quitar:"t-algodon",limar:"t-lima",cuti:"t-empujador",crema:"t-crema",esmalte:"t-pincel",decorar:"t-pinza",secar:"t-lampara"};
+function newGame(n,free){
+  const L=free?{hand:"mano1",shape:null,len:null,color:null,finish:null,deco:null,dirt:false,old:false}:LEVELS[n-1];
+  const steps=[];if(L.dirt)steps.push("lavar");if(L.old)steps.push("quitar");steps.push("limar","cuti","crema","esmalte","decorar","secar");
+  let seed=n*97+3;const rnd=()=>{seed=(seed*16807)%2147483647;return (seed-1)/2147483646};
+  G={n,free:!!free,L,steps,si:0,tmp:new Set(),vip:false,fixed:false,x2:false,parts:[],
+     nails:[0,1,2,3,4].map(i=>({shape:"redonda",len:"media",lenJag:0.85+rnd()*0.45,coats:[],deco:[],cut:1,old:L.old?1:0,dry:false,fp:0,pp:0})),
+     shapeSel:"redonda",lenSel:"corta",colorSel:L.color&&!free?"rosa":"rosa",finishSel:"normal",decoSel:null,
+     blobs:[],dryP:0,NS:[]};
+  // uñas desparejas al empezar
+  G.nails.forEach(s=>{s.len="media"});
+  if(L.dirt){const pts=handPoints(L.hand);for(let i=0;i<9;i++){const p=pts[Math.floor(rnd()*pts.length)];G.blobs.push({x:p[0],y:p[1],r:26+rnd()*30,hp:1,k:"dirt",seed:rnd()})}}
+  show("game");resize();
+  $("#ordh").textContent=T.order;
+  if(free){$("#order").style.display="none"}else{$("#order").style.display="";drawOrder($("#ordc"),L);$("#ordt").innerHTML=orderText(L)}
+  $("#vipb").style.display="none";
+  enterStep();loop();sfx("llega");
+  S.plays=(S.plays||0)+1;save();
+  if(!free&&n>=3&&Math.random()<0.28)setTimeout(()=>{if(!G||G.n!==n)return;
+    modal(`<img class="ico" src="img/u-vip.webp" alt=""><h3>${T.vipT}</h3><p>${T.vipD}</p><div class="col" id="m-c"></div>`);
+    $("#m-c").appendChild(vbtn(T.watch,async()=>{closeModal();if(await rewardVideo()){G.vip=true;$("#vipb").style.display="";sfx("compra");toast("VIP x3")}}));
+    $("#m-c").appendChild(btn(T.noThanks,()=>{SND.pop();closeModal()},true));
+  },900);
+}
+async function startGame(n,free){if((S.plays||0)>0)await showInterstitial();newGame(n,free)}
+function orderText(L){let s=`${T.shapes[L.shape]} · ${T.lens[L.len]}<br>${T.colors[L.color]}`;if(L.finish!=="normal")s+=` · ${T.finishes[L.finish]}`;return s}
+const step=()=>G.steps[G.si];
+function enterStep(){
+  const k=step();stopLoop();
+  if(k==="crema"){G.blobs=[];const pts=handPoints(G.L.hand);let sd=G.n*13+5;const r=()=>{sd=(sd*16807)%2147483647;return sd/2147483647};
+    for(let i=0;i<7;i++){const p=pts[Math.floor(r()*pts.length)];G.blobs.push({x:p[0],y:p[1]+40,r:30+r()*18,hp:1,k:"cream",seed:r()})}}
+  renderSteps();renderTools();
+  $("#tipb").textContent=G.free&&G.si===0?T.tips.free:T.tips[k];
+}
+function nextStep(){SND.done();burst();if(G.si<G.steps.length-1){G.si++;enterStep()}else finishLevel()}
+function stepDone(){const k=step();
+  if(k==="lavar"||k==="crema")return G.blobs.every(b=>b.hp<=0.05);
+  if(k==="quitar")return G.nails.every(s=>s.old<=0.02);
+  if(k==="limar")return G.nails.every(s=>s.fp>=1);
+  if(k==="cuti")return G.nails.every(s=>s.cut<=0.02);
+  if(k==="esmalte")return G.nails.every(s=>s.coats.length&&s.coats[s.coats.length-1].p>=1);
+  if(k==="secar")return G.dryP>=1;
+  return false}
+function renderSteps(){const e=$("#steps");e.innerHTML="";G.steps.forEach((k,i)=>{const d=document.createElement("i");d.className=i<G.si?"ok":i===G.si?"on":"";d.innerHTML=`<img src="img/${STEP_ICON[k]}.webp" alt="">`;e.appendChild(d)})}
+
+/* =================== herramientas =================== */
+function tool(row,ico,label,cls,fn){const b=document.createElement("button");b.className="tool "+(cls||"");if(typeof ico==="string")b.innerHTML=ico;else b.appendChild(ico);if(label)b.insertAdjacentHTML("beforeend",`<small>${label}</small>`);b.onclick=fn;row.appendChild(b);return b}
+const icImg=(n,sz=48)=>`<img class="ic" src="img/${n}.webp" alt="" style="width:${sz}px;height:${sz}px">`;
+function chip(row,label,sel,fn,locked){const b=document.createElement("button");b.className="chip"+(sel?" sel":"");b.innerHTML=label+(locked?lockIco():"");b.onclick=fn;row.appendChild(b);return b}
+function placeTip(){const h=$(".tools").offsetHeight;$("#tip").style.bottom=(h+4)+"px"}
+function renderTools(){
+  setTimeout(placeTip,0);
+  const r1=$("#row1"),r2=$("#row2"),nx=$("#nextw");r1.innerHTML="";r2.innerHTML="";nx.innerHTML="";r2.style.display="";
+  const k=step();
+  if(["lavar","quitar","cuti","crema","secar"].includes(k)){r2.style.display="none";tool(r1,icImg(STEP_ICON[k],50),T.steps[k],"sel hint",()=>{})}
+  if(k==="limar"){
+    SHAPES.forEach(sh=>tool(r1,shapeIcon(sh),T.shapes[sh],G.shapeSel===sh?"sel":"",()=>{SND.pop();G.shapeSel=sh;renderTools()}));
+    LENS.forEach(l=>chip(r2,T.lens[l],G.lenSel===l,()=>{SND.pop();G.lenSel=l;renderTools()}));
+    chip(r2,"✨ "+T.fileAll,false,()=>{G.nails.forEach(s=>applyFile(s,1));SND.limar();burst()});
+  }
+  if(k==="esmalte"){
+    [...Object.keys(COLORS),...Object.keys(SPECIAL)].forEach(c=>{const id="c:"+c,lock=isPremColor(c)&&!owns(id);
+      const ico=BOTTLE[c]?icImg(BOTTLE[c],50):`<div style="width:40px;height:40px;border-radius:50%;background:${swatchBg(c)};border:4px solid #fff;box-shadow:0 2px 0 rgba(0,0,0,.15)"></div>`;
+      const b=tool(r1,ico+(lock?lockIco():""),"",G.colorSel===c?"sel":"",()=>{SND.pop();
+        if(lock){offer(id,`<div class="ico" style="border-radius:50%;width:96px;height:96px;background:${swatchBg(c)};border:5px solid #fff"></div><h3>${T.colors[c]}</h3>`,PRICE_C,()=>{G.colorSel=c;renderTools()});return}
+        G.colorSel=c;renderTools()})});
+    FINISHES.forEach(f=>{const id="f:"+f,lock=PREM_FIN.includes(f)&&!owns(id);chip(r2,T.finishes[f],G.finishSel===f,()=>{SND.pop();
+      if(lock){offer(id,`<div class="ico" style="display:grid;place-items:center;font-size:60px">🪞</div><h3>${T.finishes[f]}</h3>`,PRICE_F,()=>{G.finishSel=f;renderTools()});return}
+      G.finishSel=f;renderTools()},lock)});
+    chip(r2,"🖌️ "+T.paintAll,false,()=>{G.nails.forEach(s=>{paintNail(s,1)});SND.esmalte();burst()});
+  }
+  if(k==="decorar"){
+    const all=[...STICKERS.map(s=>({k:"s-"+s,prem:false})),...GEMS.map(g=>({k:g,prem:false})),...PREM_STK.map(s=>({k:"s-"+s,prem:true})),...PREM_GEMS.map(g=>({k:g,prem:true}))];
+    all.forEach(({k:dk,prem})=>{if(!IMG[dk])return;const id="d:"+dk,lock=prem&&!owns(id);
+      tool(dk.startsWith("g-")?r2:r1,icImg(dk,44)+(lock?lockIco():""),"",G.decoSel===dk?"sel":"",()=>{SND.pop();
+        if(lock){offer(id,`<img class="ico" src="img/${dk}.webp" alt="">`,PRICE_S,()=>{G.decoSel=dk;renderTools()});return}
+        G.decoSel=dk;renderTools()})});
+    if(!r2.children.length)r2.style.display="none";
+    nx.appendChild(btn("↺",()=>{G.nails.forEach(s=>s.deco=[]);SND.pop()},true));
+    nx.appendChild(btn(T.next,()=>nextStep()));
+  }
+}
+function applyFile(s,amt){s.fp=Math.min(1,s.fp+amt);if(s.fp>=1&&(s.shape!==G.shapeSel||s.len!==G.lenSel)){s.shape=G.shapeSel;s.len=G.lenSel}}
+function paintNail(s,amt){let c=s.coats[s.coats.length-1];
+  if(!c||c.color!==G.colorSel||c.finish!==G.finishSel){if(c&&c.p<1&&c.p<0.05)s.coats.pop();c={color:G.colorSel,finish:G.finishSel,p:0};s.coats.push(c);if(s.coats.length>3)s.coats.shift();s.dry=false}
+  c.p=Math.min(1,c.p+amt)}
+
+/* =================== partículas =================== */
+function spawn(kind,x,y){const P=G.parts;if(P.length>180)return;
+  if(kind==="b")for(let i=0;i<2;i++)P.push({k:"b",x:x+(Math.random()-.5)*40,y:y+(Math.random()-.5)*30,vx:(Math.random()-.5)*.6,vy:-.5-Math.random(),r:4+Math.random()*9,l:60});
+  if(kind==="d")for(let i=0;i<3;i++)P.push({k:"d",x:x+(Math.random()-.5)*20,y,vx:(Math.random()-.5)*2,vy:.5+Math.random()*2,r:2+Math.random()*2,l:40});
+  if(kind==="s")P.push({k:"s",x:x+(Math.random()-.5)*40,y:y+(Math.random()-.5)*40,vx:(Math.random()-.5)*1.5,vy:-Math.random()*1.5,r:3+Math.random()*5,l:40});
+  if(kind==="w")P.push({k:"w",x,y:y+(Math.random()-.5)*30,vx:(Math.random()-.5)*.4,vy:-1.5-Math.random(),r:10,l:30});
+}
+function burst(){if(!G)return;for(let i=0;i<5;i++){const c=nailCenter(i);for(let j=0;j<4;j++)spawn("s",c.x,c.y)}}
+function drawParts(){const P=G.parts;
+  for(let i=P.length-1;i>=0;i--){const p=P[i];p.x+=p.vx;p.y+=p.vy;p.l--;if(p.k==="d")p.vy+=.1;if(p.l<=0){P.splice(i,1);continue}
+    cx.globalAlpha=Math.min(1,p.l/20);
+    if(p.k==="b"){cx.strokeStyle="rgba(140,200,255,.9)";cx.fillStyle="rgba(255,255,255,.55)";cx.lineWidth=1.5;cx.beginPath();cx.arc(p.x,p.y,p.r,0,7);cx.fill();cx.stroke()}
+    if(p.k==="d"){cx.fillStyle="#f3e6e6";cx.fillRect(p.x,p.y,p.r,p.r)}
+    if(p.k==="s"){cx.fillStyle="#fff6a8";star(cx,p.x,p.y,p.r)}
+    if(p.k==="w"){cx.strokeStyle="rgba(200,160,255,.8)";cx.lineWidth=2;cx.beginPath();cx.arc(p.x,p.y,p.r,Math.PI*1.1,Math.PI*1.9);cx.stroke()}
+  }cx.globalAlpha=1}
+
+/* =================== dibujo =================== */
+let pointer=null,raf=0;
+function loop(){cancelAnimationFrame(raf);const f=()=>{if(!G)return;draw();raf=requestAnimationFrame(f)};f()}
+function draw(){
+  const t=performance.now()/1000;
+  cx.setTransform(DPR,0,0,DPR,0,0);cx.clearRect(0,0,VW,VH);
+  const bg=IMG["bg-mesa"];
+  if(bg){const s=Math.max(VW/bg.width,VH/bg.height);cx.drawImage(bg,(VW-bg.width*s)/2,(VH-bg.height*s)/2,bg.width*s,bg.height*s)}
+  else{const g=cx.createLinearGradient(0,0,0,VH);g.addColorStop(0,"#ffd9ec");g.addColorStop(1,"#f6b9d8");cx.fillStyle=g;cx.fillRect(0,0,VW,VH)}
+  // mano
+  const H=HANDS[G.L.hand],im=IMG[G.L.hand];
+  cx.save();cx.shadowColor="rgba(90,20,60,.25)";cx.shadowBlur=18;cx.shadowOffsetY=8;cx.drawImage(im,box.x,box.y,H.w*box.s,H.h*box.s);cx.restore();
+  // suciedad / crema
+  for(const b of G.blobs){if(b.hp<=0)continue;const x=box.x+b.x*box.s,y=box.y+b.y*box.s,r=b.r*box.s;
+    cx.globalAlpha=Math.min(1,b.hp*1.2);
+    if(b.k==="dirt"){const g=cx.createRadialGradient(x,y,0,x,y,r);g.addColorStop(0,"rgba(110,72,40,.85)");g.addColorStop(.7,"rgba(120,80,45,.55)");g.addColorStop(1,"rgba(120,80,45,0)");cx.fillStyle=g;cx.beginPath();cx.arc(x,y,r,0,7);cx.fill();
+      cx.fillStyle="rgba(90,60,30,.6)";for(let i=0;i<5;i++){const a=b.seed*30+i*1.3;cx.beginPath();cx.arc(x+Math.cos(a)*r*.45,y+Math.sin(a)*r*.45,r*.13,0,7);cx.fill()}}
+    else{cx.fillStyle="rgba(255,255,255,.92)";cx.beginPath();for(let i=0;i<3;i++){cx.arc(x+(i-1)*r*.35,y+Math.sin(i*2+b.seed*5)*r*.15,r*(.42-i*.06),0,7)}cx.fill();
+      cx.fillStyle="rgba(255,220,238,.8)";cx.beginPath();cx.arc(x-r*.1,y-r*.12,r*.16,0,7);cx.fill()}
+    cx.globalAlpha=1}
+  // uñas
+  for(let i=0;i<5;i++)drawNail(cx,G.NS[i],G.nails[i],t);
+  drawParts();
+  // herramienta en el dedo
+  const k=step();
+  if(pointer&&k!=="decorar"){const n=k==="esmalte"?"t-pincel":STEP_ICON[k],im2=IMG[n];if(im2){const sz=k==="secar"?120:76,w=im2.width>im2.height?sz:sz*im2.width/im2.height,h=im2.width>im2.height?sz*im2.height/im2.width:sz;
+    if(k==="esmalte"){cx.save();cx.translate(pointer.x,pointer.y);cx.rotate(0.5);cx.drawImage(im2,-w/2,-h,w,h);cx.fillStyle=SPECIAL[G.colorSel]?SPECIAL[G.colorSel][1]:COLORS[G.colorSel];cx.beginPath();cx.ellipse(0,-h*0.06,w*0.14,h*0.07,0,0,7);cx.fill();cx.restore()}
+    else if(k==="secar"){cx.drawImage(im2,pointer.x-w/2,pointer.y-h*1.05,w,h);cx.fillStyle="rgba(190,140,255,.18)";cx.beginPath();cx.moveTo(pointer.x-w*.35,pointer.y-h*.2);cx.lineTo(pointer.x+w*.35,pointer.y-h*.2);cx.lineTo(pointer.x+w*.6,pointer.y+60);cx.lineTo(pointer.x-w*.6,pointer.y+60);cx.fill()}
+    else cx.drawImage(im2,pointer.x-w*0.3,pointer.y-h*0.85,w,h)}}
+  if(pointer&&k==="decorar"&&G.decoSel&&IMG[G.decoSel]){const im2=IMG[G.decoSel];cx.globalAlpha=.85;cx.drawImage(im2,pointer.x-22,pointer.y-60,44,44*im2.height/im2.width);cx.globalAlpha=1}
+  // barra de progreso
+  const pr=progress();if(pr!==null){const w=VW*0.46,x=(VW-w)/2,y=56;cx.fillStyle="rgba(255,255,255,.85)";rr(x,y,w,12,6);cx.fill();cx.fillStyle="#ff5fa8";rr(x,y,Math.max(12,w*pr),12,6);cx.fill()}
+  // mano de ayuda
+  if(!pointer&&!G.touched){const c=nailCenter(2);const hx=c.x+Math.sin(t*2)*30,hy=c.y+40;cx.font="40px serif";cx.textAlign="center";cx.fillText("👆",hx,hy+30)}
+}
+function progress(){const k=step();
+  if(k==="lavar"||k==="crema")return G.blobs.filter(b=>b.hp<=0.05).length/Math.max(1,G.blobs.length);
+  if(k==="quitar")return G.nails.reduce((a,s)=>a+(1-s.old),0)/5;
+  if(k==="limar")return G.nails.reduce((a,s)=>a+s.fp,0)/5;
+  if(k==="cuti")return G.nails.reduce((a,s)=>a+(1-s.cut),0)/5;
+  if(k==="esmalte")return G.nails.reduce((a,s)=>a+(s.coats.length?s.coats[s.coats.length-1].p:0),0)/5;
+  if(k==="secar")return G.dryP;
+  return null}
+function rr(x,y,w,h,r){cx.beginPath();cx.moveTo(x+r,y);cx.arcTo(x+w,y,x+w,y+h,r);cx.arcTo(x+w,y+h,x,y+h,r);cx.arcTo(x,y+h,x,y,r);cx.arcTo(x,y,x+w,y,r);cx.closePath()}
+
+/* =================== toque =================== */
+function pos(e){const r=cv.getBoundingClientRect();return{x:e.clientX-r.left,y:e.clientY-r.top}}
+let lastP=null,checkT=0;
+function act(p,tap){
+  if(!G)return;G.touched=true;const k=step(),d=lastP?Math.hypot(p.x-lastP.x,p.y-lastP.y):0;lastP=p;
+  // la herramienta trabaja un poco por encima del dedo
+  const q=k==="decorar"?p:{x:p.x,y:p.y-(k==="secar"?40:28)};
+  if(k==="lavar"||k==="crema"){let hit=false;for(const b of G.blobs){if(b.hp<=0)continue;const x=box.x+b.x*box.s,y=box.y+b.y*box.s;if(Math.hypot(q.x-x,q.y-y)<(b.r*box.s+24)){b.hp=Math.max(0,b.hp-(0.02+d*0.004));hit=true}}
+    if(hit){SND[k]();if(Math.random()<.5)spawn("b",q.x,q.y)}}
+  if(k==="quitar"){const i=nailAt(q);if(i>=0&&G.nails[i].old>0){G.nails[i].old=Math.max(0,G.nails[i].old-(0.03+d*0.006));if(Math.random()<.3)SND.quitar()}}
+  if(k==="limar"){const i=nailAt(q);if(i>=0){const s=G.nails[i];if(s.fp<1){applyFile(s,0.03+d*0.004);if(Math.random()<.6)SND.limar();spawn("d",q.x,q.y)}else if(s.shape!==G.shapeSel||s.len!==G.lenSel){s.fp=0}}}
+  if(k==="cuti"){const i=nailAt(q,1.2);if(i>=0&&G.nails[i].cut>0){G.nails[i].cut=Math.max(0,G.nails[i].cut-(tap?0.5:0.04+d*0.005));SND.cuti();spawn("s",q.x,q.y)}}
+  if(k==="esmalte"){const i=nailAt(q);if(i>=0){paintNail(G.nails[i],0.04+d*0.006);if(Math.random()<.25)SND.esmalte()}}
+  if(k==="secar"){let near=false;for(let i=0;i<5;i++){const c=nailCenter(i);if(Math.hypot(q.x-c.x,q.y-c.y)<c.r*2.2)near=true}
+    if(near){G.dryP=Math.min(1,G.dryP+0.006+d*0.0008);SND.secar();if(Math.random()<.4)spawn("w",q.x+(Math.random()-.5)*60,q.y+30);if(G.dryP>=1)G.nails.forEach(s=>s.dry=true)}}
+  if(k==="decorar"&&tap&&G.decoSel){const i=nailAt(p,1.1);if(i>=0){placeDeco(i,p)}}
+  if(performance.now()-checkT>100){checkT=performance.now();if(k!=="decorar"&&stepDone()){pointer=null;stopLoop();setTimeout(()=>{if(G&&stepDone()&&step()===k)nextStep()},250)}}
+}
+function placeDeco(i,p){const N=G.NS[i],s=G.nails[i],L=N.n*(LENF[s.len]||1);
+  // pasar el punto a coordenadas de la uña
+  const dx=p.x-N.x,dy=p.y-N.y,ca=Math.cos(-N.a),sa=Math.sin(-N.a);const lx=dx*ca-dy*sa,ly=dx*sa+dy*ca;
+  const u=Math.max(-.5,Math.min(.5,lx/(N.w/2))),v=Math.max(.2,Math.min(.8,-ly/L));
+  if(s.deco.length>=2)s.deco.shift();s.deco.push({k:G.decoSel,u,v});SND.stick();for(let j=0;j<6;j++)spawn("s",p.x,p.y)}
+cv.addEventListener("pointerdown",e=>{ac();pointer=pos(e);lastP=null;act(pointer,true)});
+cv.addEventListener("pointermove",e=>{if(!pointer)return;pointer=pos(e);act(pointer,false)});
+window.addEventListener("pointerup",()=>{pointer=null;lastP=null;stopLoop()});
+window.addEventListener("pointercancel",()=>{pointer=null;lastP=null;stopLoop()});
+
+/* =================== fin del nivel =================== */
+function majority(f){const c={};G.nails.forEach(s=>{const v=f(s);c[v]=(c[v]||0)+1});return Object.entries(c).sort((a,b)=>b[1]-a[1])[0]}
+function lastCoat(s){return s.coats[s.coats.length-1]||{}}
+function finishLevel(){
+  stopLoop();
+  if(G.free){
+    S.coins+=5;save();updCoins();G.got=5;G.st=3;
+    $("#r-title").textContent=T.beautiful;$("#r-cmp").innerHTML=`<div><canvas id="r-hand" class="wide" width="440" height="340"></canvas></div>`;
+    drawHandShot($("#r-hand"));$("#r-coins").innerHTML=coinTxt("+5");
+    [...$("#r-stars").children].forEach(s=>s.classList.add("on"));$("#r-x2").style.display="none";$("#r-fix").style.display="none";
+    $("#r-retry").textContent=T.menu;$("#r-next").textContent=T.free;$("#r-next").style.display="";
+    show("result",true);sfx("gana");return}
+  const L=G.L;
+  const shapeOk=G.nails.filter(s=>s.shape===L.shape&&s.len===L.len).length>=4;
+  const colorOk=G.nails.filter(s=>lastCoat(s).color===L.color).length>=4;
+  const finOk=G.nails.filter(s=>lastCoat(s).finish===L.finish).length>=4;
+  const decoOk=L.deco?G.nails.some(s=>s.deco.some(d=>d.k==="s-"+L.deco)):true;
+  let st=(shapeOk?1:0)+(colorOk?1:0)+(finOk&&decoOk&&(shapeOk||colorOk)?1:0);
+  const best=Math.max(S.stars[G.n]||0,st);S.stars[G.n]=best;
+  const coins=st*10*(G.vip?3:1);S.coins+=coins;G.got=coins;G.st=st;
+  if(st>0&&G.n>=S.unlocked)S.unlocked=Math.min(LEVELS.length,G.n+1);
+  save();
+  $("#r-title").textContent=st===3?T.perfect:st===2?T.great:st===1?T.ok:T.wrong;
+  $("#r-cmp").innerHTML=`<div><canvas id="r-want" width="220" height="280"></canvas><span>${T.want}</span></div><div><canvas id="r-got" width="220" height="280"></canvas><span>${T.got}</span></div>`;
+  drawOrder($("#r-want"),L);
+  drawHandShot($("#r-got"));
+  $("#r-coins").innerHTML=coinTxt("+"+coins)+(G.vip?" (VIP x3)":"");
+  $("#r-retry").textContent=T.retry;$("#r-next").textContent=T.cont;
+  resultExtras();if(st===3)maybeRate();
+  const sp=[...$("#r-stars").children];sp.forEach(x=>x.classList.remove("on"));
+  show("result",true);
+  sp.forEach((x,i)=>setTimeout(()=>{if(i<st){x.classList.add("on");SND.star(i)}},300+i*350));
+  if(st===0)SND.bad();else{sfx("gana");setTimeout(()=>sfx("monedas"),300+st*350)}
+  $("#r-next").style.display=st>0&&G.n<LEVELS.length?"":"none";
+  updCoins();
+}
+function drawHandShot(c){const x=c.getContext("2d"),H=HANDS[G.L.hand];x.fillStyle="#ffeef7";x.fillRect(0,0,c.width,c.height);
+  const s=Math.min(c.width/H.w*0.95,c.height/(H.h*0.7+80)),ox=(c.width-H.w*s)/2,oy=70*s;x.drawImage(IMG[G.L.hand],ox,oy,H.w*s,H.h*s);
+  H.nails.forEach((n,i)=>drawNail(x,{x:ox+n.x*s,y:oy+n.y*s,a:n.a,w:n.w*s,n:n.n*s},G.nails[i],1))}
+const STORE_URL="https://play.google.com/store/apps/details?id=com.dmithbuilds.umanails";
+function maybeRate(){
+  if(S.rated||G.n<3||S.rateDay===today())return;
+  setTimeout(()=>{if(!$("#result").classList.contains("on"))return;
+    modal(`<img class="ico" src="img/uma-cara.webp" alt="" style="height:130px"><h3>${T.rateT}</h3><div class="stars" style="font-size:36px">⭐⭐⭐⭐⭐</div><p>${T.rateD}</p><div class="col" id="m-c"></div>`,false);
+    S.rateDay=today();save();
+    $("#m-c").appendChild(btn(T.rate,()=>{S.rated=true;save();closeModal();openReview()}));
+    $("#m-c").appendChild(btn(T.later,()=>{SND.pop();closeModal()},true));
+  },1800);
+}
+function openReview(){
+  try{const P=window.Capacitor&&Capacitor.Plugins;if(P&&P.InAppReview){P.InAppReview.requestReview().catch(()=>{});return}}catch(e){}
+  if(AM())location.href=STORE_URL;else window.open(STORE_URL,"_blank");
+}
+function resultExtras(){
+  const x2=$("#r-x2"),fx=$("#r-fix");
+  x2.innerHTML=`<img src="img/u-video.webp" alt="">${T.x2}`;fx.innerHTML=`<img src="img/u-video.webp" alt="">${T.fix}`;
+  x2.style.display=G.got>0&&!G.x2?"":"none";fx.style.display=G.st<3&&!G.fixed?"":"none";
+}
+$("#r-x2").onclick=async()=>{if(await rewardVideo()){G.x2=true;S.coins+=G.got;save();updCoins();sfx("monedas");$("#r-coins").innerHTML=coinTxt("+"+G.got*2);resultExtras()}};
+$("#r-fix").onclick=async()=>{if(!(await rewardVideo()))return;
+  G.fixed=true;const add=(3-G.st)*10*(G.vip?3:1);S.coins+=add;G.got+=add;G.st=3;S.stars[G.n]=3;
+  if(G.n>=S.unlocked)S.unlocked=Math.min(LEVELS.length,G.n+1);save();updCoins();
+  G.nails.forEach(n=>{n.shape=G.L.shape;n.len=G.L.len;n.fp=1;n.coats=[{color:G.L.color,finish:G.L.finish,p:1}];n.dry=true});if(G.L.deco&&!G.nails.some(n=>n.deco.some(d=>d.k==="s-"+G.L.deco)))G.nails[2].deco=[{k:"s-"+G.L.deco,u:0,v:.5}];
+  drawHandShot($("#r-got"));$("#r-title").textContent=T.perfect;
+  [...$("#r-stars").children].forEach((s,i)=>setTimeout(()=>{s.classList.add("on");SND.star(i)},i*200));
+  $("#r-coins").innerHTML=coinTxt("+"+G.got);$("#r-next").style.display=G.n<LEVELS.length?"":"none";sfx("gana");resultExtras()};
+$("#r-retry").onclick=()=>{hide("result");if(G.free){G=null;show("menu");updChest();return}startGame(G.n)};
+$("#r-next").onclick=()=>{hide("result");if(G.free)startGame(0,true);else startGame(G.n+1)};
+
+/* =================== pantallas =================== */
+function show(id,overlay){if(!overlay)document.querySelectorAll(".screen").forEach(s=>s.classList.remove("on"));$("#"+id).classList.add("on")}
+function hide(id){$("#"+id).classList.remove("on")}
+function toast(t){const e=$("#toast");e.textContent=t;e.classList.add("on");setTimeout(()=>e.classList.remove("on"),900)}
+function updCoins(){document.querySelectorAll(".coins-v").forEach(e=>e.textContent=S.coins)}
+function texts(){
+  T=TX[S.lang];document.documentElement.lang=S.lang;
+  $("#t-logo").src=`img/${T.logo}.webp`;document.title=T.title;
+  $("#b-play").textContent=T.play;$("#b-free").textContent=T.free;$("#b-levels").textContent=T.levels;
+  $("#t-shop").textContent=T.shop;$("#t-gift").textContent=T.gift;$("#t-choose").textContent=T.choose;
+  $("#langs").innerHTML="";["en","es","pt"].forEach(l=>{const b=document.createElement("button");b.textContent=l.toUpperCase();b.className=l===S.lang?"on":"";b.onclick=()=>{S.lang=l;save();texts()};$("#langs").appendChild(b)});
+  updCoins();
+}
+function renderLevels(){
+  const g=$("#grid");g.innerHTML="";
+  LEVELS.forEach((L,i)=>{const n=i+1,lock=n>S.unlocked;const b=document.createElement("button");b.className="lv"+(lock?" lock":"");
+    const early=lock&&n%10===1&&n===Math.ceil((S.unlocked+1)/10)*10+1&&n-S.unlocked<=10;
+    b.innerHTML=early?`<img class="vid" src="img/u-video.webp" alt=""><small>${n}</small>`:lock?"🔒":`${n}<small>${"★".repeat(S.stars[n]||0)}${"☆".repeat(3-(S.stars[n]||0))}</small>`;
+    if(early)b.onclick=()=>{SND.pop();modal(`<img class="ico" src="img/u-cofre.webp" alt=""><h3>${T.zoneT}</h3><p>${T.zoneD}</p><div class="col" id="m-c"></div>`);
+      $("#m-c").appendChild(vbtn(T.watch,async()=>{closeModal();if(await rewardVideo()){S.unlocked=n;save();sfx("compra");toast(T.unlocked);renderLevels()}}))};
+    if(!lock)b.onclick=()=>{SND.pop();startGame(n)};g.appendChild(b)});
+  show("levels");
+}
+$("#b-play").onclick=()=>{ac();SND.pop();startGame(Math.min(S.unlocked,LEVELS.length))};
+$("#b-free").onclick=()=>{ac();SND.pop();startGame(0,true)};
+$("#b-levels").onclick=()=>{ac();SND.pop();renderLevels()};
+function updChest(){$("#b-chest").style.display=S.chestDay!==today()?"":"none"}
+$("#b-chest").onclick=()=>{ac();SND.pop();if(S.chestDay===today())return;
+  modal(`<img class="ico" src="img/u-cofre-abierto.webp" alt="" style="width:150px;height:150px"><h3>${T.chestT}</h3><div class="coins">${coinTxt("+30")}</div><div class="col" id="m-c"></div><p style="font-size:14px;opacity:.75;margin-top:12px">${T.chestD}</p>`,false);
+  const give=n=>{S.coins+=n;S.chestDay=today();save();updCoins();updChest();sfx("monedas");closeModal();toast("+"+n)};
+  $("#m-c").appendChild(vbtn(`${T.chestX2} (+60)`,async()=>{if(await rewardVideo())give(60)}));
+  $("#m-c").appendChild(btn(T.claim,()=>give(30),true));
+};
+$("#b-shop").onclick=()=>{ac();SND.pop();openShop()};
+function openShop(){
+  modal(`<h3><img src="img/u-tienda.webp" alt="" style="width:40px;vertical-align:-10px"> ${T.shop}</h3><div class="coins">${coinTxt(S.coins)}</div><div class="shopgrid" id="sg"></div>`);
+  const g=$("#sg");
+  const item=(id,ico,price)=>{const own=S.own.includes(id);const e=document.createElement("button");e.innerHTML=ico+(own?`<span class="own">✓ ${T.owned}</span>`:`<span>${coinTxt(price)}</span>`);
+    e.onclick=()=>{if(own)return;if(S.coins<price){toast(T.nocoins);SND.bad();return}S.coins-=price;S.own.push(id);save();updCoins();sfx("compra");openShop()};g.appendChild(e)};
+  g.insertAdjacentHTML("beforeend",`<h4>${T.colorsT}</h4>`);
+  Object.keys(SPECIAL).forEach(c=>item("c:"+c,`<div class="dot" style="background:${swatchBg(c)}"></div>`,PRICE_C));
+  g.insertAdjacentHTML("beforeend",`<h4>${T.finT}</h4>`);
+  PREM_FIN.forEach(f=>item("f:"+f,`<div class="dot" style="background:linear-gradient(90deg,#777,#fff,#888,#fff,#666)"></div>`,PRICE_F));
+  g.insertAdjacentHTML("beforeend",`<h4>${T.stkT}</h4>`);
+  PREM_STK.forEach(s=>item("d:s-"+s,`<img src="img/s-${s}.webp" alt="">`,PRICE_S));
+  PREM_GEMS.forEach(s=>item("d:"+s,`<img src="img/${s}.webp" alt="">`,PRICE_S));
+}
+$("#lv-back").onclick=()=>{SND.pop();show("menu");updChest()};
+$("#g-back").onclick=()=>{SND.pop();G=null;stopLoop();show("menu");updChest()};
+document.addEventListener("backbutton",()=>{if(G){G=null;stopLoop();show("menu")}},false);
+
+/* =================== arranque =================== */
+(async()=>{
+  texts();
+  await Promise.all([...SPR.map(n=>loadImg(`img/${n}.webp`).then(i=>{if(i)IMG[n]=i})),
+    ...GEM_NAMES.map(n=>loadImg(`img/${n}.webp`).then(i=>{if(i)IMG[n]=i}))]);
+  GEM_NAMES.forEach((g,i)=>{if(IMG[g])(i<5?GEMS:PREM_GEMS).push(g)});
+  if(!IMG.mano1){$("#load").textContent="Error";return}
+  $("#load").remove();resize();updChest();
+})();
+</script>
+</body>
+</html>
