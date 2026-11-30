@@ -234,7 +234,7 @@ const isPremColor=c=>!!SPECIAL[c];
 const owns=id=>S.own.includes(id)||(G&&G.tmp&&G.tmp.has(id));
 
 /* mano: posición de cada uña en la imagen (base = cutícula, ángulo hacia la punta, ancho, largo natural) */
-const HANDS={mano1:{w:746,h:1910,nails:[
+const HANDS={mano1:{w:746,h:1124,nails:[
  {x:66,y:443,a:-0.55,w:44,n:48},
  {x:237,y:134,a:-0.07,w:54,n:54},
  {x:388,y:74,a:0.0,w:58,n:58},
@@ -434,10 +434,10 @@ function resize(){
   const r=$("#app").getBoundingClientRect();DPR=Math.min(2,window.devicePixelRatio||1);VW=r.width;VH=r.height;
   cv.width=VW*DPR;cv.height=VH*DPR;
   const H=HANDS[G?G.L.hand:"mano1"];
-  const top=74,panel=Math.max(150,(document.querySelector(".tools")||{}).offsetHeight||150);
-  const avail=VH-top-panel;
-  const s=Math.min(VW*0.86/H.w,avail/(1124*0.66+100));
-  box={s,x:(VW-H.w*s)/2+VW*0.02,y:top+100*s};
+  const top=74;
+  // la mano entra desde abajo: la muñeca queda en el borde inferior, sin estirar la imagen
+  const s=Math.min(VW*0.95/H.w,(VH-top-20)/(H.h-40));
+  box={s,x:(VW-H.w*s)/2+VW*0.02,y:VH-H.h*s+6};
   if(G)placeNails();
 }
 window.addEventListener("resize",resize);
@@ -665,7 +665,7 @@ function finishLevel(){
   updCoins();
 }
 function drawHandShot(c){const x=c.getContext("2d"),H=HANDS[G.L.hand];x.fillStyle="#ffeef7";x.fillRect(0,0,c.width,c.height);
-  const s=Math.min(c.width/H.w*0.95,c.height/(1124*0.7+80)),ox=(c.width-H.w*s)/2,oy=70*s;x.drawImage(IMG[G.L.hand],ox,oy,H.w*s,H.h*s);
+  const s=Math.min(c.width/H.w*0.95,c.height/(H.h*0.7+80)),ox=(c.width-H.w*s)/2,oy=70*s;x.drawImage(IMG[G.L.hand],ox,oy,H.w*s,H.h*s);
   H.nails.forEach((n,i)=>drawNail(x,{x:ox+n.x*s,y:oy+n.y*s,a:n.a,w:n.w*s,n:n.n*s},G.nails[i],1))}
 const STORE_URL="https://play.google.com/store/apps/details?id=com.dmithbuilds.umanails";
 function maybeRate(){
