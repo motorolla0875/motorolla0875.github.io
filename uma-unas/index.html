@@ -265,7 +265,7 @@ const LEVELS=[];
 const IMG={};
 function loadImg(src){return new Promise(ok=>{const i=new Image();i.onload=()=>ok(i);i.onerror=()=>ok(null);i.src=src})}
 const SPR=[...HAND_KEYS,"bg-mesa","t-esponja","t-algodon","t-lima","t-empujador","t-crema","t-pincel","t-lampara","t-pinza","t-brillo",
-  ...Object.values(BOTTLE),...STICKERS.map(s=>"s-"+s),...PREM_STK.map(s=>"s-"+s)];
+  ...Object.values(BOTTLE),...[0,1,2,3,4].flatMap(k=>["n"+k+"-sh","n"+k+"-hi"]),...STICKERS.map(s=>"s-"+s),...PREM_STK.map(s=>"s-"+s)];
 const GEM_NAMES=["g-diamante","g-corazon","g-gota","g-estrella","g-perla","g-violeta","g-rubi","g-cuadrado","g-mono"];
 
 /* =================== sonido =================== */
@@ -396,8 +396,11 @@ function drawNail(x,N,st,t){
     for(let i=0;i<=8;i++){const yy=-L*(0.55+0.3*((i*37)%7)/7);x.lineTo(-w/2+i*w/8,yy)}x.lineTo(w,0);x.closePath();x.fill();x.globalAlpha=1}
   // esmalte
   for(const P of st.coats){if(P.p<=0)continue;x.save();x.beginPath();x.rect(-w,w*0.3,w*2,-(w*0.3+(L+8)*Math.min(1,P.p)));x.clip();polishFill(x,w,L,P.color,P.finish,t);x.restore()}
-  // brillo húmedo / reflejo
-  x.fillStyle=`rgba(255,255,255,${st.coats.length?(st.dry?0.42:0.3):0.25})`;x.beginPath();x.ellipse(-w*0.22,-L*0.5,w*0.09,L*0.32,0.05,0,7);x.fill();
+  // volumen 3D (sombreado y brillos sacados de la uña de Gemini)
+  const sh=IMG["n"+(N.k||0)+"-sh"],hi=IMG["n"+(N.k||0)+"-hi"];
+  if(sh){x.globalCompositeOperation="multiply";x.drawImage(sh,-w*0.55,-L-2,w*1.1,L+w*0.16);x.globalCompositeOperation="source-over";
+    x.globalAlpha=st.coats.length?(st.dry?1:0.8):0.6;x.drawImage(hi,-w*0.55,-L-2,w*1.1,L+w*0.16);x.globalAlpha=1}
+  else{x.fillStyle=`rgba(255,255,255,${st.coats.length?(st.dry?0.42:0.3):0.25})`;x.beginPath();x.ellipse(-w*0.22,-L*0.5,w*0.09,L*0.32,0.05,0,7);x.fill()}
   x.restore();
   x.strokeStyle="rgba(150,70,70,.35)";x.lineWidth=Math.max(1,w*0.03);nailPath(x,w,L,shape);x.stroke();
   // cutículas
@@ -420,7 +423,7 @@ function drawOrder(c,o){const x=c.getContext("2d");x.setTransform(1,0,0,1,0,0);x
   const s=c.width/150;x.save();x.scale(s,s);
   // dedo
   x.fillStyle="#f6c7ad";x.beginPath();x.moveTo(40,200);x.lineTo(40,92);x.quadraticCurveTo(40,58,75,58);x.quadraticCurveTo(110,58,110,92);x.lineTo(110,200);x.fill();
-  const N={x:75,y:150,a:0,w:56,n:62};
+  const N={k:2,x:75,y:150,a:0,w:56,n:62};
   const coats=o.color?[{color:o.color,finish:o.finish||"normal",p:1}]:[];
   const deco=o.deco?[{k:o.deco.startsWith("g-")?o.deco:"s-"+o.deco,u:0,v:0.5}]:[];
   drawNail(x,N,{shape:o.shape||"redonda",len:o.len||"corta",coats,deco,cut:0,old:0,dry:true},0);
@@ -441,7 +444,7 @@ function resize(){
   if(G)placeNails();
 }
 window.addEventListener("resize",resize);
-function placeNails(){const H=HANDS[G.L.hand];G.NS=H.nails.map(n=>({x:box.x+n.x*box.s,y:box.y+n.y*box.s,a:n.a,w:n.w*box.s,n:n.n*box.s,sx:n.sx,sk:n.sk}))}
+function placeNails(){const H=HANDS[G.L.hand];G.NS=H.nails.map((n,k)=>({k,x:box.x+n.x*box.s,y:box.y+n.y*box.s,a:n.a,w:n.w*box.s,n:n.n*box.s,sx:n.sx,sk:n.sk}))}
 function nailCenter(i){const N=G.NS[i],st=G.nails[i],L=N.n*(LENF[st.len]||1);return{x:N.x+Math.sin(N.a)*L*0.5,y:N.y-Math.cos(N.a)*L*0.5,r:Math.max(N.w*0.75,L*0.55)}}
 function nailAt(p,extra=1){let best=-1,bd=1e9;for(let i=0;i<5;i++){const c=nailCenter(i);const d=Math.hypot(p.x-c.x,p.y-c.y);if(d<c.r*1.35*extra&&d<bd){bd=d;best=i}}return best}
 // zonas de la mano (para lavar y crema): puntos dentro de la mano
@@ -666,7 +669,7 @@ function finishLevel(){
 }
 function drawHandShot(c){const x=c.getContext("2d"),H=HANDS[G.L.hand];x.fillStyle="#ffeef7";x.fillRect(0,0,c.width,c.height);
   const s=Math.min(c.width/H.w*0.95,c.height/(H.h*0.7+80)),ox=(c.width-H.w*s)/2,oy=70*s;x.drawImage(IMG[G.L.hand],ox,oy,H.w*s,H.h*s);
-  H.nails.forEach((n,i)=>drawNail(x,{x:ox+n.x*s,y:oy+n.y*s,a:n.a,w:n.w*s,n:n.n*s,sx:n.sx,sk:n.sk},G.nails[i],1))}
+  H.nails.forEach((n,i)=>drawNail(x,{k:i,x:ox+n.x*s,y:oy+n.y*s,a:n.a,w:n.w*s,n:n.n*s,sx:n.sx,sk:n.sk},G.nails[i],1))}
 const STORE_URL="https://play.google.com/store/apps/details?id=com.dmithbuilds.umanails";
 function maybeRate(){
   if(S.rated||G.n<3||S.rateDay===today())return;
