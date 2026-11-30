@@ -41,7 +41,7 @@ const T=TXT[LANG]||TXT.en;
 // ---------- imágenes ----------
 const IMG={};
 const LIST=["mano","mano-dedo","mano-esponja","mano-plancha","mano-afeitar","mano-rodillo","cortadora","spinner","slime","bg-menu","bg-juego","galleta","hipo","pato","papa","gato","tiburon",
- "auto-limpio","auto-sucio","naranja-limpio","naranja-sucio","papa-limpio","papa-sucio","pasto-limpio","pasto-sucio","camisa-limpio","camisa-sucio","ventana-limpio","ventana-sucio","zapatos-limpio","zapatos-sucio","pared-limpio","pared-sucio","celu-limpio","celu-sucio","zapa-limpio","zapa-sucio","alfombra-limpio","alfombra-sucio"];
+ "auto-limpio","auto-sucio","perro-limpio","perro-sucio","oveja-limpio","oveja-sucio","banana-limpio","banana-sucio","plato-limpio","plato-sucio","cerca-limpio","cerca-sucio","espejo-limpio","espejo-sucio","pizza-limpio","pizza-sucio","vidrio","tablero-off","tablero-on","naranja-limpio","naranja-sucio","papa-limpio","papa-sucio","pasto-limpio","pasto-sucio","camisa-limpio","camisa-sucio","ventana-limpio","ventana-sucio","zapatos-limpio","zapatos-sucio","pared-limpio","pared-sucio","celu-limpio","celu-sucio","zapa-limpio","zapa-sucio","alfombra-limpio","alfombra-sucio"];
 let loaded=0;
 LIST.forEach(n=>{const i=new Image();i.onload=()=>{loaded++};i.src="img/"+n+".webp";IMG[n]=i});
 const ok=n=>IMG[n]&&IMG[n].complete&&IMG[n].naturalWidth>0;
@@ -108,10 +108,11 @@ function variantBar(list,sel,onPick,drawIcon){const n=list.length,y=716,gap=Math
 const NAMES={popit:["Pop It","Pop It","Pop It"],galleta:["Galleta","Cookie","Biscoito"],dientes:["Dientes","Teeth","Dentes"],limpiar:["Limpiar","Clean","Limpar"],
  burbujas:["Burbujas","Bubble Wrap","Plástico bolha"],spinner:["Spinner","Spinner","Spinner"],slime:["Slime","Slime","Slime"],jabon:["Pompas","Soap Bubbles","Bolhas"],
  vidrio:["Vidrio","Glass","Vidro"],switches:["Botones","Switches","Botões"],
- naranja:["Naranja","Orange","Laranja"],papa:["Afeitar","Shave","Barbear"],pasto:["Pasto","Lawn","Grama"],camisa:["Planchar","Ironing","Passar"],ventana:["Ventana","Window","Janela"],zapatos:["Lustrar","Shoe Shine","Engraxar"],pared:["Pintar","Paint","Pintar"]};
+ naranja:["Naranja","Orange","Laranja"],papa:["Afeitar","Shave","Barbear"],pasto:["Pasto","Lawn","Grama"],camisa:["Planchar","Ironing","Passar"],ventana:["Ventana","Window","Janela"],zapatos:["Lustrar","Shoe Shine","Engraxar"],pared:["Pintar","Paint","Pintar"],
+ perro:["Bañar perrito","Wash the Puppy","Dar banho"],oveja:["Esquilar","Shear","Tosquiar"],banana:["Banana","Banana","Banana"],plato:["Lavar plato","Dishes","Lavar prato"],cerca:["Cerca","Fence","Cerca"],espejo:["Espejo","Mirror","Espelho"],pizza:["Pizza","Pizza","Pizza"]};
 const LI=LANG==="pt"?2:LANG==="en"?1:0;
 const GNAME=id=>(NAMES[id]||[id])[LI]||id;
-const GAMES=["popit","galleta","dientes","limpiar","burbujas","spinner","slime","jabon","vidrio","switches","naranja","papa","pasto","camisa","ventana","zapatos","pared"];
+const GAMES=["popit","galleta","dientes","limpiar","burbujas","spinner","slime","jabon","vidrio","switches","naranja","papa","pasto","camisa","ventana","zapatos","pared","perro","oveja","banana","plato","cerca","espejo","pizza"];
 const SHELF=[.268,.492,.788];
 const bounce={};let menuPage=0,swipeX=null;
 const PER=6,PAGES=()=>Math.ceil(GAMES.length/PER);
@@ -220,12 +221,11 @@ GM.vidrio=(()=>{const S={c:0,cr:[],sh:[],hits:0,broken:false};const TINT=["rgba(
  return{title:["¡Rompé el vidrio!","Smash the glass!","Quebre o vidro!"],hand:1,
  init(){S.cr=[];S.sh=[];S.hits=0;S.broken=false},
  draw(){gameFrame(GT(this));
-  X.save();rr(R.x-14,R.y-14,R.w+28,R.h+28,10);X.fillStyle="#6d4c41";X.fill();X.restore();
-  if(!S.broken){X.save();rr(R.x,R.y,R.w,R.h,4);X.clip();const g=X.createLinearGradient(R.x,R.y,R.x+R.w,R.y+R.h);g.addColorStop(0,"#bfe8ff");g.addColorStop(1,"#6fb7e8");X.fillStyle=g;X.fillRect(R.x,R.y,R.w,R.h);X.fillStyle=TINT[S.c];X.fillRect(R.x,R.y,R.w,R.h);
+  if(!S.broken){X.save();rr(R.x-14,R.y-14,R.w+28,R.h+28,4);X.clip();if(ok("vidrio")){const im=IMG.vidrio,iw=im.naturalWidth,ih=im.naturalHeight;X.drawImage(im,iw*.08,ih*.07,iw*.84,ih*.86,R.x-14,R.y-14,R.w+28,R.h+28)}if(S.c){X.fillStyle=TINT[S.c];X.fillRect(R.x,R.y,R.w,R.h)}
    X.fillStyle="rgba(255,255,255,.35)";X.beginPath();X.moveTo(R.x+60,R.y);X.lineTo(R.x+130,R.y);X.lineTo(R.x,R.y+180);X.lineTo(R.x,R.y+110);X.fill();
    S.cr.forEach(c=>{X.strokeStyle="rgba(255,255,255,.9)";X.lineWidth=1.6;c.lines.forEach(L=>{X.beginPath();L.forEach((p,i)=>i?X.lineTo(p[0],p[1]):X.moveTo(p[0],p[1]));X.stroke()});c.rings.forEach(r=>{X.beginPath();for(let k=0;k<=10;k++){const a=k/10*6.28;X.lineTo(c.x+Math.cos(a)*r*(0.8+((k*7)%5)/10),c.y+Math.sin(a)*r*(0.8+((k*3)%5)/10))}X.stroke()});X.fillStyle="rgba(255,255,255,.8)";X.beginPath();X.arc(c.x,c.y,4,0,6.28);X.fill()});
    X.restore()}
-  else{X.fillStyle="rgba(0,0,0,.25)";X.fillRect(R.x,R.y,R.w,R.h)}
+  else{X.fillStyle="rgba(0,0,0,.25)";X.fillRect(R.x,R.y,R.w,R.h);X.strokeStyle="#6d4c41";X.lineWidth=20;X.strokeRect(R.x-4,R.y-4,R.w+8,R.h+8)}
   for(let i=S.sh.length-1;i>=0;i--){const s=S.sh[i];s.vy+=.5;s.x+=s.vx;s.y+=s.vy;s.r+=s.vr;if(s.y>1000){S.sh.splice(i,1);continue}X.save();X.translate(s.x,s.y);X.rotate(s.r);X.beginPath();X.moveTo(s.p[0][0],s.p[0][1]);s.p.forEach(q=>X.lineTo(q[0],q[1]));X.closePath();X.fillStyle="rgba(190,230,255,.75)";X.fill();X.strokeStyle="#fff";X.lineWidth=1.5;X.stroke();X.restore()}
   counter("🔨 "+S.hits+" / 8",668);
   if(S.broken&&S.sh.length<6)doneBtn(T.next,400,()=>this.init());
@@ -235,20 +235,16 @@ GM.vidrio=(()=>{const S={c:0,cr:[],sh:[],hits:0,broken:false};const TINT=["rgba(
  icon(cx,cy,s){X.fillStyle="#6d4c41";X.fillRect(cx-s*.8-5,cy-s-5,s*1.6+10,s*2+10);X.fillStyle="#9fd6ff";X.fillRect(cx-s*.8,cy-s,s*1.6,s*2);X.strokeStyle="#fff";X.lineWidth=2;for(let k=0;k<6;k++){const a=k*1.05;X.beginPath();X.moveTo(cx,cy);X.lineTo(cx+Math.cos(a)*s*.7,cy+Math.sin(a)*s*.9);X.stroke()}}}})();
 
 // ---------- 10. Botones e interruptores ----------
-GM.switches=(()=>{const S={sw:[],c:0};const LED=["#ff5252","#ffd740","#69f0ae","#40c4ff","#e040fb","#ff9100"];const BODY=["#37474f","#5d4037","#ad1457","#1565c0"];
+GM.switches=(()=>{const S={on:[]};const COLX=[.288,.5,.712],ROWY=[.238,.42,.60,.782];const P={x:0,y:0,w:0,h:0};
  function click(){noise(.03,.35,3500,2);tone(1800,900,.03,"square",.08)}
+ function layout(){if(!ok("tablero-off"))return false;const im=IMG["tablero-off"];P.h=640;P.w=P.h*im.naturalWidth/im.naturalHeight;P.x=W/2-P.w/2;P.y=95;return true}
  return{title:["¡Prendé todo!","Flip them all!","Ligue tudo!"],hand:1,
- init(){S.sw=[];for(let i=0;i<12;i++){const c=i%3,r=Math.floor(i/3);S.sw.push({x:W/2+(c-1)*140,y:170+r*118,on:false,k:i%2?"btn":"tog",a:0,led:LED[(i*5)%6]})}},
- draw(){gameFrame(GT(this));X.save();rr(48,110,W-96,520,24);X.fillStyle=BODY[S.c];X.fill();X.lineWidth=4;X.strokeStyle="rgba(255,255,255,.25)";X.stroke();X.restore();
-  S.sw.forEach(s=>{s.a+=((s.on?1:0)-s.a)*.35;
-   // led
-   X.save();if(s.on){X.shadowColor=s.led;X.shadowBlur=22}X.fillStyle=s.on?s.led:shade(s.led,-.6);X.beginPath();X.arc(s.x,s.y-44,10,0,6.28);X.fill();X.restore();X.fillStyle="rgba(255,255,255,.5)";X.beginPath();X.arc(s.x-3,s.y-47,3,0,6.28);X.fill();
-   if(s.k==="tog"){X.fillStyle="#cfd8dc";rr(s.x-28,s.y-24,56,64,10);X.fill();X.fillStyle="#90a4ae";rr(s.x-12,s.y-10,24,36,8);X.fill();const ly=s.y+8+(s.a*2-1)*-18;X.strokeStyle="#eceff1";X.lineWidth=10;X.lineCap="round";X.beginPath();X.moveTo(s.x,s.y+8);X.lineTo(s.x,ly);X.stroke();X.fillStyle="#ff7043";X.beginPath();X.arc(s.x,ly,11,0,6.28);X.fill()}
-   else{X.fillStyle="#263238";X.beginPath();X.arc(s.x,s.y+8,30,0,6.28);X.fill();const g=X.createRadialGradient(s.x-8,s.y,4,s.x,s.y+8,26);g.addColorStop(0,shade(s.led,.4));g.addColorStop(1,s.led);X.fillStyle=g;X.beginPath();X.arc(s.x,s.y+8+s.a*4,24-s.a*2,0,6.28);X.fill()}});
-  counter("💡 "+S.sw.filter(s=>s.on).length+" / "+S.sw.length,668);
-  variantBar(BODY,S.c,i=>{S.c=i},swatch())},
- down(x,y){for(const s of S.sw)if(Math.abs(x-s.x)<50&&Math.abs(y-s.y-4)<52){s.on=!s.on;click();if(S.sw.every(q=>q.on)){SFX.win();sparkle(W/2,370);showMsg(T.perfect,"#fff176")}return}},
- icon(cx,cy,s){X.fillStyle="#37474f";rr(cx-s,cy-s*.7,s*2,s*1.4,10);X.fill();["#ff5252","#69f0ae","#40c4ff"].forEach((c,i)=>{X.fillStyle=c;X.beginPath();X.arc(cx-s*.6+i*s*.6,cy-s*.3,s*.12,0,6.28);X.fill();X.fillStyle="#cfd8dc";rr(cx-s*.6+i*s*.6-8,cy,16,s*.5,5);X.fill()})}}})();
+ init(){S.on=new Array(12).fill(false)},
+ draw(){gameFrame(GT(this));if(!layout())return;const off=IMG["tablero-off"],on=IMG["tablero-on"];X.save();X.shadowColor="rgba(0,0,0,.4)";X.shadowBlur=16;X.shadowOffsetY=8;X.drawImage(off,P.x,P.y,P.w,P.h);X.restore();
+  if(ok("tablero-on"))S.on.forEach((v,i)=>{if(!v)return;const cx=COLX[i%3],cy=ROWY[Math.floor(i/3)],hw=.105,top=.085,bot=.07;const sx=(cx-hw),sy=(cy-top);X.drawImage(on,sx*on.naturalWidth,sy*on.naturalHeight,hw*2*on.naturalWidth,(top+bot)*on.naturalHeight,P.x+sx*P.w,P.y+sy*P.h,hw*2*P.w,(top+bot)*P.h)});
+  counter("💡 "+S.on.filter(Boolean).length+" / 12",770)},
+ down(x,y){if(!layout())return;for(let i=0;i<12;i++){const cx=P.x+COLX[i%3]*P.w,cy=P.y+ROWY[Math.floor(i/3)]*P.h;if(Math.abs(x-cx)<P.w*.11&&Math.abs(y-cy+P.h*.02)<P.h*.08){S.on[i]=!S.on[i];click();if(S.on.every(Boolean)){SFX.win();sparkle(W/2,380);showMsg(T.perfect,"#fff176")}return}}},
+ icon(cx,cy,s){if(ok("tablero-on")){const im=IMG["tablero-on"],h=s*2.1,w=h*im.naturalWidth/im.naturalHeight;X.drawImage(im,cx-w/2,cy-h/2,w,h)}}}})();
 
 // ================= POP IT =================
 const POP_COLS=["#ff3b6b","#ff3b3b","#ff8a1f","#ffd21f","#3ccf4e","#1fd1b2","#22b8f0","#5b5ff5","#b44df0"];
@@ -464,6 +460,14 @@ makeRub("camisa",{title:["¡Planchá la camisa!","Iron the shirt!","Passe a cami
 makeRub("ventana",{title:["¡Desempañá la ventana!","Wipe the window!","Limpe a janela!"],img:"ventana",tool:"esponja",loop:"ventana",brush:50,vol:.5,fx:{c:["rgba(255,255,255,.9)","rgba(200,230,255,.8)"],r:[3,7],g:.25,v:1}});
 makeRub("zapatos",{title:["¡Lustrá los zapatos!","Shine the shoes!","Engraxe os sapatos!"],img:"zapatos",tool:"esponja",loop:"frotar",brush:40,vol:.5,fx:{c:["#fff59d","#ffffff"],r:[2,4],g:0,v:2},done:["¡Brillan!","So shiny!","Brilhando!"]});
 makeRub("pared",{title:["¡Pintá la pared!","Paint the wall!","Pinte a parede!"],img:"pared",tool:"rodillo",loop:"rodillo",brush:62,vol:.5,fx:{c:["#8fd3e8","#b3e5f2"],r:[2,4],g:.4,v:1},done:["¡Como nueva!","Like new!","Como nova!"]});
+
+makeRub("perro",{title:["¡Bañá al perrito!","Wash the puppy!","Dê banho no cachorro!"],img:"perro",tool:"esponja",loop:"frotar",brush:42,vol:.5,fx:{c:["rgba(255,255,255,.9)","rgba(200,230,255,.8)"],r:[4,8],g:-.05,v:1,up:1},done:["¡Quedó limpito!","So clean!","Limpinho!"]});
+makeRub("oveja",{title:["¡Esquilá la ovejita!","Shear the sheep!","Tosquie a ovelha!"],img:"oveja",tool:"afeitar",loop:"afeitar",brush:40,vol:.4,fx:{c:["#ffffff","#f5f5f5","#eeeeee"],r:[5,8],g:.15,v:2},done:["¡Qué fresquita!","Nice and cool!","Fresquinha!"]});
+makeRub("banana",{title:["¡Pelá la banana!","Peel the banana!","Descasque a banana!"],img:"banana",tool:"dedo",loop:"pelar",brush:36,fx:{c:["#ffeb3b","#fdd835"],r:[4,6],g:.35,v:3,rect:1},done:["¡Qué rica!","Yummy!","Que delícia!"]});
+makeRub("plato",{title:["¡Lavá el plato!","Wash the dish!","Lave o prato!"],img:"plato",tool:"esponja",loop:"frotar",brush:44,vol:.5,fx:{c:["rgba(255,255,255,.9)","rgba(200,230,255,.8)"],r:[4,8],g:-.05,v:1,up:1},done:["¡Reluciente!","Sparkling!","Brilhando!"]});
+makeRub("cerca",{title:["¡Pintá la cerca!","Paint the fence!","Pinte a cerca!"],img:"cerca",tool:"rodillo",loop:"rodillo",brush:58,vol:.5,fx:{c:["#e53935","#ef5350"],r:[2,4],g:.4,v:1},done:["¡Como nueva!","Like new!","Como nova!"]});
+makeRub("espejo",{title:["¡Limpiá el espejo!","Wipe the mirror!","Limpe o espelho!"],img:"espejo",tool:"esponja",loop:"ventana",brush:48,vol:.5,fx:{c:["rgba(255,255,255,.9)"],r:[3,6],g:.25,v:1}});
+makeRub("pizza",{title:["¡Armá la pizza!","Top the pizza!","Monte a pizza!"],img:"pizza",tool:"dedo",loop:"frotar",brush:44,vol:.3,fx:{c:["#fff3c4","#c62828","#2e7d32"],r:[3,5],g:.3,v:2},done:["¡A comer!","Let's eat!","Hora de comer!"]});
 
 // ---------- escenas ----------
 function go(s){if(GM[scene]&&GM[scene].leave)GM[scene].leave();scene=s;msg=null;if(GM[s])GM[s].init();music(s==="menu"?"menu":"juego");parts.length=0;if(s==="popit")popInit();if(s==="galleta")galInit();if(s==="dientes")dieInit();if(s==="limpiar")limInit()}
