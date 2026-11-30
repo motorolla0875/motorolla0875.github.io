@@ -60,7 +60,7 @@ button{font:inherit;border:0;cursor:pointer;color:inherit;background:none;paddin
 .big:active{transform:translateY(3px);box-shadow:0 2px 0 #c43a7d}
 .big.off{opacity:.45;pointer-events:none}
 /* menú */
-#menu{background:#f3cde6 url(img/bg-menu.webp) center/cover}
+#menu{background:#f3cde6 url(img/bg-menu.webp?v=12) center/cover}
 #menu .logo{position:absolute;top:calc(env(safe-area-inset-top,0px) + 54px);left:0;right:0;text-align:center;z-index:2}
 #menu .logo img{width:min(86%,400px);filter:drop-shadow(0 6px 10px rgba(120,30,90,.35));animation:bob 3s ease-in-out infinite}
 @keyframes bob{50%{transform:translateY(-6px)}}
@@ -210,7 +210,7 @@ const TX={
   chestT:"Presente do dia!",chestD:"Volte todo dia para um novo presente",claim:"Pegar",chestX2:"Dobrar",
   zoneT:"Desbloquear níveis",zoneD:"Veja um vídeo para abrir os próximos níveis agora",unlocked:"Desbloqueado!",adT:"Vídeo",colorsT:"Cores mágicas",finT:"Acabamentos especiais",stkT:"Adesivos especiais",gemsT:"Joias",fileAll:"Lixar todas",paintAll:"Pintar todas"}
 };
-const SAVE_KEY="umanails.v1";
+const SAVE_KEY="umanails.v1";const VER="12";
 let S={lang:null,unlocked:1,stars:{},coins:0,own:[],chestDay:"",plays:0};
 try{Object.assign(S,JSON.parse(localStorage.getItem(SAVE_KEY)||"{}"))}catch(e){}
 if(!S.lang){const l=(navigator.language||"en").slice(0,2);S.lang=TX[l]?l:"en"}
@@ -264,7 +264,7 @@ const LEVELS=[];
 
 /* =================== imágenes =================== */
 const IMG={};
-function loadImg(src){return new Promise(ok=>{const i=new Image();i.onload=()=>ok(i);i.onerror=()=>ok(null);i.src=src})}
+function loadImg(src){return new Promise(ok=>{const i=new Image();i.onload=()=>ok(i);i.onerror=()=>ok(null);i.src=src+(src.includes('?')?'':'?v='+VER)})}
 const SPR=[...HAND_KEYS,"bg-mesa","bg-mesa2","bg-mesa3","bg-mesa4","t-esponja","t-algodon","t-lima","t-empujador","t-crema","t-pincel","t-lampara","t-pinza","t-brillo",
   ...Object.values(BOTTLE),...[0,1,2,3,4].flatMap(k=>["n"+k+"-sh","n"+k+"-hi"]),...STICKERS.map(s=>"s-"+s),...PREM_STK.map(s=>"s-"+s)];
 const GEM_NAMES=["g-diamante","g-corazon","g-gota","g-estrella","g-perla","g-violeta","g-rubi","g-cuadrado","g-mono"];
@@ -714,7 +714,7 @@ function toast(t){const e=$("#toast");e.textContent=t;e.classList.add("on");setT
 function updCoins(){document.querySelectorAll(".coins-v").forEach(e=>e.textContent=S.coins)}
 function texts(){
   T=TX[S.lang];document.documentElement.lang=S.lang;
-  $("#t-logo").src=`img/${T.logo}.webp`;document.title=T.title;
+  $("#t-logo").src=`img/${T.logo}.webp?v=${VER}`;document.title=T.title;
   $("#b-play").textContent=T.play;$("#b-free").textContent=T.free;$("#b-levels").textContent=T.levels;
   $("#t-shop").textContent=T.shop;$("#t-gift").textContent=T.gift;$("#t-choose").textContent=T.choose;
   $("#langs").innerHTML="";["en","es","pt"].forEach(l=>{const b=document.createElement("button");b.textContent=l.toUpperCase();b.className=l===S.lang?"on":"";b.onclick=()=>{S.lang=l;save();texts()};$("#langs").appendChild(b)});
