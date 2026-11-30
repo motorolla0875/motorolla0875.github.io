@@ -235,7 +235,7 @@ const owns=id=>S.own.includes(id)||(G&&G.tmp&&G.tmp.has(id));
 
 /* mano: posición de cada uña en la imagen (base = cutícula, ángulo hacia la punta, ancho, largo natural) */
 const HANDS={mano1:{w:746,h:1124,nails:[
- {x:66,y:443,a:-0.55,w:44,n:48},
+ {x:60,y:446,a:-0.62,w:44,n:44,sx:0.7,sk:-0.18},
  {x:237,y:134,a:-0.07,w:54,n:54},
  {x:388,y:74,a:0.0,w:58,n:58},
  {x:532,y:143,a:0.12,w:55,n:54},
@@ -384,7 +384,7 @@ function shade(hex,f){let c=hex.replace("#","");const n=parseInt(c,16);let r=n>>
 /* dibuja una uña completa. N: geometría (ya escalada), st: estado */
 function drawNail(x,N,st,t){
   const w=N.w,L=N.n*(LENF[st.len]||1)*(st.fp<1&&st.lenJag?1+(st.lenJag-1)*(1-st.fp):1),shape=st.shape;
-  x.save();x.translate(N.x,N.y);x.rotate(N.a);
+  x.save();x.translate(N.x,N.y);x.rotate(N.a);if(N.sx)x.transform(N.sx,0,N.sk||0,1,0,0);
   // uña natural
   nailPath(x,w,L,shape);x.save();x.clip();
   const g=x.createLinearGradient(-w/2,0,w/2,0);g.addColorStop(0,"#efb3ac");g.addColorStop(.5,"#f8d0ca");g.addColorStop(1,"#eab0aa");x.fillStyle=g;x.fillRect(-w,-L-8,w*2,L+w);
@@ -441,7 +441,7 @@ function resize(){
   if(G)placeNails();
 }
 window.addEventListener("resize",resize);
-function placeNails(){const H=HANDS[G.L.hand];G.NS=H.nails.map(n=>({x:box.x+n.x*box.s,y:box.y+n.y*box.s,a:n.a,w:n.w*box.s,n:n.n*box.s}))}
+function placeNails(){const H=HANDS[G.L.hand];G.NS=H.nails.map(n=>({x:box.x+n.x*box.s,y:box.y+n.y*box.s,a:n.a,w:n.w*box.s,n:n.n*box.s,sx:n.sx,sk:n.sk}))}
 function nailCenter(i){const N=G.NS[i],st=G.nails[i],L=N.n*(LENF[st.len]||1);return{x:N.x+Math.sin(N.a)*L*0.5,y:N.y-Math.cos(N.a)*L*0.5,r:Math.max(N.w*0.75,L*0.55)}}
 function nailAt(p,extra=1){let best=-1,bd=1e9;for(let i=0;i<5;i++){const c=nailCenter(i);const d=Math.hypot(p.x-c.x,p.y-c.y);if(d<c.r*1.35*extra&&d<bd){bd=d;best=i}}return best}
 // zonas de la mano (para lavar y crema): puntos dentro de la mano
@@ -666,7 +666,7 @@ function finishLevel(){
 }
 function drawHandShot(c){const x=c.getContext("2d"),H=HANDS[G.L.hand];x.fillStyle="#ffeef7";x.fillRect(0,0,c.width,c.height);
   const s=Math.min(c.width/H.w*0.95,c.height/(H.h*0.7+80)),ox=(c.width-H.w*s)/2,oy=70*s;x.drawImage(IMG[G.L.hand],ox,oy,H.w*s,H.h*s);
-  H.nails.forEach((n,i)=>drawNail(x,{x:ox+n.x*s,y:oy+n.y*s,a:n.a,w:n.w*s,n:n.n*s},G.nails[i],1))}
+  H.nails.forEach((n,i)=>drawNail(x,{x:ox+n.x*s,y:oy+n.y*s,a:n.a,w:n.w*s,n:n.n*s,sx:n.sx,sk:n.sk},G.nails[i],1))}
 const STORE_URL="https://play.google.com/store/apps/details?id=com.dmithbuilds.umanails";
 function maybeRate(){
   if(S.rated||G.n<3||S.rateDay===today())return;
