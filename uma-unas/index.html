@@ -224,7 +224,7 @@ const COLORS={rojo:"#e8232f",rosa:"#ff7eb6",coral:"#ff7a5c",amarillo:"#ffd33d",m
 const SPECIAL={dorado:["#fff1a8","#f2b93a","#b8801c"],holo:["#ff9ad5","#a8e6ff","#c9a4ff","#9effd0"],galaxia:["#241a5c","#6b2fc4","#e05fc8","#3a7ae0"],perla:["#fffaf5","#f6e3ef","#e4f1ff"]};
 const BOTTLE={rojo:"f-rojo",rosa:"f-rosa",coral:"f-coral",amarillo:"f-amarillo",menta:"f-menta",celeste:"f-celeste",azul:"f-azul",violeta:"f-violeta",blanco:"f-blanco"};
 const SHAPES=["redonda","cuadrada","almendra","stiletto","ataud"];
-const LENS=["corta","media","larga"],LENF={corta:1.05,media:1.5,larga:1.95};
+const LENS=["corta","media","larga"],LENF={corta:0.95,media:1.35,larga:1.75};
 const FINISHES=["normal","brillos","degrade","francesa","cromo"],PREM_FIN=["cromo"];
 const STICKERS=["corazon","estrella","flor","mariposa","frutilla","cereza","mono","arcoiris","luna","nube","sol","trebol"];
 const PREM_STK=["corona","diamante","perla","gatito"];
@@ -234,12 +234,12 @@ const isPremColor=c=>!!SPECIAL[c];
 const owns=id=>S.own.includes(id)||(G&&G.tmp&&G.tmp.has(id));
 
 /* mano: posición de cada uña en la imagen (base = cutícula, ángulo hacia la punta, ancho, largo natural) */
-const HANDS={mano1:{w:746,h:1124,nails:[
- {x:50,y:432,a:-0.62,w:46,n:46,sx:0.78,sk:-0.12},
- {x:237,y:134,a:-0.07,w:54,n:54},
- {x:388,y:74,a:0.0,w:58,n:58},
- {x:532,y:143,a:0.12,w:55,n:54},
- {x:693,y:339,a:0.62,w:45,n:43}]}};
+const HANDS={mano1:{w:688,h:1151,nails:[
+ {x:69,y:459,a:-0.64,w:40,n:64,sx:0.62},
+ {x:230,y:145,a:-0.25,w:46,n:65},
+ {x:384,y:88,a:-0.04,w:51,n:67},
+ {x:521,y:155,a:0.10,w:48,n:66},
+ {x:645,y:288,a:0.39,w:39,n:56}]}};
 HANDS.mano2={...HANDS.mano1};HANDS.mano3={...HANDS.mano1};
 const HAND_KEYS=["mano1","mano2","mano3"];
 
@@ -436,7 +436,7 @@ function resize(){
   const H=HANDS[G?G.L.hand:"mano1"];
   const top=74;
   // la mano entra desde abajo: la muñeca queda en el borde inferior, sin estirar la imagen
-  const s=Math.min(VW*0.95/H.w,(VH-top-20)/(H.h-40));
+  const s=Math.min(VW*0.92/H.w,(VH-top-20)/(H.h-40));
   box={s,x:(VW-H.w*s)/2+VW*0.02,y:VH-H.h*s+6};
   if(G)placeNails();
 }
