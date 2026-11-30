@@ -40,7 +40,7 @@ const T=TXT[LANG]||TXT.en;
 
 // ---------- imágenes ----------
 const IMG={};
-const LIST=["bg-menu","bg-juego","galleta","hipo","pato","papa","gato","tiburon",
+const LIST=["mano","bg-menu","bg-juego","galleta","hipo","pato","papa","gato","tiburon",
  "auto-limpio","auto-sucio","celu-limpio","celu-sucio","zapa-limpio","zapa-sucio","alfombra-limpio","alfombra-sucio"];
 let loaded=0;
 LIST.forEach(n=>{const i=new Image();i.onload=()=>{loaded++};i.src="img/"+n+".webp";IMG[n]=i});
@@ -142,42 +142,80 @@ function drawPopit(){gameFrame(T.popT);drawPopBoard(POP.cells,1);
 
 // ================= GALLETA =================
 const GSH=["circle","tri","star","heart"];
-let GAL={shape:0,pts:[],done:false,broken:false,crack:0,cracks:[],down:false,nx:0,ny:0,win:0,lastCarve:0};
-const GC={x:W/2,y:395,size:430};
-function galPath(s,n){const p=[],R=88;for(let i=0;i<n;i++){const a=i/n*Math.PI*2;let x,y;
+let GAL={shape:0,pts:[],done:false,broken:false,crack:0,holes:[],frags:[],down:false,nx:0,ny:0,win:0,lastCarve:0};
+const GC={x:W/2,y:395,size:440};
+const CK=()=>({x:GC.x-GC.size*.01,y:GC.y-GC.size*.01,r:GC.size*.322});
+function galPath(s,n){const p=[],R=86;for(let i=0;i<n;i++){const a=i/n*Math.PI*2;let x,y;
  if(s==="circle"){x=Math.cos(a)*R;y=Math.sin(a)*R}
  else if(s==="tri"){const v=[[0,-R*1.05],[R*1.0,R*.75],[-R*1.0,R*.75]];const f=i/n*3,k=Math.floor(f),u=f-k,A=v[k],B=v[(k+1)%3];x=A[0]+(B[0]-A[0])*u;y=A[1]+(B[1]-A[1])*u}
  else if(s==="star"){const f=i/n*10,k=Math.floor(f),u=f-k;const P=j=>{const aa=-Math.PI/2+j*Math.PI/5,rr2=j%2?R*.48:R*1.08;return[Math.cos(aa)*rr2,Math.sin(aa)*rr2]};const A=P(k),B=P(k+1);x=A[0]+(B[0]-A[0])*u;y=A[1]+(B[1]-A[1])*u}
  else{const tt=a;x=16*Math.pow(Math.sin(tt),3);y=-(13*Math.cos(tt)-5*Math.cos(2*tt)-2*Math.cos(3*tt)-Math.cos(4*tt));x*=R/16*1.05;y*=R/16*1.05;y+=8}
  p.push({x:GC.x+x,y:GC.y+y,c:false})}return p}
-function galInit(){GAL.pts=galPath(GSH[GAL.shape],160);GAL.done=false;GAL.broken=false;GAL.crack=0;GAL.cracks=[];GAL.win=0}
-function galShapePath(){X.beginPath();GAL.pts.forEach((p,i)=>i?X.lineTo(p.x,p.y):X.moveTo(p.x,p.y));X.closePath()}
+function galInit(){GAL.pts=galPath(GSH[GAL.shape],160);GAL.done=false;GAL.broken=false;GAL.crack=0;GAL.holes=[];GAL.frags=[];GAL.win=0}
+function galShapePath(dx,dy){dx=dx||0;dy=dy||0;X.beginPath();GAL.pts.forEach((p,i)=>i?X.lineTo(p.x+dx,p.y+dy):X.moveTo(p.x+dx,p.y+dy));X.closePath()}
+// trozo de galleta: polígono irregular en el borde, en el ángulo ang
+function chunkPoly(ang,depth,span){const c=CK(),pts=[],n=9;
+ for(let i=0;i<=n;i++){const a=ang-span+2*span*i/n;pts.push([c.x+Math.cos(a)*(c.r-3),c.y+Math.sin(a)*(c.r-3)])}
+ for(let i=n;i>=0;i--){const a=ang-span+2*span*i/n,k=Math.sin(Math.PI*i/n);const d=c.r-depth*(0.25+0.75*Math.pow(k,.6))*(0.8+Math.random()*.4);pts.push([c.x+Math.cos(a)*d,c.y+Math.sin(a)*d])}
+ return pts}
+function polyPath(p,dx,dy){X.beginPath();p.forEach((q,i)=>i?X.lineTo(q[0]+dx,q[1]+dy):X.moveTo(q[0]+dx,q[1]+dy));X.closePath()}
+function breakAt(x,y,big){const c=CK();const ang=Math.atan2(y-c.y,x-c.x);const depth=big?c.r*(.5+Math.random()*.1):c.r*(.3+Math.random()*.1),span=big?.42:.24+Math.random()*.06;
+ const poly=chunkPoly(ang,depth,span);GAL.holes.push(poly);
+ // trozos sueltos con forma de pedazo de galleta
+ const cnt=big?5:3;for(let k=0;k<cnt;k++){const aa=ang+(Math.random()-.5)*span*1.4,dd=c.r-depth*(.25+Math.random()*.55);const cx=c.x+Math.cos(aa)*dd,cy=c.y+Math.sin(aa)*dd;
+  const rad=(big?18:13)+Math.random()*(big?14:10),m=6+Math.floor(Math.random()*3),fp=[];const a0=Math.random()*6.28;
+  for(let j=0;j<m;j++){const q=a0+j/m*6.28+(Math.random()-.5)*.5,rr3=rad*(.65+Math.random()*.45);fp.push([cx+Math.cos(q)*rr3,cy+Math.sin(q)*rr3*.85])}
+  GAL.frags.push({p:fp,cx,cy,dx:0,dy:0,vx:Math.cos(aa)*(2+Math.random()*2.5)+(Math.random()-.5)*2,vy:Math.sin(aa)*(2+Math.random()*2.5)+(Math.random()-.5)*2,rot:0,vr:(Math.random()-.5)*.1,t:0})}
+ burst(x,y,"#e0a95a",10,3)}
 function drawGalleta(){gameFrame(T.galT);
- X.save();if(GAL.broken){X.translate((Math.random()-.5)*shake,(Math.random()-.5)*shake)}
- const r=drawFit("galleta",GC.x,GC.y,GC.size,GC.size);
- // relieve de la forma
+ X.save();if(GAL.broken||shake){X.translate((Math.random()-.5)*shake,(Math.random()-.5)*shake)}
+ drawFit("galleta",GC.x,GC.y,GC.size,GC.size);
+ // huecos donde se partió (se ve el fondo de la lata)
+ GAL.holes.forEach(h=>{polyPath(h,0,0);const c=CK();const g=X.createRadialGradient(c.x,c.y,c.r*.5,c.x,c.y,c.r*1.1);g.addColorStop(0,"#5d6680");g.addColorStop(1,"#3b4260");X.fillStyle=g;X.fill();X.strokeStyle="rgba(120,60,15,.9)";X.lineWidth=3;X.stroke()});
+ // relieve hundido de la forma
  X.lineJoin="round";X.lineCap="round";
- galShapePath();X.strokeStyle="rgba(120,70,20,.35)";X.lineWidth=7;X.stroke();
- galShapePath();X.strokeStyle="rgba(255,230,170,.5)";X.lineWidth=2;X.setLineDash([6,6]);X.stroke();X.setLineDash([]);
- // tallado
- X.strokeStyle="#6b3a12";X.lineWidth=6;const P=GAL.pts,n=P.length;for(let i=0;i<n;i++){const a=P[i],b=P[(i+1)%n];if(a.c&&b.c){X.beginPath();X.moveTo(a.x,a.y);X.lineTo(b.x,b.y);X.stroke()}}
- // grietas
- X.strokeStyle="#4a250a";X.lineWidth=2.5;GAL.cracks.forEach(c=>{X.beginPath();X.moveTo(c[0][0],c[0][1]);c.forEach(q=>X.lineTo(q[0],q[1]));X.stroke()});
+ galShapePath(1.5,2.5);X.strokeStyle="rgba(255,226,160,.75)";X.lineWidth=13;X.stroke();
+ galShapePath(0,0);X.strokeStyle="rgba(150,80,22,.85)";X.lineWidth=11;X.stroke();
+ galShapePath(-1,-1.5);X.strokeStyle="rgba(95,45,10,.55)";X.lineWidth=5;X.stroke();
+ // tallado (más profundo)
+ X.strokeStyle="#3d1c05";X.lineWidth=5;const P=GAL.pts,n=P.length;for(let i=0;i<n;i++){const a=P[i],b=P[(i+1)%n];if(a.c&&b.c){X.beginPath();X.moveTo(a.x,a.y);X.lineTo(b.x,b.y);X.stroke()}}
+ // fragmentos que se caen
+ GAL.frags.forEach(f=>{if(f.t<40){f.dx+=f.vx;f.dy+=f.vy;f.vx*=.9;f.vy*=.9;f.rot+=f.vr;f.t++}
+  X.save();X.translate(f.cx+f.dx,f.cy+f.dy);X.rotate(f.rot);X.translate(-f.cx,-f.cy);
+  X.shadowColor="rgba(0,0,0,.45)";X.shadowBlur=8;X.shadowOffsetY=4;polyPath(f.p,0,0);const fg=X.createLinearGradient(f.cx-30,f.cy-30,f.cx+30,f.cy+30);fg.addColorStop(0,"#f0c27a");fg.addColorStop(1,"#c98a3e");X.fillStyle=fg;X.fill();X.shadowColor="transparent";
+  X.fillStyle="rgba(150,90,30,.35)";for(let k=0;k<6;k++){const q=f.p[(k*3)%f.p.length];X.beginPath();X.arc((q[0]+f.cx)/2,(q[1]+f.cy)/2,1.6,0,6.28);X.fill()}
+  polyPath(f.p,0,0);X.strokeStyle="#9a5a18";X.lineWidth=2;X.stroke();X.restore()});
  // pieza que sale al ganar
- if(GAL.done){GAL.win=Math.min(1,GAL.win+.03);X.save();X.translate(0,-GAL.win*40);X.shadowColor="rgba(0,0,0,.4)";X.shadowBlur=20*GAL.win;X.shadowOffsetY=10*GAL.win;galShapePath();X.fillStyle="#e8b76a";X.fill();X.restore();X.save();X.translate(0,-GAL.win*40);galShapePath();X.strokeStyle="#a0621f";X.lineWidth=3;X.stroke();X.restore()}
+ if(GAL.done){GAL.win=Math.min(1,GAL.win+.03);X.save();X.translate(0,-GAL.win*40);X.shadowColor="rgba(0,0,0,.45)";X.shadowBlur=22*GAL.win;X.shadowOffsetY=12*GAL.win;galShapePath();X.fillStyle="#d9a457";X.fill();X.shadowColor="transparent";galShapePath();X.clip();drawFit("galleta",GC.x,GC.y,GC.size,GC.size);X.restore();X.save();X.translate(0,-GAL.win*40);galShapePath();X.strokeStyle="#8a4d14";X.lineWidth=3;X.stroke();X.restore()}
  X.restore();
- // aguja
- if(GAL.down&&!GAL.done&&!GAL.broken){const x=GAL.nx,y=GAL.ny;X.strokeStyle="#cfd8dc";X.lineWidth=4;X.beginPath();X.moveTo(x,y);X.lineTo(x+70,y-90);X.stroke();X.strokeStyle="#78909c";X.lineWidth=9;X.beginPath();X.moveTo(x+60,y-77);X.lineTo(x+95,y-122);X.stroke();X.fillStyle="#ff5252";X.beginPath();X.arc(x+98,y-126,9,0,6.28);X.fill()}
- // barra de grietas
+ // mano con aguja
+ if(!GAL.done&&!GAL.broken){const x=GAL.down?GAL.nx:GC.x+60,y=GAL.down?GAL.ny:GC.y+40;drawHand(x,y,GAL.down)}
+ // barra
  const pr=GAL.pts.filter(p=>p.c).length/GAL.pts.length;
- X.save();X.translate(W/2,640);rr(-140,-12,280,24,12);X.fillStyle="rgba(0,0,0,.35)";X.fill();rr(-140,-12,280*pr,24,12);X.fillStyle="#7cd85c";X.fill();X.font='900 16px "Trebuchet MS",Arial';X.textAlign="center";X.textBaseline="middle";X.fillStyle="#fff";X.fillText(Math.round(pr*100)+"%   "+"💔".repeat(GAL.crack)+"🤍".repeat(3-GAL.crack),0,1);X.restore();
- if(GAL.broken||GAL.done){const bx=W/2,by=580;X.save();rr(bx-90,by-26,180,52,26);X.fillStyle="#ff9f1c";X.fill();X.lineWidth=3;X.strokeStyle="#fff";X.stroke();X.font='900 22px "Trebuchet MS",Arial';X.textAlign="center";X.textBaseline="middle";X.fillStyle="#fff";X.fillText(GAL.done?T.next:T.retry,bx,by+1);X.restore();addBtn(bx,by,60,()=>{SFX.click();if(GAL.done)GAL.shape=(GAL.shape+1)%GSH.length;galInit()})}
+ X.save();X.translate(W/2,650);rr(-140,-12,280,24,12);X.fillStyle="rgba(0,0,0,.35)";X.fill();rr(-140,-12,280*pr,24,12);X.fillStyle="#7cd85c";X.fill();X.font='900 16px "Trebuchet MS",Arial';X.textAlign="center";X.textBaseline="middle";X.fillStyle="#fff";X.fillText(Math.round(pr*100)+"%   "+"💔".repeat(GAL.crack)+"🤍".repeat(Math.max(0,3-GAL.crack)),0,1);X.restore();
+ if(GAL.broken||GAL.done){const bx=W/2,by=595;X.save();rr(bx-90,by-26,180,52,26);X.fillStyle="#ff9f1c";X.fill();X.lineWidth=3;X.strokeStyle="#fff";X.stroke();X.font='900 22px "Trebuchet MS",Arial';X.textAlign="center";X.textBaseline="middle";X.fillStyle="#fff";X.fillText(GAL.done?T.next:T.retry,bx,by+1);X.restore();addBtn(bx,by,60,()=>{SFX.click();if(GAL.done)GAL.shape=(GAL.shape+1)%GSH.length;galInit()})}
  variantBar(GSH,GAL.shape,i=>{GAL.shape=i;galInit()},(v,cx,cy,r)=>{X.fillStyle="#e8b76a";X.beginPath();X.arc(cx,cy,r,0,6.28);X.fill();const pts=galPath(v,80);X.save();X.translate(cx,cy);X.scale(.3,.3);X.translate(-GC.x,-GC.y);X.beginPath();pts.forEach((p,i)=>i?X.lineTo(p.x,p.y):X.moveTo(p.x,p.y));X.closePath();X.strokeStyle="#6b3a12";X.lineWidth=12;X.stroke();X.restore()})}
+// mano: usa img/mano.webp si existe (punta de la aguja abajo a la izquierda); si no, aguja dibujada
+function drawHand(x,y,pressing){const lift=pressing?0:10;
+ if(ok("mano")){const im=IMG.mano,h=300,w=im.naturalWidth*h/im.naturalHeight;X.drawImage(im,x-w*HAND_TIP[0],y-lift-h*HAND_TIP[1],w,h);return}
+ X.save();X.translate(x,y-lift);X.rotate(-0.78);
+ // aguja metálica
+ const g=X.createLinearGradient(0,-4,0,4);g.addColorStop(0,"#eceff1");g.addColorStop(.5,"#90a4ae");g.addColorStop(1,"#546e7a");X.fillStyle=g;
+ X.beginPath();X.moveTo(0,0);X.lineTo(30,-3.5);X.lineTo(170,-4.5);X.quadraticCurveTo(182,0,170,4.5);X.lineTo(30,3.5);X.closePath();X.fill();X.strokeStyle="#455a64";X.lineWidth=1;X.stroke();
+ X.fillStyle="#3b4260";X.beginPath();X.ellipse(163,0,7,1.8,0,0,6.28);X.fill();
+ // dedos simples
+ X.fillStyle="#f2b48f";X.strokeStyle="#c98463";X.lineWidth=2;
+ X.beginPath();X.ellipse(95,-14,30,13,-.15,0,6.28);X.fill();X.stroke();
+ X.beginPath();X.ellipse(92,14,28,12,.15,0,6.28);X.fill();X.stroke();
+ X.fillStyle="#f7c6a8";X.beginPath();X.ellipse(70,-15,8,6,-.1,0,6.28);X.fill();
+ X.beginPath();X.ellipse(130,0,42,34,0,0,6.28);X.fillStyle="#f2b48f";X.fill();X.stroke();
+ X.restore()}
+const HAND_TIP=[0.05,0.95];
 function galMove(x,y){if(GAL.done||GAL.broken)return;GAL.nx=x;GAL.ny=y;let best=1e9;for(const p of GAL.pts){const d=Math.hypot(p.x-x,p.y-y);if(d<best)best=d}
  if(best<16){let any=false;GAL.pts.forEach(p=>{if(!p.c&&Math.hypot(p.x-x,p.y-y)<15){p.c=true;any=true}});if(any&&t-GAL.lastCarve>3){GAL.lastCarve=t;SFX.carve()}
   if(GAL.pts.every(p=>p.c)){GAL.done=true;GAL.down=false;SFX.win();sparkle(GC.x,GC.y);showMsg(T.perfect,"#fff176")}}
- else if(best>30&&Math.hypot(x-GC.x,y-GC.y)<GC.size*.33){GAL.down=false;GAL.crack++;SFX.crack();shake=6;addCrack(x,y);if(GAL.crack>=3){GAL.broken=true;shake=14;for(let i=0;i<5;i++)addCrack(GC.x+(Math.random()-.5)*120,GC.y+(Math.random()-.5)*120,true);showMsg(T.broke,"#ff8a80")}}}
-function addCrack(x,y,big){const c=[[x,y]];let a=Math.random()*6.28,px=x,py=y;const L=big?9:4;for(let i=0;i<L;i++){a+=(Math.random()-.5)*1.2;px+=Math.cos(a)*14;py+=Math.sin(a)*14;c.push([px,py])}GAL.cracks.push(c)}
+ else if(best>30&&Math.hypot(x-CK().x,y-CK().y)<CK().r){GAL.down=false;GAL.crack++;SFX.crack();shake=7;if(navigator.vibrate)try{navigator.vibrate(60)}catch(e){}
+  if(GAL.crack>=3){GAL.broken=true;shake=16;const c=CK(),a0=Math.atan2(y-c.y,x-c.x);[0,2.1,4.2].forEach(da=>breakAt(c.x+Math.cos(a0+da)*c.r*.9,c.y+Math.sin(a0+da)*c.r*.9,true));showMsg(T.broke,"#ff8a80")}else breakAt(x,y,false)}}
 
 // ================= DIENTES =================
 const CHARS=[{n:"hipo",lip:"#a970d8",lipD:"#7d47ad"},{n:"tiburon",lip:"#6fc3f0",lipD:"#3f93c4"},{n:"gato",lip:"#f39a3d",lipD:"#c76c16"},{n:"pato",lip:"#f7c928",lipD:"#d99d0b"}];
