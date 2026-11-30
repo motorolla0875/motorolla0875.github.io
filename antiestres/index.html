@@ -20,7 +20,7 @@ const DPR=Math.min(2,window.devicePixelRatio||1);
 cv.width=W*DPR;cv.height=H*DPR;
 const X=cv.getContext("2d");X.setTransform(DPR,0,0,DPR,0,0);
 let SC=1;
-function fit(){SC=Math.min(innerWidth/W,innerHeight/H);st.style.transform=`translate(${-W*SC/2}px,${-H*SC/2}px) scale(${SC})`}
+let BH=0;function fit(){const ih=innerHeight-BH;SC=Math.min(innerWidth/W,ih/H);st.style.transform=`translate(${-W*SC/2}px,${-H*SC/2-BH/2}px) scale(${SC})`}
 addEventListener("resize",fit);fit();
 
 // ---------- textos ----------
@@ -484,7 +484,10 @@ const TU=TX[LANG]||TX.en;
 // --- anuncios (AdMob en la app; en la web, simulación) ---
 const ADS={ids:{banner:"ca-app-pub-3940256099942544/6300978111",inter:"ca-app-pub-3940256099942544/1033173712",reward:"ca-app-pub-3940256099942544/5224354917"},last:Date.now(),fake:null,native:false};
 function admob(){try{return window.Capacitor&&Capacitor.isNativePlatform&&Capacitor.isNativePlatform()&&Capacitor.Plugins&&Capacitor.Plugins.AdMob}catch(e){return null}}
-async function adsInit(){const A=admob();if(!A)return;ADS.native=true;try{await A.initialize({});await A.showBanner({adId:ADS.ids.banner,adSize:"ADAPTIVE_BANNER",position:"BOTTOM_CENTER",margin:0})}catch(e){}}
+async function adsInit(){const A=admob();if(!A)return;ADS.native=true;BH=Math.max(50,Math.round(Math.min(innerWidth,1200)/320*50*.9));BH=60;fit();
+ try{await A.initialize({})}catch(e){}
+ try{const ci=await A.requestConsentInfo();if(ci&&ci.isConsentFormAvailable&&ci.status==="REQUIRED")await A.showConsentForm()}catch(e){}
+ try{if(A.addListener)A.addListener("bannerAdSizeChanged",sz=>{if(sz&&sz.height){BH=sz.height;fit()}});await A.showBanner({adId:ADS.ids.banner,adSize:"ADAPTIVE_BANNER",position:"BOTTOM_CENTER",margin:0})}catch(e){}}
 function fakeAd(kind,cb){ADS.fake={kind,t:0,cb}}
 function showInterstitial(){const now=Date.now();if(now-ADS.last<120000)return;ADS.last=now;const A=admob();if(A){A.prepareInterstitial({adId:ADS.ids.inter}).then(()=>A.showInterstitial()).catch(()=>{})}else fakeAd("inter",()=>{})}
 function showReward(cb){const A=admob();if(A){let got=false;const h=A.addListener?A.addListener("onRewardedVideoAdReward",()=>{got=true}):null;A.prepareRewardVideoAd({adId:ADS.ids.reward}).then(()=>A.showRewardVideoAd()).then(r=>{if(r||got)cb()}).catch(()=>{}).finally(()=>{try{h&&h.then?h.then(x=>x.remove()):h&&h.remove()}catch(e){}})}else fakeAd("reward",cb)}
