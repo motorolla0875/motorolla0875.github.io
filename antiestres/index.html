@@ -40,7 +40,7 @@ const T=TXT[LANG]||TXT.en;
 
 // ---------- imágenes ----------
 const IMG={};
-const LIST=["topo","topo-golpe","bg-topo","clavo","bg-clavos","mosquito","mano-matamoscas","bg-cocina","pinata","caramelos","bg-fiesta","nuez-sucio","nuez-limpio","globo","bg-cielo","bg-fuegos","pochoclo","bg-pochoclo","sandia","sandia-cortada","manzana","manzana-cortada","naranja-f","naranja-cortada","bg-torta","mano-cuchillo","pelo-sucio","pelo-limpio","mano-tijera","bolita","pz-circulo","pz-cuadrado","pz-triangulo","pz-estrella","pz-corazon","pz-hexagono","bg-formas","bloque","bg-valija","r1","r2","r3","r4","r5","r6","r7","bg-arena","bola-metal","bg-pendulo","ficha","bg-zen","mano-rastrillo","bg-pecera","pez","gato-risa","hipo-boca","pato-dormido","pato-enojado","mano-mazo","mano-martillo","logo-es","logo-en","logo-pt","btn-atras","btn-sig","btn-otra","btn-musica","btn-sonido","btn-video","estrella","moneda","candado","cartel","mano","mano-dedo","mano-esponja","mano-plancha","mano-afeitar","mano-rodillo","cortadora","spinner","slime","bg-menu","bg-juego","galleta","hipo","pato","papa","gato","tiburon",
+const LIST=["porcion","hipo-dientes","diente","bw-on","bw-off1","bw-off2","bw-off3","bw-off4","topo","topo-golpe","bg-topo","clavo","bg-clavos","mosquito","mano-matamoscas","bg-cocina","pinata","caramelos","bg-fiesta","nuez-sucio","nuez-limpio","globo","bg-cielo","bg-fuegos","pochoclo","bg-pochoclo","sandia","sandia-cortada","manzana","manzana-cortada","naranja-f","naranja-cortada","bg-torta","mano-cuchillo","pelo-sucio","pelo-limpio","mano-tijera","bolita","pz-circulo","pz-cuadrado","pz-triangulo","pz-estrella","pz-corazon","pz-hexagono","bg-formas","bloque","bg-valija","r1","r2","r3","r4","r5","r6","r7","bg-arena","bola-metal","bg-pendulo","ficha","bg-zen","mano-rastrillo","bg-pecera","pez","gato-risa","hipo-boca","pato-dormido","pato-enojado","mano-mazo","mano-martillo","logo-es","logo-en","logo-pt","btn-atras","btn-sig","btn-otra","btn-musica","btn-sonido","btn-video","estrella","moneda","candado","cartel","mano","mano-dedo","mano-esponja","mano-plancha","mano-afeitar","mano-rodillo","cortadora","spinner","slime","bg-menu","bg-juego","galleta","hipo","pato","papa","gato","tiburon",
  "auto-limpio","auto-sucio","perro-limpio","perro-sucio","oveja-limpio","oveja-sucio","banana-limpio","banana-sucio","plato-limpio","plato-sucio","cerca-limpio","cerca-sucio","espejo-limpio","espejo-sucio","pizza-limpio","pizza-sucio","vidrio","tablero-off","tablero-on","naranja-limpio","naranja-sucio","papa-limpio","papa-sucio","pasto-limpio","pasto-sucio","camisa-limpio","camisa-sucio","ventana-limpio","ventana-sucio","zapatos-limpio","zapatos-sucio","pared-limpio","pared-sucio","celu-limpio","celu-sucio","zapa-limpio","zapa-sucio","alfombra-limpio","alfombra-sucio"];
 let loaded=0;
 LIST.forEach(n=>{const i=new Image();i.onload=()=>{loaded++};i.src="img/"+n+".webp";IMG[n]=i});
@@ -120,7 +120,7 @@ const PER=6,PAGES=()=>Math.ceil(GAMES.length/PER);
 function menuIcon(id){
  if(id==="popit"){X.translate(0,-62);drawPopitIcon(0,0,56,0)}
  else if(id==="galleta")drawFit("galleta",0,0,130,130,true);
- else if(id==="dientes")drawFit("hipo",0,0,130,140,true);
+ else if(id==="dientes"){X.save();rr(-50,-128,100,128,14);X.clip();drawFit("hipo-dientes",0,30,100,180,true);X.restore();rr(-50,-128,100,128,14);X.lineWidth=4;X.strokeStyle="#f7d9a8";X.stroke()}
  else if(id==="limpiar"){X.save();rr(-50,-128,100,128,14);X.clip();drawFit("auto-sucio",0,0,100,128,true);X.restore();rr(-50,-128,100,128,14);X.lineWidth=4;X.strokeStyle="#f7d9a8";X.stroke()}
  else if(GM[id]&&GM[id].icon){X.translate(0,-62);GM[id].icon(0,0,58)}
 }
@@ -152,19 +152,15 @@ const PAL=["#ff6fae","#5fd38d","#4fc3f7","#b388ff"];
 function swatch(c){return (v,cx,cy,r)=>{const g=X.createRadialGradient(cx-r*.3,cy-r*.3,2,cx,cy,r);g.addColorStop(0,shade(v,.5));g.addColorStop(1,v);X.fillStyle=g;X.beginPath();X.arc(cx,cy,r,0,6.28);X.fill()}}
 
 // ---------- 5. Plástico de burbujas ----------
-GM.burbujas=(()=>{const S={c:0,b:[],n:0,done:false};const COLS=["#cfe9ff","#ffd1e8","#d4f7d4","#fff1b8"];
+GM.burbujas=(()=>{const S={b:[],n:0,done:false};const C=6,Rw=9,CW=80,CH=76,OX=W/2-C*CW/2,OY=122;
  return{title:["¡Explotá el plástico!","Pop the bubble wrap!","Estoure o plástico!"],hand:1,
- init(){S.b=[];S.done=false;const r=24,cols=8,rows=10;for(let j=0;j<rows;j++)for(let i=0;i<cols;i++){S.b.push({x:W/2-(cols-1)*28+i*56+(j%2?14:-14),y:150+j*50,r,p:false,a:0})}},
- draw(){gameFrame(GT(this));const C=COLS[S.c];
-  X.save();rr(40,112,W-80,520,26);X.fillStyle=C;X.globalAlpha=.85;X.fill();X.globalAlpha=1;X.strokeStyle="rgba(255,255,255,.8)";X.lineWidth=3;X.stroke();X.restore();
-  S.b.forEach(q=>{q.a*=.8;if(!q.p){const g=X.createRadialGradient(q.x-8,q.y-9,2,q.x,q.y,q.r);g.addColorStop(0,"rgba(255,255,255,.95)");g.addColorStop(.55,"rgba(255,255,255,.35)");g.addColorStop(1,shade(C,-.25));X.fillStyle=g;X.beginPath();X.arc(q.x,q.y,q.r*(1+q.a*.1),0,6.28);X.fill();X.strokeStyle="rgba(255,255,255,.9)";X.lineWidth=1.5;X.stroke()}
-   else{X.strokeStyle=shade(C,-.35);X.lineWidth=2;X.beginPath();for(let k=0;k<7;k++){const a=k/7*6.28,rr2=q.r*(.55+((k*37)%10)/25);X.lineTo(q.x+Math.cos(a)*rr2,q.y+Math.sin(a)*rr2)}X.closePath();X.stroke();X.fillStyle="rgba(255,255,255,.25)";X.fill()}});
-  counter("💥 "+S.n,670);
-  if(S.done)doneBtn(T.next,600,()=>this.init());
-  variantBar(COLS,S.c,i=>{S.c=i;this.init()},(v,cx,cy,r)=>{X.fillStyle=v;X.fillRect(cx-r,cy-r,r*2,r*2);X.fillStyle="rgba(255,255,255,.8)";for(let k=0;k<4;k++){X.beginPath();X.arc(cx-12+(k%2)*24,cy-12+Math.floor(k/2)*24,9,0,6.28);X.fill()}})},
+ init(){S.b=[];S.done=false;for(let j=0;j<Rw;j++)for(let i=0;i<C;i++)S.b.push({x:OX+i*CW,y:OY+j*CH,p:false,a:0,v:1+Math.floor(Math.random()*4)})},
+ draw(){gameFrame(GT(this));X.save();X.shadowColor="rgba(0,0,0,.35)";X.shadowBlur=14;X.shadowOffsetY=6;X.fillStyle="#bcd9ec";X.fillRect(OX-6,OY-6,C*CW+12,Rw*CH+12);X.restore();
+  S.b.forEach(q=>{q.a*=.8;const n=q.p?"bw-off"+q.v:"bw-on";if(ok(n)){const s=1+q.a*.06;X.drawImage(IMG[n],q.x+CW/2-CW*s/2-1,q.y+CH/2-CH*s/2-1,CW*s+2,CH*s+2)}});
+  counter("💥 "+S.n,830);if(S.done)doneBtn(T.next,880,()=>this.init())},
  down(x,y){this.move(x,y)},
- move(x,y){if(S.done)return;for(const q of S.b)if(!q.p&&Math.hypot(x-q.x,y-q.y)<q.r+2){q.p=true;q.a=1;S.n++;SFX.pop();burst(q.x,q.y,"#fff",3,2);if(S.b.every(z=>z.p)){S.done=true;SFX.win();sparkle(W/2,380);showMsg(T.perfect,"#fff176")}}},
- icon(cx,cy,s){X.fillStyle="#cfe9ff";rr(cx-s,cy-s*.8,s*2,s*1.6,10);X.fill();X.fillStyle="rgba(255,255,255,.9)";for(let j=0;j<3;j++)for(let i=0;i<4;i++){X.beginPath();X.arc(cx-s*.7+i*s*.47+(j%2?8:0),cy-s*.45+j*s*.45,s*.17,0,6.28);X.fill()}}}})();
+ move(x,y){if(S.done)return;for(const q of S.b)if(!q.p&&Math.hypot(x-(q.x+CW/2),y-(q.y+CH/2))<34){q.p=true;q.a=1;S.n++;SFX.pop();burst(q.x+CW/2,q.y+CH/2,"#fff",3,2);if(S.b.every(z=>z.p)){S.done=true;SFX.win();sparkle(W/2,450);showMsg(T.perfect,"#fff176")}}},
+ icon(cx,cy,s){if(!ok("bw-on"))return;for(let j=0;j<2;j++)for(let i=0;i<2;i++)X.drawImage(IMG[(i+j)%2?"bw-off1":"bw-on"],cx-s*.9+i*s*.9,cy-s*.85+j*s*.85,s*.9,s*.85)}}})();
 
 // ---------- 6. Fidget spinner ----------
 GM.spinner=(()=>{const S={c:0,a:0,w:0,last:null,turns:0,acc:0,osc:null,gain:null};const COLS=["#ff5252","#2196f3","#ffc400","#7c4dff"];const CX=W/2,CY=390;
@@ -379,35 +375,20 @@ function galMove(x,y){if(GAL.done||GAL.broken)return;GAL.nx=x;GAL.ny=y;let best=
 const CHARS=[{n:"hipo",lip:"#a970d8",lipD:"#7d47ad"},{n:"tiburon",lip:"#6fc3f0",lipD:"#3f93c4"},{n:"gato",lip:"#f39a3d",lipD:"#c76c16"},{n:"pato",lip:"#f7c928",lipD:"#d99d0b"}];
 let DIE={ch:0,teeth:[],bad:0,closed:0,state:"play",timer:0};
 const MC={x:W/2,y:430,rx:210,ry:165};
-function dieInit(){DIE.teeth=[];const n=8;for(let i=0;i<n;i++){const a=Math.PI*(0.14+0.72*i/(n-1));DIE.teeth.push({x:MC.x-Math.cos(a)*MC.rx*.78,y:MC.y+Math.sin(a)*MC.ry*.62-6,a:a,down:0,pressed:false})}DIE.bad=Math.floor(Math.random()*n);DIE.closed=0;DIE.state="play"}
-function tooth(x,y,w,h,down,up){X.save();X.translate(x,y);const hh=h*(1-down*.55);X.beginPath();if(up){X.moveTo(-w/2,0);X.lineTo(w/2,0);X.quadraticCurveTo(w/2,hh,0,hh+4);X.quadraticCurveTo(-w/2,hh,-w/2,0)}else{X.moveTo(-w/2,0);X.lineTo(w/2,0);X.quadraticCurveTo(w/2,-hh,0,-hh-4);X.quadraticCurveTo(-w/2,-hh,-w/2,0)}X.closePath();const g=X.createLinearGradient(-w/2,0,w/2,0);g.addColorStop(0,"#e8e4dc");g.addColorStop(.45,"#ffffff");g.addColorStop(1,"#d5d0c6");X.fillStyle=g;X.fill();X.strokeStyle="#b9b2a5";X.lineWidth=2;X.stroke();X.restore()}
-function drawDientes(){gameFrame(T.dieT);const C=CHARS[DIE.ch];
- if(DIE.state==="bite"){DIE.closed=Math.min(1,DIE.closed+.18)}else if(DIE.state==="reset"){DIE.closed=Math.max(0,DIE.closed-.06)}
+const HS=0.8295,HOY=-3;const hx=v=>v*HS,hy=v=>v*HS+HOY;
+function dieInit(){DIE.teeth=[];const n=7;for(let i=0;i<n;i++){const a=Math.PI*(0.1+0.8*i/(n-1));DIE.teeth.push({x:hx(325-Math.cos(a)*178),y:hy(735+Math.sin(a)*150),down:0,pressed:false})}DIE.bad=Math.floor(Math.random()*n);DIE.closed=0;DIE.state="play"}
+function drawDientes(){
+ if(DIE.state==="bite")DIE.closed=Math.min(1,DIE.closed+.2);else if(DIE.state==="reset")DIE.closed=Math.max(0,DIE.closed-.06);
+ const im=IMG["hipo-dientes"];if(!ok("hipo-dientes")){gameFrame(T.dieT);return}const iw=im.naturalWidth,ih=im.naturalHeight,SPLIT=548;
  X.save();X.translate((Math.random()-.5)*shake,(Math.random()-.5)*shake);
- // personaje mirando
- drawFit(C.n,W-78,175,120,150,false);
- const {x,y,rx,ry}=MC;
- // labio exterior
- X.fillStyle=C.lipD;X.beginPath();X.ellipse(x,y+10,rx+26,ry+30,0,0,6.28);X.fill();
- X.fillStyle=C.lip;X.beginPath();X.ellipse(x,y,rx+22,ry+24,0,0,6.28);X.fill();
- // boca
- const g=X.createRadialGradient(x,y,20,x,y,rx);g.addColorStop(0,"#5a0d1c");g.addColorStop(1,"#a8243a");X.fillStyle=g;X.beginPath();X.ellipse(x,y,rx,ry,0,0,6.28);X.fill();
- X.fillStyle="#ff7a9a";X.beginPath();X.ellipse(x,y+ry*.45,rx*.55,ry*.35,0,0,6.28);X.fill();X.fillStyle="#ff9db5";X.beginPath();X.ellipse(x-20,y+ry*.38,rx*.22,ry*.1,0,0,6.28);X.fill();
- // encía inferior y dientes
- X.strokeStyle="#ff8fa8";X.lineWidth=16;X.beginPath();X.ellipse(x,y-6,rx*.8,ry*.64,0,Math.PI*.1,Math.PI*.9);X.stroke();
- DIE.teeth.forEach(tt=>{tt.down+=((tt.pressed?1:0)-tt.down)*.3;tooth(tt.x,tt.y,40,44,tt.down,false)});
- // mandíbula superior (baja al morder)
- const cy=y-ry+DIE.closed*ry*1.05;
- X.save();X.beginPath();X.ellipse(x,y,rx+22,ry+24,0,0,6.28);X.clip();
- X.fillStyle=C.lip;X.beginPath();X.ellipse(x,cy-ry*.55,rx+30,ry*.62+DIE.closed*20,0,0,6.28);X.fill();
- X.fillStyle="#ff8fa8";X.beginPath();X.ellipse(x,cy+ry*.04,rx*.86,16,0,0,Math.PI);X.fill();
- for(let i=0;i<7;i++){const a=Math.PI*(0.2+0.6*i/6),tx=x-Math.cos(a)*rx*.72,ty=cy+Math.sin(a)*12+4;tooth(tx,ty,38,34,0,true)}
+ X.drawImage(im,0,HOY,iw*HS,ih*HS);
+ DIE.teeth.slice().sort((p,q)=>p.y-q.y).forEach(tt=>{tt.down+=((tt.pressed?1:0)-tt.down)*.3;if(ok("diente")){const d=IMG.diente,w=66,h=w*d.naturalHeight/d.naturalWidth;X.save();X.beginPath();X.rect(tt.x-40,tt.y-h-10,80,h+12);X.clip();X.globalAlpha=1;X.drawImage(d,tt.x-w/2,tt.y-h+tt.down*h*.55,w,h);X.restore()}});
+ if(DIE.closed>0){const dy=DIE.closed*hx(255);X.drawImage(im,0,0,iw,60,0,HOY,iw*HS,dy+4);X.drawImage(im,0,0,iw,SPLIT,0,HOY+dy,iw*HS,SPLIT*HS)}
  X.restore();
- X.restore();
- if(DIE.state==="bite"&&DIE.closed>=1){bigText(T.bite,W/2,MC.y,90,-.12,"#fff176","#c62828")}
- X.save();X.font='900 22px "Trebuchet MS",Arial';X.textAlign="center";X.fillStyle="#ffe9c7";X.fillText("🦷 "+DIE.teeth.filter(q=>q.pressed).length+" / "+(DIE.teeth.length-1),W/2,640);X.restore();
- variantBar(CHARS,DIE.ch,i=>{DIE.ch=i;dieInit()},(v,cx,cy,r)=>{X.fillStyle="#fff6";X.fillRect(cx-r,cy-r,r*2,r*2);drawFit(v.n,cx,cy+r*.15,r*2.1,r*2.1)})}
-function dieTap(x,y){if(DIE.state!=="play")return;for(let i=0;i<DIE.teeth.length;i++){const tt=DIE.teeth[i];if(!tt.pressed&&Math.hypot(x-tt.x,y-(tt.y-20))<30){tt.pressed=true;if(i===DIE.bad){DIE.state="bite";SFX.chomp();SFX.fail();shake=16;if(navigator.vibrate)try{navigator.vibrate(120)}catch(e){};setTimeout(()=>{DIE.state="reset"},1400);setTimeout(dieInit,2000)}else{SFX.click();burst(tt.x,tt.y-30,"#fff",5,2);if(DIE.teeth.filter(q=>q.pressed).length===DIE.teeth.length-1){DIE.state="won";SFX.win();sparkle(W/2,MC.y);showMsg(T.saved,"#b9f6ca");setTimeout(dieInit,1800)}}return}}}
+ bigText(T.dieT,W/2+20,62,40,-0.06);backBtn();
+ if(DIE.state==="bite"&&DIE.closed>=1)bigText(T.bite,W/2,hy(700),90,-.12,"#fff176","#c62828");
+ counter("🦷 "+DIE.teeth.filter(q=>q.pressed).length+" / "+(DIE.teeth.length-1),860)}
+function dieTap(x,y){if(DIE.state!=="play")return;for(let i=0;i<DIE.teeth.length;i++){const tt=DIE.teeth[i];if(!tt.pressed&&Math.abs(x-tt.x)<32&&y<tt.y+10&&y>tt.y-70){tt.pressed=true;if(i===DIE.bad){DIE.state="bite";SFX.chomp();SFX.fail();shake=16;if(navigator.vibrate)try{navigator.vibrate(120)}catch(e){};setTimeout(()=>{DIE.state="reset"},1400);setTimeout(dieInit,2000)}else{SFX.click();burst(tt.x,tt.y-30,"#fff",5,2);if(DIE.teeth.filter(q=>q.pressed).length===DIE.teeth.length-1){DIE.state="won";SFX.win();sparkle(W/2,MC.y);showMsg(T.saved,"#b9f6ca");setTimeout(dieInit,1800)}}return}}}
 
 // ================= LIMPIAR =================
 const CL=["auto","celu","zapa","alfombra"];
@@ -674,12 +655,13 @@ GM.fruta=(()=>{const S={f:[],h:[],tr:[],n:0,next:30};
  icon(cx,cy,s){drawFit("sandia-cortada",cx,cy,s*2.2,s*2)}}})();
 
 // ---------- 10. Cortar la torta ----------
-GM.torta=(()=>{const C={x:270,y:461,r:212};const S={cuts:[],st:null,cur:null,done:false};
+GM.torta=(()=>{const C={x:270,y:461,r:212};const S={cuts:[],st:null,cur:null,done:false,pk:0};
  function line(a,col,w){const dx=Math.cos(a)*C.r,dy=Math.sin(a)*C.r;X.strokeStyle=col;X.lineWidth=w;X.beginPath();X.moveTo(C.x-dx,C.y-dy);X.lineTo(C.x+dx,C.y+dy);X.stroke()}
  return{title:["¡Cortá la torta!","Slice the cake!","Corte o bolo!"],hand:"mano-cuchillo",
- init(){S.cuts=[];S.st=null;S.cur=null;S.done=false},
+ init(){S.cuts=[];S.st=null;S.cur=null;S.done=false;S.pk=0},
  draw(){gameFrame(GT(this),"bg-torta");X.save();X.beginPath();X.arc(C.x,C.y,C.r,0,6.28);X.clip();X.lineCap="round";S.cuts.forEach(a=>{line(a,"rgba(40,15,5,.85)",7);X.save();X.translate(2,2);line(a,"rgba(255,230,200,.35)",2);X.restore()});X.restore();
   if(S.st&&S.cur){X.setLineDash([10,8]);X.strokeStyle="rgba(255,255,255,.8)";X.lineWidth=3;X.beginPath();X.moveTo(S.st[0],S.st[1]);X.lineTo(S.cur[0],S.cur[1]);X.stroke();X.setLineDash([])}
+  if(S.done){S.pk=Math.min(1,S.pk+.04);const e=1-Math.pow(1-S.pk,3);X.save();X.globalAlpha=e;X.shadowColor="rgba(0,0,0,.45)";X.shadowBlur=20;X.shadowOffsetY=12;drawFit("porcion",C.x+40*e,C.y-30*e,250*(.6+.4*e),250*(.6+.4*e));X.restore()}
   counter("🍰 "+(S.cuts.length*2)+" / 8",760);if(S.done)doneBtn(T.retry,830,()=>this.init())},
  down(x,y){if(S.done)return;S.st=[x,y];S.cur=[x,y]},
  move(x,y){if(S.st)S.cur=[x,y]},
@@ -779,7 +761,7 @@ GM.pendulo=(()=>{const PY=282,LEN=322,BR=29,K=.0075;const S={aL:0,vL:0,aR:0,vR:0
 // ---------- 18. Dominó ----------
 GM.domino=(()=>{const FH=112;const S={d:[],run:false,done:false};
  return{title:["¡Hacé caer el dominó!","Topple the dominoes!","Derrube o dominó!"],hand:"mano-dedo",
- init(){S.d=[];S.run=false;S.done=false;const rows=[[310,1],[530,-1],[750,1]];rows.forEach(([y,dir],r)=>{for(let i=0;i<6;i++){const x=dir>0?70+i*80:470-i*80;S.d.push({x,y,dir,a:0,v:0,go:false,trig:false})}})},
+ init(){S.d=[];S.run=false;S.done=false;const rows=[[310,1],[530,-1],[750,1]];rows.forEach(([y,dir],r)=>{for(let i=0;i<5;i++){const x=dir>0?60+i*80:450-i*80;S.d.push({x,y,dir,a:0,v:0,go:false,trig:false})}})},
  draw(){gameFrame(GT(this));const fw=FH/aspect("ficha");
   S.d.forEach((f,i)=>{if(f.go&&f.a<1.35){f.v+=.012;f.a=Math.min(1.35,f.a+f.v)}if(f.go&&f.a>.55&&!f.trig){f.trig=true;const nx=S.d[i+1];if(nx){nx.go=true;play("domino",.7)}else{S.done=true;SFX.win();showMsg(T.perfect,"#fff176")}}
    X.save();X.translate(f.x+f.dir*fw/2,f.y);X.rotate(f.a*f.dir);X.shadowColor="rgba(0,0,0,.3)";X.shadowBlur=6;X.shadowOffsetX=3;if(ok("ficha"))X.drawImage(IMG.ficha,-f.dir*fw/2-fw/2,-FH,fw,FH);X.restore()});
