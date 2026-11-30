@@ -57,7 +57,7 @@ function tone(f1,f2,dur,type,vol){const a=ac();if(!a)return;const o=a.createOsci
 function noise(dur,vol,freq,q){const a=ac();if(!a)return;const n=Math.floor(a.sampleRate*dur),b=a.createBuffer(1,n,a.sampleRate),d=b.getChannelData(0);for(let i=0;i<n;i++)d[i]=(Math.random()*2-1)*(1-i/n);const s=a.createBufferSource();s.buffer=b;const f=a.createBiquadFilter();f.type="bandpass";f.frequency.value=freq||1500;f.Q.value=q||1;const g=a.createGain();g.gain.value=vol||.3;s.connect(f);f.connect(g);g.connect(a.destination);s.start()}
 // archivos de sonido (de Cocina Uma)
 const BUF={};let bufLoaded=false;
-function loadBufs(){if(bufLoaded||!AC)return;bufLoaded=true;["toque","gana","mal","pop1","pop2","pop3","pop4","crack","raspar","mordida","frotar","chillido","pelar","afeitar","cortadora","plancha","ventana","rodillo"].forEach(n=>{fetch("snd/"+n+".mp3").then(r=>r.arrayBuffer()).then(b=>AC.decodeAudioData(b,d=>{BUF[n]=d})).catch(()=>{})})}
+function loadBufs(){if(bufLoaded||!AC)return;bufLoaded=true;["toque","gana","mal","pop1","pop2","pop3","pop4","crack","raspar","mordida","frotar","chillido","pelar","afeitar","cortadora","plancha","ventana","rodillo","slime"].forEach(n=>{fetch("snd/"+n+".mp3").then(r=>r.arrayBuffer()).then(b=>AC.decodeAudioData(b,d=>{BUF[n]=d})).catch(()=>{})})}
 const LOOPS={};
 function loopOn(n,vol){const a=AC;if(!a||!BUF[n])return;let L=LOOPS[n];if(!L){const s=a.createBufferSource();s.buffer=BUF[n];s.loop=true;const g=a.createGain();g.gain.value=0;s.connect(g);g.connect(a.destination);s.start();L=LOOPS[n]={s,g,on:false}}L.last=performance.now();if(!L.on){L.on=true;L.g.gain.setTargetAtTime(vol||.6,a.currentTime,.03)}}
 function loopOff(n){const L=LOOPS[n];if(L&&L.on){L.on=false;L.g.gain.setTargetAtTime(0,AC.currentTime,.06)}}
@@ -180,26 +180,44 @@ GM.spinner=(()=>{const S={c:0,a:0,w:0,last:null,turns:0,acc:0,osc:null,gain:null
  leave(){if(S.gain)S.gain.gain.value=0},
  icon(cx,cy,s){spinnerShape(cx,cy,s,COLS[0],t*.05)}}})();
 
-// ---------- 7. Slime ----------
-GM.slime=(()=>{const N=48,CX=W/2,CY=400,R=165;const S={c:0,p:[],grab:null,lastS:0};const COLS=["#ff6fae","#00c853","#2196f3","#7c4dff"];
- return{title:["¡Estirá el slime!","Stretch the slime!","Estique o slime!"],hand:1,
- init(){S.p=[];for(let i=0;i<N;i++){const a=i/N*6.283;S.p.push({a,x:CX+Math.cos(a)*R,y:CY+Math.sin(a)*R*.85,vx:0,vy:0})}S.glit=[];for(let i=0;i<40;i++)S.glit.push([Math.random()*6.28,Math.random()*.85,Math.random()])},
- draw(){gameFrame(GT(this));const col=COLS[S.c];
-  S.p.forEach((q,i)=>{const hx=CX+Math.cos(q.a)*R,hy=CY+Math.sin(q.a)*R*.85;let fx=(hx-q.x)*.06,fy=(hy-q.y)*.06;const pv=S.p[(i+N-1)%N],nx=S.p[(i+1)%N];fx+=((pv.x+nx.x)/2-q.x)*.12;fy+=((pv.y+nx.y)/2-q.y)*.12;
-   if(S.grab){const d=Math.hypot(q.x-S.grab.x,q.y-S.grab.y),k=Math.max(0,1-d/160);if(S.grab.inside){fx+=(S.grab.x-q.x)*.0;}else{fx+=(S.grab.x-q.x)*.09*k;fy+=(S.grab.y-q.y)*.09*k}}
-   q.vx=(q.vx+fx)*.86;q.vy=(q.vy+fy)*.86;q.x+=q.vx;q.y+=q.vy});
-  // dedo hundido
-  X.save();X.shadowColor="rgba(0,0,0,.3)";X.shadowBlur=18;X.shadowOffsetY=10;X.beginPath();S.p.forEach((q,i)=>{const n=S.p[(i+1)%N];const mx=(q.x+n.x)/2,my=(q.y+n.y)/2;i?X.quadraticCurveTo(q.x,q.y,mx,my):X.moveTo(mx,my)});X.closePath();
-  X.fillStyle=col;X.fill();X.restore();
-  {let x0=1e9,x1=-1e9,y0=1e9,y1=-1e9;S.p.forEach(q=>{x0=Math.min(x0,q.x);x1=Math.max(x1,q.x);y0=Math.min(y0,q.y);y1=Math.max(y1,q.y)});const im=tinted("slime",S.c?col:null);X.save();X.beginPath();S.p.forEach((q,i)=>{const n=S.p[(i+1)%N];const mx=(q.x+n.x)/2,my=(q.y+n.y)/2;i?X.quadraticCurveTo(q.x,q.y,mx,my):X.moveTo(mx,my)});X.closePath();X.clip();if(im){const pad=24;X.drawImage(im,x0-pad,y0-pad,x1-x0+pad*2,y1-y0+pad*2)}X.restore();X.save();X.beginPath();S.p.forEach((q,i)=>{const n=S.p[(i+1)%N];const mx=(q.x+n.x)/2,my=(q.y+n.y)/2;i?X.quadraticCurveTo(q.x,q.y,mx,my):X.moveTo(mx,my)});X.closePath();}
-  X.save();X.clip();
-  if(S.grab&&S.grab.inside){const gg=X.createRadialGradient(S.grab.x,S.grab.y,4,S.grab.x,S.grab.y,60);gg.addColorStop(0,"rgba(0,0,0,.35)");gg.addColorStop(1,"rgba(0,0,0,0)");X.fillStyle=gg;X.beginPath();X.arc(S.grab.x,S.grab.y,60,0,6.28);X.fill()}
-  X.restore();X.restore();
+// ---------- 7. Slime (malla deformable) ----------
+function texTri(im,x0,y0,x1,y1,x2,y2,u0,v0,u1,v1,u2,v2){
+ const cx=(x0+x1+x2)/3,cy=(y0+y1+y2)/3,e=1.6;const ex=(x,y)=>{const dx=x-cx,dy=y-cy,l=Math.hypot(dx,dy)||1;return[x+dx/l*e,y+dy/l*e]};
+ const [a0,b0]=ex(x0,y0),[a1,b1]=ex(x1,y1),[a2,b2]=ex(x2,y2);
+ X.save();X.beginPath();X.moveTo(a0,b0);X.lineTo(a1,b1);X.lineTo(a2,b2);X.closePath();X.clip();
+ const d=u0*(v1-v2)+u1*(v2-v0)+u2*(v0-v1);if(Math.abs(d)<1e-6){X.restore();return}
+ const A=(x0*(v1-v2)+x1*(v2-v0)+x2*(v0-v1))/d,B=(y0*(v1-v2)+y1*(v2-v0)+y2*(v0-v1))/d,
+ C=(x0*(u2-u1)+x1*(u0-u2)+x2*(u1-u0))/d,D=(y0*(u2-u1)+y1*(u0-u2)+y2*(u1-u0))/d,
+ E=(x0*(u1*v2-u2*v1)+x1*(u2*v0-u0*v2)+x2*(u0*v1-u1*v0))/d,F=(y0*(u1*v2-u2*v1)+y1*(u2*v0-u0*v2)+y2*(u0*v1-u1*v0))/d;
+ X.transform(A,B,C,D,E,F);X.drawImage(im,0,0);X.restore()}
+GM.slime=(()=>{const G=16,CX=W/2,CY=400,SZ=430;const S={c:0,p:[],g:null,press:0,lastS:0,img:null};const COLS=["#ff6fae","#00c853","#2196f3","#7c4dff"];
+ function sq(v){if(t-S.lastS>7){S.lastS=t;if(!play("slime",.5*(v||1)))noise(.14,.22,300+Math.random()*200,.7)}}
+ return{title:["¡Aplastá y estirá!","Squish and stretch!","Amasse e estique!"],hand:1,
+ init(){S.p=[];for(let j=0;j<=G;j++)for(let i=0;i<=G;i++){const rx=CX-SZ/2+SZ*i/G,ry=CY-SZ/2+SZ*j/G;S.p.push({rx,ry,x:rx,y:ry,vx:0,vy:0,u:i/G,v:j/G})}S.g=null;S.press=0},
+ draw(){gameFrame(GT(this));const im=tinted("slime",S.c?COLS[S.c]:null);if(!im)return;const P=S.p,g=S.g;
+  if(g){const mv=Math.hypot(g.x-g.sx,g.y-g.sy);S.press=Math.min(1,S.press+(mv<25?.05:-.04));if(S.press<0)S.press=0}else S.press=Math.max(0,S.press-.08);
+  for(let k=0;k<P.length;k++){const q=P[k];let tx=q.rx,ty=q.ry,st=.07;
+   if(g){const d0=Math.hypot(q.rx-g.sx,q.ry-g.sy),w=Math.exp(-d0*d0/(2*95*95));tx+=(g.x-g.sx)*w*1.25;ty+=(g.y-g.sy)*w*1.25;
+    // aplastar: empuja hacia afuera alrededor del dedo y ensancha
+    const dx=q.rx-g.sx,dy=q.ry-g.sy,d=Math.hypot(dx,dy)||1,wp=Math.exp(-d*d/(2*85*85))*S.press;tx+=dx/d*48*wp;ty+=dy/d*48*wp;
+    const sq2=S.press*.10;tx+=(q.rx-CX)*sq2;ty+=(q.ry-CY)*sq2*.35;st=.22}
+   q.vx=(q.vx+(tx-q.x)*st)*.82;q.vy=(q.vy+(ty-q.y)*st)*.82}
+  // suavizado entre vecinos (gelatina)
+  for(let j=0;j<=G;j++)for(let i=0;i<=G;i++){const q=P[j*(G+1)+i];let ax=0,ay=0,n=0;[[1,0],[-1,0],[0,1],[0,-1]].forEach(([a,b])=>{const ii=i+a,jj=j+b;if(ii<0||jj<0||ii>G||jj>G)return;const r=P[jj*(G+1)+ii];ax+=(r.x-r.rx);ay+=(r.y-r.ry);n++});q.vx+=((ax/n)-(q.x-q.rx))*.12;q.vy+=((ay/n)-(q.y-q.ry))*.12}
+  P.forEach(q=>{q.x+=q.vx;q.y+=q.vy});
+  // sombra
+  X.save();X.globalAlpha=.25;X.fillStyle="#000";X.beginPath();X.ellipse(CX,CY+SZ*.36,SZ*.42*(1+S.press*.15),26,0,0,6.28);X.fill();X.restore();
+  const iw=im.width,ih=im.height;
+  for(let j=0;j<G;j++)for(let i=0;i<G;i++){const a=P[j*(G+1)+i],b=P[j*(G+1)+i+1],c=P[(j+1)*(G+1)+i],d=P[(j+1)*(G+1)+i+1];
+   texTri(im,a.x,a.y,b.x,b.y,c.x,c.y,a.u*iw,a.v*ih,b.u*iw,b.v*ih,c.u*iw,c.v*ih);
+   texTri(im,b.x,b.y,d.x,d.y,c.x,c.y,b.u*iw,b.v*ih,d.u*iw,d.v*ih,c.u*iw,c.v*ih)}
+  // hueco del dedo
+  if(g&&S.press>.05){const r=70*S.press;const gg=X.createRadialGradient(g.x,g.y,4,g.x,g.y,r);gg.addColorStop(0,`rgba(0,0,0,${.35*S.press})`);gg.addColorStop(.7,`rgba(0,0,0,${.12*S.press})`);gg.addColorStop(1,"rgba(0,0,0,0)");X.fillStyle=gg;X.beginPath();X.arc(g.x,g.y,r,0,6.28);X.fill();
+   X.strokeStyle=`rgba(255,255,255,${.5*S.press})`;X.lineWidth=3;X.beginPath();X.arc(g.x,g.y,r*.8,Math.PI*1.1,Math.PI*1.7);X.stroke()}
   variantBar(COLS,S.c,i=>{S.c=i},swatch())},
- down(x,y){const inside=Math.hypot(x-CX,(y-CY)/.85)<R*.75;S.grab={x,y,inside};this.sq()},
- move(x,y){if(!S.grab)return;S.grab.x=x;S.grab.y=y;if(S.grab.inside){S.p.forEach(q=>{const d=Math.hypot(q.x-x,q.y-y);if(d<90){q.vx+=(q.x-x)/d*1.2;q.vy+=(q.y-y)/d*1.2}})}this.sq()},
- up(){if(S.grab&&!S.grab.inside)tone(300,120,.15,"sine",.15);S.grab=null},
- sq(){if(t-S.lastS>6){S.lastS=t;noise(.12,.18,350+Math.random()*200,.8)}},
+ down(x,y){let best=1e9;S.p.forEach(q=>{best=Math.min(best,Math.hypot(q.x-x,q.y-y))});const ins=Math.hypot(x-CX,y-CY)<SZ*.56;if(!ins)return;S.g={x,y,sx:x,sy:y};sq(1)},
+ move(x,y){if(!S.g)return;const dv=Math.hypot(x-S.g.x,y-S.g.y);S.g.x=x;S.g.y=y;if(dv>3)sq(.7)},
+ up(){if(S.g){S.g=null;tone(260,120,.18,"sine",.12)}},
  icon(cx,cy,s){if(ok("slime"))X.drawImage(IMG.slime,cx-s*(1+.05*Math.sin(t*.08)),cy-s*.75*(1-.05*Math.sin(t*.08)),s*2*(1+.05*Math.sin(t*.08)),s*1.6*(1-.05*Math.sin(t*.08)))}}})();
 
 // ---------- 8. Pompas de jabón ----------
