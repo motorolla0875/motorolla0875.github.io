@@ -40,11 +40,13 @@ const T=TXT[LANG]||TXT.en;
 
 // ---------- imágenes ----------
 const IMG={};
-const LIST=["mano","mano-dedo","mano-esponja","bg-menu","bg-juego","galleta","hipo","pato","papa","gato","tiburon",
+const LIST=["mano","mano-dedo","mano-esponja","mano-plancha","mano-afeitar","mano-rodillo","cortadora","spinner","slime","bg-menu","bg-juego","galleta","hipo","pato","papa","gato","tiburon",
  "auto-limpio","auto-sucio","naranja-limpio","naranja-sucio","papa-limpio","papa-sucio","pasto-limpio","pasto-sucio","camisa-limpio","camisa-sucio","ventana-limpio","ventana-sucio","zapatos-limpio","zapatos-sucio","pared-limpio","pared-sucio","celu-limpio","celu-sucio","zapa-limpio","zapa-sucio","alfombra-limpio","alfombra-sucio"];
 let loaded=0;
 LIST.forEach(n=>{const i=new Image();i.onload=()=>{loaded++};i.src="img/"+n+".webp";IMG[n]=i});
 const ok=n=>IMG[n]&&IMG[n].complete&&IMG[n].naturalWidth>0;
+const TINTS={};
+function tinted(n,col){const k=n+col;if(TINTS[k])return TINTS[k];if(!ok(n))return null;const im=IMG[n],c=document.createElement("canvas");c.width=im.naturalWidth;c.height=im.naturalHeight;const g=c.getContext("2d");g.drawImage(im,0,0);if(col){g.globalCompositeOperation="hue";g.fillStyle=col;g.fillRect(0,0,c.width,c.height);g.globalCompositeOperation="destination-in";g.drawImage(im,0,0)}TINTS[k]=c;return c}
 function drawCover(im){const r=Math.max(W/im.naturalWidth,H/im.naturalHeight),w=im.naturalWidth*r,h=im.naturalHeight*r;X.drawImage(im,(W-w)/2,(H-h)/2,w,h)}
 function drawFit(n,cx,cy,maxW,maxH,bottom){if(!ok(n))return null;const im=IMG[n];const r=Math.min(maxW/im.naturalWidth,maxH/im.naturalHeight);const w=im.naturalWidth*r,h=im.naturalHeight*r;const y=bottom?cy-h:cy-h/2;X.drawImage(im,cx-w/2,y,w,h);return{x:cx-w/2,y,w,h}}
 
@@ -161,15 +163,9 @@ GM.burbujas=(()=>{const S={c:0,b:[],n:0,done:false};const COLS=["#cfe9ff","#ffd1
  icon(cx,cy,s){X.fillStyle="#cfe9ff";rr(cx-s,cy-s*.8,s*2,s*1.6,10);X.fill();X.fillStyle="rgba(255,255,255,.9)";for(let j=0;j<3;j++)for(let i=0;i<4;i++){X.beginPath();X.arc(cx-s*.7+i*s*.47+(j%2?8:0),cy-s*.45+j*s*.45,s*.17,0,6.28);X.fill()}}}})();
 
 // ---------- 6. Fidget spinner ----------
-GM.spinner=(()=>{const S={c:0,a:0,w:0,last:null,turns:0,acc:0,osc:null,gain:null};const COLS=["#ff5252","#40c4ff","#ffd740","#b388ff"];const CX=W/2,CY=390;
+GM.spinner=(()=>{const S={c:0,a:0,w:0,last:null,turns:0,acc:0,osc:null,gain:null};const COLS=["#ff5252","#2196f3","#ffc400","#7c4dff"];const CX=W/2,CY=390;
  function hum(){const a=AC;if(!a)return;if(!S.osc){S.osc=a.createOscillator();S.gain=a.createGain();S.osc.type="triangle";S.gain.gain.value=0;S.osc.connect(S.gain);S.gain.connect(a.destination);S.osc.start()}const v=Math.min(1,Math.abs(S.w)/.6);S.osc.frequency.value=80+v*260;S.gain.gain.value=v*.06}
- function spinnerShape(cx,cy,s,col,ang){X.save();X.translate(cx,cy);X.rotate(ang);
-  X.fillStyle=shade(col,-.25);for(let k=0;k<3;k++){const a=k*2.094;X.beginPath();X.arc(Math.cos(a)*s*.62,Math.sin(a)*s*.62,s*.42,0,6.28);X.fill()}
-  X.beginPath();X.arc(0,0,s*.45,0,6.28);X.fill();
-  const g=X.createLinearGradient(-s,-s,s,s);g.addColorStop(0,shade(col,.35));g.addColorStop(1,col);X.fillStyle=g;
-  for(let k=0;k<3;k++){const a=k*2.094;X.beginPath();X.arc(Math.cos(a)*s*.62,Math.sin(a)*s*.62,s*.37,0,6.28);X.fill()}X.beginPath();X.arc(0,0,s*.4,0,6.28);X.fill();
-  for(let k=0;k<3;k++){const a=k*2.094,x=Math.cos(a)*s*.62,y=Math.sin(a)*s*.62;const gg=X.createRadialGradient(x-6,y-6,2,x,y,s*.24);gg.addColorStop(0,"#fff");gg.addColorStop(1,"#90a4ae");X.fillStyle=gg;X.beginPath();X.arc(x,y,s*.24,0,6.28);X.fill();X.strokeStyle="#607d8b";X.lineWidth=2;X.stroke()}
-  const gc=X.createRadialGradient(-5,-5,2,0,0,s*.2);gc.addColorStop(0,"#fff");gc.addColorStop(1,"#b0bec5");X.fillStyle=gc;X.beginPath();X.arc(0,0,s*.2,0,6.28);X.fill();X.restore()}
+ function spinnerShape(cx,cy,s,col,ang){const im=tinted("spinner",col===COLS[0]?null:col);if(!im)return;X.save();X.translate(cx,cy);X.rotate(ang);const w=s*2.1,h=w*im.height/im.width;X.drawImage(im,-w/2,-h/2-h*.02,w,h);X.restore()}
  return{title:["¡Hacelo girar!","Spin it!","Gire!"],hand:1,
  init(){S.w=0;S.turns=0;S.acc=0},
  draw(){gameFrame(GT(this));S.a+=S.w;S.acc+=Math.abs(S.w);if(S.acc>6.283){S.turns+=Math.floor(S.acc/6.283);S.acc%=6.283}S.w*=.993;if(Math.abs(S.w)<.0005)S.w=0;hum();
@@ -181,10 +177,10 @@ GM.spinner=(()=>{const S={c:0,a:0,w:0,last:null,turns:0,acc:0,osc:null,gain:null
  move(x,y){if(S.last===null)return;const a=Math.atan2(y-CY,x-CX);let d=a-S.last;if(d>Math.PI)d-=6.283;if(d<-Math.PI)d+=6.283;S.last=a;const r=Math.hypot(x-CX,y-CY);if(r>40){S.w=S.w*.6+d*.8;S.w=Math.max(-.9,Math.min(.9,S.w))}},
  up(){S.last=null},
  leave(){if(S.gain)S.gain.gain.value=0},
- icon(cx,cy,s){spinnerShape(cx,cy,s,"#40c4ff",t*.05)}}})();
+ icon(cx,cy,s){spinnerShape(cx,cy,s,COLS[0],t*.05)}}})();
 
 // ---------- 7. Slime ----------
-GM.slime=(()=>{const N=48,CX=W/2,CY=400,R=165;const S={c:0,p:[],grab:null,lastS:0};const COLS=["#ff6fae","#69f0ae","#40c4ff","#7c4dff"];
+GM.slime=(()=>{const N=48,CX=W/2,CY=400,R=165;const S={c:0,p:[],grab:null,lastS:0};const COLS=["#ff6fae","#00c853","#2196f3","#7c4dff"];
  return{title:["¡Estirá el slime!","Stretch the slime!","Estique o slime!"],hand:1,
  init(){S.p=[];for(let i=0;i<N;i++){const a=i/N*6.283;S.p.push({a,x:CX+Math.cos(a)*R,y:CY+Math.sin(a)*R*.85,vx:0,vy:0})}S.glit=[];for(let i=0;i<40;i++)S.glit.push([Math.random()*6.28,Math.random()*.85,Math.random()])},
  draw(){gameFrame(GT(this));const col=COLS[S.c];
@@ -193,16 +189,17 @@ GM.slime=(()=>{const N=48,CX=W/2,CY=400,R=165;const S={c:0,p:[],grab:null,lastS:
    q.vx=(q.vx+fx)*.86;q.vy=(q.vy+fy)*.86;q.x+=q.vx;q.y+=q.vy});
   // dedo hundido
   X.save();X.shadowColor="rgba(0,0,0,.3)";X.shadowBlur=18;X.shadowOffsetY=10;X.beginPath();S.p.forEach((q,i)=>{const n=S.p[(i+1)%N];const mx=(q.x+n.x)/2,my=(q.y+n.y)/2;i?X.quadraticCurveTo(q.x,q.y,mx,my):X.moveTo(mx,my)});X.closePath();
-  const g=X.createRadialGradient(CX-60,CY-70,10,CX,CY,R*1.3);g.addColorStop(0,shade(col,.55));g.addColorStop(.5,col);g.addColorStop(1,shade(col,-.35));X.fillStyle=g;X.fill();X.restore();
-  X.save();X.clip();S.glit.forEach(([a,r,k])=>{const x=CX+Math.cos(a+t*.002)*R*r,y=CY+Math.sin(a+t*.002)*R*.85*r;X.fillStyle=`rgba(255,255,255,${.4+.5*Math.abs(Math.sin(t*.05+k*9))})`;star(x,y,4,1.5,4);X.fill()});
+  X.fillStyle=col;X.fill();X.restore();
+  {let x0=1e9,x1=-1e9,y0=1e9,y1=-1e9;S.p.forEach(q=>{x0=Math.min(x0,q.x);x1=Math.max(x1,q.x);y0=Math.min(y0,q.y);y1=Math.max(y1,q.y)});const im=tinted("slime",S.c?col:null);X.save();X.beginPath();S.p.forEach((q,i)=>{const n=S.p[(i+1)%N];const mx=(q.x+n.x)/2,my=(q.y+n.y)/2;i?X.quadraticCurveTo(q.x,q.y,mx,my):X.moveTo(mx,my)});X.closePath();X.clip();if(im){const pad=24;X.drawImage(im,x0-pad,y0-pad,x1-x0+pad*2,y1-y0+pad*2)}X.restore();X.save();X.beginPath();S.p.forEach((q,i)=>{const n=S.p[(i+1)%N];const mx=(q.x+n.x)/2,my=(q.y+n.y)/2;i?X.quadraticCurveTo(q.x,q.y,mx,my):X.moveTo(mx,my)});X.closePath();}
+  X.save();X.clip();
   if(S.grab&&S.grab.inside){const gg=X.createRadialGradient(S.grab.x,S.grab.y,4,S.grab.x,S.grab.y,60);gg.addColorStop(0,"rgba(0,0,0,.35)");gg.addColorStop(1,"rgba(0,0,0,0)");X.fillStyle=gg;X.beginPath();X.arc(S.grab.x,S.grab.y,60,0,6.28);X.fill()}
-  X.fillStyle="rgba(255,255,255,.55)";X.beginPath();X.ellipse(CX-70,CY-80,50,22,-.5,0,6.28);X.fill();X.restore();
+  X.restore();X.restore();
   variantBar(COLS,S.c,i=>{S.c=i},swatch())},
  down(x,y){const inside=Math.hypot(x-CX,(y-CY)/.85)<R*.75;S.grab={x,y,inside};this.sq()},
  move(x,y){if(!S.grab)return;S.grab.x=x;S.grab.y=y;if(S.grab.inside){S.p.forEach(q=>{const d=Math.hypot(q.x-x,q.y-y);if(d<90){q.vx+=(q.x-x)/d*1.2;q.vy+=(q.y-y)/d*1.2}})}this.sq()},
  up(){if(S.grab&&!S.grab.inside)tone(300,120,.15,"sine",.15);S.grab=null},
  sq(){if(t-S.lastS>6){S.lastS=t;noise(.12,.18,350+Math.random()*200,.8)}},
- icon(cx,cy,s){X.fillStyle="#69f0ae";X.beginPath();X.ellipse(cx,cy+s*.2,s*(1+.05*Math.sin(t*.08)),s*.7*(1-.05*Math.sin(t*.08)),0,0,6.28);X.fill();X.fillStyle="rgba(255,255,255,.6)";X.beginPath();X.ellipse(cx-s*.4,cy-s*.15,s*.3,s*.12,-.4,0,6.28);X.fill()}}})();
+ icon(cx,cy,s){if(ok("slime"))X.drawImage(IMG.slime,cx-s*(1+.05*Math.sin(t*.08)),cy-s*.75*(1-.05*Math.sin(t*.08)),s*2*(1+.05*Math.sin(t*.08)),s*1.6*(1-.05*Math.sin(t*.08)))}}})();
 
 // ---------- 8. Pompas de jabón ----------
 GM.jabon=(()=>{const S={b:[],n:0,c:0};const SIZES=[1,1.4,.75,1.1];
@@ -352,7 +349,7 @@ function drawHand(x,y,pressing){const lift=pressing?0:10;
  X.fillStyle="#f7c6a8";X.beginPath();X.ellipse(70,-15,8,6,-.1,0,6.28);X.fill();
  X.beginPath();X.ellipse(130,0,42,34,0,0,6.28);X.fillStyle="#f2b48f";X.fill();X.stroke();
  X.restore()}
-const HANDS={"mano":{tip:[0.003,0.996],h:300},"mano-dedo":{tip:[0.014,0.978],h:250},"mano-esponja":{tip:[0.213,0.845],h:220}};
+const HANDS={"mano-plancha":{tip:[0.30,0.46],h:180},"mano-afeitar":{tip:[0.07,0.38],h:165},"mano-rodillo":{tip:[0.267,0.184],h:195},"cortadora":{tip:[0.507,0.311],h:206},"mano":{tip:[0.003,0.996],h:300},"mano-dedo":{tip:[0.014,0.978],h:250},"mano-esponja":{tip:[0.213,0.845],h:220}};
 function handImg(n,x,y){if(!ok(n))return false;const im=IMG[n],c=HANDS[n],w=im.naturalWidth*c.h/im.naturalHeight;X.drawImage(im,x-w*c.tip[0],y-c.h*c.tip[1],w,c.h);return true}
 let PTR={x:0,y:0,down:false};
 function galMove(x,y){if(GAL.done||GAL.broken)return;GAL.nx=x;GAL.ny=y;let best=1e9;for(const p of GAL.pts){const d=Math.hypot(p.x-x,p.y-y);if(d<best)best=d}
@@ -423,7 +420,7 @@ function drawLimpiar(){gameFrame(T.limT);const n=CL[LIM.i];
  variantBar(CL,LIM.i,i=>{LIM.i=i;limInit()},(v,cx,cy,r)=>{if(ok(v+"-sucio")){const im=IMG[v+"-sucio"];const s=Math.max(r*2/im.naturalWidth,r*2/im.naturalHeight)*1.25;X.drawImage(im,cx-im.naturalWidth*s/2,cy-im.naturalHeight*s/2,im.naturalWidth*s,im.naturalHeight*s)}})}
 
 // ================= JUEGOS DE FROTAR (antes/después) =================
-const RUBT={dedo:"mano-dedo",esponja:"mano-esponja"};
+const RUBT={dedo:"mano-dedo",esponja:"mano-esponja",plancha:"mano-plancha",afeitar:"mano-afeitar",rodillo:"mano-rodillo",cortadora:"cortadora"};
 function drawTool(tool,x,y){
  if(RUBT[tool]){handImg(RUBT[tool],x,y);return}
  X.save();X.translate(x,y);X.shadowColor="rgba(0,0,0,.35)";X.shadowBlur=10;X.shadowOffsetY=6;
