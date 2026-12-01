@@ -596,7 +596,7 @@ function drawFace(x,opt={}){
   if(!opt.clean){
     x.drawImage(G.dirt.canvas(),0,0);
     x.drawImage(G.mask.canvas(),0,0);
-    for(const h of G.hairs){if(!h.on)continue;x.save();x.translate(h.x,h.y);x.rotate(h.a);x.strokeStyle="#3b2418";x.lineWidth=2.2;x.lineCap="round";x.beginPath();x.moveTo(0,-f.ew*.07);x.quadraticCurveTo(f.ew*.02,0,0,f.ew*.07);x.stroke();x.restore()}
+    for(const h of G.hairs){if(!h.on)continue;x.save();x.translate(h.x,h.y);x.rotate(h.a);x.strokeStyle="#2a170e";x.lineWidth=3.2;x.lineCap="round";x.beginPath();x.moveTo(0,-f.ew*.1);x.quadraticCurveTo(f.ew*.03,0,0,f.ew*.1);x.stroke();x.restore()}
     if(step()==="crema")for(const c of G.creams){if(c.hp<=0)continue;x.globalAlpha=Math.min(1,c.hp*1.3);x.fillStyle="rgba(255,255,255,.95)";x.beginPath();for(let i=0;i<3;i++)x.arc(c.x+(i-1)*c.r*.35,c.y+Math.sin(i*2+c.seed*5)*c.r*.15,c.r*(.46-i*.07),0,7);x.fill();x.fillStyle="rgba(255,225,240,.85)";x.beginPath();x.arc(c.x-c.r*.1,c.y-c.r*.12,c.r*.16,0,7);x.fill();x.globalAlpha=1}
   }
   // accesorios
@@ -622,6 +622,7 @@ function draw(){
   if(G.view==="cara"){
     cx.save();cx.shadowColor="rgba(90,20,60,.25)";cx.shadowBlur=20;cx.drawImage(IMG[G.ch+"-limpia"],0,0);cx.restore();
     drawFace(cx);
+    if(k==="cejas"){const f=CH[G.ch].f;for(const h of G.hairs){if(!h.on)continue;cx.strokeStyle=`rgba(255,255,255,${.5+.4*Math.sin(t*5+h.x)})`;cx.lineWidth=3/V.s;cx.beginPath();cx.arc(h.x,h.y,f.ew*.2+2*Math.sin(t*4),0,7);cx.stroke()}}
     if(k==="granitos"){for(const p of G.pims){if(!p.on)continue;cx.strokeStyle=`rgba(255,255,255,${.5+.4*Math.sin(t*5+p.x)})`;cx.lineWidth=3/V.s;cx.beginPath();cx.arc(p.x,p.y,p.r*1.7+2*Math.sin(t*4),0,7);cx.stroke()}}
   }else if(G.view==="ojos"){
     const C=CH[G.ch].eyes,im=IMG[G.ch+"-ojos"];cx.drawImage(im,0,0);
@@ -645,6 +646,7 @@ function draw(){
   if(!pointer&&performance.now()-G.stepT>1500&&(SPA.includes(k)||k==="toalla"||k==="sombra"||k==="labial"||k==="rubor")&&G.relax<=0&&!G.touchedStep){
     let tx=VW/2,ty=VH*.45;const f=CH[G.ch].f;
     if(k==="granitos"){const p=G.pims.find(p=>p.on);if(p){const q=toScr(p.x,p.y);tx=q.x;ty=q.y}}
+    else if(k==="cejas"){const h=G.hairs.find(h=>h.on);if(h){const q=toScr(h.x,h.y);tx=q.x;ty=q.y}}
     else if(k==="sombra"){const e=CH[G.ch].eyes;const q=toScr(e.eL[0],e.eL[1]-e.ew*.3);tx=q.x;ty=q.y}
     else if(k==="labial"){const m=CH[G.ch].mouth;const q=toScr((m[0]+m[2])/2,(m[1]+m[3])/2);tx=q.x;ty=q.y}
     else if(k==="rubor"){const q=toScr(f.cL[0],f.cL[1]);tx=q.x;ty=q.y}
@@ -659,14 +661,14 @@ let lastP=null,checkT=0;
 function act(p,tap){
   if(!G||G.relax>0)return;const k=step(),C=CH[G.ch],f=C.f;G.touchedStep=true;
   const d=lastP?Math.hypot(p.x-lastP.x,p.y-lastP.y):0;lastP=p;
-  const off=(k==="accesorios")?0:24;const q=toImg({x:p.x,y:p.y-off});const qs={x:p.x,y:p.y-off};
+  const off=(k==="accesorios"||k==="cejas"||k==="granitos")?0:24;const q=toImg({x:p.x,y:p.y-off});const qs={x:p.x,y:p.y-off};
   const R=f.ew*.55;
-  if(k==="granitos"&&tap){for(const pm of G.pims){if(pm.on&&Math.hypot(q.x-pm.x,q.y-pm.y)<pm.r*2.4+12){pm.on=false;G.dirt.brush(pm.x,pm.y,pm.r*2.4,false);sfx("pop");spawn("p",qs.x,qs.y);break}}}
+  if(k==="granitos"){for(const pm of G.pims){if(pm.on&&Math.hypot(q.x-pm.x,q.y-pm.y)<pm.r*2.6+16){pm.on=false;G.dirt.brush(pm.x,pm.y,pm.r*2.4,false);sfx("pop");spawn("p",qs.x,qs.y);break}}}
   if(k==="esponja"&&(d>0||tap)){G.dirt.brush(q.x,q.y,R*1.9,false);G.pims.forEach(pm=>{if(Math.hypot(q.x-pm.x,q.y-pm.y)<R)pm.on=false});loopSnd("espuma");if(Math.random()<.4)spawn("b",qs.x,qs.y)}
   if(k==="vapor"){const c={x:f.m[0],y:(f.eL[1]+f.m[1])/2};if(Math.hypot(q.x-c.x,q.y-c.y)<f.mw*1.6){G.steam=Math.min(1,G.steam+0.006+d*0.0006);if(Math.random()<.6)spawn("v",qs.x,qs.y+20);thr("spray",700,.5)}}
   if(k==="mascarilla"&&(d>0||tap)){G.mask.brush(q.x,q.y,R*1.8,true);loopSnd("espuma")}
   if(k==="toalla"&&(d>0||tap)){G.mask.brush(q.x,q.y,R*1.8,false);thr("agua",500,.5);if(Math.random()<.3)spawn("b",qs.x,qs.y)}
-  if(k==="cejas"&&tap){for(const h of G.hairs){if(h.on&&Math.hypot(q.x-h.x,q.y-h.y)<f.ew*.22){h.on=false;sfx("pinza");spawn("s",qs.x,qs.y);break}}}
+  if(k==="cejas"){for(const h of G.hairs){if(h.on&&Math.hypot(q.x-h.x,q.y-h.y)<f.ew*.42){h.on=false;sfx("pinza");spawn("s",qs.x,qs.y);break}}}
   if(k==="crema"){let hit=false;for(const c of G.creams){if(c.hp>0&&Math.hypot(q.x-c.x,q.y-c.y)<c.r*1.4){c.hp=Math.max(0,c.hp-(0.025+d*0.004));hit=true}}if(hit){loopSnd("espuma");if(Math.random()<.3)spawn("s",qs.x,qs.y)}}
   if(k==="sombra"&&(d>0||tap)){const e=C.eyes;G.shadow.brush(q.x,q.y,e.ew*.28,G.erase);brushSnd()}
   if(k==="labial"&&(d>0||tap)){const m=C.mouth;G.lips.brush(q.x,q.y,(m[3]-m[1])*.22,G.erase);brushSnd()}
