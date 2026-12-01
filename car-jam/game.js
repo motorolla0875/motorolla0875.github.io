@@ -165,7 +165,7 @@ function params(n){
   const C=Math.min(18,8+2*Math.floor((n-1)/3));
   const hard=isHard(n),late=Math.max(0,n-27);
   return {
-    C,R:Math.min(24,Math.round(C*1.3/2)*2),hard,
+    C,R:Math.min(22,Math.round(C*1.18/2)*2),hard,
     colors:Math.min(8,3+Math.floor((n-1)/3)+(hard?1:0)),
     density:hard?.98:Math.min(.97,.62+n*.02),
     win:(n<3?1:n<8?2:n<20?3:n<45?4:5)+(hard&&n>=8?1:0),
