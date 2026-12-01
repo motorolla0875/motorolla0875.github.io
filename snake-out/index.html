@@ -66,6 +66,28 @@ button{font-family:inherit;border:0;background:none;padding:0;cursor:pointer;col
 #tapmode{position:absolute;left:50%;transform:translateX(-50%);bottom:86px;z-index:6;background:rgba(30,40,70,.85);color:#fff;font-weight:800;padding:8px 16px;border-radius:16px;font-size:17px;display:none}
 #wincoins{font-size:34px;font-weight:900;display:flex;align-items:center;justify-content:center;gap:6px;margin:6px 0 12px}
 #wincoins img{width:44px}
+#cnt{position:absolute;left:50%;transform:translateX(-50%);top:calc(var(--sat) + 92px);z-index:5;background:rgba(30,50,40,.55);color:#fff;font-weight:900;font-size:17px;padding:3px 12px 3px 6px;border-radius:14px;display:flex;align-items:center;gap:4px;pointer-events:none}
+#cnt img{width:24px;height:24px}
+.flycoin{position:absolute;width:30px;height:30px;z-index:25;pointer-events:none;transform:translate(-50%,-50%) scale(1.2);transition:left .6s cubic-bezier(.5,0,.8,.6),top .6s cubic-bezier(.3,.6,.6,1),transform .6s}
+.coins.bump{animation:cbump .25s}@keyframes cbump{50%{transform:scale(1.15)}}
+#mbox .mascot{position:absolute;left:-22px;top:-78px;width:96px;transform-origin:50% 100%;animation:masc 1.1s ease-in-out infinite alternate;pointer-events:none;z-index:2}
+@keyframes masc{to{transform:translateY(-6px) rotate(-5deg)}}
+.stars{display:flex;justify-content:center;align-items:flex-end;gap:2px;margin:-4px 0 6px}
+.st{position:relative;width:74px;height:74px}.st.s1{width:92px;height:92px;margin-bottom:8px}
+.st img{position:absolute;inset:0;width:100%;height:100%}
+.st .f{opacity:0;transform:scale(2.4) rotate(-40deg)}
+.st.on .f{animation:stdrop .45s cubic-bezier(.3,1.7,.6,1) forwards}
+@keyframes stdrop{to{opacity:1;transform:scale(1) rotate(0)}}
+.tally{background:rgba(255,255,255,.55);border-radius:14px;padding:6px 12px;margin:0 0 4px}
+.tr{display:flex;justify-content:space-between;align-items:center;font-size:17px;font-weight:800;color:#4a3a5a;padding:3px 0;opacity:0;transform:translateX(-14px);transition:.25s}
+.tr.on{opacity:1;transform:none}
+.tr span{display:flex;align-items:center;gap:5px}.tr span img{width:22px;height:22px}
+.tr.tot{border-top:2px dashed rgba(90,60,110,.3);margin-top:3px;padding-top:6px;font-size:22px;color:#c2410c}
+.tr.tot.pop b,#wincoins.pop{animation:cbump .35s}
+#wincoins{margin:4px 0 10px}
+.chest{width:170px;height:auto;cursor:pointer;animation:chw 1s ease-in-out infinite}
+.chest.open{animation:popin .35s cubic-bezier(.3,1.6,.6,1);width:200px}
+@keyframes chw{0%,100%{transform:rotate(0)}20%{transform:rotate(-6deg)}40%{transform:rotate(6deg)}60%{transform:rotate(0)}}
 </style>
 </head>
 <body>
@@ -81,6 +103,7 @@ button{font-family:inherit;border:0;background:none;padding:0;cursor:pointer;col
     <button class="bst" id="bs-restart" style="background-image:url(img/i_restart.webp)"></button>
   </div>
   <div id="hearts"></div>
+  <div id="cnt"></div>
   <div id="tapmode"></div>
   <div class="scr on" id="home">
     <div class="bg" id="homebg"></div>
@@ -92,7 +115,7 @@ button{font-family:inherit;border:0;background:none;padding:0;cursor:pointer;col
     <div id="homebtns">
       <button class="big" id="h-play"></button>
       <div class="row">
-        <button class="ib" id="h-gift" style="background-image:url(img/i_gift.webp);width:64px;height:64px;position:relative"><span class="giftdot" id="giftdot"></span></button>
+        <button class="ib" id="h-gift" style="background-image:url(img/chest.webp);width:72px;height:72px;position:relative;background-size:contain;background-repeat:no-repeat;background-position:center"><span class="giftdot" id="giftdot"></span></button>
         <button class="ib" id="h-rate" style="background-image:url(img/i_star.webp);width:64px;height:64px"></button>
         <button class="ib" id="h-ach" style="background-image:url(img/i_trophy.webp);width:64px;height:64px;display:none"></button>
         <button class="ib" id="h-lb" style="background-image:url(img/i_crown.webp);width:64px;height:64px;display:none"></button>
@@ -104,6 +127,6 @@ button{font-family:inherit;border:0;background:none;padding:0;cursor:pointer;col
 </div>
 <div id="fakebanner">AdMob banner (test)</div>
 <div id="adv"><div id="adv-t">Ad</div><div id="adv-n">3</div></div>
-<script src="game.js?v=5"></script>
+<script src="game.js?v=6"></script>
 </body>
 </html>
