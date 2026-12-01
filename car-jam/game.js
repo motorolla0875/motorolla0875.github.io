@@ -7,18 +7,18 @@ en:{level:"Level",play:"Play",win:"Great job!",next:"Next",x2:"x2 coins",lost:"N
  bSlot:"Extra parking spot",bSlotD:"Adds one more parking spot for this level.",bMag:"Magnet",bMagD:"Passengers that match your parked cars jump in right away.",bTow:"Tow truck",bTowD:"Lift any car out of the jam, even if it's blocked.",
  watch:"Watch video",buy:"Buy",nocoins:"Not enough coins",maxslot:"Already at max parking spots",nomatch:"No matching passengers in line",towTap:"Tap a car to lift it",nofree:"No free parking spot!",
  tut:"Tap a car to move it. Match its color with the passengers!",blocked:"Blocked!",gift:"Daily gift",giftD:"Here are your free coins!",take:"Collect",giftLater:"Come back tomorrow for another gift",
- rateT:"Enjoying Car Jam?",rateD:"Give us 5 stars! It helps us make more levels",rate:"Rate",later:"Later",adT:"Ad",free:"FREE",
+ rateT:"Enjoying Car Jam?",rateD:"Give us 5 stars! It helps us make more levels",rate:"Rate",later:"Later",adT:"Ad",free:"FREE",hard:"Hard",hardD:"Hard level! x3 coins",
  notes:"Cars must match the passengers' color"},
 es:{level:"Nivel",play:"Jugar",win:"¡Muy bien!",next:"Siguiente",x2:"x2 monedas",lost:"¡No hay lugar!",lostD:"El estacionamiento está lleno.",slot1:"+1 lugar",reorder:"Ordenar la fila",retry:"Reintentar",settings:"Ajustes",sound:"Sonido",music:"Música",vib:"Vibración",home:"Inicio",privacy:"Política de privacidad",
  bSlot:"Lugar extra",bSlotD:"Agrega un lugar más de estacionamiento en este nivel.",bMag:"Imán",bMagD:"Los pasajeros que coinciden con tus autos estacionados suben ya.",bTow:"Grúa",bTowD:"Saca cualquier auto del atasco, aunque esté bloqueado.",
  watch:"Ver video",buy:"Comprar",nocoins:"No tienes monedas suficientes",maxslot:"Ya tienes el máximo de lugares",nomatch:"No hay pasajeros de esos colores en la fila",towTap:"Toca un auto para levantarlo",nofree:"¡No hay lugar libre!",
  tut:"Toca un auto para moverlo. ¡Que coincida con el color de los pasajeros!",blocked:"¡Bloqueado!",gift:"Regalo diario",giftD:"¡Aquí tienes tus monedas gratis!",take:"Recoger",giftLater:"Vuelve mañana por otro regalo",
- rateT:"¿Te gusta Car Jam?",rateD:"¡Danos 5 estrellas! Nos ayuda a crear más niveles",rate:"Calificar",later:"Más tarde",adT:"Anuncio",free:"GRATIS",notes:""},
+ rateT:"¿Te gusta Car Jam?",rateD:"¡Danos 5 estrellas! Nos ayuda a crear más niveles",rate:"Calificar",later:"Más tarde",adT:"Anuncio",free:"GRATIS",hard:"Difícil",hardD:"¡Nivel difícil! x3 monedas",notes:""},
 pt:{level:"Nível",play:"Jogar",win:"Muito bem!",next:"Próximo",x2:"x2 moedas",lost:"Sem vagas!",lostD:"O estacionamento está cheio.",slot1:"+1 vaga",reorder:"Organizar a fila",retry:"Tentar de novo",settings:"Configurações",sound:"Som",music:"Música",vib:"Vibração",home:"Início",privacy:"Política de privacidade",
  bSlot:"Vaga extra",bSlotD:"Adiciona mais uma vaga neste nível.",bMag:"Ímã",bMagD:"Os passageiros que combinam com seus carros estacionados entram na hora.",bTow:"Guincho",bTowD:"Tira qualquer carro do engarrafamento, mesmo bloqueado.",
  watch:"Ver vídeo",buy:"Comprar",nocoins:"Moedas insuficientes",maxslot:"Você já tem o máximo de vagas",nomatch:"Não há passageiros dessas cores na fila",towTap:"Toque em um carro para levantá-lo",nofree:"Não há vaga livre!",
  tut:"Toque em um carro para movê-lo. Combine a cor com os passageiros!",blocked:"Bloqueado!",gift:"Presente diário",giftD:"Aqui estão suas moedas grátis!",take:"Pegar",giftLater:"Volte amanhã para outro presente",
- rateT:"Curtindo Car Jam?",rateD:"Dê 5 estrelas! Isso nos ajuda a criar mais níveis",rate:"Avaliar",later:"Mais tarde",adT:"Anúncio",free:"GRÁTIS",notes:""}};
+ rateT:"Curtindo Car Jam?",rateD:"Dê 5 estrelas! Isso nos ajuda a criar mais níveis",rate:"Avaliar",later:"Mais tarde",adT:"Anúncio",free:"GRÁTIS",hard:"Difícil",hardD:"Nível difícil! x3 moedas",notes:""}};
 const T=TX[LANG]||TX.en;
 
 /* ---------- guardado ---------- */
@@ -160,14 +160,16 @@ function inShape(sh,x,y,C,R){ // x,y celda; normaliza a -1..1
     default:return true;
   }
 }
+function isHard(n){return n>=10&&n%10===0}
 function params(n){
   const C=Math.min(18,8+2*Math.floor((n-1)/3));
+  const hard=isHard(n),late=Math.max(0,n-27);
   return {
-    C,R:Math.min(24,Math.round(C*1.3/2)*2),
-    colors:Math.min(8,3+Math.floor((n-1)/3)),
-    density:Math.min(.97,.62+n*.02),
-    win:n<3?1:n<8?2:n<20?3:4,
-    mystery:n>=9?Math.min(.3,.08+(n-9)*.012):0,
+    C,R:Math.min(24,Math.round(C*1.3/2)*2),hard,
+    colors:Math.min(8,3+Math.floor((n-1)/3)+(hard?1:0)),
+    density:hard?.98:Math.min(.97,.62+n*.02),
+    win:(n<3?1:n<8?2:n<20?3:n<45?4:5)+(hard&&n>=8?1:0),
+    mystery:n>=9?Math.min(hard?.45:.38,.08+(n-9)*.012+late*.002+(hard?.1:0)):0,
     bus:n>=3,
     shape:n<5?"rect":SHAPES[(n-5)%SHAPES.length],
   };
@@ -210,7 +212,7 @@ function genLevel(n){
     for(let y=c.gy;y<c.gy+c.h;y++)for(let x=c.gx;x<c.gx+c.w;x++)occ[y][x]=-1;
   }
   cars=cars.filter(c=>!c.drop);const map={};cars.forEach((c,i)=>{map[c.id]=i;c.id=i});
-  const ord=order.map(id=>map[id]);
+  const ord=order.map(id=>map[id]);ord.forEach((id,i)=>cars[id].ord=i);
   // colores repartidos
   const pal=COLORS.slice();for(let i=pal.length-1;i>0;i--){const j=Math.floor(r()*(i+1));[pal[i],pal[j]]=[pal[j],pal[i]]}
   const use=pal.slice(0,P.colors);
@@ -240,7 +242,7 @@ function startLevel(n){
   G.occ=Array.from({length:G.R},()=>new Int16Array(G.C).fill(-1));
   G.cars.forEach(c=>{for(let j=c.gy;j<c.gy+c.h;j++)for(let i=c.gx;i<c.gx+c.w;i++)G.occ[j][i]=c.id});
   gridLayout();
-  $("#lvl").textContent=`${T.level} ${n}`;
+  $("#lvl").textContent=isHard(n)?`${T.level} ${n} · ${T.hard}`:`${T.level} ${n}`;$("#lvl").classList.toggle("hard",isHard(n));if(isHard(n))setTimeout(()=>toast(T.hardD),400);
   musIdx=Math.floor((n-1)/5)%2;if(musWant)music(true);
   setTowMode(false);updBoost();
 }
@@ -532,7 +534,7 @@ $("#bs-mag").onclick=()=>{sfx("tap");useBoost("mag")};
 $("#bs-tow").onclick=()=>{sfx("tap");useBoost("tow")};
 
 /* ---------- ganar / perder ---------- */
-function reward(n){return 20+Math.floor(n/5)*5}
+function reward(n){return (20+Math.floor(n/5)*5)*(isHard(n)?3:1)}
 function onWin(){
   sfx("win");vib(40);confetti();
   const got=reward(G.n);S.coins+=got;S.lv=G.n+1;S.wins=(S.wins||0)+1;save();updCoins();
@@ -631,4 +633,4 @@ try{const App=window.Capacitor&&Capacitor.Plugins&&Capacitor.Plugins.App;if(App)
   if(q.has("play")){$("#home").classList.remove("on")}
   requestAnimationFrame(frame);
 })();
-window.__G=()=>G;window.__tap=c=>tapCar(c);window.__hint=()=>{const col=G.queue[0];const want=new Set(G.queue.slice(0,6));let any=null,good=null;for(let k=G.cars.length-1;k>=0;k--){const c=G.cars[k];if(c.state!=="board"||findBlock(c))continue;if(c.color===col)return c;if(!good&&want.has(c.color))good=c;if(!any)any=c}return good||any};
+window.__G=()=>G;window.__tap=c=>tapCar(c);window.__smart=()=>{const col=G.queue[0];let best=null;for(const c of G.cars){if(c.state!=="board"||findBlock(c))continue;if(c.color===col&&(!best||c.ord<best.ord))best=c}if(best)return best;for(const c of G.cars){if(c.state!=="board"||findBlock(c))continue;if(!best||c.ord<best.ord)best=c}return best};window.__hint=()=>{const col=G.queue[0];const want=new Set(G.queue.slice(0,6));let any=null,good=null;for(let k=G.cars.length-1;k>=0;k--){const c=G.cars[k];if(c.state!=="board"||findBlock(c))continue;if(c.color===col)return c;if(!good&&want.has(c.color))good=c;if(!any)any=c}return good||any};
