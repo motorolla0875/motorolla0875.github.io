@@ -238,7 +238,7 @@ function pt(s,d){const p=s.path,n=p.length;
   if(d<=0){const [x,y]=cellC(p[0][0],p[0][1]);return [x,y]}
   if(d>=n-1){const h=p[n-1];const e=d-(n-1);return cellC(h[0]+s.dx*e,h[1]+s.dy*e)}
   const i=Math.floor(d),f=d-i;const a=cellC(p[i][0],p[i][1]),b=cellC(p[i+1][0],p[i+1][1]);return [a[0]+(b[0]-a[0])*f,a[1]+(b[1]-a[1])*f]}
-function bodyPts(s){const n=s.path.length;const L=n-1-.42;const out=[];const st=.2;
+function bodyPts(s){const n=s.path.length;const L=n-1+.12;const out=[];const st=.2;
   for(let d=0;d<L;d+=st)out.push(pt(s,d+s.s));out.push(pt(s,L+s.s));return out}
 
 /* ---------- dibujo ---------- */
@@ -273,10 +273,13 @@ function drawSnake(s,time){
   cx.fillStyle="rgba(255,255,255,.28)";for(let i=2;i<P.length-3;i+=2){const p=P[i];cx.beginPath();cx.arc(p[0]-W1*.12,p[1]-W1*.12,W1*.11,0,Math.PI*2);cx.fill()}
   // brillo
   cx.save();cx.translate(-W1*.12,-W1*.14);cx.globalAlpha=.35;line(W1*.18,"#fff");cx.restore();
-  // cabeza
-  let h=pt(s,s.path.length-1+s.s);if(ox||oy)h=[h[0]+ox,h[1]+oy];const im=IM["h_"+s.color];
-  if(im){const hw=u*1.0,hh=hw*im.height/im.width;const ang=Math.atan2(-s.dx,s.dy);
-    cx.save();cx.translate(h[0],h[1]);cx.rotate(ang);cx.drawImage(im,-hw/2,-hh*.5,hw,hh);cx.restore()}
+  // lengüita sola (sin cabeza)
+  let h=pt(s,s.path.length-1+.12+s.s);if(ox||oy)h=[h[0]+ox,h[1]+oy];const ang=Math.atan2(-s.dx,s.dy);
+  const fl=.75+.25*Math.sin((time||performance.now())/140+s.path.length);
+  cx.save();cx.translate(h[0],h[1]);cx.rotate(ang);cx.strokeStyle="#e8213a";cx.lineCap="round";cx.lineJoin="round";
+  const L1=u*.42*fl,F=u*.16;cx.lineWidth=u*.085;cx.beginPath();cx.moveTo(0,W1*.3);cx.lineTo(0,W1*.3+L1);cx.stroke();
+  cx.lineWidth=u*.07;cx.beginPath();cx.moveTo(-F*.7,W1*.3+L1+F);cx.lineTo(0,W1*.3+L1);cx.lineTo(F*.7,W1*.3+L1+F);cx.stroke();
+  cx.restore();
 }
 function hintSnake(){for(const s of G.snakes)if(s.state==="board"&&!blockOf(s))return s;return null}
 
