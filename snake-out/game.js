@@ -269,8 +269,6 @@ function drawSnake(s,time){
   const line=(w,col,cap="round")=>{cx.lineWidth=w;cx.strokeStyle=col;cx.lineCap=cap;cx.lineJoin="round";cx.beginPath();cx.moveTo(P[0][0],P[0][1]);for(const p of P)cx.lineTo(p[0],p[1]);cx.stroke()};
   cx.save();cx.translate(0,u*.07);line(W1,"rgba(0,0,0,.18)");cx.restore();
   line(W1,c2);line(W1*.78,c1);
-  // escamas: puntos claros a lo largo
-  cx.fillStyle="rgba(255,255,255,.28)";for(let i=2;i<P.length-3;i+=2){const p=P[i];cx.beginPath();cx.arc(p[0]-W1*.12,p[1]-W1*.12,W1*.11,0,Math.PI*2);cx.fill()}
   // brillo
   cx.save();cx.translate(-W1*.12,-W1*.14);cx.globalAlpha=.35;line(W1*.18,"#fff");cx.restore();
   // cabeza (imagen: mira hacia abajo, lengua abajo)
