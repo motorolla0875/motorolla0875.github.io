@@ -88,6 +88,15 @@ button{font-family:inherit;border:0;background:none;padding:0;cursor:pointer;col
 .chest{width:170px;height:auto;cursor:pointer;animation:chw 1s ease-in-out infinite}
 .chest.open{animation:popin .35s cubic-bezier(.3,1.6,.6,1);width:200px}
 @keyframes chw{0%,100%{transform:rotate(0)}20%{transform:rotate(-6deg)}40%{transform:rotate(6deg)}60%{transform:rotate(0)}}
+#zoomtut{position:absolute;left:0;right:0;top:34%;z-index:8;display:none;flex-direction:column;align-items:center;pointer-events:auto}
+#zoomtut.on{display:flex}
+#zoomtut .zh{position:relative;width:160px;height:120px}
+#zoomtut .zh span{position:absolute;top:30px;font-size:58px;filter:drop-shadow(0 3px 4px rgba(0,0,0,.35))}
+#zoomtut .f1{left:50px;transform:rotate(-35deg);animation:zf1 1.4s ease-in-out infinite}
+#zoomtut .f2{left:50px;transform:rotate(35deg) scaleX(-1);animation:zf2 1.4s ease-in-out infinite}
+@keyframes zf1{0%,15%{transform:translate(0,0) rotate(-35deg)}60%,100%{transform:translate(-44px,-30px) rotate(-35deg)}}
+@keyframes zf2{0%,15%{transform:translate(0,0) rotate(35deg) scaleX(-1)}60%,100%{transform:translate(44px,30px) rotate(35deg) scaleX(-1)}}
+#zoomtut p{background:rgba(30,40,70,.88);color:#fff;font-weight:900;font-size:19px;padding:10px 18px;border-radius:16px;margin:6px 20px;text-align:center}
 </style>
 </head>
 <body>
@@ -104,6 +113,7 @@ button{font-family:inherit;border:0;background:none;padding:0;cursor:pointer;col
   </div>
   <div id="hearts"></div>
   <div id="cnt"></div>
+  <div id="zoomtut"><div class="zh"><span class="f1">👆</span><span class="f2">👆</span></div><p></p></div>
   <div id="tapmode"></div>
   <div class="scr on" id="home">
     <div class="bg" id="homebg"></div>
@@ -127,6 +137,6 @@ button{font-family:inherit;border:0;background:none;padding:0;cursor:pointer;col
 </div>
 <div id="fakebanner">AdMob banner (test)</div>
 <div id="adv"><div id="adv-t">Ad</div><div id="adv-n">3</div></div>
-<script src="game.js?v=6"></script>
+<script src="game.js?v=7"></script>
 </body>
 </html>

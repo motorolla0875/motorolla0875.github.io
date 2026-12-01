@@ -5,13 +5,13 @@ const LANG=(navigator.language||"en").slice(0,2);
 const TX={
 en:{level:"Level",play:"Play",win:"Great job!",next:"Next",x2:"x2 coins",lost:"Out of lives!",lostD:"You bumped into too many snakes.",more:"+3 lives",retry:"Retry",settings:"Settings",home:"Home",privacy:"Privacy policy",
  hint:"Hint",hintD:"Shows a snake that can get out right now.",watch:"Watch video",nocoins:"Not enough coins",tut:"Tap a snake to send it out the way its head points!",
- gift:"Daily gift",giftD:"Here are your free coins!",take:"Collect",giftLater:"Come back tomorrow for another gift",rateT:"Enjoying Snake Out?",rateD:"Give us 5 stars! It helps us make more levels",rate:"Rate",adT:"Ad",hard:"Hard",hardD:"Hard level! x3 coins",perfect:"Perfect!",snakes:"Snakes",combo:"Combo",lives:"Lives left",total:"Total",open:"Tap the chest!"},
+ gift:"Daily gift",giftD:"Here are your free coins!",take:"Collect",giftLater:"Come back tomorrow for another gift",rateT:"Enjoying Snake Out?",rateD:"Give us 5 stars! It helps us make more levels",rate:"Rate",adT:"Ad",hard:"Hard",hardD:"Hard level! x3 coins",perfect:"Perfect!",snakes:"Snakes",combo:"Combo",lives:"Lives left",total:"Total",open:"Tap the chest!",zoom:"Pinch with two fingers to zoom in!"},
 es:{level:"Nivel",play:"Jugar",win:"¡Muy bien!",next:"Siguiente",x2:"x2 monedas",lost:"¡Sin vidas!",lostD:"Chocaste demasiadas víboras.",more:"+3 vidas",retry:"Reintentar",settings:"Ajustes",home:"Inicio",privacy:"Política de privacidad",
  hint:"Pista",hintD:"Te muestra una víbora que puede salir ahora.",watch:"Ver video",nocoins:"No tienes monedas suficientes",tut:"¡Toca una víbora para que salga hacia donde mira su cabeza!",
- gift:"Regalo diario",giftD:"¡Aquí tienes tus monedas gratis!",take:"Recoger",giftLater:"Vuelve mañana por otro regalo",rateT:"¿Te gusta Snake Out?",rateD:"¡Danos 5 estrellas! Nos ayuda a crear más niveles",rate:"Calificar",adT:"Anuncio",hard:"Difícil",hardD:"¡Nivel difícil! x3 monedas",perfect:"¡Perfecto!",snakes:"Víboras",combo:"Combo",lives:"Vidas que quedan",total:"Total",open:"¡Toca el cofre!"},
+ gift:"Regalo diario",giftD:"¡Aquí tienes tus monedas gratis!",take:"Recoger",giftLater:"Vuelve mañana por otro regalo",rateT:"¿Te gusta Snake Out?",rateD:"¡Danos 5 estrellas! Nos ayuda a crear más niveles",rate:"Calificar",adT:"Anuncio",hard:"Difícil",hardD:"¡Nivel difícil! x3 monedas",perfect:"¡Perfecto!",snakes:"Víboras",combo:"Combo",lives:"Vidas que quedan",total:"Total",open:"¡Toca el cofre!",zoom:"¡Pellizca con dos dedos para hacer zoom!"},
 pt:{level:"Nível",play:"Jogar",win:"Muito bem!",next:"Próximo",x2:"x2 moedas",lost:"Sem vidas!",lostD:"Você bateu em cobras demais.",more:"+3 vidas",retry:"Tentar de novo",settings:"Configurações",home:"Início",privacy:"Política de privacidade",
  hint:"Dica",hintD:"Mostra uma cobra que pode sair agora.",watch:"Ver vídeo",nocoins:"Moedas insuficientes",tut:"Toque em uma cobra para ela sair para onde a cabeça aponta!",
- gift:"Presente diário",giftD:"Aqui estão suas moedas grátis!",take:"Pegar",giftLater:"Volte amanhã para outro presente",rateT:"Curtindo Snake Out?",rateD:"Dê 5 estrelas! Isso nos ajuda a criar mais níveis",rate:"Avaliar",adT:"Anúncio",hard:"Difícil",hardD:"Nível difícil! x3 moedas",perfect:"Perfeito!",snakes:"Cobras",combo:"Combo",lives:"Vidas restantes",total:"Total",open:"Toque no baú!"}};
+ gift:"Presente diário",giftD:"Aqui estão suas moedas grátis!",take:"Pegar",giftLater:"Volte amanhã para outro presente",rateT:"Curtindo Snake Out?",rateD:"Dê 5 estrelas! Isso nos ajuda a criar mais níveis",rate:"Avaliar",adT:"Anúncio",hard:"Difícil",hardD:"Nível difícil! x3 moedas",perfect:"Perfeito!",snakes:"Cobras",combo:"Combo",lives:"Vidas restantes",total:"Total",open:"Toque no baú!",zoom:"Faça pinça com dois dedos para dar zoom!"}};
 const T=TX[LANG]||TX.en;
 
 /* ---------- guardado ---------- */
@@ -128,7 +128,13 @@ function gridLayout(){
   const pad=14,availW=W-pad*2,availH=LY.bot-LY.top;
   const u=Math.min(availW/(G.C+.6),availH/(G.R+.6),64);
   G.u=u;G.gx0=(W-G.C*u)/2;G.gy0=LY.top+(availH-G.R*u)/2;
+  G.zmax=Math.max(1,50/u);G.z=1;G.px=0;G.py=0;
 }
+// cámara: pantalla = mundo*z + p
+const toW=(x,y)=>[(x-G.px)/G.z,(y-G.py)/G.z],toS=(x,y)=>[x*G.z+G.px,y*G.z+G.py];
+function clampCam(){const pad=G.u*.6,bx0=G.gx0-pad,bx1=G.gx0+G.C*G.u+pad,by0=G.gy0-pad,by1=G.gy0+G.R*G.u+pad,z=G.z;
+  const fit=(a0,a1,lo,hi,p)=>{const w=(a1-a0)*z;if(w<=hi-lo)return (lo+hi)/2-(a0+a1)/2*z;return Math.min(lo-a0*z,Math.max(hi-a1*z,p))};
+  G.px=fit(bx0,bx1,8,W-8,G.px);G.py=fit(by0,by1,LY.top-10,LY.bot,G.py)}
 
 /* ---------- aleatorio ---------- */
 function rng(seed){let a=seed>>>0;return()=>{a|=0;a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
@@ -140,8 +146,8 @@ function inShape(sh,x,y,C,R){const nx=(x+.5)/C*2-1,ny=(y+.5)/R*2-1;
   case "heart":{const X=nx*1.15,Y=-ny*1.15+.25;const q=X*X+Y*Y-1;return q*q*q-X*X*Y*Y*Y<=0.03}
   case "hex":return Math.abs(ny)<=.95&&Math.abs(nx)+Math.abs(ny)*.5<=1.08;case "cross":return Math.abs(nx)<.5||Math.abs(ny)<.45;default:return true}}
 const isHard=n=>n>=10&&n%10===0;
-function params(n){const hard=isHard(n);const C=Math.min(13,4+Math.floor((n+1)/2));
-  return {C,R:Math.min(17,Math.round(C*1.3)),maxLen:Math.min(14,3+Math.floor(n/2)+(hard?2:0)),dens:Math.min(.97,.7+n*.012+(hard?.05:0)),
+function params(n){const hard=isHard(n);const C=n<=17?Math.min(13,4+Math.floor((n+1)/2)):Math.min(24,13+Math.floor((n-17)/7));
+  return {C,R:Math.min(31,Math.round(C*1.3)),maxLen:Math.min(14,3+Math.floor(n/2)+(hard?2:0)),dens:Math.min(.97,.7+n*.012+(hard?.05:0)),
     straight:Math.max(.35,.75-n*.012),shape:n<6?"rect":SHAPES[(n-6)%SHAPES.length],colors:Math.min(8,3+Math.floor(n/4)),hard}}
 const DIRS=[[0,-1],[1,0],[0,1],[-1,0]];
 function genLevel(n){
@@ -165,13 +171,22 @@ function genLevel(n){
   // asignar cabezas pelando: siempre hay una víbora con salida
   const rayClear=(s,end)=>{const p=s.path;const h=end?p[p.length-1]:p[0],q=end?p[p.length-2]:p[1];const dx=h[0]-q[0],dy=h[1]-q[1];
     let x=h[0]+dx,y=h[1]+dy;while(x>=0&&y>=0&&x<C&&y<R){if(occ[y][x]>=0)return false;x+=dx;y+=dy}return true};
-  const left=new Set(snakes.map((s,i)=>i));const order=[];
-  while(left.size){const cand=[];
-    for(const i of left){const s=snakes[i];const e=[];if(rayClear(s,true))e.push(true);if(rayClear(s,false))e.push(false);if(e.length)cand.push([i,e])}
-    if(!cand.length){const i=[...left][Math.floor(r()*left.size)];snakes[i].drop=true;left.delete(i);for(const [x,y] of snakes[i].path)occ[y][x]=-1;continue}
-    const [i,e]=cand[Math.floor(r()*cand.length)];const s=snakes[i];const end=e[Math.floor(r()*e.length)];
-    if(!end)s.path.reverse();order.push(i);left.delete(i);for(const [x,y] of s.path)occ[y][x]=-1}
-  snakes=snakes.filter(s=>!s.drop);
+  const reocc=()=>{for(const row of occ)row.fill(-1);snakes.forEach((s,i)=>s.path.forEach(([x,y])=>occ[y][x]=i))};
+  const peel=()=>{reocc();const left=new Set(snakes.map((s,i)=>i));
+    while(left.size){const cand=[];
+      for(const i of left){const s=snakes[i];const e=[];if(rayClear(s,true))e.push(true);if(rayClear(s,false))e.push(false);if(e.length)cand.push([i,e])}
+      if(!cand.length){const i=[...left][Math.floor(r()*left.size)];snakes[i].drop=true;left.delete(i);for(const [x,y] of snakes[i].path)occ[y][x]=-1;continue}
+      const [i,e]=cand[Math.floor(r()*cand.length)];const s=snakes[i];const end=e[Math.floor(r()*e.length)];
+      if(!end)s.path.reverse();left.delete(i);for(const [x,y] of s.path)occ[y][x]=-1}
+    snakes=snakes.filter(s=>!s.drop)};
+  peel();
+  // rellenar huecos con víboras cortas y volver a pelar (sigue siendo siempre resoluble)
+  for(let pass=0;pass<4;pass++){reocc();let added=0;
+    for(const [sx,sy] of cells){if(!ok(sx,sy))continue;const want=2+Math.floor(r()*Math.min(4,P.maxLen-1));const path=[[sx,sy]];occ[sy][sx]=snakes.length;let d=Math.floor(r()*4);
+      while(path.length<want){const [x,y]=path[path.length-1];let moved=false;for(const k of [d,0,1,2,3].sort(()=>r()-.5)){if(k===(d+2)%4)continue;const nx=x+DIRS[k][0],ny=y+DIRS[k][1];if(ok(nx,ny)){path.push([nx,ny]);occ[ny][nx]=snakes.length;d=k;moved=true;break}}if(!moved)break}
+      if(path.length<2){occ[sy][sx]=-1;continue}snakes.push({path});added++}
+    if(!added)break;peel()}
+
   const pal=COLORS.slice().sort(()=>r()-.5).slice(0,P.colors);
   snakes.forEach(s=>{s.color=pal[Math.floor(r()*pal.length)];const p=s.path,h=p[p.length-1],q=p[p.length-2];s.dx=h[0]-q[0];s.dy=h[1]-q[1]});
   return {P,snakes};
@@ -188,7 +203,7 @@ function startLevel(n){
   gridLayout();
   $("#lvl").textContent=G.hard?`${T.level} ${n} · ${T.hard}`:`${T.level} ${n}`;$("#lvl").classList.toggle("hard",G.hard);if(G.hard)setTimeout(()=>toast(T.hardD),400);
   musIdx=Math.floor((n-1)/5)%2;if(musWant)music(true);
-  drawHearts();updHint();updCnt();
+  drawHearts();updHint();updCnt();hideZoomTut(false);setTimeout(maybeZoomTut,900);
 }
 function updCnt(){if(G)$("#cnt").innerHTML=`<img src="img/i_snake.webp" alt="">${G.inN}/${G.total}`}
 function drawHearts(){$("#hearts").innerHTML=[0,1,2].map(i=>`<img src="img/i_heart.webp" class="${i<G.hearts?"":"lost"}" alt="">`).join("")}
@@ -246,7 +261,7 @@ function onInHole(s){
 }
 function sparks(x,y,n){for(let i=0;i<n;i++){const a=-Math.PI/2+(Math.random()-.5)*2.6,sp=120+Math.random()*180;G.fx.push({img:"spark",x,y,vx:Math.cos(a)*sp,vy:Math.sin(a)*sp,t:0,life:.7+Math.random()*.3,r:G.u*(.22+Math.random()*.18),rot:Math.random()*6})}}
 function flyCoin(x,y){const tgt=$("#coins").getBoundingClientRect(),ar=$("#app").getBoundingClientRect();
-  const e=document.createElement("img");e.src="img/i_coin.webp";e.className="flycoin";e.style.left=x+"px";e.style.top=y+"px";$("#app").appendChild(e);
+  const e=document.createElement("img");e.src="img/i_coin.webp";e.className="flycoin";const [sx,sy]=toS(x,y);e.style.left=sx+"px";e.style.top=sy+"px";$("#app").appendChild(e);
   requestAnimationFrame(()=>requestAnimationFrame(()=>{e.style.left=(tgt.left-ar.left+20)+"px";e.style.top=(tgt.top-ar.top+tgt.height/2)+"px";e.style.transform="translate(-50%,-50%) scale(.7)"}));
   setTimeout(()=>{e.remove();S.coins++;save();updCoins();const c=$("#coins");c.classList.remove("bump");void c.offsetWidth;c.classList.add("bump")},620)}
 function onFreed(s){
@@ -269,6 +284,7 @@ function rr(x,y,w,h,r){cx.beginPath();cx.moveTo(x+r,y);cx.arcTo(x+w,y,x+w,y+h,r)
 function draw(time){
   cx.setTransform(DPR,0,0,DPR,0,0);cx.clearRect(0,0,W,H);if(!G)return;
   const bg=IM[G.bg]||IM.bg_jungle;if(bg){const s=Math.max(W/bg.width,H/bg.height);const iw=bg.width*s,ih=bg.height*s;cx.drawImage(bg,(W-iw)/2,(H-ih)/2,iw,ih)}
+  cx.setTransform(DPR*G.z,0,0,DPR*G.z,DPR*G.px,DPR*G.py);
   const {gx0,gy0,u,C,R}=G,w=G.world,pad=u*.45;
   cx.save();cx.shadowColor="rgba(0,0,0,.22)";cx.shadowBlur=14;cx.shadowOffsetY=5;cx.fillStyle=w.e;rr(gx0-pad,gy0-pad,C*u+pad*2,R*u+pad*2,u*.7);cx.fill();cx.restore();
   cx.fillStyle=w.c;rr(gx0-pad+4,gy0-pad+4,C*u+pad*2-8,R*u+pad*2-8,u*.6);cx.fill();
@@ -286,7 +302,7 @@ function draw(time){
   if(hs&&hs.state==="board"&&!G.over){const h=pt(hs,hs.path.length-1);const k=(time*1.6)%1;cx.strokeStyle=`rgba(255,255,255,${1-k})`;cx.lineWidth=4;cx.beginPath();cx.arc(h[0],h[1],u*(.7+k*1.1),0,Math.PI*2);cx.stroke();
     if(G.tut){cx.font=`${u*1.3}px sans-serif`;cx.textAlign="center";cx.textBaseline="top";cx.fillText("👆",h[0]+u*.3,h[1]+u*.3+Math.sin(time*6)*4)}}
   for(const f of G.fx){cx.globalAlpha=Math.max(0,1-f.t/f.life);
-    if(f.txt){const k=Math.min(1,f.t/.15);cx.font=`900 ${f.size|0}px system-ui,sans-serif`;const hw=cx.measureText(f.txt).width/2+8;const fx=Math.min(W-hw,Math.max(hw,f.x));cx.save();cx.translate(fx,f.y);cx.scale(.6+.4*k,.6+.4*k);cx.textAlign="center";cx.textBaseline="middle";cx.lineJoin="round";cx.lineWidth=f.size*.18;cx.strokeStyle="rgba(60,30,80,.85)";cx.strokeText(f.txt,0,0);cx.fillStyle=f.col;cx.fillText(f.txt,0,0);cx.restore();continue}
+    if(f.txt){const k=Math.min(1,f.t/.15);cx.font=`900 ${f.size|0}px system-ui,sans-serif`;const hw=cx.measureText(f.txt).width/2+8;const [wl]=toW(0,0),[wr]=toW(W,0);const fx=Math.min(wr-hw,Math.max(wl+hw,f.x));cx.save();cx.translate(fx,f.y);cx.scale(.6+.4*k,.6+.4*k);cx.textAlign="center";cx.textBaseline="middle";cx.lineJoin="round";cx.lineWidth=f.size*.18;cx.strokeStyle="rgba(60,30,80,.85)";cx.strokeText(f.txt,0,0);cx.fillStyle=f.col;cx.fillText(f.txt,0,0);cx.restore();continue}
     if(f.img){const im=IM[f.img];if(im){cx.save();cx.translate(f.x,f.y);cx.rotate(f.rot);cx.drawImage(im,-f.r,-f.r,f.r*2,f.r*2);cx.restore()}continue}
     cx.fillStyle=f.col;if(f.sq){cx.save();cx.translate(f.x,f.y);cx.rotate(f.rot);cx.fillRect(-f.r,-f.r*.6,f.r*2,f.r*1.2);cx.restore()}else{cx.beginPath();cx.arc(f.x,f.y,f.r,0,Math.PI*2);cx.fill()}}
   cx.globalAlpha=1;
@@ -312,18 +328,38 @@ function drawSnake(s,time){
 function hintSnake(){for(const s of G.snakes)if(s.state==="board"&&!blockOf(s))return s;return null}
 
 /* ---------- toques ---------- */
-cv.addEventListener("pointerdown",e=>{
-  if(!G||modalOpen||$("#home").classList.contains("on"))return;
-  const r=cv.getBoundingClientRect();const x=e.clientX-r.left,y=e.clientY-r.top;
+const PTR=new Map();let gest=null;
+function tapAt(sx,sy){const [x,y]=toW(sx,sy);
   const i=Math.floor((x-G.gx0)/G.u),j=Math.floor((y-G.gy0)/G.u);
   let id=-1;if(i>=0&&j>=0&&i<G.C&&j<G.R)id=G.occ[j][i];
   if(id<0){let best=9;for(let dj=-1;dj<=1;dj++)for(let di=-1;di<=1;di++){const a=i+di,b=j+dj;if(a<0||b<0||a>=G.C||b>=G.R)continue;const v=G.occ[b][a];if(v<0)continue;const d=di*di+dj*dj;if(d<best){best=d;id=v}}}
-  if(id>=0)tapSnake(G.snakes[id]);
+  if(id>=0)tapSnake(G.snakes[id])}
+function zoomAt(mx,my,z){const [wx,wy]=toW(mx,my);G.z=Math.max(1,Math.min(G.zmax,z));G.px=mx-wx*G.z;G.py=my-wy*G.z;clampCam()}
+const evp=e=>{const r=cv.getBoundingClientRect();return [e.clientX-r.left,e.clientY-r.top]};
+cv.addEventListener("pointerdown",e=>{
+  if(!G||modalOpen||$("#home").classList.contains("on"))return;
+  cv.setPointerCapture&&cv.setPointerCapture(e.pointerId);PTR.set(e.pointerId,evp(e));
+  if(PTR.size===1){const [x,y]=evp(e);gest={x0:x,y0:y,lx:x,ly:y,moved:false,pinch:false}}
+  else if(PTR.size===2&&gest){const [a,b]=[...PTR.values()];gest.pinch=true;gest.d0=Math.hypot(a[0]-b[0],a[1]-b[1]);gest.z0=G.z;hideZoomTut(true)}
 });
+cv.addEventListener("pointermove",e=>{if(!PTR.has(e.pointerId)||!gest)return;PTR.set(e.pointerId,evp(e));
+  if(PTR.size>=2){const [a,b]=[...PTR.values()];const d=Math.hypot(a[0]-b[0],a[1]-b[1]);zoomAt((a[0]+b[0])/2,(a[1]+b[1])/2,gest.z0*d/Math.max(10,gest.d0));
+    const mx=(a[0]+b[0])/2,my=(a[1]+b[1])/2;if(gest.mx!=null){G.px+=mx-gest.mx;G.py+=my-gest.my;clampCam()}gest.mx=mx;gest.my=my;return}
+  const [x,y]=evp(e);if(Math.hypot(x-gest.x0,y-gest.y0)>10)gest.moved=true;
+  if(gest.moved&&G.z>1){G.px+=x-gest.lx;G.py+=y-gest.ly;clampCam()}gest.lx=x;gest.ly=y});
+const up=e=>{if(!PTR.has(e.pointerId))return;PTR.delete(e.pointerId);
+  if(PTR.size===0&&gest){if(!gest.moved&&!gest.pinch&&e.type==="pointerup"){const [x,y]=evp(e);tapAt(x,y)}gest=null}
+  else if(PTR.size===1&&gest){gest.mx=null;const [p]=[...PTR.values()];gest.lx=p[0];gest.ly=p[1]}};
+cv.addEventListener("pointerup",up);cv.addEventListener("pointercancel",up);
+cv.addEventListener("wheel",e=>{if(!G||modalOpen)return;e.preventDefault();const [x,y]=evp(e);zoomAt(x,y,G.z*Math.exp(-e.deltaY*.0015));hideZoomTut(true)},{passive:false});
+// enseñar a hacer zoom (la primera vez que el tablero queda chico)
+function maybeZoomTut(){if(S.zoomTut||!G||G.zmax<1.5)return;const e=$("#zoomtut");e.querySelector("p").textContent=T.zoom;e.classList.add("on");G.ztut=true}
+function hideZoomTut(done){const e=$("#zoomtut");if(!e.classList.contains("on"))return;e.classList.remove("on");if(done){S.zoomTut=1;save()}}
+$("#zoomtut").addEventListener("pointerdown",()=>hideZoomTut(false));
 
 /* ---------- pista ---------- */
 function useHint(){if(!G||G.over)return;const s=hintSnake();if(!s)return;
-  if(S.hints>0){S.hints--;save();updHint();G.hint=s;G.usedHint=true;sfx("ding",.6);return}
+  if(S.hints>0){S.hints--;save();updHint();G.hint=s;G.usedHint=true;sfx("ding",.6);if(G.z>1){const h=pt(s,s.path.length-1);G.px=W/2-h[0]*G.z;G.py=(LY.top+LY.bot)/2-h[1]*G.z;clampCam()}return}
   modal(T.hint,`<img class="ico" src="img/i_bulb.webp" alt=""><p>${T.hintD}</p><div class="col" id="m-c"></div>`);
   $("#m-c").appendChild(bigBtn(`<img src="img/i_video.webp" alt="">${T.watch} (+3)`,async()=>{closeModal();if(await rewardVideo()){S.hints+=3;save();updHint();useHint()}},"b"));
   $("#m-c").appendChild(bigBtn(`${coinImg(34)} 60 (+3)`,()=>{if(S.coins<60){toast(T.nocoins);return}S.coins-=60;S.hints+=3;save();updCoins();updHint();closeModal();sfx("coin");useHint()},"o"));
