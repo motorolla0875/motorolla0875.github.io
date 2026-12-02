@@ -106,13 +106,19 @@ function updCoins(){$("#coins").textContent=S.coins;$("#hcoins").textContent=S.c
 const PG_ACH={first:"CgkI78_utKIPEAIQAA",free100:"CgkI78_utKIPEAIQAQ",free1000:"CgkI78_utKIPEAIQAg",free10000:"CgkI78_utKIPEAIQAw",lv10:"CgkI78_utKIPEAIQBA",lv50:"CgkI78_utKIPEAIQBQ",lv100:"CgkI78_utKIPEAIQBg",lv500:"CgkI78_utKIPEAIQBw",perfect:"CgkI78_utKIPEAIQCA",hard:"CgkI78_utKIPEAIQCQ",streak7:"CgkI78_utKIPEAIQCg",nohint:"CgkI78_utKIPEAIQCw"};
 const PG_LB={level:"CgkI78_utKIPEAIQDA",freed:"CgkI78_utKIPEAIQDQ"};
 const PGP=()=>{try{const C=window.Capacitor;return C&&C.isNativePlatform&&C.isNativePlatform()&&C.Plugins&&C.Plugins.PlayGames?C.Plugins.PlayGames:null}catch(e){return null}};
-let pgOk=false;
-async function pgInit(){const P=PGP();if(!P)return;try{const r=await P.signIn();pgOk=!!(r&&r.signedIn)}catch(e){pgOk=false}
-  $("#h-ach").style.display=$("#h-lb").style.display=pgOk?"":"none"}
+let pgOk=false,pgTry=0,pgBusy=false;
+function pgBtns(){const P=PGP();$("#h-ach").style.display=$("#h-lb").style.display=P?"":"none"}
+async function pgCheck(P,ask){try{const r=await(ask?P.signIn():P.check());return!!(r&&r.signedIn)}catch(e){return false}}
+async function pgInit(ask){const P=PGP();pgBtns();if(!P||pgOk||pgBusy)return pgOk;pgBusy=true;
+  let ok=await pgCheck(P,false);if(!ok&&(ask||pgTry===0))ok=await pgCheck(P,true);pgBusy=false;
+  if(ok){pgOk=true;pgSync()}else if(++pgTry<8)setTimeout(()=>pgInit(false),4000);return pgOk}
+function pgSync(){const P=PGP();if(!P||!pgOk)return;Object.keys(S.ach||{}).forEach(k=>{if(PG_ACH[k])P.unlockAchievement({id:PG_ACH[k]}).catch(()=>{})});
+  if(S.lv>1)pgScore("level",S.lv-1);if(S.freed)pgScore("freed",S.freed)}
+document.addEventListener("visibilitychange",()=>{if(!document.hidden&&!pgOk)pgInit(false)});
 function pgUnlock(k){S.ach=S.ach||{};if(S.ach[k])return;S.ach[k]=1;save();const P=PGP();if(P&&pgOk&&PG_ACH[k])P.unlockAchievement({id:PG_ACH[k]}).catch(()=>{})}
 function pgScore(k,v){const P=PGP();if(P&&pgOk&&PG_LB[k])P.submitScore({id:PG_LB[k],score:v}).catch(()=>{})}
-$("#h-ach").onclick=()=>{sfx("tap");const P=PGP();P&&P.showAchievements().catch(()=>{})};
-$("#h-lb").onclick=()=>{sfx("tap");const P=PGP();P&&P.showLeaderboard({id:PG_LB.level}).catch(()=>{})};
+$("#h-ach").onclick=async()=>{sfx("tap");const P=PGP();if(P&&await pgInit(true))P.showAchievements().catch(()=>{})};
+$("#h-lb").onclick=async()=>{sfx("tap");const P=PGP();if(P&&await pgInit(true))P.showLeaderboard({id:PG_LB.level}).catch(()=>{})};
 
 /* ---------- canvas y medidas ---------- */
 const cv=$("#cv"),cx=cv.getContext("2d");
