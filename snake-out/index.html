@@ -97,6 +97,12 @@ button{font-family:inherit;border:0;background:none;padding:0;cursor:pointer;col
 @keyframes zf1{0%,15%{transform:translate(0,0) rotate(-35deg)}60%,100%{transform:translate(-44px,-30px) rotate(-35deg)}}
 @keyframes zf2{0%,15%{transform:translate(0,0) rotate(35deg) scaleX(-1)}60%,100%{transform:translate(44px,30px) rotate(35deg) scaleX(-1)}}
 #zoomtut p{background:rgba(30,40,70,.88);color:#fff;font-weight:900;font-size:19px;padding:10px 18px;border-radius:16px;margin:6px 20px;text-align:center}
+html.bw{filter:grayscale(1)}
+.bwsw{display:flex;align-items:center;gap:10px;margin:0 auto 12px;padding:8px 12px 8px 10px;border-radius:30px;background:rgba(255,255,255,.7);border:0;font:inherit;font-weight:900;font-size:17px;color:#4a3a5a;cursor:pointer}
+.bwsw .bwi{width:26px;height:26px;border-radius:50%;background:linear-gradient(90deg,#222 50%,#fff 50%);box-shadow:0 0 0 2px #4a3a5a}
+.bwsw .knob{width:46px;height:26px;border-radius:13px;background:#c9c2cf;position:relative;transition:.2s}
+.bwsw .knob::after{content:"";position:absolute;left:3px;top:3px;width:20px;height:20px;border-radius:50%;background:#fff;box-shadow:0 1px 3px rgba(0,0,0,.3);transition:.2s}
+.bwsw.on .knob{background:#4caf50}.bwsw.on .knob::after{left:23px}
 </style>
 </head>
 <body>
@@ -137,6 +143,6 @@ button{font-family:inherit;border:0;background:none;padding:0;cursor:pointer;col
 </div>
 <div id="fakebanner">AdMob banner (test)</div>
 <div id="adv"><div id="adv-t">Ad</div><div id="adv-n">3</div></div>
-<script src="game.js?v=10"></script>
+<script src="game.js?v=11"></script>
 </body>
 </html>

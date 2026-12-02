@@ -5,13 +5,13 @@ const LANG=(navigator.language||"en").slice(0,2);
 const TX={
 en:{level:"Level",play:"Play",win:"Great job!",next:"Next",x2:"x2 coins",lost:"Out of lives!",lostD:"You bumped into too many snakes.",more:"+3 lives",retry:"Retry",settings:"Settings",home:"Home",privacy:"Privacy policy",
  hint:"Hint",hintD:"Shows a snake that can get out right now.",watch:"Watch video",nocoins:"Not enough coins",tut:"Tap a snake to send it out the way its head points!",
- gift:"Daily gift",giftD:"Here are your free coins!",take:"Collect",giftLater:"Come back tomorrow for another gift",rateT:"Enjoying Snake Out?",rateD:"Give us 5 stars! It helps us make more levels",rate:"Rate",adT:"Ad",hard:"Hard",hardD:"Hard level! x3 coins",perfect:"Perfect!",snakes:"Snakes",combo:"Combo",lives:"Lives left",total:"Total",open:"Tap the chest!",zoom:"Pinch with two fingers to zoom in!"},
+ gift:"Daily gift",giftD:"Here are your free coins!",take:"Collect",giftLater:"Come back tomorrow for another gift",rateT:"Enjoying Snake Out?",rateD:"Give us 5 stars! It helps us make more levels",rate:"Rate",adT:"Ad",hard:"Hard",hardD:"Hard level! x3 coins",perfect:"Perfect!",snakes:"Snakes",combo:"Combo",lives:"Lives left",total:"Total",open:"Tap the chest!",zoom:"Pinch with two fingers to zoom in!",bw:"Black & white"},
 es:{level:"Nivel",play:"Jugar",win:"¡Muy bien!",next:"Siguiente",x2:"x2 monedas",lost:"¡Sin vidas!",lostD:"Chocaste demasiadas víboras.",more:"+3 vidas",retry:"Reintentar",settings:"Ajustes",home:"Inicio",privacy:"Política de privacidad",
  hint:"Pista",hintD:"Te muestra una víbora que puede salir ahora.",watch:"Ver video",nocoins:"No tienes monedas suficientes",tut:"¡Toca una víbora para que salga hacia donde mira su cabeza!",
- gift:"Regalo diario",giftD:"¡Aquí tienes tus monedas gratis!",take:"Recoger",giftLater:"Vuelve mañana por otro regalo",rateT:"¿Te gusta Snake Out?",rateD:"¡Danos 5 estrellas! Nos ayuda a crear más niveles",rate:"Calificar",adT:"Anuncio",hard:"Difícil",hardD:"¡Nivel difícil! x3 monedas",perfect:"¡Perfecto!",snakes:"Víboras",combo:"Combo",lives:"Vidas que quedan",total:"Total",open:"¡Toca el cofre!",zoom:"¡Pellizca con dos dedos para hacer zoom!"},
+ gift:"Regalo diario",giftD:"¡Aquí tienes tus monedas gratis!",take:"Recoger",giftLater:"Vuelve mañana por otro regalo",rateT:"¿Te gusta Snake Out?",rateD:"¡Danos 5 estrellas! Nos ayuda a crear más niveles",rate:"Calificar",adT:"Anuncio",hard:"Difícil",hardD:"¡Nivel difícil! x3 monedas",perfect:"¡Perfecto!",snakes:"Víboras",combo:"Combo",lives:"Vidas que quedan",total:"Total",open:"¡Toca el cofre!",zoom:"¡Pellizca con dos dedos para hacer zoom!",bw:"Blanco y negro"},
 pt:{level:"Nível",play:"Jogar",win:"Muito bem!",next:"Próximo",x2:"x2 moedas",lost:"Sem vidas!",lostD:"Você bateu em cobras demais.",more:"+3 vidas",retry:"Tentar de novo",settings:"Configurações",home:"Início",privacy:"Política de privacidade",
  hint:"Dica",hintD:"Mostra uma cobra que pode sair agora.",watch:"Ver vídeo",nocoins:"Moedas insuficientes",tut:"Toque em uma cobra para ela sair para onde a cabeça aponta!",
- gift:"Presente diário",giftD:"Aqui estão suas moedas grátis!",take:"Pegar",giftLater:"Volte amanhã para outro presente",rateT:"Curtindo Snake Out?",rateD:"Dê 5 estrelas! Isso nos ajuda a criar mais níveis",rate:"Avaliar",adT:"Anúncio",hard:"Difícil",hardD:"Nível difícil! x3 moedas",perfect:"Perfeito!",snakes:"Cobras",combo:"Combo",lives:"Vidas restantes",total:"Total",open:"Toque no baú!",zoom:"Faça pinça com dois dedos para dar zoom!"}};
+ gift:"Presente diário",giftD:"Aqui estão suas moedas grátis!",take:"Pegar",giftLater:"Volte amanhã para outro presente",rateT:"Curtindo Snake Out?",rateD:"Dê 5 estrelas! Isso nos ajuda a criar mais níveis",rate:"Avaliar",adT:"Anúncio",hard:"Difícil",hardD:"Nível difícil! x3 moedas",perfect:"Perfeito!",snakes:"Cobras",combo:"Combo",lives:"Vidas restantes",total:"Total",open:"Toque no baú!",zoom:"Faça pinça com dois dedos para dar zoom!",bw:"Preto e branco"}};
 const T=TX[LANG]||TX.en;
 
 /* ---------- guardado ---------- */
@@ -421,14 +421,18 @@ function openReview(){
 }
 
 /* ---------- ajustes ---------- */
+function applyBW(){document.documentElement.classList.toggle("bw",!!S.bw)}
+applyBW();
 function openSettings(){
   modal(T.settings,`<div class="row" style="margin:6px 0 12px">
     <button class="tog ${sndOn?"":"off"}" id="s-snd" style="background-image:url(img/i_sound.webp)"></button>
     <button class="tog ${musOn?"":"off"}" id="s-mus" style="background-image:url(img/i_music.webp)"></button>
     <button class="tog ${vibOn?"":"off"}" id="s-vib" style="background-image:url(img/i_heart.webp)"></button></div>
+    <button class="bwsw ${S.bw?"on":""}" id="s-bw"><span class="bwi"></span>${T.bw}<span class="knob"></span></button>
     <div class="col" id="m-c"></div><a class="lnk" href="https://motorolla0875.github.io/snake-out/privacy/" target="_blank">${T.privacy}</a>`);
   $("#s-snd").onclick=()=>{sndOn=!sndOn;S.snd=sndOn;save();sfx("tap");openSettings()};
   $("#s-mus").onclick=()=>{musOn=!musOn;S.music=musOn;save();music(true);openSettings()};
+  $("#s-bw").onclick=()=>{S.bw=!S.bw;save();applyBW();sfx("tap");openSettings()};
   $("#s-vib").onclick=()=>{vibOn=!vibOn;S.vib=vibOn;save();vib(40);openSettings()};
   if(!$("#home").classList.contains("on")){
     $("#m-c").appendChild(bigBtn(`<img src="img/i_restart.webp" alt="">${T.retry}`,()=>{closeModal();startLevel(G.n)},"o"));
