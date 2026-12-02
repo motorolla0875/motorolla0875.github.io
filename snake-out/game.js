@@ -30,11 +30,11 @@ function loadImg(src){return new Promise(r=>{const i=new Image();i.onload=()=>r(
 async function loadAll(){const L=[...COLORS,"gray"].map(c=>"h_"+c).concat(["bg_jungle","bg_garden","i_heart","hole","hole_glow","spark"]);await Promise.all(L.map(n=>loadImg(`img/${n}.webp`).then(i=>{IM[n]=i})))}
 /* ---------- sonido ---------- */
 let sndOn=S.snd!==false,musOn=S.music!==false,vibOn=S.vib!==false;
-const SFX={};["tap","bump","pop","ding","win","lose","coin"].forEach(n=>{const a=new Audio(`snd/${n}.mp3`);a.preload="auto";SFX[n]=a});
+const SFX={};["tap","bump","pop","ding","win","lose","coin","hole","combo","star","chest"].forEach(n=>{const a=new Audio(`snd/${n}.mp3`);a.preload="auto";SFX[n]=a});
 let lastSfx={};
 function sfx(n,vol=.8,minGap=0){if(!sndOn||!SFX[n])return;const t=performance.now();if(minGap&&t-(lastSfx[n]||0)<minGap)return;lastSfx[n]=t;try{const c=SFX[n].cloneNode();c.volume=vol;c.play().catch(()=>{})}catch(e){}}
 function vib(ms=18){if(vibOn&&navigator.vibrate)try{navigator.vibrate(ms)}catch(e){}}
-const MUS=[new Audio("snd/music1.mp3"),new Audio("snd/music2.mp3")];MUS.forEach(m=>{m.loop=true;m.volume=.3;m.preload="auto"});
+const MUS=[new Audio("snd/music1.mp3")];MUS.forEach(m=>{m.loop=true;m.volume=.3;m.preload="auto"});
 let musIdx=0,musWant=false;
 function music(on=true){musWant=on;MUS.forEach((m,i)=>{if(on&&musOn&&i===musIdx)m.play().catch(()=>{});else m.pause()})}
 function pauseMusic(){MUS.forEach(m=>m.pause())}
