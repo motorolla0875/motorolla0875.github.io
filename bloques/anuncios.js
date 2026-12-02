@@ -6,8 +6,9 @@
 // En la app: window.mostrarAnuncioIntersticial(cb) (Unity Ads). En la web: un anuncio de prueba.
 // Para probar rápido en la web: ?anuncioRapido (los intervalos pasan a ser de segundos).
 
-// minutos de juego entre anuncios: 10, 7, 10, 5 y después se repite 10, 5
-const AD_MINUTOS = [10, 7, 10, 5], AD_REPITE = [10, 5];
+// Un anuncio al empezar a jugar cualquier cosa (si no hubo otro en los últimos 2 minutos)
+// y después uno cada 5 minutos de juego, avisando 30 segundos antes con un cartelito.
+const AD_MINUTOS = [5], AD_REPITE = [5], AD_AVISO = 30, AD_ENTRE = 120;
 const AD_RAPIDO = /[?&]anuncioRapido\b/.test(location.search);
 const AD_PRECIOS = { sinAnuncios: 'US$ 3,99', mensual: 'US$ 2,99', anual: 'US$ 19,99' };
 
@@ -111,16 +112,33 @@ setInterval(() => {
   if (!adEsperando) { adFalta -= dt; if (adFalta <= 0) { adFalta = 0; adEsperando = true; } }
   if (adEsperando) {
     adCuentaEl.hidden = false; adCuentaEl.classList.add('ultimos'); adCuentaEl.innerHTML = SVG_TV + '<span>' + TR('adYa') + '</span>';
-    if (momentoTranquilo()) abrirCartelAnuncio();
+    if (momentoTranquilo()) anuncioDirecto();
     return;
   }
-  if (adFalta <= 60) {
+  if (adFalta <= AD_AVISO) {
     adCuentaEl.hidden = false; adCuentaEl.classList.toggle('ultimos', adFalta <= 10);
     adCuentaEl.innerHTML = SVG_TV + '<span>' + TR('adEn', { t: '<b>' + mmss(Math.ceil(adFalta)) + '</b>' }) + '</span>';
   } else adCuentaEl.hidden = true;
 }, 250);
 
-function siguienteAnuncio() { adN++; adFalta = adIntervalo(adN); adEsperando = false; adAbierto = false; adCuentaEl.hidden = true; }
+// cuando llega el momento, el anuncio se abre solo (sin cartel). Sin internet: cartel "conéctate".
+let adUltimoT = 0;
+async function anuncioDirecto() {
+  adAbierto = true; adCuentaEl.hidden = true; pausado = true; soltarTodo();
+  if (!(await hayInternet())) { adSinRed = true; aplicarIdioma(); pintarCartel(); abrir('adCapa'); return; }
+  adUltimoT = Date.now();
+  mostrarIntersticial(() => { pausado = false; siguienteAnuncio(); });
+}
+// anuncio al empezar a jugar (entrar a un mundo, un mapa, la Guerra, la cacería...)
+{ let antes = false;
+  setInterval(() => {
+    const ahora = !!jugando; if (ahora === antes) return; antes = ahora;
+    if (!ahora || adAbierto) return;
+    if (!(adEnApp() || AD_RAPIDO || window.__adsWeb) || sinAnuncios() || window.mundoTipo === 'tutorial' || enLineaAhora()) return;
+    if (Date.now() - adUltimoT < AD_ENTRE * 1000) return;
+    setTimeout(() => { if (jugando && !adAbierto) { adN = 0; adFalta = adIntervalo(0); anuncioDirecto(); } }, 600);
+  }, 300); }
+function siguienteAnuncio() { adUltimoT = Date.now(); adN++; adFalta = adIntervalo(adN); adEsperando = false; adAbierto = false; adCuentaEl.hidden = true; }
 // ¿hay internet? (modo avión / sin wifi: navigator.onLine es false; si dice que sí, se prueba de verdad)
 async function hayInternet() {
   if (window.__sinRedPrueba) return false;
