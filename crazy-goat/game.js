@@ -7,21 +7,21 @@ const $ = s => document.querySelector(s);
 const LANG = (() => { const l = (navigator.language || 'en').slice(0, 2); return ['es', 'pt'].includes(l) ? l : 'en'; })();
 const T = {
   es: { spin: 'GIRAR', stop: '¡STOP!', nSpin: 'Ruleta', nVill: 'Aldea', village: 'Aldea', of: 'de', build: 'Construir', repair: 'Reparar', max: 'Máximo', noCoins: 'Te faltan monedas', noSpins: 'Sin giros',
-    tapStop: 'Tocá STOP en la zona dorada para ganar el doble', perfect: '¡PERFECTO! x2', good: '¡BIEN! x1.5', attackT: '¡A LOS CABEZAZOS!', attackMsg: 'Tocá para lanzar a tu cabra', stealT: '¡A COMER MONEDAS!', stealMsg: 'Elegí 3 bolsas. ¡Una está vacía!',
+    tapStop: 'Tocá GIRAR para tirar. Mantené apretado para tiradas automáticas', perfect: '¡PERFECTO! x2', good: '¡BIEN! x1.5', attackT: '¡A LOS CABEZAZOS!', attackMsg: 'Tocá para lanzar a tu cabra', stealT: '¡A COMER MONEDAS!', stealMsg: 'Elegí 3 bolsas. ¡Una está vacía!',
     blocked: '¡Bloqueado por un escudo!', destroyed: '¡Destrozaste su {b}!', youGot: 'Ganaste', collect: 'Juntar', shieldWon: '¡Escudo!', shieldFull: 'Escudos llenos: monedas', spinsWon: '¡Giros gratis!',
     empty: '¡Vacía!', ate: 'Tu cabra se comió', newsT: 'Mientras no estabas…', attacked: '{n} te atacó y rompió tu {b}', robbed: '{n} te robó {c} monedas', defended: '{n} te atacó, ¡pero tu escudo lo frenó!',
     revenge: '¡Vengarse!', ok: 'OK', villDone: '¡ALDEA COMPLETA!', villDoneTx: 'Ganaste un cofre con giros y monedas', next: 'Siguiente aldea', watch: 'Mirar video', watchTx: 'Mirá un video corto y ganá 15 giros', freeSpins: 'Giros gratis',
     outT: '¡Te quedaste sin giros!', outTx: 'Se recargan solos (1 cada 3 minutos) o mirá un video para ganar 15 ya.', later: 'Más tarde', liveAtk: '¡{n} te está atacando!', settings: 'Ajustes', sound: 'Sonido', on: 'Sí', off: 'No', ad: 'Anuncio',
     bets: 'Apuesta: más giros por tirada, premios multiplicados', lvl: 'Nivel', from: 'de' },
   en: { spin: 'SPIN', stop: 'STOP!', nSpin: 'Spin', nVill: 'Village', village: 'Village', of: 'of', build: 'Build', repair: 'Repair', max: 'Max', noCoins: 'Not enough coins', noSpins: 'No spins',
-    tapStop: 'Tap STOP in the gold zone to win double', perfect: 'PERFECT! x2', good: 'GOOD! x1.5', attackT: 'HEADBUTT TIME!', attackMsg: 'Tap to launch your goat', stealT: 'EAT THEIR COINS!', stealMsg: 'Pick 3 bags. One is empty!',
+    tapStop: 'Tap SPIN to roll. Hold it for auto spins', perfect: 'PERFECT! x2', good: 'GOOD! x1.5', attackT: 'HEADBUTT TIME!', attackMsg: 'Tap to launch your goat', stealT: 'EAT THEIR COINS!', stealMsg: 'Pick 3 bags. One is empty!',
     blocked: 'Blocked by a shield!', destroyed: 'You smashed their {b}!', youGot: 'You got', collect: 'Collect', shieldWon: 'Shield!', shieldFull: 'Shields full: coins', spinsWon: 'Free spins!',
     empty: 'Empty!', ate: 'Your goat ate', newsT: 'While you were away…', attacked: '{n} attacked and broke your {b}', robbed: '{n} stole {c} coins', defended: '{n} attacked you, but your shield stopped it!',
     revenge: 'Revenge!', ok: 'OK', villDone: 'VILLAGE COMPLETE!', villDoneTx: 'You won a chest with spins and coins', next: 'Next village', watch: 'Watch video', watchTx: 'Watch a short video and get 15 spins', freeSpins: 'Free spins',
     outT: 'Out of spins!', outTx: 'They refill by themselves (1 every 3 minutes) or watch a video to get 15 now.', later: 'Later', liveAtk: '{n} is attacking you!', settings: 'Settings', sound: 'Sound', on: 'On', off: 'Off', ad: 'Ad',
     bets: 'Bet: more spins per roll, multiplied prizes', lvl: 'Level', from: 'from' },
   pt: { spin: 'GIRAR', stop: 'PARE!', nSpin: 'Roleta', nVill: 'Vila', village: 'Vila', of: 'de', build: 'Construir', repair: 'Consertar', max: 'Máximo', noCoins: 'Faltam moedas', noSpins: 'Sem giros',
-    tapStop: 'Toque PARE na zona dourada para ganhar o dobro', perfect: 'PERFEITO! x2', good: 'BOM! x1.5', attackT: 'HORA DA CABEÇADA!', attackMsg: 'Toque para lançar sua cabra', stealT: 'COMA AS MOEDAS!', stealMsg: 'Escolha 3 sacos. Um está vazio!',
+    tapStop: 'Toque GIRAR para jogar. Segure para giros automáticos', perfect: 'PERFEITO! x2', good: 'BOM! x1.5', attackT: 'HORA DA CABEÇADA!', attackMsg: 'Toque para lançar sua cabra', stealT: 'COMA AS MOEDAS!', stealMsg: 'Escolha 3 sacos. Um está vazio!',
     blocked: 'Bloqueado por um escudo!', destroyed: 'Você destruiu o {b}!', youGot: 'Você ganhou', collect: 'Pegar', shieldWon: 'Escudo!', shieldFull: 'Escudos cheios: moedas', spinsWon: 'Giros grátis!',
     empty: 'Vazio!', ate: 'Sua cabra comeu', newsT: 'Enquanto você estava fora…', attacked: '{n} atacou e quebrou seu {b}', robbed: '{n} roubou {c} moedas', defended: '{n} te atacou, mas seu escudo parou!',
     revenge: 'Vingança!', ok: 'OK', villDone: 'VILA COMPLETA!', villDoneTx: 'Você ganhou um baú com giros e moedas', next: 'Próxima vila', watch: 'Ver vídeo', watchTx: 'Veja um vídeo curto e ganhe 15 giros', freeSpins: 'Giros grátis',
@@ -204,16 +204,14 @@ function startSpin() {
   if (S.spins >= SPIN_MAX) S.spinT = Date.now();
   S.spins -= bet; S.spinsDone++; save(); updTop();
   spinning = true; stopReq = false; timingMul = 1; outcome = pickOutcome();
-  $('#spinBtn').textContent = T.stop; $('#spinBtn').classList.add('stop'); $('#timing').classList.add('on'); $('#timingTxt').textContent = T.tapStop;
   reels.forEach(e => e.classList.remove('win'));
   sfx('palanca', .8); setTimeout(() => sfx('girar', .7), 120);
   R.forEach((r, i) => { r.v = 0; r.stopAt = null; r.brakeAt = null; r.done = false; r.acc = 26 + i * 2; });
   needleT = performance.now();
-  autoStopT = setTimeout(() => requestStop(true), 3200);
+  autoStopT = setTimeout(() => requestStop(true), 900);
   cancelAnimationFrame(rafId); let last = performance.now();
   const loop = t => {
     const dt = Math.min(.05, (t - last) / 1000); last = t;
-    needleV = (Math.sin((t - needleT) / 1000 * Math.PI * 1.35 - Math.PI / 2) + 1) / 2; $('#needle').style.left = needleV * 100 + '%';
     let all = true;
     R.forEach((r, i) => {
       if (r.done) return; all = false;
@@ -230,14 +228,13 @@ function startSpin() {
 function requestStop(auto) {
   if (!spinning || stopReq) return; stopReq = true; clearTimeout(autoStopT);
   if (!auto) { const n = needleV; if (n >= .46 && n <= .54) { timingMul = 2; floatTiming(T.perfect, '#ffd54a'); sfx('premio', .6, 1.3); } else if (n >= .40 && n <= .60) { timingMul = 1.5; floatTiming(T.good, '#7be36a'); } }
-  $('#timing').classList.remove('on'); $('#spinBtn').classList.remove('stop'); $('#spinBtn').textContent = T.spin;
   const now = performance.now();
   R.forEach((r, i) => { r.brakeAt = now + i * 280; });
 }
 function floatTiming(t, c) { const r = $('#timing').getBoundingClientRect(), app = $('#app').getBoundingClientRect(); floatTxt(`<span style="font-size:26px">${t}</span>`, r.left - app.left + r.width / 2, r.top - app.top - 20, c); }
 function finishSpin() {
   spinning = false; cancelAnimationFrame(rafId);
-  $('#spinBtn').textContent = T.spin; $('#timingTxt').textContent = '';
+  if (!autoOn) $('#spinBtn').textContent = T.spin;
   const bet = BETS[S.bet], rb = RB(S.v), k = outcome.k, m = $('#machine');
   const win3 = () => reels.forEach(e => e.classList.add('win'));
   if (k === 'moneda') { win3(); const n = rb * 3 * bet * timingMul; sfx('premio'); goatFor('festeja'); addCoins(n, m); floatMachine('+' + fmt(n)); }
@@ -248,11 +245,20 @@ function finishSpin() {
   else if (k === 'cuernos') { win3(); sfx('premio', .8); goatFor('cabezazo', 1500); setTimeout(() => startAttack(newRival(), bet * timingMul), 1100); }
   else if (k === 'bolsa') { win3(); sfx('premio', .8); goatFor('ladrona', 1500); setTimeout(() => startSteal(newRival(true), bet * timingMul), 1100); }
   else { sfx('toque', .4, .8); }
-  if (S.spins <= 0 && !['cuernos', 'bolsa'].includes(k)) setTimeout(outOfSpins, 1400);
+  if (S.spins <= 0 && !['cuernos', 'bolsa'].includes(k)) { setAuto(false); setTimeout(outOfSpins, 1400); }
+  else if (autoOn) setTimeout(autoNext, ['monedas', 'giros'].includes(k) ? 1500 : 700);
 }
 function floatMachine(t) { const r = $('#machine').getBoundingClientRect(), app = $('#app').getBoundingClientRect(); floatTxt(t, r.left - app.left + r.width / 2, r.top - app.top + r.height * .25); }
-$('#spinBtn').onclick = () => { if (spinning) requestStop(false); else startSpin(); };
-$('#press').onclick = $('#spinBtn').onclick;
+// un toque = una tirada; mantener apretado = tiradas automáticas
+let autoOn = false, holdT = 0;
+function autoNext() { if (autoOn && !spinning && screen === 'spin' && !$('#modal').classList.contains('on') && S.spins >= BETS[S.bet]) startSpin(); else if (autoOn && S.spins < BETS[S.bet]) setAuto(false); }
+function setAuto(on) { autoOn = on; $('#spinBtn').classList.toggle('stop', on); $('#spinBtn').textContent = on ? 'AUTO ■' : T.spin; }
+const sb = $('#spinBtn');
+sb.addEventListener('pointerdown', () => { if (autoOn) { setAuto(false); holdT = -1; return; } holdT = setTimeout(() => { holdT = -1; setAuto(true); sfx('boton', .7); if (!spinning) startSpin(); }, 650); });
+sb.addEventListener('pointerup', () => { if (holdT === -1) { holdT = 0; return; } clearTimeout(holdT); holdT = 0; if (!spinning) startSpin(); });
+sb.addEventListener('pointerleave', () => { if (holdT > 0) { clearTimeout(holdT); holdT = 0; } });
+sb.onclick = null;
+$('#press').onclick = () => { if (!spinning) startSpin(); };
 $('#betBtn').onclick = () => { if (spinning) return; sfx('boton', .6); S.bet = (S.bet + 1) % BETS.length; while (BETS[S.bet] > Math.max(1, S.spins) && S.bet) S.bet = 0; save(); updTop(); if (BETS[S.bet] > 1) toast(T.bets, 1500); };
 function drawSpinBg() { $('#spinBg').style.backgroundImage = `url(img/aldeas/${S.v + 1}/fondo.webp)`; $('#villName').textContent = vName(S.v); }
 
@@ -337,7 +343,7 @@ function startSteal(r, mul) {
 function resultModal(pose, txt, n) {
   sfx(n > 0 ? 'premio_grande' : 'toque', .8);
   modal(`<img class="pic" src="img/cabra/${pose}.webp" alt=""><h2 class="txt">${txt}</h2><p>${T.youGot}</p><div class="big txt"><img src="img/ui/moneda.webp">${fmt(n)}</div><div class="row" id="mrow"></div>`);
-  $('#mrow').appendChild(btn('', T.collect, () => { closeModal(); go('spin'); setTimeout(() => addCoins(n, $('#machine')), 200); if (S.spins <= 0) setTimeout(outOfSpins, 1600); }));
+  $('#mrow').appendChild(btn('', T.collect, () => { closeModal(); go('spin'); setTimeout(() => addCoins(n, $('#machine')), 200); if (S.spins <= 0) { setAuto(false); setTimeout(outOfSpins, 1600); } else if (autoOn) setTimeout(autoNext, 1500); }));
 }
 
 /* ───── te atacan (simulado): al volver al juego y de vez en cuando mientras jugás ───── */
