@@ -62,7 +62,8 @@ const VILLS = [
 const BNAMES = { es: { granero: 'granero', casa: 'casa', molino: 'molino', corral: 'corral', estatua: 'estatua' }, en: { granero: 'barn', casa: 'house', molino: 'windmill', corral: 'pen', estatua: 'statue' }, pt: { granero: 'celeiro', casa: 'casa', molino: 'moinho', corral: 'curral', estatua: 'estátua' } }[LANG];
 const vName = v => VILLS[v][LANG === 'es' ? 1 : LANG === 'pt' ? 3 : 2];
 const vBlds = v => VILLS[v][4].split(',').concat('estatua');
-const bName = (v, b) => { const n = vBlds(v)[b]; return BNAMES[n] || ({ es: 'edificio', en: 'building', pt: 'prédio' })[LANG]; };
+const BES = { piramide: 'pirámide', cabana: 'cabaña', iglu: 'iglú', herreria: 'herrería', canon: 'cañón', vigia: 'vigía', panaderia: 'panadería', salon: 'salón', cafe: 'café', pizzeria: 'pizzería', arbol: 'árbol', te: 'casa de té', jengibre: 'casa de jengibre', casalarga: 'casa larga', obelisco: 'obelisco', telesilla: 'telesilla', sheriff: 'sheriff', rascacielos: 'rascacielos' };
+const bName = (v, b) => { const n = vBlds(v)[b]; return (BNAMES[LANG] && BNAMES[LANG][n]) || BES[n] || n; };
 const NV = VILLS.length, MAXL = 4;
 
 /* ───── economía ───── */
@@ -302,7 +303,7 @@ function finishSpin() {
   else if (k === 'par') { const n = rb * bet * timingMul; reels.forEach((e, i) => { if (outcome.syms[i] === 'moneda' || outcome.syms[i] === 'monedas') e.classList.add('win'); }); sfx('moneda'); addCoins(n, m, 8); misAdd('coins', n); floatMachine('+' + full(n)); }
   else if (k === 'escudo') { win3(); sfx('escudo'); goatFor('escudo'); if (S.shields < 3) { S.shields++; save(); updTop(); floatMachine(T.shieldWon); } else { const n = rb * 2 * bet; addCoins(n, m, 8); floatMachine(T.shieldFull); } }
   else if (k === 'giros') { win3(); const n = 10 * bet; S.spins += n; save(); updTop(); sfx('giros'); goatFor('festeja'); floatMachine(`+${n} <img src="img/ui/giros.webp" style="width:30px;vertical-align:middle">`); }
-  else if (k === 'cuernos') { win3(); sfx('premio', .8); bannerCall(T.atkBan); goatFor('cabezazo', 1500); setTimeout(() => goatIntro(() => startAttack(newRival(), bet * timingMul)), 900); }
+  else if (k === 'cuernos') { win3(); sfx('premio', .8); bannerCall(T.atkBan); goatFor('cabezazo', 1500); const mul = bet * timingMul; setTimeout(() => chooseTarget(mul), 900); }
   else if (k === 'bolsa') { win3(); sfx('premio', .8); bannerCall(T.raidBan); goatFor('ladrona', 1500); const r = rich; setTimeout(() => goatIntro(() => { rich = null; startSteal(r, bet * timingMul); }, 'ladrona'), 900); }
   else { sfx('toque', .4, .8); }
   if (S.spins <= 0 && !['cuernos', 'bolsa'].includes(k)) { setAuto(false); setTimeout(outOfSpins, 1400); }
@@ -321,7 +322,7 @@ sb.addEventListener('pointerleave', () => { if (holdT > 0) { clearTimeout(holdT)
 sb.onclick = null;
 $('#betBtn').onclick = () => { if (spinning) return; sfx('boton', .6); S.bet = (S.bet + 1) % BETS.length; while (BETS[S.bet] > Math.max(1, S.spins) && S.bet) S.bet = 0; save(); updTop(); if (BETS[S.bet] > 1) toast(T.bets, 1500); };
 let rich = null, banCall = null;
-function drawSpinBg() { if (!rich) rich = newRival(true); $('#banner').innerHTML = `<div class="rich"><div class="ava">${rich.ava}</div>${rich.n} ${rich.f} <b>${fmt(rich.coins)}</b></div><div class="prize${banCall ? ' call' : ''}" id="prize">${banCall || full(RB(S.v) * 10 * BETS[S.bet])}</div>`; }
+function drawSpinBg() { if (!rich) rich = newRival(true); $('#banner').innerHTML = `<div class="rich"><div class="ava">${rich.ava}</div>${rich.n} ${rich.f} <b>${fmt(rich.coins)}</b></div>${S.revT && S.news && S.news.find(e => e.id === S.revT && !e.av) ? `<div class="rich" style="color:#b03000">🎯 ${X.revOn}: ${S.news.find(e => e.id === S.revT).r.n}</div>` : ''}<div class="prize${banCall ? ' call' : ''}" id="prize">${banCall || full(RB(S.v) * 10 * BETS[S.bet])}</div>`; }
 function bannerCall(t) { banCall = t; drawSpinBg(); }
 function layoutSpin() {
   const app = $('#app'), W = app.clientWidth, H = app.clientHeight, nav = $('#nav').offsetHeight || 40, top = $('#top').offsetHeight || 56;
@@ -386,10 +387,11 @@ let wonN = 0; function setWon(n, anim) { const a = wonN, b = n, t0 = performance
 /* ataque: la mira salta entre los edificios; tocás y la cabra sale a los cabezazos */
 let atk = null;
 function startAttack(r, mul, revenge) {
-  showRival(r, T.attackT, T.tapBld);
+  if (revenge) mul *= 1.5;
+  showRival(r, revenge ? T.revenge : T.attackT, T.tapBld);
   const els = [...$('#rivBlds').querySelectorAll('.bld')], app = $('#app').getBoundingClientRect();
   els.forEach(e => { const b = e.getBoundingClientRect(), d = document.createElement('div'); d.className = 'ret'; d.style.left = b.left - app.left + b.width / 2 + 'px'; d.style.top = b.top - app.top + b.height * .55 + 'px'; d.style.animationDelay = (-Math.random()) + 's'; $('#rivBlds').appendChild(d); });
-  atk = { r, mul, els };
+  atk = { r, mul, els, rev: revenge };
   setTimeout(() => els.forEach(e => e.onclick = () => { if (!atk || atk.go) return; atk.go = 1; $('#rivBlds').querySelectorAll('.ret').forEach(x => x.remove()); launchGoat(e); }), 250);
 }
 function launchGoat(el) {
@@ -409,7 +411,7 @@ function launchGoat(el) {
       g.style.transition = 'top .45s ease-out, transform .45s'; g.style.top = '105%'; g.style.transform = 'scale(.7) rotate(-30deg)';
     } else {
       flash(260, .85); sfx('golpe1'); setTimeout(() => sfx('rompe1'), 90);
-      n = base; pose = 'cabezazo'; l1 = tr('atkDone', { n: r.n }); r.dmg[bi] = 1; r.lv[bi] = Math.max(1, r.lv[bi] - 1); el.classList.add('dmg');
+      n = base; pose = 'cabezazo'; l1 = atk.rev ? xr('youAvenged', { n: r.n }) : tr('atkDone', { n: r.n }); r.dmg[bi] = 1; r.lv[bi] = Math.max(1, r.lv[bi] - 1); el.classList.add('dmg');
       const bm = document.createElement('div'); bm.className = 'boom'; bm.style.left = bx + 'px'; bm.style.top = by + 'px'; fx.appendChild(bm);
       bm.animate([{ transform: 'scale(.2)', opacity: 1 }, { transform: 'scale(1.4)', opacity: 0 }], { duration: 500, fill: 'forwards' });
       for (let i = 0; i < 7; i++) { const p = document.createElement('div'); p.className = 'puff'; p.style.left = bx + (Math.random() - .5) * 60 + 'px'; p.style.top = by + (Math.random() - .5) * 30 + 'px'; fx.appendChild(p); p.animate([{ transform: 'scale(.3)', opacity: .95 }, { transform: `translate(${(Math.random() - .5) * 120}px,${-60 - Math.random() * 80}px) scale(${1.6 + Math.random()})`, opacity: 0 }], { duration: 1100 + Math.random() * 600, delay: i * 40, easing: 'ease-out', fill: 'forwards' }); }
@@ -417,6 +419,7 @@ function launchGoat(el) {
       setTimeout(() => { sfx('moneda', .6); }, 250);
       g.style.transition = 'top .5s ease-in, opacity .5s'; g.style.top = '110%';
     }
+    if (atk.rev) { atk.rev.av = 1; if (S.revT === atk.rev.id) S.revT = null; save(); newsDot(); }
     misAdd('atk'); if (!r.shield && Math.random() < .35) pendChest = 0;
     setWon(n, true); floatTxt(`<span style="font-size:40px">+${full(n)}</span>`, bx, by - 30);
     setTimeout(() => { g.style.display = 'none'; g.style.opacity = 1; g.style.transform = ''; }, 560);
@@ -459,21 +462,25 @@ function resultModal(pose, txt, n) {
 }
 
 /* ───── te atacan (simulado): al volver al juego y de vez en cuando mientras jugás ───── */
+function logNews(k, r, extra) {
+  S.news = S.news || []; const e = Object.assign({ id: Date.now() + '' + Math.floor(Math.random() * 1e4), t: Date.now(), k, r: { n: r.n, f: r.f, ava: r.ava, v: r.v, lv: r.lv.slice(), coins: r.coins }, av: 0 }, extra || {});
+  S.news.unshift(e); S.news = S.news.slice(0, 30); save(); newsDot(); return e;
+}
 function incoming(live) {
-  const r = newRival(); r.v = S.v;
-  if (petOn('gallo') && Math.random() < .5) return { txt: xr('petBlock', { p: X.gallo }), r, pose: 'escudo' };
-  if (S.shields > 0) { S.shields--; save(); updTop(); return { txt: tr('defended', { n: r.n + ' ' + r.f }), r, pose: 'escudo' }; }
+  const r = newRival(); r.v = Math.max(0, S.v + Math.floor(Math.random() * 3) - 1);
+  if (petOn('gallo') && Math.random() < .5) { const e = logNews('blk', r); return { txt: xr('petBlock', { p: X.gallo }), r, pose: 'escudo', e }; }
+  if (S.shields > 0) { S.shields--; save(); updTop(); const e = logNews('blk', r); return { txt: tr('defended', { n: r.n + ' ' + r.f }), r, pose: 'escudo', e }; }
   const built = [0, 1, 2, 3, 4].filter(b => S.lv[b] > 0 && !S.dmg[b]);
-  if (built.length && Math.random() < .6) { const b = built[Math.floor(Math.random() * built.length)]; S.dmg[b] = 1; save(); return { txt: tr('attacked', { n: r.n + ' ' + r.f, b: bName(S.v, b) }), r, pose: 'enojada' }; }
+  if (built.length && Math.random() < .6) { const b = built[Math.floor(Math.random() * built.length)]; S.dmg[b] = 1; save(); const e = logNews('atk', r, { b, bv: S.v }); return { txt: tr('attacked', { n: r.n + ' ' + r.f, b: bName(S.v, b) }), r, pose: 'enojada', e }; }
   const c = Math.round(S.coins * (.06 + Math.random() * .06)); if (c < 50) return null;
-  S.coins -= c; shownCoins = S.coins; save(); updTop(); return { txt: tr('robbed', { n: r.n + ' ' + r.f, c: fmt(c) }), r, pose: 'enojada' };
+  S.coins -= c; shownCoins = S.coins; save(); updTop(); const e = logNews('raid', r, { c }); return { txt: tr('robbed', { n: r.n + ' ' + r.f, c: fmt(c) }), r, pose: 'enojada', e };
 }
 function showNews(list) {
   list = list.filter(Boolean); if (!list.length) return;
   const last = list[list.length - 1];
   modal(`<img class="pic" src="img/cabra/${last.pose}.webp" alt=""><h2 class="txt">${T.newsT}</h2>${list.map(x => `<p>${x.txt}</p>`).join('')}<div class="row" id="mrow"></div>`);
-  const atkd = list.find(x => x.pose === 'enojada');
-  if (atkd) $('#mrow').appendChild(btn('red', `<img src="img/ui/cuernos.webp">${T.revenge}`, () => { closeModal(); startAttack(atkd.r, 1, true); }));
+  const atkd = list.slice().reverse().find(x => x.pose === 'enojada' && x.e);
+  if (atkd) $('#mrow').appendChild(btn('red', `<img src="img/ui/cuernos.webp">${T.revenge}`, () => { closeModal(); markRevenge(atkd.e); }));
   $('#mrow').appendChild(btn('gray', T.ok, closeModal));
   if (screen === 'village') drawVillage();
 }
@@ -701,6 +708,42 @@ $('#bEgg').onclick = () => { sfx('boton', .6); openPets(); };
 $('#btnSet').onclick = () => { sfx('boton', .6); openSettings(); };
 setInterval(() => { petShow(); }, 30000);
 
+
+/* ───── ataques recibidos y venganza ───── */
+Object.assign(X, ({
+  es: { news: 'Te atacaron', who: '¿A quién atacás?', random: 'Al azar', revengeOn: 'Sacá 3 cuernos para vengarte de {n}', avenged: 'Vengado', youAvenged: '¡Te vengaste de {n}!', didAtk: 'Te rompió: {b}', didRaid: 'Te robó {c}', didBlk: 'Tu defensa lo frenó', noNews: 'Nadie te atacó todavía', revBonus: 'Venganza: premio x1.5', now: 'recién', agoM: 'hace {n} min', agoH: 'hace {n} h', agoD: 'hace {n} d', revOn: 'Venganza' },
+  en: { news: 'Attacks', who: 'Who do you attack?', random: 'Random', revengeOn: 'Get 3 horns to take revenge on {n}', avenged: 'Avenged', youAvenged: 'You got revenge on {n}!', didAtk: 'Broke your {b}', didRaid: 'Stole {c}', didBlk: 'Your defense stopped it', noNews: 'Nobody has attacked you yet', revBonus: 'Revenge: x1.5 reward', now: 'just now', agoM: '{n} min ago', agoH: '{n} h ago', agoD: '{n} d ago', revOn: 'Revenge' },
+  pt: { news: 'Te atacaram', who: 'Quem você ataca?', random: 'Aleatório', revengeOn: 'Tire 3 chifres para se vingar de {n}', avenged: 'Vingado', youAvenged: 'Você se vingou de {n}!', didAtk: 'Quebrou: {b}', didRaid: 'Roubou {c}', didBlk: 'Sua defesa parou', noNews: 'Ninguém te atacou ainda', revBonus: 'Vingança: prêmio x1.5', now: 'agora', agoM: 'há {n} min', agoH: 'há {n} h', agoD: 'há {n} d', revOn: 'Vingança' }
+})[LANG]);
+S.news = S.news || [];
+const ago = t => { const m = Math.floor((Date.now() - t) / 60000); return m < 1 ? X.now : m < 60 ? xr('agoM', { n: m }) : m < 1440 ? xr('agoH', { n: Math.floor(m / 60) }) : xr('agoD', { n: Math.floor(m / 1440) }); };
+const revList = () => S.news.filter(e => e.k !== 'blk' && !e.av && Date.now() - e.t < 72 * 3600e3);
+function newsDot() { const n = revList().length; const b = $('#bNews'); if (b) b.innerHTML = n ? `<i style="width:20px;height:20px;font-size:12px;font-style:normal;display:flex;align-items:center;justify-content:center">${n}</i>` : ''; }
+function rivalOf(e) { return { n: e.r.n, f: e.r.f, ava: e.r.ava, v: Math.min(NV - 1, e.r.v), lv: e.r.lv.slice(), dmg: [0, 0, 0, 0, 0], shield: Math.random() < .2, coins: e.r.coins }; }
+function didTxt(e) { return e.k === 'atk' ? xr('didAtk', { b: bName(e.bv != null ? e.bv : S.v, e.b) }) : e.k === 'raid' ? xr('didRaid', { c: fmt(e.c) }) : X.didBlk; }
+function markRevenge(e) { S.revT = e.id; save(); toast(xr('revengeOn', { n: e.r.n }), 2600); drawSpinBg(); }
+function chooseTarget(mul) {
+  const go2 = (r, e) => goatIntro(() => startAttack(r, mul, e));
+  const marked = S.revT && S.news.find(e => e.id === S.revT && !e.av);
+  if (marked) return go2(rivalOf(marked), marked);
+  const list = revList().slice(0, 4);
+  if (!list.length) return go2(newRival());
+  const close = sheet('menu', X.who, `<p style="color:#b03000">${X.revBonus}</p>` + list.map((e, i) => `<div class="mis"><div style="font-size:30px">${e.r.ava}</div><div class="mt">${e.r.n} ${e.r.f}<small>${didTxt(e)} · ${ago(e.t)}</small></div><button class="btn red" data-i="${i}" style="padding:6px 10px;font-size:15px">${T.revenge}</button></div>`).join('') + `<div style="text-align:center;margin-top:8px"><button class="btn" id="tgR">🎲 ${X.random}</button></div>`, () => {});
+  let done = false; const pick = (r, e) => { if (done) return; done = true; closeSheet(); go2(r, e); };
+  $('#spb').querySelectorAll('button[data-i]').forEach(b => b.onclick = () => { sfx('boton', .6); const e = list[+b.dataset.i]; pick(rivalOf(e), e); });
+  $('#tgR').onclick = () => { sfx('boton', .6); pick(newRival()); };
+  $('#spx').onclick = () => { sfx('boton', .6); pick(newRival()); };
+  $('#sheet').onclick = null;
+}
+function openNews() {
+  const draw = () => {
+    $('#spb').innerHTML = S.news.length ? S.news.map((e, i) => `<div class="mis" style="${e.av ? 'opacity:.6' : ''}"><div style="font-size:30px">${e.r.ava}</div><div class="mt">${e.r.n} ${e.r.f}<small>${didTxt(e)} · ${ago(e.t)}</small></div>${e.k === 'blk' ? '<span class="ok">🛡️</span>' : e.av ? `<span style="font-size:13px;color:#2f9b2f">✔ ${X.avenged}</span>` : S.revT === e.id ? `<span style="font-size:13px;color:#b03000">🎯 ${X.revOn}</span>` : `<button class="btn red" data-i="${i}" style="padding:6px 10px;font-size:15px">${T.revenge}</button>`}</div>`).join('') : `<img class="petbig" src="img/cabra/escudo.webp" alt=""><p>${X.noNews}</p>`;
+    $('#spb').querySelectorAll('button[data-i]').forEach(b => b.onclick = () => { sfx('boton', .6); markRevenge(S.news[+b.dataset.i]); draw(); });
+  };
+  sheet('menu', X.news, ''); draw();
+}
+$('#bNews').onclick = () => { sfx('boton', .6); openNews(); };
+
 /* ───── arranque ───── */
 function preload(list, onp) { let n = 0; return Promise.all(list.map(src => new Promise(res => { const i = new Image(); i.onload = i.onerror = () => { n++; onp && onp(n / list.length); res(); }; i.src = src; }))); }
 function preloadVillage(v) { return preload([`img/aldeas/${v + 1}/fondo.webp`].concat(vBlds(v).map(b => `img/aldeas/${v + 1}/${b}.webp`))); }
@@ -708,7 +751,7 @@ const CORE = ['img/ui/ruleta.webp'].concat(SYM.map(symImg), ['base', 'festeja', 
 preload(CORE, p => { $('#loadBar i').style.width = p * 100 + '%'; }).then(() => {
   $('#load').style.display = 'none';
   $('#spinBtn').innerHTML = spinLabel(); layoutSpin(); updTop(); drawSpinBg(); regen();
-  checkAway(); wheelDot(); eggDot(); misDot(); petShow();
+  checkAway(); wheelDot(); eggDot(); misDot(); petShow(); newsDot();
   if (S.first) { S.first = 0; save(); setTimeout(() => { modal(`<img class="pic" src="img/cabra/ladrona.webp" alt=""><h2 class="txt">Crazy Goat</h2><p>${T.tapStop}</p><div class="row" id="mrow"></div>`); $('#mrow').appendChild(btn('', T.spin, () => { closeModal(); startSpin(); })); }, 400); }
   else save();
   preloadVillage(Math.min(NV - 1, S.v + 1));
