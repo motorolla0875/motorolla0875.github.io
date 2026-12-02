@@ -72,10 +72,14 @@ if (!S) S = { v: 0, lv: [0, 0, 0, 0, 0], dmg: [0, 0, 0, 0, 0], coins: 2500, spin
 const save = () => { S.seen = Date.now(); try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) {} };
 
 /* ───── sonido ───── */
-const SND = {}; ['girar', 'freno', 'palanca', 'premio', 'premio_grande', 'jackpot', 'moneda', 'lluvia_monedas', 'boton', 'carta', 'tic1', 'tic2', 'tic3', 'tic4', 'tic5', 'tic6', 'golpe1', 'golpe2', 'rompe1', 'rompe2', 'escudo', 'martillo1', 'martillo2', 'cofre', 'toque'].forEach(n => { SND[n] = new Audio('snd/' + n + '.mp3'); SND[n].preload = 'auto'; });
+const SND = {}; ['girar', 'freno', 'palanca', 'premio', 'premio_grande', 'jackpot', 'moneda', 'lluvia_monedas', 'boton', 'carta', 'tic1', 'tic2', 'tic3', 'tic4', 'tic5', 'tic6', 'golpe1', 'golpe2', 'rompe1', 'rompe2', 'escudo', 'martillo1', 'martillo2', 'cofre', 'toque'].forEach(n => { SND[n] = new Audio('snd/' + n + '.mp3?v=2'); SND[n].preload = 'auto'; });
 let AC = null, CLIC = null;
-function clic(vol = .5, rate = 1) { if (!S.snd) return; try { if (!AC) { AC = new (window.AudioContext || window.webkitAudioContext)(); fetch('snd/clic.mp3').then(r => r.arrayBuffer()).then(b => AC.decodeAudioData(b, d => CLIC = d)); } if (AC.state === 'suspended') AC.resume(); if (!CLIC) return; const s = AC.createBufferSource(), g = AC.createGain(); s.buffer = CLIC; s.playbackRate.value = rate; g.gain.value = vol; s.connect(g).connect(AC.destination); s.start(); } catch (e) {} }
+function clic(vol = .5, rate = 1) { if (!S.snd) return; try { if (!AC) { AC = new (window.AudioContext || window.webkitAudioContext)(); fetch('snd/clic.mp3?v=2').then(r => r.arrayBuffer()).then(b => AC.decodeAudioData(b, d => CLIC = d)); } if (AC.state === 'suspended') AC.resume(); if (!CLIC) return; const s = AC.createBufferSource(), g = AC.createGain(); s.buffer = CLIC; s.playbackRate.value = rate; g.gain.value = vol; s.connect(g).connect(AC.destination); s.start(); } catch (e) {} }
 let lastClic = 0;
+const MUS = new Audio('snd/musica.mp3'); MUS.loop = true; MUS.volume = .28;
+function music() { if (S.snd) MUS.play().catch(() => {}); else MUS.pause(); }
+document.addEventListener('pointerdown', () => { if (S.snd && MUS.paused) music(); }, { capture: true });
+document.addEventListener('visibilitychange', () => { if (document.hidden) MUS.pause(); else music(); });
 function sfx(n, vol = 1, rate = 1) { if (!S.snd) return; const a = SND[n]; if (!a) return; try { const c = a.cloneNode(); c.volume = Math.min(1, vol); c.playbackRate = rate; c.play().catch(() => {}); } catch (e) {} }
 const vib = ms => { try { navigator.vibrate && navigator.vibrate(ms); } catch (e) {} };
 
@@ -421,7 +425,7 @@ $('#bMap').onclick = () => {
 $('#btnSet').onclick = () => {
   sfx('boton', .6);
   modal(`<h2 class="txt">${T.settings}</h2><div class="row" id="mrow"></div><p style="font-size:12px;opacity:.6;margin-top:14px">Crazy Goat · dmith.builds</p>`, true);
-  const b = btn(S.snd ? '' : 'gray', `🔊 ${T.sound}: ${S.snd ? T.on : T.off}`, () => { S.snd = S.snd ? 0 : 1; save(); b.className = 'btn txt ' + (S.snd ? '' : 'gray'); b.innerHTML = `🔊 ${T.sound}: ${S.snd ? T.on : T.off}`; });
+  const b = btn(S.snd ? '' : 'gray', `🔊 ${T.sound}: ${S.snd ? T.on : T.off}`, () => { S.snd = S.snd ? 0 : 1; save(); music(); b.className = 'btn txt ' + (S.snd ? '' : 'gray'); b.innerHTML = `🔊 ${T.sound}: ${S.snd ? T.on : T.off}`; });
   $('#mrow').appendChild(b);
 };
 
