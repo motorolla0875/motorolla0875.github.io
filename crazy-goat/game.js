@@ -475,10 +475,10 @@ function incoming(live) {
   const c = Math.round(S.coins * (.06 + Math.random() * .06)); if (c < 50) return null;
   S.coins -= c; shownCoins = S.coins; save(); updTop(); const e = logNews('raid', r, { c }); return { txt: tr('robbed', { n: r.n + ' ' + r.f, c: fmt(c) }), r, pose: 'enojada', e };
 }
-function showNews(list) {
+function showNews(list, live) {
   list = list.filter(Boolean); if (!list.length) return;
   const last = list[list.length - 1];
-  modal(`<img class="pic" src="img/cabra/${last.pose}.webp" alt=""><h2 class="txt">${T.newsT}</h2>${list.map(x => `<p>${x.txt}</p>`).join('')}<div class="row" id="mrow"></div>`);
+  modal(`<img class="pic" src="img/cabra/${last.pose}.webp" alt=""><h2 class="txt">${live ? X.news + '!' : T.newsT}</h2>${list.map(x => `<p>${x.txt}</p>`).join('')}<div class="row" id="mrow"></div>`);
   const atkd = list.slice().reverse().find(x => x.pose === 'enojada' && x.e);
   if (atkd) $('#mrow').appendChild(btn('red', `<img src="img/ui/cuernos.webp">${T.revenge}`, () => { closeModal(); markRevenge(atkd.e); }));
   $('#mrow').appendChild(btn('gray', T.ok, closeModal));
@@ -493,7 +493,7 @@ function checkAway() {
 }
 setInterval(() => {
   if (spinning || screen !== 'spin' || $('#modal').classList.contains('on') || S.spinsDone < 15) return;
-  if (Math.random() < .3) { const e = incoming(true); if (e) { toast(tr('liveAtk', { n: e.r.n + ' ' + e.r.f })); sfx(e.pose === 'escudo' ? 'escudo' : 'pierde', .7); goatFor(e.pose, 2500); setTimeout(() => showNews([e]), 1600); } }
+  if (Math.random() < .3) { const before = S.coins; const e = incoming(true); if (e) liveHit(e, before); }
 }, 240e3);
 
 /* ───── botones de los costados ───── */
@@ -578,7 +578,7 @@ function openShop() {
 }
 
 /* ───── ajustes ───── */
-function openSettings() {
+var openSettings = function () {
   const b = (id, img, lbl) => `<div id="${id}"><img src="img/ui/${img}.webp" alt="">${lbl}</div>`;
   const draw = () => {
     $('#spb').innerHTML = `<div class="sbtns">${b('stM', S.mus ? 'musica_on' : 'musica_off', X.music)}${b('stS', S.snd ? 'sonido_on' : 'sonido_off', X.sound)}${b('stL', 'b_idioma', X.lang + ' ' + LANG.toUpperCase())}${b('stH', 'b_ayuda', X.help)}</div><p id="stTx" style="display:none">${X.helpTx}</p><p style="font-size:11px;opacity:.6;margin-top:10px">Crazy Goat · dmith.builds</p>`;
@@ -744,6 +744,51 @@ function openNews() {
 }
 $('#bNews').onclick = () => { sfx('boton', .6); openNews(); };
 
+
+/* ───── te atacan en vivo: la foto del atacante, temblor y monedas que se van ───── */
+Object.assign(X, ({
+  es: { attackingYou: '¡te está atacando!', robbingYou: '¡te está robando!', blockedYou: 'quiso atacarte', yourName: 'Tu nombre', guest: 'Jugador', profile: 'Tu perfil', tapAva: 'Tocá la cara para cambiarla' },
+  en: { attackingYou: 'is attacking you!', robbingYou: 'is robbing you!', blockedYou: 'tried to attack you', yourName: 'Your name', guest: 'Player', profile: 'Your profile', tapAva: 'Tap the face to change it' },
+  pt: { attackingYou: 'está te atacando!', robbingYou: 'está te roubando!', blockedYou: 'tentou te atacar', yourName: 'Seu nome', guest: 'Jogador', profile: 'Seu perfil', tapAva: 'Toque no rosto para trocar' }
+})[LANG]);
+function liveHit(e, before) {
+  const app = $('#app'), k = e.e ? e.e.k : 'blk';
+  if (k === 'raid') { shownCoins = before; updTop(); }
+  const c = document.createElement('div'); c.className = 'atkCard txt';
+  c.innerHTML = `<div class="aa">${e.r.ava}</div><div class="an">${e.r.n} ${e.r.f}</div><div class="as">${k === 'raid' ? X.robbingYou : k === 'atk' ? X.attackingYou : X.blockedYou}</div>`;
+  app.appendChild(c); sfx('whoosh', .8); vib([80, 40, 120]);
+  c.animate([{ transform: 'translate(-50%,-160%) scale(.6)', opacity: 0 }, { transform: 'translate(-50%,0) scale(1.1)', opacity: 1, offset: .6 }, { transform: 'translate(-50%,0) scale(1)', opacity: 1 }], { duration: 450, easing: 'ease-out', fill: 'forwards' });
+  setTimeout(() => {
+    const red = $('#flash'); red.style.background = k === 'blk' ? '#7fd3ff' : '#ff2a2a'; flash(500, .45); setTimeout(() => red.style.background = '#fff', 520);
+    app.classList.add('shake'); setTimeout(() => app.classList.remove('shake'), 450);
+    if (k === 'blk') { sfx('escudo'); sfx('bloqueo', .7); goatFor('escudo', 2500); }
+    else { sfx('golpe1', .9); setTimeout(() => sfx(k === 'raid' ? 'pierde' : 'rompe1', .8), 150); goatFor('enojada', 2500); }
+    if (k === 'raid') coinDrain(e.e.c);
+  }, 500);
+  setTimeout(() => { c.animate([{ opacity: 1 }, { opacity: 0, transform: 'translate(-50%,-40%) scale(.9)' }], { duration: 300, fill: 'forwards' }); setTimeout(() => c.remove(), 320); showNews([e], true); }, 2300);
+}
+function coinDrain(c) {
+  const fx = $('#fx'), app = $('#app').getBoundingClientRect(), r1 = $('#coinsP img').getBoundingClientRect(), x0 = r1.left - app.left + r1.width / 2 - 20, y0 = r1.top - app.top + r1.height / 2 - 20;
+  for (let i = 0; i < 16; i++) {
+    const m = document.createElement('img'); m.src = 'img/ui/moneda.webp'; m.className = 'bcoin'; m.style.width = m.style.height = '40px'; fx.appendChild(m);
+    const dx = (Math.random() - .3) * app.width * .9, peak = 40 + Math.random() * 80;
+    m.animate([{ transform: `translate(${x0}px,${y0}px) scale(.5)` }, { transform: `translate(${x0 + dx * .4}px,${y0 + peak}px) scale(1.1) rotate(160deg)`, offset: .3 }, { transform: `translate(${x0 + dx}px,${app.height + 60}px) scale(1) rotate(520deg)`, opacity: .9 }], { duration: 1100 + Math.random() * 400, delay: i * 45, easing: 'cubic-bezier(.3,0,.8,.6)', fill: 'forwards' }).onfinish = () => m.remove();
+  }
+  $('#coinsP').classList.add('shake'); setTimeout(() => $('#coinsP').classList.remove('shake'), 450);
+  setTimeout(animCount, 300);
+}
+/* perfil en ajustes: nombre y cara */
+const _openSettings = openSettings;
+openSettings = function () {
+  _openSettings();
+  const avas = ['🐐'].concat(AVA.filter(a => a !== '🐐')); if (!S.ava) S.ava = '🐐';
+  const box = document.createElement('div'); box.style.cssText = 'text-align:center;margin-bottom:6px';
+  box.innerHTML = `<div id="pfA" style="font-size:46px;width:70px;height:70px;margin:0 auto;border-radius:50%;background:#fff;border:4px solid #c98a2e;display:flex;align-items:center;justify-content:center;cursor:pointer">${S.ava}</div><p style="font-size:11px;margin:2px 0 6px">${X.tapAva}</p><input id="pfN" class="nmIn" maxlength="14" placeholder="${X.guest}" value="${(S.name || '').replace(/"/g, '')}">`;
+  const sb = $('#spb'); sb.parentNode.insertBefore(box, sb);
+  $('#pfA').onclick = () => { S.ava = avas[(avas.indexOf(S.ava) + 1) % avas.length]; $('#pfA').textContent = S.ava; save(); sfx('boton', .6); };
+  $('#pfN').onchange = $('#pfN').oninput = () => { S.name = $('#pfN').value.trim(); save(); };
+};
+
 /* ───── arranque ───── */
 function preload(list, onp) { let n = 0; return Promise.all(list.map(src => new Promise(res => { const i = new Image(); i.onload = i.onerror = () => { n++; onp && onp(n / list.length); res(); }; i.src = src; }))); }
 function preloadVillage(v) { return preload([`img/aldeas/${v + 1}/fondo.webp`].concat(vBlds(v).map(b => `img/aldeas/${v + 1}/${b}.webp`))); }
@@ -752,7 +797,7 @@ preload(CORE, p => { $('#loadBar i').style.width = p * 100 + '%'; }).then(() => 
   $('#load').style.display = 'none';
   $('#spinBtn').innerHTML = spinLabel(); layoutSpin(); updTop(); drawSpinBg(); regen();
   checkAway(); wheelDot(); eggDot(); misDot(); petShow(); newsDot();
-  if (S.first) { S.first = 0; save(); setTimeout(() => { modal(`<img class="pic" src="img/cabra/ladrona.webp" alt=""><h2 class="txt">Crazy Goat</h2><p>${T.tapStop}</p><div class="row" id="mrow"></div>`); $('#mrow').appendChild(btn('', T.spin, () => { closeModal(); startSpin(); })); }, 400); }
+  if (S.first) { S.first = 0; save(); setTimeout(() => { modal(`<img class="pic" src="img/cabra/ladrona.webp" alt=""><h2 class="txt">Crazy Goat</h2><p>${T.tapStop}</p><p style="margin-bottom:4px">${X.yourName}</p><input id="nmIn" class="nmIn" maxlength="14" placeholder="${X.guest}"><div class="row" id="mrow"></div>`); $('#mrow').appendChild(btn('', T.spin, () => { const v = $('#nmIn').value.trim(); if (v) { S.name = v; save(); } closeModal(); startSpin(); })); }, 400); }
   else save();
   preloadVillage(Math.min(NV - 1, S.v + 1));
 });
