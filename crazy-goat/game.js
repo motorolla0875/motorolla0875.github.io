@@ -78,12 +78,12 @@ if (!S) S = { v: 0, lv: [0, 0, 0, 0, 0], dmg: [0, 0, 0, 0, 0], coins: 2500, spin
 const save = () => { S.seen = Date.now(); try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) {} };
 
 /* ───── sonido ───── */
-const SND = {}; ['girar', 'freno', 'fin', 'giros', 'whoosh', 'rayo', 'bloqueo', 'victoria', 'wow', 'pierde', 'flash', 'robo', 'brillo', 'palanca', 'premio', 'premio_grande', 'jackpot', 'moneda', 'lluvia_monedas', 'boton', 'carta', 'tic1', 'tic2', 'tic3', 'tic4', 'tic5', 'tic6', 'golpe1', 'golpe2', 'rompe1', 'rompe2', 'escudo', 'martillo1', 'martillo2', 'cofre', 'toque'].forEach(n => { SND[n] = new Audio('snd/' + n + '.mp3?v=4'); SND[n].preload = 'auto'; });
+const SND = {}; ['girar', 'freno', 'fin', 'giros', 'whoosh', 'rayo', 'bloqueo', 'victoria', 'wow', 'pierde', 'flash', 'robo', 'brillo', 'palanca', 'premio', 'premio_grande', 'jackpot', 'moneda', 'lluvia_monedas', 'boton', 'carta', 'tic1', 'tic2', 'tic3', 'tic4', 'tic5', 'tic6', 'golpe1', 'golpe2', 'rompe1', 'rompe2', 'escudo', 'martillo1', 'martillo2', 'cofre', 'toque'].forEach(n => { SND[n] = new Audio('snd/' + n + '.mp3?v=6'); SND[n].preload = 'auto'; });
 let AC = null, CLIC = null;
 function clic(vol = .5, rate = 1) { if (!S.snd) return; try { if (!AC) { AC = new (window.AudioContext || window.webkitAudioContext)(); fetch('snd/clic.mp3?v=2').then(r => r.arrayBuffer()).then(b => AC.decodeAudioData(b, d => CLIC = d)); } if (AC.state === 'suspended') AC.resume(); rodLoad(); loadBufs(); if (!CLIC) return; const s = AC.createBufferSource(), g = AC.createGain(); s.buffer = CLIC; s.playbackRate.value = rate; g.gain.value = vol * SFXV; s.connect(g).connect(AC.destination); s.start(); } catch (e) {} }
 let lastClic = 0, ROD = null, rodSrc = null, rodGain = null;
 function rodLoad() { if (ROD || !AC) return; ROD = 1; fetch('snd/rodillos.mp3?v=1').then(r => r.arrayBuffer()).then(b => AC.decodeAudioData(b, d => ROD = d)); }
-function rodStart() { if (!S.snd) return; clic(0); rodLoad(); if (!ROD || ROD === 1) return; rodStop(0); const s = AC.createBufferSource(), g = AC.createGain(); s.buffer = ROD; s.loop = true; s.loopStart = .03; s.loopEnd = ROD.duration - .03; g.gain.setValueAtTime(0, AC.currentTime); g.gain.linearRampToValueAtTime(.035, AC.currentTime + .15); s.connect(g).connect(AC.destination); s.start(0, .03); rodSrc = s; rodGain = g; }
+function rodStart() { if (!S.snd) return; clic(0); rodLoad(); if (!ROD || ROD === 1) return; rodStop(0); const s = AC.createBufferSource(), g = AC.createGain(); s.buffer = ROD; s.loop = true; s.loopStart = .03; s.loopEnd = ROD.duration - .03; g.gain.setValueAtTime(0, AC.currentTime); g.gain.linearRampToValueAtTime(.015, AC.currentTime + .15); s.connect(g).connect(AC.destination); s.start(0, .03); rodSrc = s; rodGain = g; }
 function rodStop(fade = .25) { if (!rodSrc) return; const s = rodSrc, g = rodGain; rodSrc = null; try { g.gain.cancelScheduledValues(AC.currentTime); g.gain.setValueAtTime(g.gain.value, AC.currentTime); g.gain.linearRampToValueAtTime(0, AC.currentTime + fade); s.stop(AC.currentTime + fade + .02); } catch (e) {} }
 /* música: una por pantalla (ruleta, aldea, ataque/robo), pasa de una a otra suave */
 const MT = { spin: 'musica_aldea', raid: 'musica_ataque' }, MA = {}, MG = {}, MVOL = .55; let curM = 'spin';
@@ -101,7 +101,7 @@ document.addEventListener('pointerdown', () => { clic(0); if (S.mus && MA[curM].
 document.addEventListener('visibilitychange', () => music());
 const SFXV = .45;
 const BUFS = {}; let bufsLoading = false;
-function loadBufs() { if (bufsLoading || !AC) return; bufsLoading = true; Object.keys(SND).forEach(n => fetch('snd/' + n + '.mp3?v=5').then(r => r.arrayBuffer()).then(b => AC.decodeAudioData(b, d => BUFS[n] = d)).catch(() => {})); }
+function loadBufs() { if (bufsLoading || !AC) return; bufsLoading = true; Object.keys(SND).forEach(n => fetch('snd/' + n + '.mp3?v=6').then(r => r.arrayBuffer()).then(b => AC.decodeAudioData(b, d => BUFS[n] = d)).catch(() => {})); }
 function sfx(n, vol = 1, rate = 1) { if (!S.snd) return; if (AC && BUFS[n]) { try { if (AC.state === 'suspended') AC.resume(); const s = AC.createBufferSource(), g = AC.createGain(); s.buffer = BUFS[n]; s.playbackRate.value = rate; g.gain.value = Math.min(1.5, vol) * SFXV; s.connect(g).connect(AC.destination); s.start(); return; } catch (e) {} } const a = SND[n]; if (!a) return; try { const c = a.cloneNode(); c.volume = Math.min(1, vol * SFXV); c.playbackRate = rate; c.play().catch(() => {}); } catch (e) {} }
 const vib = ms => { try { navigator.vibrate && navigator.vibrate(ms); } catch (e) {} };
 
@@ -263,7 +263,7 @@ function startSpin() {
   if (petOn('ardilla') && Math.random() < .15) { S.spins += bet; save(); setTimeout(() => { updTop(); toast(xr('petBack', { p: X.ardilla })); }, 1200); }
   spinning = true; stopReq = false; timingMul = 1; outcome = pickOutcome();
   reels.forEach(e => e.classList.remove('win'));
-  sfx('palanca', .8); rodStart();
+  sfx('palanca', .9); rodStart();
   R.forEach((r, i) => { r.v = 0; r.stopAt = null; r.brakeAt = null; r.done = false; r.acc = 150 + i * 10; });
   needleT = performance.now();
   autoStopT = setTimeout(() => requestStop(true), 430);
@@ -276,7 +276,7 @@ function startSpin() {
       if (r.stopAt === null && r.brakeAt !== null && t >= r.brakeAt) { const target = Math.ceil(r.p) + 3; setBlur(r, false); setRing(r, target, outcome.syms[i]); r.from = r.p; r.stopAt = target; r.t0 = t; r.dur = Math.max(230, (target - r.p) * 2.2 / Math.max(8, r.v) * 1000); }
       if (r.stopAt === null) { r.v = Math.min(32, r.v + r.acc * dt); r.p += r.v * dt; if (r.v > 14) setBlur(r, true); }
       else { const k = Math.min(1, (t - r.t0) / r.dur), e = 1 - Math.pow(1 - k, 3) + Math.sin(k * Math.PI) * .02; r.p = r.from + (r.stopAt - r.from) * e; if (k >= 1) { r.p = r.stopAt; r.done = true; if (R.every(q => q.done)) sfx('fin', 1); else sfx('freno', .8, 1 + i * .06); vib(15); } }
-      const f = Math.floor(r.p); if (f !== r.lastF) { r.lastF = f; if (t - lastClic > 55) { lastClic = t; clic(r.stopAt === null ? .14 : .25, .95 + Math.random() * .1); } }
+      const f = Math.floor(r.p); if (f !== r.lastF) { r.lastF = f; if (t - lastClic > 55) { lastClic = t; clic(r.stopAt === null ? .06 : .12, .95 + Math.random() * .1); } }
       placeReel(r);
     });
     if (all) return finishSpin();
