@@ -4,7 +4,7 @@
    rivales simulados (después: jugadores reales del servidor), escudos, giros que se recargan. */
 
 const $ = s => document.querySelector(s);
-const LANG = (() => { const l = (navigator.language || 'en').slice(0, 2); return ['es', 'pt'].includes(l) ? l : 'en'; })();
+const LANG = (() => { try { const o = JSON.parse(localStorage.getItem('crazygoat1')); if (o && o.lang) return o.lang; } catch (e) {} const l = (navigator.language || 'en').slice(0, 2); return ['es', 'pt'].includes(l) ? l : 'en'; })();
 const T = {
   es: { spin: 'GIRAR', stop: '¡STOP!', nSpin: 'Ruleta', nVill: 'Aldea', village: 'Aldea', of: 'de', build: 'Construir', repair: 'Reparar', max: 'Máximo', noCoins: 'Te faltan monedas', noSpins: 'Sin giros',
     tapStop: 'Tocá GIRAR para tirar. Mantené apretado para tiradas automáticas', perfect: '¡PERFECTO! x2', good: '¡BIEN! x1.5', attackT: '¡A LOS CABEZAZOS!', attackMsg: 'Tocá para lanzar a tu cabra', stealT: '¡A COMER MONEDAS!', stealMsg: 'Elegí 3 bolsas. ¡Una está vacía!',
@@ -91,13 +91,13 @@ Object.keys(MT).forEach(k => { const a = new Audio('snd/' + MT[k] + '.mp3?v=3');
 function mGain(k) { if (!MG[k] && AC) { try { const g = AC.createGain(); g.gain.value = 0; AC.createMediaElementSource(MA[k]).connect(g).connect(AC.destination); MG[k] = g; } catch (e) { MG[k] = null; } } return MG[k]; }
 function music() {
   Object.keys(MA).forEach(k => {
-    const a = MA[k], g = mGain(k), on = S.snd && k === curM && !document.hidden;
+    const a = MA[k], g = mGain(k), on = S.mus && k === curM && !document.hidden;
     if (on) { a.play().catch(() => {}); if (g) { g.gain.cancelScheduledValues(AC.currentTime); g.gain.setValueAtTime(g.gain.value, AC.currentTime); g.gain.linearRampToValueAtTime(MVOL, AC.currentTime + .7); } else a.volume = MVOL; }
-    else if (!a.paused) { if (g) { g.gain.cancelScheduledValues(AC.currentTime); g.gain.setValueAtTime(g.gain.value, AC.currentTime); g.gain.linearRampToValueAtTime(0, AC.currentTime + .5); setTimeout(() => { if (k !== curM || !S.snd || document.hidden) a.pause(); }, 560); } else a.pause(); }
+    else if (!a.paused) { if (g) { g.gain.cancelScheduledValues(AC.currentTime); g.gain.setValueAtTime(g.gain.value, AC.currentTime); g.gain.linearRampToValueAtTime(0, AC.currentTime + .5); setTimeout(() => { if (k !== curM || !S.mus || document.hidden) a.pause(); }, 560); } else a.pause(); }
   });
 }
 function setMusic(k) { if (curM === k) return; curM = k; if (k === 'raid') try { MA[k].currentTime = 0; } catch (e) {} music(); }
-document.addEventListener('pointerdown', () => { clic(0); if (S.snd && MA[curM].paused) music(); }, { capture: true });
+document.addEventListener('pointerdown', () => { clic(0); if (S.mus && MA[curM].paused) music(); }, { capture: true });
 document.addEventListener('visibilitychange', () => music());
 const SFXV = .45;
 const BUFS = {}; let bufsLoading = false;
@@ -210,7 +210,7 @@ function upgrade(b, el) {
   if (S.dmg[b]) { const c = Math.round(costOf(v, b, S.lv[b]) * .5 / 100) * 100; if (S.coins < c) return noMoney(); S.dmg[b] = 0; addCoins(-c); sfx('martillo1'); setTimeout(() => sfx('martillo2'), 180); drawVillage(); return; }
   if (S.lv[b] >= MAXL) { toast(T.max); return; }
   const c = costOf(v, b, S.lv[b] + 1); if (S.coins < c) return noMoney();
-  S.lv[b]++; addCoins(-c); save(); sfx('martillo1'); setTimeout(() => sfx('martillo2'), 160); setTimeout(() => sfx('premio', .7), 380); vib(30);
+  S.lv[b]++; addCoins(-c); save(); misAdd('build'); sfx('martillo1'); setTimeout(() => sfx('martillo2'), 160); setTimeout(() => sfx('premio', .7), 380); vib(30);
   const r = el.getBoundingClientRect(), app = $('#app').getBoundingClientRect(); floatTxt('★'.repeat(S.lv[b]), r.left - app.left + r.width / 2, r.top - app.top + r.height * .4);
   drawVillage();
   if (S.lv.every(x => x >= MAXL) && S.dmg.every(x => !x)) setTimeout(villageDone, 700);
@@ -220,7 +220,7 @@ function villageDone() {
   const sp = 20 + S.v * 2, co = RB(S.v) * 15;
   sfx('jackpot', .8);
   modal(`<img class="pic" src="img/ui/cofre_oro.webp" alt=""><h2 class="txt">${T.villDone}</h2><p>${T.villDoneTx}</p><div class="big txt"><img src="img/ui/giros.webp">+${sp}</div><div class="big txt"><img src="img/ui/moneda.webp">+${fmt(co)}</div><div class="row" id="mrow"></div>`);
-  $('#mrow').appendChild(btn('', T.next, () => { closeModal(); S.spins += sp; S.v = Math.min(NV - 1, S.v + 1); S.lv = [0, 0, 0, 0, 0]; S.dmg = [0, 0, 0, 0, 0]; addCoins(co); save(); updTop(); preloadVillage(S.v); drawVillage(); }));
+  $('#mrow').appendChild(btn('', T.next, () => { closeModal(); S.spins += sp; S.v = Math.min(NV - 1, S.v + 1); S.lv = [0, 0, 0, 0, 0]; S.dmg = [0, 0, 0, 0, 0]; addCoins(co); S.food[1]++; save(); updTop(); preloadVillage(S.v); drawVillage(); eggDot(); setTimeout(() => openChest(1), 1200); }));
 }
 
 /* ───── ruleta ───── */
@@ -256,7 +256,8 @@ function startSpin() {
   const bet = BETS[S.bet];
   if (S.spins < bet) { if (S.spins > 0) { S.bet = 0; updTop(); return startSpin(); } return outOfSpins(); }
   if (S.spins >= SPIN_MAX) S.spinT = Date.now();
-  S.spins -= bet; S.spinsDone++; save(); updTop();
+  S.spins -= bet; S.spinsDone++; save(); updTop(); misAdd('spin');
+  if (petOn('ardilla') && Math.random() < .15) { S.spins += bet; save(); setTimeout(() => { updTop(); toast(xr('petBack', { p: X.ardilla })); }, 1200); }
   spinning = true; stopReq = false; timingMul = 1; outcome = pickOutcome();
   reels.forEach(e => e.classList.remove('win'));
   sfx('palanca', .8); rodStart();
@@ -293,9 +294,9 @@ function finishSpin() {
   if (!autoOn) $('#spinBtn').innerHTML = spinLabel();
   const bet = BETS[S.bet], rb = RB(S.v), k = outcome.k, m = $('#machine');
   const win3 = () => reels.forEach(e => e.classList.add('win'));
-  if (k === 'moneda') { win3(); const n = rb * 3 * bet * timingMul; sfx('premio'); goatFor('festeja'); addCoins(n, m, 16); floatMachine('+' + full(n)); }
-  else if (k === 'monedas') { win3(); const n = rb * 10 * bet * timingMul; sfx('jackpot', .9); setTimeout(() => sfx('wow', .8), 250); goatFor('festeja', 3000); vib([40, 60, 40]); addCoins(n, m, 34); floatMachine('+' + full(n)); }
-  else if (k === 'par') { const n = rb * bet * timingMul; reels.forEach((e, i) => { if (outcome.syms[i] === 'moneda' || outcome.syms[i] === 'monedas') e.classList.add('win'); }); sfx('moneda'); addCoins(n, m, 8); floatMachine('+' + full(n)); }
+  if (k === 'moneda') { win3(); const n = rb * 3 * bet * timingMul; sfx('premio'); goatFor('festeja'); addCoins(n, m, 16); misAdd('coins', n); floatMachine('+' + full(n)); }
+  else if (k === 'monedas') { win3(); const n = rb * 10 * bet * timingMul; sfx('jackpot', .9); setTimeout(() => sfx('wow', .8), 250); goatFor('festeja', 3000); vib([40, 60, 40]); addCoins(n, m, 34); misAdd('coins', n); floatMachine('+' + full(n)); }
+  else if (k === 'par') { const n = rb * bet * timingMul; reels.forEach((e, i) => { if (outcome.syms[i] === 'moneda' || outcome.syms[i] === 'monedas') e.classList.add('win'); }); sfx('moneda'); addCoins(n, m, 8); misAdd('coins', n); floatMachine('+' + full(n)); }
   else if (k === 'escudo') { win3(); sfx('escudo'); goatFor('escudo'); if (S.shields < 3) { S.shields++; save(); updTop(); floatMachine(T.shieldWon); } else { const n = rb * 2 * bet; addCoins(n, m, 8); floatMachine(T.shieldFull); } }
   else if (k === 'giros') { win3(); const n = 10 * bet; S.spins += n; save(); updTop(); sfx('giros'); goatFor('festeja'); floatMachine(`+${n} <img src="img/ui/giros.webp" style="width:30px;vertical-align:middle">`); }
   else if (k === 'cuernos') { win3(); sfx('premio', .8); bannerCall(T.atkBan); goatFor('cabezazo', 1500); setTimeout(() => goatIntro(() => startAttack(newRival(), bet * timingMul)), 900); }
@@ -413,6 +414,7 @@ function launchGoat(el) {
       setTimeout(() => { sfx('moneda', .6); }, 250);
       g.style.transition = 'top .5s ease-in, opacity .5s'; g.style.top = '110%';
     }
+    misAdd('atk'); if (!r.shield && Math.random() < .35) pendChest = 0;
     setWon(n, true); floatTxt(`<span style="font-size:40px">+${full(n)}</span>`, bx, by - 30);
     setTimeout(() => { g.style.display = 'none'; g.style.opacity = 1; g.style.transform = ''; }, 560);
     setTimeout(() => resultScreen(pose, l1, n, !r.shield), 1500);
@@ -421,6 +423,7 @@ function launchGoat(el) {
 }
 function coinPop(el) { const fx = $('#rivBlds'), app = $('#app').getBoundingClientRect(), b = el.getBoundingClientRect(), bx = b.left - app.left + b.width / 2, by = b.top - app.top + b.height / 2; for (let i = 0; i < 10; i++) { const c = document.createElement('img'); c.src = 'img/ui/moneda.webp'; c.className = 'bcoin'; c.style.width = c.style.height = '38px'; c.style.zIndex = 95; fx.appendChild(c); const dx = (Math.random() - .5) * 180, up = 70 + Math.random() * 110; c.animate([{ transform: `translate(${bx - 19}px,${by - 19}px) scale(.4)` }, { transform: `translate(${bx - 19 + dx * .6}px,${by - 19 - up}px) scale(1.1) rotate(180deg)`, offset: .45 }, { transform: `translate(${bx - 19 + dx}px,${by + 30}px) rotate(360deg)`, opacity: 0 }], { duration: 850 + Math.random() * 300, easing: 'cubic-bezier(.2,.6,.5,1)', fill: 'forwards' }); } }
 /* pantalla final oscura con papelitos: "Toca para recoger" */
+let pendChest = null;
 function resultScreen(pose, l1, n, party) {
   const R = $('#result');
   R.innerHTML = `<img class="pic" src="img/cabra/${pose}.webp" alt=""><div class="l1">${l1}</div><div class="l2">${T.youWon}</div><div class="num"><img src="img/ui/moneda.webp" alt=""><span id="resN">0</span></div><div class="tap">${T.tapCollect}</div>`;
@@ -428,10 +431,11 @@ function resultScreen(pose, l1, n, party) {
   const t0 = performance.now(), st = t => { const p = Math.min(1, (t - t0) / 900); $('#resN').textContent = full(n * (1 - Math.pow(1 - p, 3))); if (p < 1) requestAnimationFrame(st); }; requestAnimationFrame(st);
   if (party) { const cols = ['#ffd54a', '#ff4d6d', '#4dd2ff', '#7be36a', '#c77dff', '#ff9f43']; for (let i = 0; i < 70; i++) { const c = document.createElement('div'); c.className = 'conf'; c.style.left = Math.random() * 100 + '%'; c.style.background = cols[i % cols.length]; R.appendChild(c); const H = R.clientHeight; c.animate([{ transform: `translateY(0) rotate(0)` }, { transform: `translate(${(Math.random() - .5) * 120}px,${H + 40}px) rotate(${Math.random() * 900}deg)` }], { duration: 1800 + Math.random() * 1800, delay: Math.random() * 900, easing: 'linear', iterations: 2 }); } }
   let ok = false; setTimeout(() => ok = true, 700);
-  R.onclick = () => { if (!ok) return; R.onclick = null; R.classList.remove('on'); R.innerHTML = ''; sfx('boton', .6); go('spin'); setTimeout(() => addCoins(n, $('#machine'), 22), 150); if (S.spins <= 0) { setAuto(false); setTimeout(outOfSpins, 1700); } else if (autoOn) setTimeout(autoNext, 1700); };
+  R.onclick = () => { if (!ok) return; R.onclick = null; R.classList.remove('on'); R.innerHTML = ''; sfx('boton', .6); go('spin'); setTimeout(() => addCoins(n, $('#machine'), 22), 150); if (pendChest != null) { const k = pendChest; pendChest = null; setTimeout(() => openChest(k), 1500); } if (S.spins <= 0) { setAuto(false); setTimeout(outOfSpins, 1700); } else if (autoOn) setTimeout(autoNext, 1700); };
 }
 /* robo: 4 bolsas escondidas, elegís 3 */
 function startSteal(r, mul) {
+  if (petOn('perro')) mul *= 1.5;
   showRival(r, T.stealT, T.stealMsg);
   const amts = [.35, .2, .1, 0].map(x => Math.round(r.coins * x * mul / 10) * 10).sort(() => Math.random() - .5);
   const L = layout($('#sRival')), spots = [[30, 52], [70, 52], [30, 72], [70, 72]];
@@ -442,7 +446,7 @@ function startSteal(r, mul) {
     const a = amts[+h.dataset.i]; total += a;
     h.querySelector('.amt').textContent = a ? '+' + fmt(a) : T.empty; h.querySelector('img').style.opacity = a ? .35 : .15;
     if (a) { sfx('moneda', .8); setTimeout(() => sfx('moneda', .6, 1.2), 120); vib(25); coinPop(h); setWon(total, true); } else { sfx('pierde', .7); vib(80); }
-    if (picks === 3) setTimeout(() => { sfx('robo', .7); setTimeout(() => resultScreen('come', tr('raidDone', { n: r.n }), total, total > 0), 500); }, 700);
+    if (picks === 3) { misAdd('raid'); if (Math.random() < .5) pendChest = 0; } if (picks === 3) setTimeout(() => { sfx('robo', .7); setTimeout(() => resultScreen('come', tr('raidDone', { n: r.n }), total, total > 0), 500); }, 700);
   });
 }
 function resultModal(pose, txt, n) {
@@ -454,6 +458,7 @@ function resultModal(pose, txt, n) {
 /* ───── te atacan (simulado): al volver al juego y de vez en cuando mientras jugás ───── */
 function incoming(live) {
   const r = newRival(); r.v = S.v;
+  if (petOn('gallo') && Math.random() < .5) return { txt: xr('petBlock', { p: X.gallo }), r, pose: 'escudo' };
   if (S.shields > 0) { S.shields--; save(); updTop(); return { txt: tr('defended', { n: r.n + ' ' + r.f }), r, pose: 'escudo' }; }
   const built = [0, 1, 2, 3, 4].filter(b => S.lv[b] > 0 && !S.dmg[b]);
   if (built.length && Math.random() < .6) { const b = built[Math.floor(Math.random() * built.length)]; S.dmg[b] = 1; save(); return { txt: tr('attacked', { n: r.n + ' ' + r.f, b: bName(S.v, b) }), r, pose: 'enojada' }; }
@@ -493,8 +498,8 @@ $('#bWheel').onclick = () => {
   modal(`<img class="pic" id="wpic" src="img/ui/rueda.webp" alt="" style="transition:transform 2.6s cubic-bezier(.2,.8,.2,1)"><h2 class="txt">${T.wheelT}</h2><p>${T.wheelTx}</p><div class="row" id="mrow"></div>`, true);
   $('#mrow').appendChild(btn('', T.wheelGo, () => {
     S.wheelDay = today(); save(); wheelDot(); $('#mrow').innerHTML = ''; $('#wpic').style.transform = 'rotate(1440deg)'; sfx('girar', .8);
-    const opts = [['coins', RB(S.v) * 5], ['coins', RB(S.v) * 10], ['spins', 10], ['spins', 25], ['coins', RB(S.v) * 20], ['shield', 1]], o = opts[Math.floor(Math.random() * opts.length)];
-    setTimeout(() => { closeModal(); if (o[0] === 'coins') { sfx('premio_grande'); addCoins(o[1], $('#machine')); floatMachine('+' + fmt(o[1])); } else if (o[0] === 'spins') { S.spins += o[1]; save(); updTop(); sfx('premio_grande'); floatMachine(`+${o[1]} <img src="img/ui/giros.webp" style="width:30px;vertical-align:middle">`); } else { S.shields = Math.min(3, S.shields + 1); save(); updTop(); sfx('escudo'); floatMachine(T.shieldWon); } goatFor('festeja'); }, 2700);
+    const opts = [['coins', RB(S.v) * 5], ['coins', RB(S.v) * 10], ['spins', 10], ['spins', 25], ['coins', RB(S.v) * 20], ['shield', 1], ['food', 1]], o = opts[Math.floor(Math.random() * opts.length)];
+    setTimeout(() => { closeModal(); if (o[0] === 'coins') { sfx('premio_grande'); addCoins(o[1], $('#machine')); floatMachine('+' + fmt(o[1])); } else if (o[0] === 'spins') { S.spins += o[1]; save(); updTop(); sfx('premio_grande'); floatMachine(`+${o[1]} <img src="img/ui/giros.webp" style="width:30px;vertical-align:middle">`); } else if (o[0] === 'food') { S.food[0]++; save(); sfx('premio'); floatMachine(`+1 <img src="img/mascotas/comida1.webp" style="width:34px;vertical-align:middle">`); } else { S.shields = Math.min(3, S.shields + 1); save(); updTop(); sfx('escudo'); floatMachine(T.shieldWon); } goatFor('festeja'); }, 2700);
   }));
 };
 $('#bMap').onclick = () => {
@@ -510,6 +515,189 @@ $('#btnSet').onclick = () => {
   $('#mrow').appendChild(b);
 };
 
+/* ═════════ tienda, mapa, ajustes, mascotas, misiones y álbum ═════════ */
+const X = ({
+  es: { shop: 'Tienda', free: 'Gratis', video: 'Video', spinsW: 'giros', coinsW: 'monedas', shieldsW: 'escudos', paySoon: 'Los pagos llegan pronto', best: 'Mejor oferta', settings: 'Ajustes', music: 'Música', sound: 'Sonido', lang: 'Idioma', help: 'Ayuda',
+    helpTx: 'Tocá GIRAR para tirar. 3 monedas o bolsas = monedas. 3 cuernos = atacás una aldea. 3 bolsas de ladrona = robás al rico de turno. 3 escudos = te protegen. 3 rayos = giros gratis. Con las monedas construís tu aldea y pasás a la siguiente.',
+    map: 'Mapa', pets: 'Mascotas', petLock: 'Las mascotas se desbloquean en la aldea 4', open: '¡Abrir!', newPet: '¡Nueva mascota!', feed: 'Alimentar', active: 'Activa', sleeping: 'Durmiendo', left: 'queda {t}',
+    perro: 'Salchi', gallo: 'Gallardo', ardilla: 'Bellota', perroTx: 'Robos +50% de monedas', galloTx: 'Bloquea la mitad de los ataques', ardillaTx: 'A veces te devuelve el giro',
+    food: ['Galleta', 'Galleta dorada', 'Galleta mágica'], noFood: 'No tenés galletas. Ganalas en misiones, la rueda y al completar aldeas.', petBack: '¡{p} te devolvió el giro!', petBlock: '¡{p} bloqueó un ataque!',
+    missions: 'Misiones diarias', mSpin: 'Tirá {n} veces', mAtk: 'Atacá {n} aldeas', mRaid: 'Robá {n} veces', mBuild: 'Construí {n} veces', mCoins: 'Ganá {n} monedas en la ruleta', claim: 'Cobrar', chestAll: 'Completá las 3 y abrí el cofre', newDay: 'Nuevas misiones mañana',
+    album: 'Álbum de cartas', setOf: 'Colección {v}', setDone: '¡Colección completa!', reward: 'Premio', chest: ['Cofre de madera', 'Cofre de oro', 'Cofre mágico'], tapOpen: 'Tocá para abrir', tapGo: 'Tocá para seguir', newCard: '¡NUEVA!', cardsLock: 'Las colecciones se abren al llegar a cada aldea', next2: 'Siguiente' },
+  en: { shop: 'Shop', free: 'Free', video: 'Video', spinsW: 'spins', coinsW: 'coins', shieldsW: 'shields', paySoon: 'Payments coming soon', best: 'Best deal', settings: 'Settings', music: 'Music', sound: 'Sound', lang: 'Language', help: 'Help',
+    helpTx: 'Tap SPIN. 3 coins or coin bags = coins. 3 horns = attack a village. 3 thief bags = raid the richest player. 3 shields = protection. 3 bolts = free spins. Use coins to build your village and move on to the next one.',
+    map: 'Map', pets: 'Pets', petLock: 'Pets unlock at village 4', open: 'Open!', newPet: 'New pet!', feed: 'Feed', active: 'Active', sleeping: 'Sleeping', left: '{t} left',
+    perro: 'Sausage', gallo: 'Rooster', ardilla: 'Acorn', perroTx: 'Raids +50% coins', galloTx: 'Blocks half of the attacks', ardillaTx: 'Sometimes refunds your spin',
+    food: ['Treat', 'Golden treat', 'Magic treat'], noFood: 'No treats. Get them from missions, the wheel and finished villages.', petBack: '{p} gave your spin back!', petBlock: '{p} blocked an attack!',
+    missions: 'Daily missions', mSpin: 'Spin {n} times', mAtk: 'Attack {n} villages', mRaid: 'Raid {n} times', mBuild: 'Build {n} times', mCoins: 'Win {n} coins on the slot', claim: 'Claim', chestAll: 'Finish all 3 to open the chest', newDay: 'New missions tomorrow',
+    album: 'Card album', setOf: '{v} set', setDone: 'Set complete!', reward: 'Reward', chest: ['Wooden chest', 'Golden chest', 'Magic chest'], tapOpen: 'Tap to open', tapGo: 'Tap to continue', newCard: 'NEW!', cardsLock: 'Sets unlock as you reach each village', next2: 'Next' },
+  pt: { shop: 'Loja', free: 'Grátis', video: 'Vídeo', spinsW: 'giros', coinsW: 'moedas', shieldsW: 'escudos', paySoon: 'Pagamentos em breve', best: 'Melhor oferta', settings: 'Ajustes', music: 'Música', sound: 'Som', lang: 'Idioma', help: 'Ajuda',
+    helpTx: 'Toque GIRAR. 3 moedas ou sacos = moedas. 3 chifres = ataque uma vila. 3 sacos de ladra = roube o mais rico. 3 escudos = proteção. 3 raios = giros grátis. Com as moedas você constrói sua vila e passa para a próxima.',
+    map: 'Mapa', pets: 'Mascotes', petLock: 'Os mascotes desbloqueiam na vila 4', open: 'Abrir!', newPet: 'Novo mascote!', feed: 'Alimentar', active: 'Ativo', sleeping: 'Dormindo', left: 'resta {t}',
+    perro: 'Salsicha', gallo: 'Galo', ardilla: 'Bolota', perroTx: 'Roubos +50% de moedas', galloTx: 'Bloqueia metade dos ataques', ardillaTx: 'Às vezes devolve o giro',
+    food: ['Biscoito', 'Biscoito dourado', 'Biscoito mágico'], noFood: 'Sem biscoitos. Ganhe nas missões, na roda e ao completar vilas.', petBack: '{p} devolveu seu giro!', petBlock: '{p} bloqueou um ataque!',
+    missions: 'Missões diárias', mSpin: 'Gire {n} vezes', mAtk: 'Ataque {n} vilas', mRaid: 'Roube {n} vezes', mBuild: 'Construa {n} vezes', mCoins: 'Ganhe {n} moedas na roleta', claim: 'Pegar', chestAll: 'Complete as 3 e abra o baú', newDay: 'Novas missões amanhã',
+    album: 'Álbum de cartas', setOf: 'Coleção {v}', setDone: 'Coleção completa!', reward: 'Prêmio', chest: ['Baú de madeira', 'Baú de ouro', 'Baú mágico'], tapOpen: 'Toque para abrir', tapGo: 'Toque para continuar', newCard: 'NOVA!', cardsLock: 'As coleções abrem ao chegar em cada vila', next2: 'Próximo' }
+})[LANG];
+const xr = (k, o) => (X[k] || k).replace(/\{(\w+)\}/g, (_, x) => o && o[x] != null ? o[x] : '');
+S.food = S.food || [3, 0, 0]; S.pets = S.pets || []; S.cards = S.cards || {}; S.setsDone = S.setsDone || []; if (S.mus == null) S.mus = 1;
+
+/* panel de madera genérico */
+function sheet(kind, title, html, onClose) {
+  const sh = $('#sheet'); sh.innerHTML = `<div class="sp ${kind}"><div class="sph txt">${title}</div><div class="spx" id="spx"></div><div class="spb" id="spb">${html}</div></div>`;
+  sh.classList.add('on'); sfx('carta', .5);
+  const close = () => { sh.classList.remove('on'); sh.innerHTML = ''; onClose && onClose(); };
+  $('#spx').onclick = () => { sfx('boton', .6); close(); }; sh.onclick = e => { if (e.target === sh) close(); };
+  return close;
+}
+const closeSheet = () => { $('#sheet').classList.remove('on'); $('#sheet').innerHTML = ''; };
+
+/* ───── tienda ───── */
+function openShop() {
+  const rb = RB(S.v), it = (img, label, pr, cls, tag, fn) => ({ img, label, pr, cls, tag, fn });
+  const vids = [
+    it('tienda/giros1', '+15 ' + X.spinsW, '▶ ' + X.video, 'vid', X.free, () => watchVideo(() => { S.spins += 15; save(); updTop(); sfx('giros'); toast('+15 ' + X.spinsW); })),
+    it('tienda/monedas1', '+' + fmt(rb * 4), '▶ ' + X.video, 'vid', X.free, () => watchVideo(() => { closeSheet(); addCoins(rb * 4, $('#machine'), 14); sfx('premio'); })),
+    it('tienda/escudos', '+1 ' + X.shieldsW, '▶ ' + X.video, 'vid', X.free, () => watchVideo(() => { S.shields = Math.min(3, S.shields + 1); save(); updTop(); sfx('escudo'); }))];
+  const paid = [
+    it('tienda/giros1', '25 ' + X.spinsW, 'US$ 0.99'), it('tienda/giros2', '80 ' + X.spinsW, 'US$ 2.99'), it('tienda/giros3', '250 ' + X.spinsW, 'US$ 7.99', '', X.best),
+    it('tienda/monedas1', fmt(rb * 20), 'US$ 0.99'), it('tienda/monedas2', fmt(rb * 70), 'US$ 2.99'), it('tienda/monedas3', fmt(rb * 250), 'US$ 7.99', '', X.best)];
+  const card = (x, i, g) => `<div class="item" data-g="${g}" data-i="${i}">${x.tag ? `<span class="tagx">${x.tag}</span>` : ''}<img src="img/${x.img}.webp" alt=""><b>${x.label}</b><span class="pr ${x.cls || ''}">${x.pr}</span></div>`;
+  sheet('shop', X.shop, `<div class="grid3">${vids.map((x, i) => card(x, i, 'v')).join('')}</div><h3>${X.spinsW[0].toUpperCase() + X.spinsW.slice(1)} · ${X.coinsW}</h3><div class="grid3">${paid.map((x, i) => card(x, i, 'p')).join('')}</div>`);
+  $('#spb').querySelectorAll('.item').forEach(el => el.onclick = () => { sfx('boton', .6); if (el.dataset.g === 'v') vids[+el.dataset.i].fn(); else toast(X.paySoon); });
+}
+
+/* ───── ajustes ───── */
+function openSettings() {
+  const b = (id, img, lbl) => `<div id="${id}"><img src="img/ui/${img}.webp" alt="">${lbl}</div>`;
+  const draw = () => {
+    $('#spb').innerHTML = `<div class="sbtns">${b('stM', S.mus ? 'musica_on' : 'musica_off', X.music)}${b('stS', S.snd ? 'sonido_on' : 'sonido_off', X.sound)}${b('stL', 'b_idioma', X.lang + ' ' + LANG.toUpperCase())}${b('stH', 'b_ayuda', X.help)}</div><p id="stTx" style="display:none">${X.helpTx}</p><p style="font-size:11px;opacity:.6;margin-top:10px">Crazy Goat · dmith.builds</p>`;
+    $('#stM').onclick = () => { S.mus = S.mus ? 0 : 1; save(); music(); sfx('boton', .6); draw(); };
+    $('#stS').onclick = () => { S.snd = S.snd ? 0 : 1; save(); sfx('boton', .6); draw(); };
+    $('#stL').onclick = () => { const L = ['es', 'en', 'pt'], n = L[(L.indexOf(LANG) + 1) % 3]; S.lang = n; save(); location.reload(); };
+    $('#stH').onclick = () => { sfx('boton', .6); const t = $('#stTx'); t.style.display = t.style.display === 'none' ? 'block' : 'none'; };
+  };
+  sheet('menu', X.settings, ''); draw();
+}
+
+/* ───── mapa ───── */
+function openMap() {
+  const ms = $('#mapScr'), mi = $('#mapIn'), W = $('#app').clientWidth, step = 150, top = 170, Hh = top + NV * step + 60;
+  mi.style.height = Hh + 'px';
+  const pts = VILLS.map((x, i) => [W / 2 + Math.sin(i * 1.15) * W * .27, Hh - 110 - i * step]);
+  let d = `M${pts[0][0]},${pts[0][1] + 46}`; for (let i = 1; i < NV; i++) { const a = pts[i - 1], b = pts[i]; d += ` C${a[0]},${a[1] - 80} ${b[0]},${b[1] + 120} ${b[0]},${b[1] + 46}`; }
+  mi.innerHTML = `<svg viewBox="0 0 ${W} ${Hh}"><path d="${d}" fill="none" stroke="#7a4a1a" stroke-width="16" stroke-linecap="round" opacity=".55"/><path d="${d}" fill="none" stroke="#f6d38a" stroke-width="7" stroke-dasharray="2 16" stroke-linecap="round"/></svg>` +
+    pts.map((p, i) => `<div class="mnode ${i > S.v ? 'lock' : i < S.v ? 'done' : ''}" style="left:${p[0]}px;top:${p[1]}px"><div class="mc" style="background-image:url(img/aldeas/${i + 1}/fondo.webp)"></div><div class="mn txt">${i + 1}. ${vName(i)}</div>${i === S.v ? '<img class="mpin" src="img/ui/pin.webp" alt="">' : ''}</div>`).join('') +
+    `<div id="mapT" class="txt" style="left:${(window.innerWidth - W) / 2 + 16}px">${X.map}</div><div id="mapX" style="left:${(window.innerWidth + W) / 2 - 60}px"></div>`;
+  ms.classList.add('on'); sfx('carta', .5);
+  requestAnimationFrame(() => { ms.scrollTop = pts[S.v][1] - ms.clientHeight / 2; });
+  $('#mapX').onclick = () => { sfx('boton', .6); ms.classList.remove('on'); };
+}
+
+/* ───── mascotas ───── */
+const PETS = ['perro', 'gallo', 'ardilla'], PET_AT = [3, 6, 9], FOOD_H = [2, 6, 24];
+const petOn = p => S.pet === p && (S.petUntil || 0) > Date.now();
+function petShow() { const im = $('#petImg'); if (S.pet && petOn(S.pet)) { im.src = `img/mascotas/${S.pet}.webp`; im.style.display = 'block'; im.style.bottom = ($('#goat').style.bottom || '60px'); } else im.style.display = 'none'; }
+function eggReady() { const n = PET_AT.filter(v => S.v >= v).length; return n > S.pets.length; }
+function eggDot() { $('#bEgg').innerHTML = eggReady() ? '<i></i>' : ''; }
+function openPets() {
+  if (eggReady()) return hatch();
+  if (!S.pets.length) { sheet('menu', X.pets, `<img class="petbig egg-wob" src="img/ui/huevo.webp" alt=""><p>${X.petLock}</p>`); return; }
+  const draw = () => {
+    const left = Math.max(0, (S.petUntil || 0) - Date.now()), hh = Math.floor(left / 3600e3), mm = Math.floor(left / 60e3) % 60;
+    $('#spb').innerHTML = `<div class="pets">${PETS.map((p, i) => `<div data-p="${p}" class="${S.pets.includes(p) ? (S.pet === p ? 'on' : '') : 'lk'}"><img src="img/mascotas/${p}.webp" alt="">${S.pets.includes(p) ? X[p] : '🔒 ' + (PET_AT[i] + 1)}</div>`).join('')}</div>` +
+      (S.pet ? `<p>${X[S.pet + 'Tx']}</p><h3>${petOn(S.pet) ? '✅ ' + X.active + ' · ' + xr('left', { t: hh + 'h ' + mm + 'm' }) : '💤 ' + X.sleeping}</h3>` : '') +
+      `<div class="foods">${[0, 1, 2].map(k => `<div data-f="${k}"><img src="img/mascotas/comida${k + 1}.webp" alt="">${X.food[k]}<br>x${S.food[k]} · ${FOOD_H[k]}h</div>`).join('')}</div>`;
+    $('#spb').querySelectorAll('.pets div').forEach(el => el.onclick = () => { const p = el.dataset.p; if (!S.pets.includes(p)) return; if (S.pet !== p) { const rem = Math.max(0, (S.petUntil || 0) - Date.now()); S.pet = p; S.petUntil = Date.now() + rem; } save(); sfx('boton', .6); draw(); petShow(); });
+    $('#spb').querySelectorAll('.foods div').forEach(el => el.onclick = () => { const k = +el.dataset.f; if (!S.pet) return; if (!S.food[k]) { toast(X.noFood, 2600); return; } S.food[k]--; S.petUntil = Math.max(Date.now(), S.petUntil || 0) + FOOD_H[k] * 3600e3; save(); sfx('premio'); vib(20); draw(); petShow(); });
+  };
+  sheet('menu', X.pets, ''); draw();
+}
+function hatch() {
+  const p = PETS[S.pets.length], cs = $('#cardShow');
+  cs.innerHTML = `<img class="chest" id="eggI" src="img/mascotas/huevo_raja.webp" alt=""><div style="font-size:22px;margin-top:10px">${X.tapOpen}</div>`; cs.classList.add('on'); sfx('carta', .6);
+  $('#eggI').animate([{ transform: 'rotate(0)' }, { transform: 'rotate(-8deg)' }, { transform: 'rotate(8deg)' }, { transform: 'rotate(0)' }], { duration: 500, iterations: Infinity });
+  cs.onclick = () => {
+    cs.onclick = null; sfx('rayo', .8); flash(500); setTimeout(() => {
+      S.pets.push(p); S.pet = S.pet || p; S.petUntil = Math.max(S.petUntil || 0, Date.now() + 2 * 3600e3); save(); eggDot(); petShow(); sfx('victoria', .9); sfx('wow', .7);
+      cs.innerHTML = `<img src="img/mascotas/huevo_abre.webp" style="position:absolute;width:70%;max-width:300px;opacity:.5" alt=""><img class="chest" src="img/mascotas/${p}.webp" style="animation:pop .5s cubic-bezier(.3,1.6,.5,1);position:relative" alt=""><div style="font-size:30px;color:#ffd54a;position:relative">${X.newPet}</div><div style="font-size:22px;position:relative">${X[p]}</div><p style="font-family:system-ui;font-weight:700;position:relative">${X[p + 'Tx']}</p><div style="position:absolute;bottom:50px;font-size:18px">${X.tapGo}</div>`;
+      setTimeout(() => cs.onclick = () => { cs.classList.remove('on'); cs.innerHTML = ''; openPets(); }, 600);
+    }, 250);
+  };
+}
+
+/* ───── misiones diarias ───── */
+const MPOOL = [['spin', 30, 'mSpin'], ['spin', 50, 'mSpin'], ['atk', 2, 'mAtk'], ['atk', 3, 'mAtk'], ['raid', 1, 'mRaid'], ['raid', 2, 'mRaid'], ['build', 3, 'mBuild'], ['build', 5, 'mBuild'], ['coins', 0, 'mCoins']];
+function misDay() {
+  if (S.mis && S.mis.day === today()) return S.mis;
+  const kinds = {}, list = []; const pool = MPOOL.slice().sort(() => Math.random() - .5);
+  for (const m of pool) { if (kinds[m[0]] || list.length >= 3) continue; kinds[m[0]] = 1; list.push({ k: m[0], g: m[0] === 'coins' ? RB(S.v) * 30 : m[1], t: m[2], p: 0, c: 0 }); }
+  S.mis = { day: today(), list, chest: 0 }; save(); return S.mis;
+}
+function misAdd(k, n = 1) { const M = misDay(); let ch = false; M.list.forEach(m => { if (m.k === k && m.p < m.g) { m.p = Math.min(m.g, m.p + n); ch = true; if (m.p >= m.g) toast('✅ ' + xr(m.t, { n: m.k === 'coins' ? fmt(m.g) : m.g })); } }); if (ch) { save(); misDot(); } }
+function misDot() { const M = misDay(); $('#bMis').innerHTML = M.list.some(m => m.p >= m.g && !m.c) || (M.list.every(m => m.c) && !M.chest) ? '<i></i>' : ''; }
+function openMissions() {
+  const draw = () => {
+    const M = misDay(), all = M.list.every(m => m.c);
+    $('#spb').innerHTML = M.list.map((m, i) => `<div class="mis"><img src="img/ui/${m.k === 'spin' ? 'giros' : m.k === 'atk' ? 'cuernos' : m.k === 'raid' ? 'bolsa' : m.k === 'build' ? 'estrella' : 'moneda'}.webp" style="width:40px" alt=""><div class="mt">${xr(m.t, { n: m.k === 'coins' ? fmt(m.g) : m.g })}<small>${m.k === 'coins' ? fmt(m.p) + ' / ' + fmt(m.g) : m.p + ' / ' + m.g} · 🪙 ${fmt(RB(S.v) * 3)}</small><div class="mb"><i style="width:${m.p / m.g * 100}%"></i></div></div>${m.c ? '<span class="ok">✔</span>' : m.p >= m.g ? `<button class="btn" data-i="${i}" style="padding:6px 12px;font-size:16px">${X.claim}</button>` : ''}</div>`).join('') +
+      `<img src="img/ui/cofre_mision.webp" id="misChest" style="display:block;width:130px;margin:8px auto 0;${all && !M.chest ? 'animation:wob 1.4s infinite;cursor:pointer' : M.chest ? 'opacity:.4' : 'filter:grayscale(.7)'}" alt=""><p>${M.chest ? X.newDay : X.chestAll}</p>`;
+    $('#spb').querySelectorAll('button').forEach(b => b.onclick = () => { const m = M.list[+b.dataset.i]; m.c = 1; save(); sfx('premio'); const n = RB(S.v) * 3; S.coins += n; shownCoins = S.coins; save(); updTop(); floatTxt('+' + full(n), 200, 300); misDot(); draw(); });
+    if (all && !M.chest) $('#misChest').onclick = () => { M.chest = 1; S.spins += 10; S.food[0]++; save(); updTop(); misDot(); closeSheet(); toast(`+10 ${X.spinsW} · +1 ${X.food[0]}`, 2200); openChest(0); };
+  };
+  sheet('menu', X.missions, ''); draw();
+}
+
+/* ───── álbum de cartas: las cartas son los edificios de cada aldea ───── */
+const CSTARS = [1, 2, 3, 4, 5];
+const cardKey = (v, b) => v + '-' + b;
+function setCount(v) { return [0, 1, 2, 3, 4].filter(b => S.cards[cardKey(v, b)]).length; }
+function cardHTML(v, b, n) { return `<div class="card ${n ? '' : 'no'}"><img src="img/aldeas/${v + 1}/${vBlds(v)[b]}.webp" alt="">${n > 1 ? `<span class="n">x${n}</span>` : ''}</div>`; }
+function openAlbum() {
+  const sets = []; for (let v = 0; v <= Math.min(NV - 1, S.v); v++) sets.push(v);
+  sheet('menu', X.album, `<img src="img/album/libro.webp" style="display:block;width:70%;margin:0 auto 4px" alt=""><p style="font-size:13px">${X.cardsLock}</p>` + sets.map(v => { const c = setCount(v); return `<div class="set"><div class="st"><span>${vName(v)}</span><span>${S.setsDone.includes(v) ? '✅' : c + '/5 · ' + X.reward + ' +' + (20 + v * 2) + ' ' + X.spinsW}</span></div><div class="cards">${[0, 1, 2, 3, 4].map(b => cardHTML(v, b, S.cards[cardKey(v, b)] || 0)).join('')}</div></div>`; }).join(''));
+}
+function rollCards(n, rare) {
+  const out = [];
+  for (let i = 0; i < n; i++) {
+    const v = Math.random() < .6 ? S.v : Math.floor(Math.random() * (S.v + 1));
+    let b = Math.random() < .45 ? 0 : Math.random() < .5 ? 1 : Math.random() < .5 ? 2 : Math.random() < .6 ? 3 : 4;
+    if (rare && i === 0) b = Math.max(b, 3);
+    out.push([v, b]);
+  }
+  return out;
+}
+function openChest(kind) {
+  const n = [2, 4, 6][kind], cs = $('#cardShow'), got = rollCards(n, kind > 0);
+  cs.innerHTML = `<img class="chest" id="chI" src="img/album/cofre${kind + 1}.webp" alt=""><div style="font-size:24px;margin-top:6px">${X.chest[kind]}</div><div style="font-size:18px;margin-top:4px;animation:pulse .55s infinite alternate">${X.tapOpen}</div>`;
+  cs.classList.add('on'); sfx('cofre', .8);
+  $('#chI').animate([{ transform: 'scale(1) rotate(0)' }, { transform: 'scale(1.05) rotate(-5deg)' }, { transform: 'scale(1.05) rotate(5deg)' }, { transform: 'scale(1) rotate(0)' }], { duration: 600, iterations: Infinity });
+  cs.onclick = () => {
+    cs.onclick = null; flash(350, .9); sfx('brillo', .8);
+    const done = [];
+    got.forEach(([v, b]) => { const k = cardKey(v, b), isNew = !S.cards[k]; S.cards[k] = (S.cards[k] || 0) + 1; done.push([v, b, isNew]); });
+    save();
+    cs.innerHTML = `<div class="cs">${done.map(([v, b, nw], i) => `<div style="opacity:0" class="cw" data-i="${i}">${cardHTML(v, b, 1)}<div class="nm">${nw ? `<span style="color:#7be36a">${X.newCard}</span>` : bName(v, b)}</div></div>`).join('')}</div><div style="position:absolute;bottom:50px;font-size:18px">${X.tapGo}</div>`;
+    cs.querySelectorAll('.cw').forEach((el, i) => setTimeout(() => { el.style.opacity = 1; el.animate([{ transform: 'rotateY(90deg) scale(.6)' }, { transform: 'rotateY(0) scale(1.08)' }, { transform: 'scale(1)' }], { duration: 380, easing: 'ease-out' }); sfx('carta', .7, 1 + i * .05); if (done[i][2]) sfx('premio', .5); }, 200 + i * 260));
+    setTimeout(() => cs.onclick = () => { cs.classList.remove('on'); cs.innerHTML = ''; checkSets(); }, 300 + n * 260);
+  };
+}
+function checkSets() {
+  for (let v = 0; v <= S.v; v++) if (!S.setsDone.includes(v) && setCount(v) === 5) {
+    S.setsDone.push(v); const sp = 20 + v * 2; S.spins += sp; save(); updTop(); sfx('jackpot', .8);
+    modal(`<img class="pic" src="img/album/libro.webp" alt=""><h2 class="txt">${X.setDone}</h2><p>${vName(v)}</p><div class="big txt"><img src="img/ui/giros.webp">+${sp}</div><div class="row" id="mrow"></div>`);
+    $('#mrow').appendChild(btn('', T.ok, closeModal)); return;
+  }
+}
+
+/* botones */
+$('#bShop').onclick = () => { sfx('boton', .6); openShop(); };
+$('#bMap').onclick = () => { sfx('boton', .6); openMap(); };
+$('#bMis').onclick = () => { sfx('boton', .6); openMissions(); };
+$('#bAlb').onclick = () => { sfx('boton', .6); openAlbum(); };
+$('#bEgg').onclick = () => { sfx('boton', .6); openPets(); };
+$('#btnSet').onclick = () => { sfx('boton', .6); openSettings(); };
+setInterval(() => { petShow(); }, 30000);
+
 /* ───── arranque ───── */
 function preload(list, onp) { let n = 0; return Promise.all(list.map(src => new Promise(res => { const i = new Image(); i.onload = i.onerror = () => { n++; onp && onp(n / list.length); res(); }; i.src = src; }))); }
 function preloadVillage(v) { return preload([`img/aldeas/${v + 1}/fondo.webp`].concat(vBlds(v).map(b => `img/aldeas/${v + 1}/${b}.webp`))); }
@@ -517,7 +705,7 @@ const CORE = ['img/ui/ruleta.webp'].concat(SYM.map(symImg), ['base', 'festeja', 
 preload(CORE, p => { $('#loadBar i').style.width = p * 100 + '%'; }).then(() => {
   $('#load').style.display = 'none';
   $('#spinBtn').innerHTML = spinLabel(); layoutSpin(); updTop(); drawSpinBg(); regen();
-  checkAway(); wheelDot();
+  checkAway(); wheelDot(); eggDot(); misDot(); petShow();
   if (S.first) { S.first = 0; save(); setTimeout(() => { modal(`<img class="pic" src="img/cabra/ladrona.webp" alt=""><h2 class="txt">Crazy Goat</h2><p>${T.tapStop}</p><div class="row" id="mrow"></div>`); $('#mrow').appendChild(btn('', T.spin, () => { closeModal(); startSpin(); })); }, 400); }
   else save();
   preloadVillage(Math.min(NV - 1, S.v + 1));
