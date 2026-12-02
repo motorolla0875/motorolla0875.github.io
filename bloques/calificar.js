@@ -28,6 +28,7 @@ const ESTRELLA = '<svg viewBox="0 0 10 10" style="width:18px;height:18px;flex:no
 
 const enApp = () => !!(window.Capacitor && Capacitor.isNativePlatform && Capacitor.isNativePlatform());
 function abrirTienda() {
+  try { localStorage.setItem('voxCalHecho', '1'); } catch (e) {}
   if (enApp()) { try { location.href = 'market://details?id=' + PLAY_ID; return; } catch (e) {} }
   try { window.open(PLAY_URL, '_blank'); } catch (e) { location.href = PLAY_URL; }
 }
@@ -54,3 +55,56 @@ function pedirResena() {
 window.pedirResena = pedirResena;
 { const r0 = revisarMision; revisarMision = function () { const antes = mision, r = r0.apply(this, arguments); if (antes < 5 && mision >= 5) pedirResena(); return r; }; }
 if (typeof gzMostrarFin === 'function') { const g0 = gzMostrarFin; gzMostrarFin = function (G) { const r = g0.apply(this, arguments); try { if (G && G.fin && G.gana && G.gana === gzMiEquipo()) pedirResena(); } catch (e) {} return r; }; }
+
+// ─── cartel propio "¿Te gusta Voxelium?" (solo en la app) ───
+// Aparece en momentos tranquilos (al salir de un mundo después de jugar un rato, al completar una misión, al ganar la Guerra).
+// Se repite cada 2 días hasta que la persona toca "Calificar" (ahí se abre Google Play y no aparece más).
+// No pregunta antes si le gusta ni filtra a nadie: Google prohíbe mostrar la tienda solo a quien está contento.
+Object.assign(TX.es, { calT: '¿TE GUSTA VOXELIUM?', calTx: 'Tu calificación nos ayuda muchísimo a seguir agregando mundos, criaturas y aventuras.', calSi: 'Calificar', calLuego: 'Más tarde' });
+Object.assign(TX.en, { calT: 'ENJOYING VOXELIUM?', calTx: 'Your rating helps us a lot to keep adding worlds, creatures and adventures.', calSi: 'Rate', calLuego: 'Later' });
+Object.assign(TX.pt, { calT: 'CURTINDO O VOXELIUM?', calTx: 'Sua avaliação ajuda muito a continuarmos adicionando mundos, criaturas e aventuras.', calSi: 'Avaliar', calLuego: 'Mais tarde' });
+if (TX.tr) Object.assign(TX.tr, { calT: "VOXELIUM'U SEVDİN Mİ?", calTx: 'Puanın yeni dünyalar, yaratıklar ve maceralar eklemeye devam etmemize çok yardımcı oluyor.', calSi: 'Puanla', calLuego: 'Sonra' });
+if (TX.id) Object.assign(TX.id, { calT: 'SUKA VOXELIUM?', calTx: 'Nilaimu sangat membantu kami terus menambah dunia, makhluk, dan petualangan.', calSi: 'Beri nilai', calLuego: 'Nanti' });
+if (TX.ar) Object.assign(TX.ar, { calT: 'هل أعجبتك VOXELIUM؟', calTx: 'تقييمك يساعدنا كثيرًا على إضافة عوالم ومخلوقات ومغامرات جديدة.', calSi: 'قيّم', calLuego: 'لاحقًا' });
+{ const st = document.createElement('style'); st.textContent = `
+  #calCapa .ventana { max-width: 420px; }
+  #calCuerpo { padding: 12px 16px 16px; text-align: center; color: #1b2a6b; }
+  #calCuerpo .est { display: flex; justify-content: center; gap: 6px; margin: 2px 0 10px; }
+  #calCuerpo .est svg { width: 40px !important; height: 40px !important; animation: calEst .5s cubic-bezier(.3,1.6,.5,1) both; }
+  #calCuerpo .est svg:nth-child(2) { animation-delay: .08s } #calCuerpo .est svg:nth-child(3) { animation-delay: .16s } #calCuerpo .est svg:nth-child(4) { animation-delay: .24s } #calCuerpo .est svg:nth-child(5) { animation-delay: .32s }
+  @keyframes calEst { from { transform: scale(0) rotate(-40deg); } to { transform: none; } }
+  #calCuerpo .tx { font-weight: 700; font-size: 15px; margin-bottom: 12px; }
+  #calSi { margin: 0 auto 6px; width: min(300px, 90%); background: linear-gradient(#ffe14a, #f5a62a) !important; color: #1b2a6b !important; text-shadow: none !important; }
+  #calLuego { font-weight: 700; font-size: 14px; color: #5a6aa8; cursor: pointer; padding: 6px; }
+`; document.head.appendChild(st); }
+cap('calCapa', `<div class="ventana"><div class="vCab"><div class="tab on" data-i="calT"></div><div style="flex:1"></div><div class="cerrar" id="calX">X</div></div>
+  <div id="calCuerpo"><div class="est">${ESTRELLA.repeat(5)}</div><div class="tx" data-i="calTx"></div><div class="btn" id="calSi" data-i="calSi"></div><div id="calLuego" data-i="calLuego"></div></div></div>`);
+const CAL_CADA = 2 * 864e5;   // vuelve a preguntar cada 2 días hasta que califique
+const calHecho = () => { try { return localStorage.getItem('voxCalHecho') === '1'; } catch (e) { return false; } };
+let calPausoJuego = false;
+function cerrarCal(luego) {
+  cerrar('calCapa');
+  if (luego) try { localStorage.setItem('voxCalProx', String(Date.now() + CAL_CADA)); } catch (e) {}
+  if (calPausoJuego) { calPausoJuego = false; pausado = false; }
+}
+function ofrecerCalificar() {
+  if (!enApp() || calHecho()) return;
+  let prox = 0; try { prox = +localStorage.getItem('voxCalProx') || 0; } catch (e) {}
+  if (!prox) { try { localStorage.setItem('voxCalProx', String(Date.now() + 864e5 / 2)); } catch (e) {} return; }   // la primera vez espera unas horas de juego
+  if (Date.now() < prox) return;
+  if (!$('calCapa').hidden) return;
+  setTimeout(() => {
+    if (jugando && !pausado) { calPausoJuego = true; pausado = true; try { soltarTodo(); } catch (e) {} }
+    aplicarIdioma(); abrir('calCapa'); try { son(880, .12, 'triangle', .1); } catch (e) {}
+  }, 1200);
+}
+window.ofrecerCalificar = ofrecerCalificar;
+$('calSi').onclick = () => { cerrarCal(false); abrirTienda(); };
+$('calLuego').onclick = () => cerrarCal(true);
+$('calX').onclick = () => cerrarCal(true);
+// momentos: al salir de un mundo después de jugar 5 minutos o más
+{ let jugadoS = 0; setInterval(() => { if (jugando && !pausado && !document.hidden) jugadoS++; }, 1000);
+  const s0 = salirAlMenu; salirAlMenu = function () { const r = s0.apply(this, arguments); if (jugadoS >= 300) { jugadoS = 0; ofrecerCalificar(); } return r; }; }
+{ const r0 = revisarMision; revisarMision = function () { const antes = mision, r = r0.apply(this, arguments); if (mision > antes && mision >= 3) ofrecerCalificar(); return r; }; }
+if (typeof gzMostrarFin === 'function') { const g0 = gzMostrarFin; gzMostrarFin = function (G) { const r = g0.apply(this, arguments); try { if (G && G.fin && G.gana && G.gana === gzMiEquipo()) ofrecerCalificar(); } catch (e) {} return r; }; }
+aplicarIdioma();
