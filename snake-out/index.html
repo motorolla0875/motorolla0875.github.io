@@ -84,6 +84,9 @@ button{font-family:inherit;border:0;background:none;padding:0;cursor:pointer;col
 .tr span{display:flex;align-items:center;gap:5px}.tr span img{width:22px;height:22px}
 .tr.tot{border-top:2px dashed rgba(90,60,110,.3);margin-top:3px;padding-top:6px;font-size:22px;color:#c2410c}
 .tr.tot.pop b,#wincoins.pop{animation:cbump .35s}
+.tr small.bt{font-size:12px;color:#7a6a8a;font-weight:700}
+.newrec{display:flex;flex-direction:column;align-items:center;margin:4px auto 6px;padding:8px 14px;border-radius:14px;background:linear-gradient(#ffe27a,#ffb703);color:#7a3a00;font-weight:900;font-size:18px;box-shadow:0 3px 0 #c27c00;opacity:0;transform:scale(.4);transition:transform .35s cubic-bezier(.3,1.6,.5,1),opacity .2s}
+.newrec.on{opacity:1;transform:scale(1)}.newrec small{font-size:13px;font-weight:800;color:#8a4a00}
 #wincoins{margin:4px 0 10px}
 .chest{width:170px;height:auto;cursor:pointer;animation:chw 1s ease-in-out infinite}
 .chest.open{animation:popin .35s cubic-bezier(.3,1.6,.6,1);width:200px}
@@ -143,6 +146,6 @@ html.bw{filter:grayscale(1)}
 </div>
 <div id="fakebanner">AdMob banner (test)</div>
 <div id="adv"><div id="adv-t">Ad</div><div id="adv-n">3</div></div>
-<script src="game.js?v=12"></script>
+<script src="game.js?v=13"></script>
 </body>
 </html>

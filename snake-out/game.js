@@ -5,13 +5,13 @@ const LANG=(navigator.language||"en").slice(0,2);
 const TX={
 en:{level:"Level",play:"Play",win:"Great job!",next:"Next",x2:"x2 coins",lost:"Out of lives!",lostD:"You bumped into too many snakes.",more:"+3 lives",retry:"Retry",settings:"Settings",home:"Home",privacy:"Privacy policy",
  hint:"Hint",hintD:"Shows a snake that can get out right now.",watch:"Watch video",nocoins:"Not enough coins",tut:"Tap a snake to send it out the way its head points!",
- gift:"Daily gift",giftD:"Here are your free coins!",take:"Collect",giftLater:"Come back tomorrow for another gift",rateT:"Enjoying Snake Out?",rateD:"Give us 5 stars! It helps us make more levels",rate:"Rate",adT:"Ad",hard:"Hard",hardD:"Hard level! x3 coins",perfect:"Perfect!",snakes:"Snakes",combo:"Combo",lives:"Lives left",total:"Total",open:"Tap the chest!",zoom:"Pinch with two fingers to zoom in!",bw:"Black & white"},
+ gift:"Daily gift",giftD:"Here are your free coins!",take:"Collect",giftLater:"Come back tomorrow for another gift",rateT:"Enjoying Snake Out?",rateD:"Give us 5 stars! It helps us make more levels",rate:"Rate",adT:"Ad",hard:"Hard",hardD:"Hard level! x3 coins",perfect:"Perfect!",snakes:"Snakes",combo:"Combo",lives:"Lives left",total:"Total",open:"Tap the chest!",zoom:"Pinch with two fingers to zoom in!",bw:"Black & white",time:"Time",rec:"New time record!",best:"Record",world:"#{r} in the world"},
 es:{level:"Nivel",play:"Jugar",win:"¡Muy bien!",next:"Siguiente",x2:"x2 monedas",lost:"¡Sin vidas!",lostD:"Chocaste demasiadas víboras.",more:"+3 vidas",retry:"Reintentar",settings:"Ajustes",home:"Inicio",privacy:"Política de privacidad",
  hint:"Pista",hintD:"Te muestra una víbora que puede salir ahora.",watch:"Ver video",nocoins:"No tienes monedas suficientes",tut:"¡Toca una víbora para que salga hacia donde mira su cabeza!",
- gift:"Regalo diario",giftD:"¡Aquí tienes tus monedas gratis!",take:"Recoger",giftLater:"Vuelve mañana por otro regalo",rateT:"¿Te gusta Snake Out?",rateD:"¡Danos 5 estrellas! Nos ayuda a crear más niveles",rate:"Calificar",adT:"Anuncio",hard:"Difícil",hardD:"¡Nivel difícil! x3 monedas",perfect:"¡Perfecto!",snakes:"Víboras",combo:"Combo",lives:"Vidas que quedan",total:"Total",open:"¡Toca el cofre!",zoom:"¡Pellizca con dos dedos para hacer zoom!",bw:"Blanco y negro"},
+ gift:"Regalo diario",giftD:"¡Aquí tienes tus monedas gratis!",take:"Recoger",giftLater:"Vuelve mañana por otro regalo",rateT:"¿Te gusta Snake Out?",rateD:"¡Danos 5 estrellas! Nos ayuda a crear más niveles",rate:"Calificar",adT:"Anuncio",hard:"Difícil",hardD:"¡Nivel difícil! x3 monedas",perfect:"¡Perfecto!",snakes:"Víboras",combo:"Combo",lives:"Vidas que quedan",total:"Total",open:"¡Toca el cofre!",zoom:"¡Pellizca con dos dedos para hacer zoom!",bw:"Blanco y negro",time:"Tiempo",rec:"¡Nuevo récord de tiempo!",best:"Récord",world:"Puesto {r} del mundo"},
 pt:{level:"Nível",play:"Jogar",win:"Muito bem!",next:"Próximo",x2:"x2 moedas",lost:"Sem vidas!",lostD:"Você bateu em cobras demais.",more:"+3 vidas",retry:"Tentar de novo",settings:"Configurações",home:"Início",privacy:"Política de privacidade",
  hint:"Dica",hintD:"Mostra uma cobra que pode sair agora.",watch:"Ver vídeo",nocoins:"Moedas insuficientes",tut:"Toque em uma cobra para ela sair para onde a cabeça aponta!",
- gift:"Presente diário",giftD:"Aqui estão suas moedas grátis!",take:"Pegar",giftLater:"Volte amanhã para outro presente",rateT:"Curtindo Snake Out?",rateD:"Dê 5 estrelas! Isso nos ajuda a criar mais níveis",rate:"Avaliar",adT:"Anúncio",hard:"Difícil",hardD:"Nível difícil! x3 moedas",perfect:"Perfeito!",snakes:"Cobras",combo:"Combo",lives:"Vidas restantes",total:"Total",open:"Toque no baú!",zoom:"Faça pinça com dois dedos para dar zoom!",bw:"Preto e branco"}};
+ gift:"Presente diário",giftD:"Aqui estão suas moedas grátis!",take:"Pegar",giftLater:"Volte amanhã para outro presente",rateT:"Curtindo Snake Out?",rateD:"Dê 5 estrelas! Isso nos ajuda a criar mais níveis",rate:"Avaliar",adT:"Anúncio",hard:"Difícil",hardD:"Nível difícil! x3 moedas",perfect:"Perfeito!",snakes:"Cobras",combo:"Combo",lives:"Vidas restantes",total:"Total",open:"Toque no baú!",zoom:"Faça pinça com dois dedos para dar zoom!",bw:"Preto e branco",time:"Tempo",rec:"Novo recorde de tempo!",best:"Recorde",world:"{r}º lugar no mundo"}};
 const T=TX[LANG]||TX.en;
 
 /* ---------- guardado ---------- */
@@ -104,7 +104,9 @@ function updCoins(){$("#coins").textContent=S.coins;$("#hcoins").textContent=S.c
 /* ---------- Google Play Juegos (logros y rankings) ---------- */
 // Los IDs se completan cuando se crean en Play Console (Servicios de Juegos de Google Play).
 const PG_ACH={first:"CgkI78_utKIPEAIQAA",free100:"CgkI78_utKIPEAIQAQ",free1000:"CgkI78_utKIPEAIQAg",free10000:"CgkI78_utKIPEAIQAw",lv10:"CgkI78_utKIPEAIQBA",lv50:"CgkI78_utKIPEAIQBQ",lv100:"CgkI78_utKIPEAIQBg",lv500:"CgkI78_utKIPEAIQBw",perfect:"CgkI78_utKIPEAIQCA",hard:"CgkI78_utKIPEAIQCQ",streak7:"CgkI78_utKIPEAIQCg",nohint:"CgkI78_utKIPEAIQCw"};
-const PG_LB={level:"CgkI78_utKIPEAIQDA",freed:"CgkI78_utKIPEAIQDQ"};
+const PG_LB={level:"CgkI78_utKIPEAIQDA",freed:"CgkI78_utKIPEAIQDQ",fast:""};
+const FAST_MIN=30;
+function fmtT(t){const s=Math.max(0,t);const m=Math.floor(s/60),r=s-m*60;return m+":"+(r<10?"0":"")+r.toFixed(1)}
 const PGP=()=>{try{const C=window.Capacitor;return C&&C.isNativePlatform&&C.isNativePlatform()&&C.Plugins&&C.Plugins.PlayGames?C.Plugins.PlayGames:null}catch(e){return null}};
 let pgOk=false,pgTry=0,pgBusy=false;
 function pgBtns(){const P=PGP();$("#h-ach").style.display=$("#h-lb").style.display=P?"":"none"}
@@ -113,7 +115,7 @@ async function pgInit(ask){const P=PGP();pgBtns();if(!P||pgOk||pgBusy)return pgO
   let ok=await pgCheck(P,false);if(!ok&&(ask||pgTry===0))ok=await pgCheck(P,true);pgBusy=false;
   if(ok){pgOk=true;pgSync()}else if(++pgTry<8)setTimeout(()=>pgInit(false),4000);return pgOk}
 function pgSync(){const P=PGP();if(!P||!pgOk)return;Object.keys(S.ach||{}).forEach(k=>{if(PG_ACH[k])P.unlockAchievement({id:PG_ACH[k]}).catch(()=>{})});
-  if(S.lv>1)pgScore("level",S.lv-1);if(S.freed)pgScore("freed",S.freed)}
+  if(S.lv>1)pgScore("level",S.lv-1);if(S.freed)pgScore("freed",S.freed);if(S.fastBest)pgScore("fast",Math.round(S.fastBest*1000))}
 document.addEventListener("visibilitychange",()=>{if(!document.hidden&&!pgOk)pgInit(false)});
 function pgUnlock(k){S.ach=S.ach||{};if(S.ach[k])return;S.ach[k]=1;save();const P=PGP();if(P&&pgOk&&PG_ACH[k])P.unlockAchievement({id:PG_ACH[k]}).catch(()=>{})}
 function pgScore(k,v){const P=PGP();if(P&&pgOk&&PG_LB[k])P.submitScore({id:PG_LB[k],score:v}).catch(()=>{})}
@@ -203,7 +205,7 @@ let G=null;
 function startLevel(n){
   const L=genLevel(n);
   G={n,C:L.P.C,R:L.P.R,shape:L.P.shape,hard:L.P.hard,world:WORLDS[Math.floor((n-1)/5)%WORLDS.length],snakes:L.snakes.map((s,i)=>Object.assign(s,{id:i,state:"board",s:0,shake:0})),
-    hearts:3,lost:0,usedHint:false,fx:[],holes:[],tm:0,lastIn:-9,combo:0,maxCombo:0,comboPts:0,inN:0,bg:BGS[Math.floor((n-1)/10)%BGS.length],over:false,hint:null,tut:n===1,idle:0,total:L.snakes.length};
+    hearts:3,lost:0,usedHint:false,fx:[],holes:[],tm:0,lastIn:-9,combo:0,maxCombo:0,comboPts:0,inN:0,bg:BGS[Math.floor((n-1)/10)%BGS.length],over:false,hint:null,tut:n===1,idle:0,total:L.snakes.length,go:false,pt:0};
   G.occ=Array.from({length:G.R},()=>new Int16Array(G.C).fill(-1));
   G.snakes.forEach(s=>s.path.forEach(([x,y])=>G.occ[y][x]=s.id));
   gridLayout();
@@ -220,7 +222,7 @@ function exitSteps(s){const h=s.path[s.path.length-1];let k=0,x=h[0],y=h[1];whil
 function exitDist(s){const h=s.path[s.path.length-1];let k=0;let x=h[0],y=h[1];while(x>=0&&y>=0&&x<G.C&&y<G.R){x+=s.dx;y+=s.dy;k++}return k+s.path.length+1}
 
 function tapSnake(s){
-  if(G.over||s.state!=="board")return;G.idle=0;G.tut=false;G.hint=null;
+  if(G.over||s.state!=="board")return;G.go=true;G.idle=0;G.tut=false;G.hint=null;
   const b=blockOf(s);
   if(b){s.state="bump";s.target=b.gap+.15;s.back=false;s.onHit=()=>{b.s.shake=.35;sfx("bump",.9);vib(40);loseHeart()};return}
   s.state="exit";const n=s.path.length;s.vel=0;s.inHole=false;
@@ -253,7 +255,7 @@ function update(dt){
     if(s.state==="exit"){s.vel=Math.min(30,s.vel+dt*90);s.s+=s.vel*dt;if(!s.inHole&&s.path.length-1+s.s>=s.edgeD){s.inHole=true;onInHole(s)}if(s.s>=s.target){s.state="gone";S.freed++;onFreed(s)}}
     if(s.state==="bump"){if(!s.back){s.s+=dt*14;if(s.s>=s.target){s.s=s.target;s.back=true;s.onHit&&s.onHit()}}else{s.s-=dt*10;if(s.s<=0){s.s=0;s.state="board"}}}
   }
-  G.tm+=dt;
+  G.tm+=dt;if(G.go&&!G.over)G.pt+=dt;
   for(const h of G.holes){h.t+=dt;if(h.glow>0)h.glow-=dt;if(h.s.state==="gone")h.fade+=dt}
   G.holes=G.holes.filter(h=>h.fade<.6);
   for(const f of G.fx){if(f.txt){f.t+=dt;f.y+=f.vy*dt;continue}f.t+=dt;f.x+=f.vx*dt;f.y+=f.vy*dt;if(!f.sq)f.vy+=300*dt;else f.rot+=dt*4}
@@ -385,6 +387,10 @@ function onWin(){
   if(G.lost===0&&G.total>=8)pgUnlock("perfect");if(G.hard)pgUnlock("hard");if(!G.usedHint&&n>=20)pgUnlock("nohint");
   const d=today();if(S.lastDay!==d){const y=new Date(Date.now()-864e5).toISOString().slice(0,10);S.streak=S.lastDay===y?(S.streak||1)+1:1;S.lastDay=d;save();if(S.streak>=7)pgUnlock("streak7")}
   pgScore("level",n);pgScore("freed",S.freed);
+  const sec=Math.round(G.pt*10)/10;S.bt=S.bt||{};const prev=S.bt[n];let rec=false;
+  if(G.lost===0){if(prev&&sec<prev)rec=true;if(!prev||sec<prev){S.bt[n]=sec;save()}
+    if(G.total>=FAST_MIN){const fb=S.fastBest;if(!fb||sec<fb){S.fastBest=sec;save()}pgScore("fast",Math.round(sec*1000))}}
+  const best=S.bt[n];
   const stars=Math.max(1,3-G.lost),sp=G.inN*10,lp=G.hearts*50,tot=sp+G.comboPts+lp;S.score=(S.score||0)+tot;S.st=S.st||{};S.st[n]=Math.max(S.st[n]||0,stars);save();
   setTimeout(()=>{
     modal(stars===3?T.perfect:T.win,`<img class="mascot" src="img/mascot_happy.webp" alt="">
@@ -392,16 +398,20 @@ function onWin(){
       <div class="tally"><div class="tr"><span><img src="img/i_snake.webp" alt="">${T.snakes} ${G.inN}×10</span><b>${sp}</b></div>
       <div class="tr"><span>🔥 ${T.combo}${G.maxCombo>1?" x"+G.maxCombo:""}</span><b>+${G.comboPts}</b></div>
       <div class="tr"><span><img src="img/i_heart.webp" alt="">${T.lives} ${G.hearts}×50</span><b>+${lp}</b></div>
+      <div class="tr"><span>⏱️ ${T.time}${best&&!rec&&G.lost===0&&prev?` <small class="bt">(${T.best} ${fmtT(best)})</small>`:""}</span><b>${fmtT(sec)}</b></div>
       <div class="tr tot"><span>${T.total}</span><b id="tot">0</b></div></div>
+      ${rec?`<div class="newrec" id="newrec">🏆 ${T.rec}<small id="wrank"></small></div>`:""}
       <div id="wincoins">${coinImg(44)}+${got}</div><div class="col" id="m-c"></div>`,false);
     for(let i=0;i<stars;i++)setTimeout(()=>{const e=$(".st.s"+i);if(e){e.classList.add("on");sfx("star",.55+i*.15)}vib(20)},350+i*380);
     const rows=[...document.querySelectorAll(".tr")];rows.forEach((r,i)=>setTimeout(()=>r.classList.add("on"),300+stars*380+i*220));
-    setTimeout(()=>{const e=$("#tot");if(!e)return;const t0=performance.now();let lt=0;const step=t=>{const k=Math.min(1,(t-t0)/800);e.textContent=Math.round(tot*k);if(t-lt>55&&k<1){lt=t;blip(600+k*900)}if(k<1)requestAnimationFrame(step);else{sfx("coin");e.parentNode.classList.add("pop")}};requestAnimationFrame(step)},300+stars*380+rows.length*220);
+    setTimeout(()=>{const e=$("#tot");if(!e)return;const t0=performance.now();let lt=0;const step=t=>{const k=Math.min(1,(t-t0)/800);e.textContent=Math.round(tot*k);if(t-lt>55&&k<1){lt=t;blip(600+k*900)}if(k<1)requestAnimationFrame(step);else{sfx("coin");e.parentNode.classList.add("pop");if(rec)setTimeout(showRec,350)}};requestAnimationFrame(step)},300+stars*380+rows.length*220);
     let dbl=false;
     const bx2=bigBtn(`<img src="img/i_video.webp" alt="">${T.x2}`,async()=>{if(dbl)return;if(await rewardVideo()){dbl=true;S.coins+=got;save();updCoins();sfx("coin");$("#wincoins").innerHTML=`${coinImg(44)}+${got*2}`;bx2.style.display="none"}},"b");
     $("#m-c").appendChild(bx2);$("#m-c").appendChild(bigBtn(T.next,()=>{closeModal();nextLevel()}));
   },900);
 }
+function showRec(){const e=$("#newrec");if(!e)return;e.classList.add("on");sfx("star",1.3);vib(30);
+  const P=PGP();if(P&&pgOk&&PG_LB.fast&&P.rank&&G.total>=FAST_MIN)setTimeout(()=>P.rank({id:PG_LB.fast}).then(r=>{const w=$("#wrank");if(w&&r&&r.rank>0)w.textContent=T.world.replace("{r}",r.rank)}).catch(()=>{}),1500)}
 async function nextLevel(){await showInterstitial();startLevel(S.lv);maybeRate()}
 function onLose(){
   sfx("lose",.7);vib(60);
