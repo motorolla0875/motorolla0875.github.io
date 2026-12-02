@@ -68,7 +68,7 @@ const NV = VILLS.length, MAXL = 4;
 
 /* ───── economía ───── */
 const RB = v => Math.round(1000 * Math.pow(1.5, v));                 // premio base de la ruleta
-const costOf = (v, b, L) => Math.round(4000 * Math.pow(1.5, v) * (1 + 0.3 * b) * (0.6 + 0.4 * L) / 100) * 100;
+const costOf = (v, b, L) => Math.round(4000 * Math.pow(1.5, v) * (1 + 0.3 * b) * (0.6 + 0.4 * L) * (typeof evMul === 'function' ? evMul('build') : 1) / 100) * 100;
 const SPIN_MAX = 50, SPIN_EVERY = 180e3, BETS = [1, 2, 3, 5];
 const fmt = n => { n = Math.round(n); if (n >= 1e9) return (n / 1e9).toFixed(n >= 1e10 ? 0 : 1) + 'B'; if (n >= 1e6) return (n / 1e6).toFixed(n >= 1e7 ? 0 : 1) + 'M'; if (n >= 1e4) return Math.round(n / 1e3) + 'K'; return n.toLocaleString(); };
 
@@ -174,6 +174,7 @@ function go(s) {
   if (s === 'spin') banCall = null;
   setMusic(s === 'village' ? 'vill' : s === 'rival' ? 'raid' : 'spin');
   if (s === 'village') drawVillage(); if (s === 'spin') drawSpinBg();
+  if (typeof tutStep === 'function') { if (s === 'village') tutStep('vill'); setTimeout(tutShow, 300); }
 }
 $('#nSpin').onclick = () => { if (spinning) return; sfx('boton', .6); go('spin'); };
 $('#nVill').onclick = () => { if (spinning) return; sfx('boton', .6); go('village'); };
@@ -214,7 +215,7 @@ function upgrade(b, el) {
   if (S.dmg[b]) { const c = Math.round(costOf(v, b, S.lv[b]) * .5 / 100) * 100; if (S.coins < c) return noMoney(); S.dmg[b] = 0; addCoins(-c); sfx('martillo1'); setTimeout(() => sfx('martillo2'), 180); drawVillage(); return; }
   if (S.lv[b] >= MAXL) { toast(T.max); return; }
   const c = costOf(v, b, S.lv[b] + 1); if (S.coins < c) return noMoney();
-  S.lv[b]++; addCoins(-c); save(); misAdd('build'); sfx('martillo1'); setTimeout(() => sfx('martillo2'), 160); setTimeout(() => sfx('premio', .7), 380); vib(30);
+  S.lv[b]++; addCoins(-c); save(); misAdd('build'); tutStep('build'); sfx('martillo1'); setTimeout(() => sfx('martillo2'), 160); setTimeout(() => sfx('premio', .7), 380); vib(30);
   const r = el.getBoundingClientRect(), app = $('#app').getBoundingClientRect(); floatTxt('★'.repeat(S.lv[b]), r.left - app.left + r.width / 2, r.top - app.top + r.height * .4);
   drawVillage();
   if (S.lv.every(x => x >= MAXL) && S.dmg.every(x => !x)) setTimeout(villageDone, 700);
@@ -244,6 +245,7 @@ const symAt = r => r.ring[((Math.round(r.p) % RING) + RING) % RING];
 
 let spinning = false, stopReq = false, outcome = null, needleV = 0, needleT = 0, timingMul = 1, autoStopT = 0, rafId = 0;
 function pickOutcome() {
+  if (S.tut && TUT_OUT[S.tut] && !window.__force) window.__force = TUT_OUT[S.tut];
   if (window.__force) { const k = window.__force; window.__force = null; return { k, syms: [k, k, k] }; }
   const x = Math.random();
   // probabilidades: 3 monedas .18 | 3 pilas .05 | par de monedas .22 | robo .08 | ataque .10 | escudo .10 | giros .04 | nada .23
@@ -260,7 +262,7 @@ function startSpin() {
   const bet = BETS[S.bet];
   if (S.spins < bet) { if (S.spins > 0) { S.bet = 0; updTop(); return startSpin(); } return outOfSpins(); }
   if (S.spins >= SPIN_MAX) S.spinT = Date.now();
-  S.spins -= bet; S.spinsDone++; save(); updTop(); misAdd('spin');
+  S.spins -= bet; S.spinsDone++; save(); updTop(); misAdd('spin'); tutStep('spin');
   if (petOn('ardilla') && Math.random() < .15) { S.spins += bet; save(); setTimeout(() => { updTop(); toast(xr('petBack', { p: X.ardilla })); }, 1200); }
   spinning = true; stopReq = false; timingMul = 1; outcome = pickOutcome();
   reels.forEach(e => e.classList.remove('win'));
@@ -293,10 +295,10 @@ function requestStop(auto) {
 }
 function floatTiming(t, c) { const r = $('#timing').getBoundingClientRect(), app = $('#app').getBoundingClientRect(); floatTxt(`<span style="font-size:26px">${t}</span>`, r.left - app.left + r.width / 2, r.top - app.top - 20, c); }
 function finishSpin() {
-  rodStop();
+  rodStop(); setTimeout(() => tutStep('done'), 50);
   spinning = false; cancelAnimationFrame(rafId);
   if (!autoOn) $('#spinBtn').innerHTML = spinLabel();
-  const bet = BETS[S.bet], rb = RB(S.v), k = outcome.k, m = $('#machine');
+  const bet = BETS[S.bet], rb = RB(S.v) * evMul('coins'), k = outcome.k, m = $('#machine');
   const win3 = () => reels.forEach(e => e.classList.add('win'));
   if (k === 'moneda') { win3(); const n = rb * 3 * bet * timingMul; sfx('premio'); goatFor('festeja'); addCoins(n, m, 16); misAdd('coins', n); floatMachine('+' + full(n)); }
   else if (k === 'monedas') { win3(); const n = rb * 10 * bet * timingMul; sfx('jackpot', .9); setTimeout(() => sfx('wow', .8), 250); goatFor('festeja', 3000); vib([40, 60, 40]); addCoins(n, m, 34); misAdd('coins', n); floatMachine('+' + full(n)); }
@@ -402,7 +404,7 @@ function launchGoat(el) {
   requestAnimationFrame(() => requestAnimationFrame(() => { g.style.transition = 'left .5s ease-in, top .5s ease-in, transform .5s'; g.style.left = (bx - g.clientWidth / 2) + 'px'; g.style.top = (b.top - app.top + b.height * .15) + 'px'; g.style.transform = 'scale(1)'; }));
   setTimeout(() => {
     $('#app').classList.add('shake'); setTimeout(() => $('#app').classList.remove('shake'), 450); vib([60, 40, 80]);
-    const rb = RB(S.v), base = rb * (2 + r.lv[bi] * .75) * (bi === 4 ? 1.5 : 1) * atk.mul, fx = $('#rivBlds');
+    const rb = RB(S.v), base = rb * (2 + r.lv[bi] * .75) * (bi === 4 ? 1.5 : 1) * atk.mul * evMul('atk'), fx = $('#rivBlds');
     let n, pose, l1;
     if (r.shield) {
       sfx('escudo'); setTimeout(() => sfx('bloqueo', .8), 120); n = base * .5; pose = 'escudo'; l1 = tr('blockDone', { n: r.n });
@@ -437,11 +439,11 @@ function resultScreen(pose, l1, n, party) {
   const t0 = performance.now(), st = t => { const p = Math.min(1, (t - t0) / 900); $('#resN').textContent = full(n * (1 - Math.pow(1 - p, 3))); if (p < 1) requestAnimationFrame(st); }; requestAnimationFrame(st);
   if (party) { const cols = ['#ffd54a', '#ff4d6d', '#4dd2ff', '#7be36a', '#c77dff', '#ff9f43']; for (let i = 0; i < 70; i++) { const c = document.createElement('div'); c.className = 'conf'; c.style.left = Math.random() * 100 + '%'; c.style.background = cols[i % cols.length]; R.appendChild(c); const H = R.clientHeight; c.animate([{ transform: `translateY(0) rotate(0)` }, { transform: `translate(${(Math.random() - .5) * 120}px,${H + 40}px) rotate(${Math.random() * 900}deg)` }], { duration: 1800 + Math.random() * 1800, delay: Math.random() * 900, easing: 'linear', iterations: 2 }); } }
   let ok = false; setTimeout(() => ok = true, 700);
-  R.onclick = () => { if (!ok) return; R.onclick = null; R.classList.remove('on'); R.innerHTML = ''; sfx('boton', .6); go('spin'); setTimeout(() => addCoins(n, $('#machine'), 22), 150); if (pendChest != null) { const k = pendChest; pendChest = null; setTimeout(() => openChest(k), 1500); } if (S.spins <= 0) { setAuto(false); setTimeout(outOfSpins, 1700); } else if (autoOn) setTimeout(autoNext, 1700); };
+  R.onclick = () => { if (!ok) return; setTimeout(() => tutStep('collect'), 100); R.onclick = null; R.classList.remove('on'); R.innerHTML = ''; sfx('boton', .6); go('spin'); setTimeout(() => addCoins(n, $('#machine'), 22), 150); if (pendChest != null) { const k = pendChest; pendChest = null; setTimeout(() => openChest(k), 1500); } if (S.spins <= 0) { setAuto(false); setTimeout(outOfSpins, 1700); } else if (autoOn) setTimeout(autoNext, 1700); };
 }
 /* robo: 4 bolsas escondidas, elegís 3 */
 function startSteal(r, mul) {
-  if (petOn('perro')) mul *= 1.5;
+  if (petOn('perro')) mul *= 1.5; mul *= evMul('raid');
   showRival(r, T.stealT, T.stealMsg);
   const amts = [.35, .2, .1, 0].map(x => Math.round(r.coins * x * mul / 10) * 10).sort(() => Math.random() - .5);
   const L = layout($('#sRival')), spots = [[30, 52], [70, 52], [30, 72], [70, 72]];
@@ -677,7 +679,7 @@ function rollCards(n, rare) {
   return out;
 }
 function openChest(kind) {
-  const n = [2, 4, 6][kind], cs = $('#cardShow'), got = rollCards(n, kind > 0);
+  const n = [2, 4, 6][kind] + (evOn('cards') ? 2 : 0), cs = $('#cardShow'), got = rollCards(n, kind > 0);
   cs.innerHTML = `<img class="chest" id="chI" src="img/album/cofre${kind + 1}.webp" alt=""><div style="font-size:24px;margin-top:6px">${X.chest[kind]}</div><div style="font-size:18px;margin-top:4px;animation:pulse .55s infinite alternate">${X.tapOpen}</div>`;
   cs.classList.add('on'); sfx('cofre', .8);
   $('#chI').animate([{ transform: 'scale(1) rotate(0)' }, { transform: 'scale(1.05) rotate(-5deg)' }, { transform: 'scale(1.05) rotate(5deg)' }, { transform: 'scale(1) rotate(0)' }], { duration: 600, iterations: Infinity });
@@ -789,6 +791,78 @@ openSettings = function () {
   $('#pfN').onchange = $('#pfN').oninput = () => { S.name = $('#pfN').value.trim(); save(); };
 };
 
+/* ═════════ eventos con reloj, premio diario y tutorial ═════════ */
+Object.assign(X, ({
+  es: { evNow: 'Evento', evEnds: 'Termina en {t}', ev_atk: 'Locura de ataques', ev_atkTx: 'Todos los ataques pagan el doble', ev_raid: 'Fiebre de robos', ev_raidTx: 'Los robos pagan el doble', ev_coins: 'Lluvia de monedas', ev_coinsTx: 'Las monedas de la ruleta pagan el doble', ev_cards: 'Festival de cartas', ev_cardsTx: 'Cada cofre trae 2 cartas extra', ev_build: 'Obra barata', ev_buildTx: 'Construir y reparar cuesta 25% menos',
+    daily: 'Premio diario', dayN: 'Día {n}', claimD: '¡Cobrar!', dailyTx: 'Entrá todos los días: el premio crece. Si faltás un día, vuelve a empezar.', got: '¡Lo cobraste! Volvé mañana',
+    t1: '¡Tocá GIRAR!', t2: '¡Otra vez! A ver qué sale', t3: '¡Una más!', t4: 'Ahora usá tus monedas: andá a tu aldea', t5: 'Tocá el precio para construir', tDone: '¡Listo! Ya sabés jugar. ¡A juntar monedas!' },
+  en: { evNow: 'Event', evEnds: 'Ends in {t}', ev_atk: 'Attack Madness', ev_atkTx: 'All attacks pay double', ev_raid: 'Raid Fever', ev_raidTx: 'Raids pay double', ev_coins: 'Coin Rain', ev_coinsTx: 'Slot coins pay double', ev_cards: 'Card Festival', ev_cardsTx: 'Every chest has 2 extra cards', ev_build: 'Cheap Builds', ev_buildTx: 'Building and repairing cost 25% less',
+    daily: 'Daily reward', dayN: 'Day {n}', claimD: 'Claim!', dailyTx: 'Come back every day: the reward grows. Miss a day and it starts over.', got: 'Claimed! Come back tomorrow',
+    t1: 'Tap SPIN!', t2: 'Again! Let\'s see what you get', t3: 'One more!', t4: 'Now spend your coins: go to your village', t5: 'Tap the price to build', tDone: 'Done! You know how to play. Go get those coins!' },
+  pt: { evNow: 'Evento', evEnds: 'Termina em {t}', ev_atk: 'Loucura de ataques', ev_atkTx: 'Todos os ataques pagam o dobro', ev_raid: 'Febre de roubos', ev_raidTx: 'Os roubos pagam o dobro', ev_coins: 'Chuva de moedas', ev_coinsTx: 'As moedas da roleta pagam o dobro', ev_cards: 'Festival de cartas', ev_cardsTx: 'Cada baú traz 2 cartas extras', ev_build: 'Obra barata', ev_buildTx: 'Construir e consertar custa 25% menos',
+    daily: 'Prêmio diário', dayN: 'Dia {n}', claimD: 'Pegar!', dailyTx: 'Entre todos os dias: o prêmio cresce. Se faltar um dia, recomeça.', got: 'Pegou! Volte amanhã',
+    t1: 'Toque GIRAR!', t2: 'De novo! Vamos ver', t3: 'Mais uma!', t4: 'Agora use suas moedas: vá para sua vila', t5: 'Toque no preço para construir', tDone: 'Pronto! Você já sabe jogar. Bora juntar moedas!' }
+})[LANG]);
+
+/* eventos: uno por día, el mismo para todos (cambia a la medianoche UTC) */
+const EVS = [['coins', 'monedas'], ['atk', 'cuernos'], ['cards', 'carta'], ['raid', 'bolsa'], ['build', 'estrella']];
+const dayIdx = () => Math.floor(Date.now() / 864e5);
+const evCur = () => EVS[dayIdx() % EVS.length];
+const evOn = k => evCur()[0] === k;
+function evMul(k) { return !evOn(k) ? 1 : k === 'build' ? .75 : 2; }
+const evLeft = () => { const ms = (dayIdx() + 1) * 864e5 - Date.now(), h = Math.floor(ms / 3600e3), m = Math.floor(ms / 60e3) % 60, s = Math.floor(ms / 1000) % 60; return h + ':' + String(m).padStart(2, '0') + ':' + String(s).padStart(2, '0'); };
+function evDraw() {
+  let c = $('#evChip'); if (!c) { c = document.createElement('div'); c.id = 'evChip'; c.className = 'txt'; $('#sSpin').appendChild(c); c.onclick = () => { sfx('boton', .6); evInfo(); }; }
+  const [k, ic] = evCur(); c.innerHTML = `<img src="img/ui/${ic}.webp" alt=""><div><b>${X['ev_' + k]}</b><span>⏱ ${evLeft()}</span></div>`;
+}
+function evInfo() { const [k, ic] = evCur(); modal(`<img class="pic" src="img/ui/${ic}.webp" alt=""><h2 class="txt">${X['ev_' + k]}</h2><p>${X['ev_' + k + 'Tx']}</p><p style="color:#b03000">⏱ ${xr('evEnds', { t: evLeft() })}</p><div class="row" id="mrow"></div>`, true); $('#mrow').appendChild(btn('', T.ok, closeModal)); }
+setInterval(() => { if ($('#evChip')) $('#evChip span').textContent = '⏱ ' + evLeft(); if (S.evSeen !== dayIdx() && screen === 'spin' && !spinning && !$('#modal').classList.contains('on') && !$('#sheet').classList.contains('on') && !S.tut) { S.evSeen = dayIdx(); save(); evDraw(); evInfo(); } }, 1000);
+
+/* premio diario: 7 días seguidos */
+const DAILY = [['spins', 5], ['coins', 5], ['spins', 10], ['food', 1], ['chest', 0], ['spins', 20], ['chest', 1]];
+function dailyIcon(d) { return d[0] === 'spins' ? 'ui/giros' : d[0] === 'coins' ? 'ui/monedas' : d[0] === 'food' ? 'mascotas/comida1' : `album/cofre${d[1] + 1}`; }
+function dailyLabel(d) { return d[0] === 'spins' ? '+' + d[1] : d[0] === 'coins' ? '+' + fmt(RB(S.v) * d[1]) : d[0] === 'food' ? '+1' : X.chest[d[1]].split(' ')[0]; }
+function dailyCheck() {
+  const t = dayIdx(); if (S.dLast === t) return false;
+  const streak = S.dLast === t - 1 ? ((S.dStreak || 0) % 7) : 0, d = DAILY[streak];
+  sheet('menu', X.daily, `<p>${X.dailyTx}</p><div class="days">${DAILY.map((x, i) => `<div class="${i < streak ? 'done' : i === streak ? 'on' : ''}"><small>${xr('dayN', { n: i + 1 })}</small><img src="img/${dailyIcon(x)}.webp" alt=""><b>${i < streak ? '✔' : dailyLabel(x)}</b></div>`).join('')}</div><div style="text-align:center;margin-top:10px"><button class="btn" id="dClaim">${X.claimD}</button></div>`);
+  $('#dClaim').onclick = () => {
+    S.dLast = t; S.dStreak = streak + 1; save(); closeSheet(); sfx('premio_grande');
+    if (d[0] === 'spins') { S.spins += d[1]; save(); updTop(); floatMachine(`+${d[1]} <img src="img/ui/giros.webp" style="width:30px;vertical-align:middle">`); }
+    else if (d[0] === 'coins') { addCoins(RB(S.v) * d[1], $('#machine'), 16); }
+    else if (d[0] === 'food') { S.food[0]++; save(); toast('+1 ' + X.food[0]); }
+    else openChest(d[1]);
+  };
+  return true;
+}
+
+/* tutorial guiado para la primera vez */
+const TUT_OUT = { 1: 'monedas', 2: 'cuernos', 3: 'bolsa' };
+function tipClear() { document.querySelectorAll('.tipH,.tipT').forEach(e => e.remove()); }
+function tipAt(el, txt, below) {
+  tipClear(); if (!el) return;
+  const app = $('#app').getBoundingClientRect(), r = el.getBoundingClientRect(), x = r.left - app.left + r.width / 2;
+  const h = document.createElement('div'); h.className = 'tipH'; h.textContent = '👆'; h.style.left = x + 'px'; h.style.top = (r.top - app.top + r.height * (below ? .55 : .3)) + 'px'; if (!below) h.style.transform = 'translate(-50%,0) rotate(180deg)';
+  const t = document.createElement('div'); t.className = 'tipT txt'; t.textContent = txt; t.style.left = '50%';
+  t.style.top = below ? (r.bottom - app.top + 70) + 'px' : Math.max(70, r.top - app.top - 96) + 'px';
+  $('#app').appendChild(h); $('#app').appendChild(t);
+}
+function tutShow() {
+  if (!S.tut) return tipClear();
+  if (S.tut <= 3) { if (screen === 'spin') tipAt($('#spinBtn'), X['t' + S.tut], false); else tipClear(); }
+  else if (S.tut === 4) { if (screen === 'spin') tipAt($('#nVill'), X.t4, false); }
+  else if (S.tut === 5) { if (screen === 'village') { const tg = $('#blds .tagL:not(.no)') || $('#blds .tagL'); tipAt(tg, X.t5, true); } }
+}
+function tutStep(ev) {
+  if (!S.tut) return;
+  if (ev === 'spin' && S.tut <= 3) { tipClear(); return; }
+  if (ev === 'done' && S.tut === 1) { S.tut = 2; save(); setTimeout(tutShow, 1800); }
+  else if (ev === 'collect' && S.tut === 2) { S.tut = 3; save(); setTimeout(tutShow, 1600); }
+  else if (ev === 'collect' && S.tut === 3) { S.tut = 4; save(); setTimeout(tutShow, 1600); }
+  else if (ev === 'vill' && S.tut === 4) { S.tut = 5; save(); setTimeout(tutShow, 400); }
+  else if (ev === 'build' && S.tut === 5) { S.tut = 0; save(); tipClear(); setTimeout(() => { toast(X.tDone, 3000); sfx('victoria', .8); }, 600); }
+}
+
 /* ───── arranque ───── */
 function preload(list, onp) { let n = 0; return Promise.all(list.map(src => new Promise(res => { const i = new Image(); i.onload = i.onerror = () => { n++; onp && onp(n / list.length); res(); }; i.src = src; }))); }
 function preloadVillage(v) { return preload([`img/aldeas/${v + 1}/fondo.webp`].concat(vBlds(v).map(b => `img/aldeas/${v + 1}/${b}.webp`))); }
@@ -796,11 +870,11 @@ const CORE = ['img/ui/ruleta.webp'].concat(SYM.map(symImg), ['base', 'festeja', 
 preload(CORE, p => { $('#loadBar i').style.width = p * 100 + '%'; }).then(() => {
   $('#load').style.display = 'none';
   $('#spinBtn').innerHTML = spinLabel(); layoutSpin(); updTop(); drawSpinBg(); regen();
-  checkAway(); wheelDot(); eggDot(); misDot(); petShow(); newsDot();
-  if (S.first) { S.first = 0; save(); setTimeout(() => { modal(`<img class="pic" src="img/cabra/ladrona.webp" alt=""><h2 class="txt">Crazy Goat</h2><p>${T.tapStop}</p><p style="margin-bottom:4px">${X.yourName}</p><input id="nmIn" class="nmIn" maxlength="14" placeholder="${X.guest}"><div class="row" id="mrow"></div>`); $('#mrow').appendChild(btn('', T.spin, () => { const v = $('#nmIn').value.trim(); if (v) { S.name = v; save(); } closeModal(); startSpin(); })); }, 400); }
+  checkAway(); wheelDot(); eggDot(); misDot(); petShow(); newsDot(); evDraw(); if (!S.first && !S.tut) setTimeout(dailyCheck, 500); if (S.tut) setTimeout(tutShow, 600);
+  if (S.first) { S.first = 0; save(); setTimeout(() => { modal(`<img class="pic" src="img/cabra/ladrona.webp" alt=""><h2 class="txt">Crazy Goat</h2><p>${T.tapStop}</p><p style="margin-bottom:4px">${X.yourName}</p><input id="nmIn" class="nmIn" maxlength="14" placeholder="${X.guest}"><div class="row" id="mrow"></div>`); $('#mrow').appendChild(btn('', T.spin, () => { const v = $('#nmIn').value.trim(); if (v) { S.name = v; save(); } closeModal(); S.tut = 1; S.dLast = dayIdx(); S.dStreak = 1; S.evSeen = dayIdx(); save(); tutShow(); })); }, 400); }
   else save();
   preloadVillage(Math.min(NV - 1, S.v + 1));
 });
 window.addEventListener('resize', () => { layoutSpin(); if (screen === 'village') drawVillage(); });
 document.addEventListener('visibilitychange', () => { if (!document.hidden) { regen(); checkAway(); } save(); });
-window.__cg = { S, startSpin, requestStop, go, startAttack, startSteal, newRival, upgrade, drawVillage, villageDone, incoming, showNews, save, updTop };
+window.__cg = { dailyCheck, evInfo, tutShow, S, startSpin, requestStop, go, startAttack, startSteal, newRival, upgrade, drawVillage, villageDone, incoming, showNews, save, updTop };

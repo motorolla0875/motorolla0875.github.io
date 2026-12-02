@@ -262,6 +262,19 @@ html,body{margin:0;height:100%;background:#3a1d0a;overflow:hidden;font-family:'L
 #mbox .big{color:#ffbf1f;text-shadow:0 2px 0 #7a3a00,0 0 3px #7a3a00;font-size:32px}
 #mbox .row{margin-top:6px}
 #mbox .x{top:calc(var(--w) * -.205);right:calc(var(--w) * -.15);background:url(img/ui/b_cerrar.webp) center/contain no-repeat;border:0;width:44px;height:44px;font-size:0}
+
+#evChip{position:absolute;left:6px;top:calc(56px + env(safe-area-inset-top));z-index:19;display:flex;align-items:center;gap:4px;padding:3px 10px 3px 4px;border-radius:14px;background:linear-gradient(#8a4f22,#5e3214);border:3px solid #e8b13a;box-shadow:0 3px 0 #3a1d0a;cursor:pointer;animation:evp 2s ease-in-out infinite}
+#evChip img{width:34px;height:34px;object-fit:contain}
+#evChip b{display:block;font-weight:normal;font-size:13px;color:#ffd54a;line-height:1.1}#evChip span{font-size:12px}
+@keyframes evp{0%,100%{transform:scale(1)}50%{transform:scale(1.05)}}
+.days{display:grid;grid-template-columns:repeat(4,1fr);gap:6px}
+.days div{background:#fff7e3;border:3px solid #c98a2e;border-radius:12px;padding:3px 2px 5px;text-align:center}
+.days div:last-child{grid-column:span 2}
+.days small{display:block;font-size:11px;color:#8a5a2a}.days img{width:100%;height:42px;object-fit:contain}.days b{font-weight:normal;font-size:14px}
+.days .on{border-color:#2f9b2f;box-shadow:0 0 0 3px #7be36a;animation:evp 1s infinite}.days .done{opacity:.55}
+.tipH{position:absolute;z-index:65;font-size:54px;transform:translate(-50%,0);pointer-events:none;animation:tiph .8s ease-in-out infinite;filter:drop-shadow(0 4px 4px #0007)}
+@keyframes tiph{0%,100%{margin-top:0}50%{margin-top:14px}}
+.tipT{position:absolute;z-index:65;transform:translateX(-50%);padding:8px 16px;border-radius:14px;background:linear-gradient(#8a4f22,#5e3214);border:3px solid #e8b13a;box-shadow:0 4px 0 #3a1d0a,0 8px 14px #0006;font-size:19px;text-align:center;max-width:86%;width:max-content;pointer-events:none;animation:pop .3s}
 </style>
 </head>
 <body>
@@ -314,6 +327,6 @@ html,body{margin:0;height:100%;background:#3a1d0a;overflow:hidden;font-family:'L
   <div id="flash"></div>
   <div id="load"><img src="img/cabra/ladrona.webp" alt=""><b>Crazy Goat</b><div id="loadBar"><i></i></div></div>
 </div>
-<script src="game.js?v=34"></script>
+<script src="game.js?v=35"></script>
 </body>
 </html>
