@@ -82,9 +82,9 @@ html,body{margin:0;height:100%;background:#3a1d0a;overflow:hidden;font-family:'L
 .tag img{width:18px;height:18px}
 .tagL{position:absolute;transform:translate(-50%,0);z-index:200;cursor:pointer;color:#fff;padding:4px 11px 4px 6px;font-size:15px}
 .tagL:active{transform:translate(-50%,2px)}
-#villTitle{position:absolute;top:calc(58px + env(safe-area-inset-top));left:0;right:0;text-align:center;z-index:97}
-#villTitle b{display:block;font-size:24px}#villTitle span{font-size:14px;opacity:.9}
-#villProg{width:60%;height:12px;margin:4px auto 0;border-radius:8px;background:#140b22aa;border:2px solid #f2c14e;overflow:hidden}
+#villTitle{position:absolute;bottom:calc(66px + env(safe-area-inset-bottom));left:50%;transform:translateX(-50%);text-align:center;z-index:97;padding:4px 18px 8px;border-radius:16px;background:linear-gradient(#8a4f22cc,#5e3214cc);border:3px solid #e8b13a;box-shadow:0 4px 0 #3a1d0a;width:max-content;min-width:56%;pointer-events:none}
+#villTitle b{font-size:20px}#villTitle span{font-size:13px;opacity:.9;margin-left:8px}
+#villProg{width:100%;height:10px;margin:3px auto 0;border-radius:8px;background:#3a1d0a;border:2px solid #f2c14e;overflow:hidden}
 #villProg i{display:block;height:100%;background:linear-gradient(90deg,#ffcf2e,#fff3a0)}
 /* rival (ataque / robo) */
 #sRival{background:#000}
@@ -92,7 +92,8 @@ html,body{margin:0;height:100%;background:#3a1d0a;overflow:hidden;font-family:'L
 #rivalHead .who{display:inline-flex;align-items:center;gap:8px;background:linear-gradient(#8a4f22,#5e3214);border:3px solid #e8b13a;border-radius:16px;padding:4px 14px 4px 6px;font-size:18px;box-shadow:0 3px 0 #3a1d0a}
 #rivalHead .ava{width:36px;height:36px;border-radius:50%;background:#fff;display:flex;align-items:center;justify-content:center;font-size:22px}
 #rivalHead small{display:block;font-size:12px;opacity:.85;text-align:left}
-#rivalMsg{margin-top:8px;font-size:19px}
+#rivalMsg{position:absolute;left:50%;transform:translateX(-50%);bottom:calc(22px + env(safe-area-inset-bottom));z-index:97;text-align:center;font-size:16px;line-height:1.2;padding:6px 18px 8px;border-radius:16px;background:linear-gradient(#8a4f22,#5e3214);border:3px solid #e8b13a;box-shadow:0 4px 0 #3a1d0a,0 8px 14px #0006;width:max-content;max-width:92%;pointer-events:none}
+#rivalMsg div{font-size:22px!important}
 #reticle{position:absolute;width:110px;height:110px;margin:-55px 0 0 -55px;z-index:95;pointer-events:none;border-radius:50%;border:4px dashed #ff3b3b;box-shadow:0 0 0 3px #fff8,0 0 18px #ff3b3b;display:none;transition:left .12s linear,top .12s linear;animation:spinr 2s linear infinite}
 @keyframes spinr{to{transform:rotate(360deg)}}
 #attackGoat{position:absolute;width:42%;z-index:96;display:none;pointer-events:none}
@@ -295,8 +296,9 @@ html,body{margin:0;height:100%;background:#3a1d0a;overflow:hidden;font-family:'L
 
   <div class="scr" id="sRival">
     <div class="vill" id="rivBg"></div>
-    <div id="rivalHead" class="txt"><div class="who"><div class="ava" id="rivAva"></div><div><span id="rivName"></span><small id="rivFrom"></small></div></div><div id="rivalMsg"></div><div id="rivWon"><span id="rivWonL"></span><b id="rivWonN">0</b></div></div>
+    <div id="rivalHead" class="txt"><div class="who"><div class="ava" id="rivAva"></div><div><span id="rivName"></span><small id="rivFrom"></small></div></div><div id="rivWon"><span id="rivWonL"></span><b id="rivWonN">0</b></div></div>
     <div id="rivBlds"></div>
+    <div id="rivalMsg" class="txt"></div>
     <div id="reticle"></div>
     <img id="attackGoat" src="img/cabra/cabezazo.webp" alt="">
     <div id="rivalBtn"></div>
@@ -312,6 +314,6 @@ html,body{margin:0;height:100%;background:#3a1d0a;overflow:hidden;font-family:'L
   <div id="flash"></div>
   <div id="load"><img src="img/cabra/ladrona.webp" alt=""><b>Crazy Goat</b><div id="loadBar"><i></i></div></div>
 </div>
-<script src="game.js?v=33"></script>
+<script src="game.js?v=34"></script>
 </body>
 </html>
