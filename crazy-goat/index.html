@@ -65,7 +65,7 @@ html,body{margin:0;height:100%;background:#1d1230;overflow:hidden;font-family:'L
 #sVillage{background:#000}
 .vill{position:absolute;inset:0;background-size:cover;background-position:center top}
 .bld{position:absolute;transform:translate(-50%,-100%);cursor:pointer;transition:filter .2s}
-.bld img{display:block;width:100%;filter:drop-shadow(0 6px 6px rgba(0,0,0,.35))}
+.bld img{display:block;width:100%;max-height:30vh;object-fit:contain;object-position:50% 100%;filter:drop-shadow(0 6px 6px rgba(0,0,0,.35))}
 .bld.l0 img{filter:grayscale(1) brightness(1.6) opacity(.35)}
 .bld.dmg img{filter:grayscale(.5) brightness(.55) drop-shadow(0 6px 6px rgba(0,0,0,.35))}
 .bld.dmg:after{content:"";position:absolute;left:35%;top:10%;width:30%;aspect-ratio:1;border-radius:50%;background:radial-gradient(#777a,#5550 70%);animation:smoke 1.6s infinite}
@@ -77,6 +77,8 @@ html,body{margin:0;height:100%;background:#1d1230;overflow:hidden;font-family:'L
 .tag.no{background:linear-gradient(#9a8fae,#6a5f80);border-color:#3c3450;box-shadow:0 3px 0 #3c3450}
 .tag.rep{background:linear-gradient(#ffb04a,#e07000);border-color:#7a3a00;box-shadow:0 3px 0 #7a3a00}
 .tag img{width:18px;height:18px}
+.tagL{position:absolute;transform:translate(-50%,0);z-index:200;cursor:pointer;color:#fff;padding:4px 11px 4px 6px;font-size:15px}
+.tagL:active{transform:translate(-50%,2px)}
 #villTitle{position:absolute;top:calc(58px + env(safe-area-inset-top));left:0;right:0;text-align:center;z-index:97}
 #villTitle b{display:block;font-size:24px}#villTitle span{font-size:14px;opacity:.9}
 #villProg{width:60%;height:12px;margin:4px auto 0;border-radius:8px;background:#140b22aa;border:2px solid #f2c14e;overflow:hidden}
@@ -293,6 +295,6 @@ html,body{margin:0;height:100%;background:#1d1230;overflow:hidden;font-family:'L
   <div id="flash"></div>
   <div id="load"><img src="img/cabra/ladrona.webp" alt=""><b>Crazy Goat</b><div id="loadBar"><i></i></div></div>
 </div>
-<script src="game.js?v=20"></script>
+<script src="game.js?v=22"></script>
 </body>
 </html>

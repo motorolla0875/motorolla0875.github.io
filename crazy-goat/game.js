@@ -43,7 +43,7 @@ const VILLS = [
   ['mexico', 'Pueblito Mexicano', 'Mexican Town', 'Vila Mexicana', 'casa,tacos,iglesia,fuente', [[51,45],[28,54],[74,54],[28,68],[72,68]]],
   ['playa', 'Playa Tropical', 'Tropical Beach', 'Praia Tropical', 'choza,jugos,faro,surf', [[32,37],[60,38],[22,48],[52,47],[38,58]]],
   ['selva', 'Selva', 'Jungle', 'Selva', 'arbol,carpa,templo,torre', [[57,45],[30,56],[79,56],[56,68],[25,74]]],
-  ['egipto', 'Egipto', 'Egypt', 'Egito', 'piramide,mercado,templo,obelisco', [[49,41],[81,44],[55,53],[25,60],[79,63]]],
+  ['egipto', 'Egipto', 'Egypt', 'Egito', 'piramide,mercado,templo,obelisco', [[49,41],[78,64],[55,53],[25,60],[82,43]]],
   ['castillo', 'Castillo Medieval', 'Medieval Castle', 'Castelo Medieval', 'torre,herreria,taberna,carpa', [[50,41],[28,50],[64,52],[22,62],[56,68]]],
   ['japon', 'Japón', 'Japan', 'Japão', 'pagoda,ramen,torii,casa', [[50,38],[72,45],[33,46],[58,53],[27,70]]],
   ['piratas', 'Isla Pirata', 'Pirate Cove', 'Ilha Pirata', 'taberna,canon,vigia,cueva', [[50,46],[25,56],[72,57],[50,72],[22,72]]],
@@ -83,7 +83,7 @@ let AC = null, CLIC = null;
 function clic(vol = .5, rate = 1) { if (!S.snd) return; try { if (!AC) { AC = new (window.AudioContext || window.webkitAudioContext)(); fetch('snd/clic.mp3?v=2').then(r => r.arrayBuffer()).then(b => AC.decodeAudioData(b, d => CLIC = d)); } if (AC.state === 'suspended') AC.resume(); rodLoad(); loadBufs(); if (!CLIC) return; const s = AC.createBufferSource(), g = AC.createGain(); s.buffer = CLIC; s.playbackRate.value = rate; g.gain.value = vol * SFXV; s.connect(g).connect(AC.destination); s.start(); } catch (e) {} }
 let lastClic = 0, ROD = null, rodSrc = null, rodGain = null;
 function rodLoad() { if (ROD || !AC) return; ROD = 1; fetch('snd/rodillos.mp3?v=1').then(r => r.arrayBuffer()).then(b => AC.decodeAudioData(b, d => ROD = d)); }
-function rodStart() { if (!S.snd) return; clic(0); rodLoad(); if (!ROD || ROD === 1) return; rodStop(0); const s = AC.createBufferSource(), g = AC.createGain(); s.buffer = ROD; s.loop = true; s.loopStart = .03; s.loopEnd = ROD.duration - .03; g.gain.setValueAtTime(0, AC.currentTime); g.gain.linearRampToValueAtTime(.1, AC.currentTime + .15); s.connect(g).connect(AC.destination); s.start(0, .03); rodSrc = s; rodGain = g; }
+function rodStart() { if (!S.snd) return; clic(0); rodLoad(); if (!ROD || ROD === 1) return; rodStop(0); const s = AC.createBufferSource(), g = AC.createGain(); s.buffer = ROD; s.loop = true; s.loopStart = .03; s.loopEnd = ROD.duration - .03; g.gain.setValueAtTime(0, AC.currentTime); g.gain.linearRampToValueAtTime(.035, AC.currentTime + .15); s.connect(g).connect(AC.destination); s.start(0, .03); rodSrc = s; rodGain = g; }
 function rodStop(fade = .25) { if (!rodSrc) return; const s = rodSrc, g = rodGain; rodSrc = null; try { g.gain.cancelScheduledValues(AC.currentTime); g.gain.setValueAtTime(g.gain.value, AC.currentTime); g.gain.linearRampToValueAtTime(0, AC.currentTime + fade); s.stop(AC.currentTime + fade + .02); } catch (e) {} }
 /* música: una por pantalla (ruleta, aldea, ataque/robo), pasa de una a otra suave */
 const MT = { spin: 'musica_aldea', raid: 'musica_ataque' }, MA = {}, MG = {}, MVOL = .55; let curM = 'spin';
@@ -185,18 +185,20 @@ function layout(box, imgW = 1536, imgH = 2752) {
 }
 function villHTML(box, v, lv, dmg, opts = {}) {
   const L = layout(box), pos = VILLS[v][5], names = vBlds(v), order = [4, 0, 1, 2, 3];   // la estatua va en el primer lugar
-  const items = order.map((b, i) => ({ b, p: pos[i] })).sort((a, c) => a.p[1] - c.p[1]);
+  const items = order.map((b, i) => ({ b, p: pos[i] })).sort((a, c) => a.p[1] - c.p[1]); let tags = '';
   return items.map(({ b, p }) => {
     const w = L.w * (b === 4 ? .25 : .28) * (lv[b] ? .82 + lv[b] * .045 : .9), x = L.x0 + L.w * p[0] / 100, y = L.y0 + L.h * (p[1] + 4.5) / 100;
     const cls = ['bld', lv[b] ? '' : 'l0', dmg[b] ? 'dmg' : '', lv[b] === MAXL && !dmg[b] ? 'max' : ''].join(' ');
     const stars = `<div class="stars">${[1, 2, 3, 4].map(k => k <= lv[b] ? '<b>★</b>' : '<i>★</i>').join('')}</div>`;
     let tag = '';
     if (opts.tags) {
-      if (dmg[b]) { const c = Math.round(costOf(v, b, lv[b]) * .5 / 100) * 100; tag = `<div class="tag rep ${S.coins >= c ? '' : 'no'}"><img src="img/ui/moneda.webp">${fmt(c)}</div>`; }
-      else if (lv[b] < MAXL) { const c = costOf(v, b, lv[b] + 1); tag = `<div class="tag ${S.coins >= c ? '' : 'no'}"><img src="img/ui/moneda.webp">${fmt(c)}</div>`; }
+      const st = `left:${x}px;top:${y + 9}px`;
+      if (dmg[b]) { const c = Math.round(costOf(v, b, lv[b]) * .5 / 100) * 100; tag = `<div class="tag tagL rep ${S.coins >= c ? '' : 'no'}" data-b="${b}" style="${st}"><img src="img/ui/moneda.webp">${fmt(c)}</div>`; }
+      else if (lv[b] < MAXL) { const c = costOf(v, b, lv[b] + 1); tag = `<div class="tag tagL ${S.coins >= c ? '' : 'no'}" data-b="${b}" style="${st}"><img src="img/ui/moneda.webp">${fmt(c)}</div>`; }
     }
-    return `<div class="${cls}" data-b="${b}" style="left:${x}px;top:${y}px;width:${w}px;z-index:${Math.round(p[1])}"><img src="img/aldeas/${v + 1}/${names[b]}.webp" alt="">${stars}${tag}</div>`;
-  }).join('');
+    tags += tag;
+    return `<div class="${cls}" data-b="${b}" style="left:${x}px;top:${y}px;width:${w}px;z-index:${Math.round(p[1])}"><img src="img/aldeas/${v + 1}/${names[b]}.webp" alt="">${stars}</div>`;
+  }).join('') + tags;
 }
 function drawVillage() {
   const v = S.v; $('#villBg').style.backgroundImage = `url(img/aldeas/${v + 1}/fondo.webp)`;
@@ -204,6 +206,7 @@ function drawVillage() {
   const done = S.lv.reduce((a, b) => a + b, 0); $('#villProg i').style.width = done / (5 * MAXL) * 100 + '%';
   const box = $('#sVillage'); $('#blds').innerHTML = villHTML(box, v, S.lv, S.dmg, { tags: true });
   $('#blds').querySelectorAll('.bld').forEach(el => el.onclick = () => upgrade(+el.dataset.b, el));
+  $('#blds').querySelectorAll('.tagL').forEach(t => t.onclick = e => { e.stopPropagation(); upgrade(+t.dataset.b, $('#blds').querySelector(`.bld[data-b="${t.dataset.b}"]`)); });
 }
 function upgrade(b, el) {
   const v = S.v;
@@ -273,7 +276,7 @@ function startSpin() {
       if (r.stopAt === null && r.brakeAt !== null && t >= r.brakeAt) { const target = Math.ceil(r.p) + 3; setBlur(r, false); setRing(r, target, outcome.syms[i]); r.from = r.p; r.stopAt = target; r.t0 = t; r.dur = Math.max(230, (target - r.p) * 2.2 / Math.max(8, r.v) * 1000); }
       if (r.stopAt === null) { r.v = Math.min(32, r.v + r.acc * dt); r.p += r.v * dt; if (r.v > 14) setBlur(r, true); }
       else { const k = Math.min(1, (t - r.t0) / r.dur), e = 1 - Math.pow(1 - k, 3) + Math.sin(k * Math.PI) * .02; r.p = r.from + (r.stopAt - r.from) * e; if (k >= 1) { r.p = r.stopAt; r.done = true; if (R.every(q => q.done)) sfx('fin', 1); else sfx('freno', .8, 1 + i * .06); vib(15); } }
-      const f = Math.floor(r.p); if (f !== r.lastF) { r.lastF = f; if (t - lastClic > 55) { lastClic = t; clic(r.stopAt === null ? .35 : .6, .95 + Math.random() * .1); } }
+      const f = Math.floor(r.p); if (f !== r.lastF) { r.lastF = f; if (t - lastClic > 55) { lastClic = t; clic(r.stopAt === null ? .14 : .25, .95 + Math.random() * .1); } }
       placeReel(r);
     });
     if (all) return finishSpin();
