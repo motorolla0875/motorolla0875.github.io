@@ -657,7 +657,7 @@ function setCount(v) { return [0, 1, 2, 3, 4].filter(b => S.cards[cardKey(v, b)]
 function cardHTML(v, b, n) { return `<div class="card ${n ? '' : 'no'}"><img src="img/aldeas/${v + 1}/${vBlds(v)[b]}.webp" alt="">${n > 1 ? `<span class="n">x${n}</span>` : ''}</div>`; }
 function openAlbum() {
   const sets = []; for (let v = 0; v <= Math.min(NV - 1, S.v); v++) sets.push(v);
-  sheet('menu', X.album, `<img src="img/album/libro.webp" style="display:block;width:70%;margin:0 auto 4px" alt=""><p style="font-size:13px">${X.cardsLock}</p>` + sets.map(v => { const c = setCount(v); return `<div class="set"><div class="st"><span>${vName(v)}</span><span>${S.setsDone.includes(v) ? '✅' : c + '/5 · ' + X.reward + ' +' + (20 + v * 2) + ' ' + X.spinsW}</span></div><div class="cards">${[0, 1, 2, 3, 4].map(b => cardHTML(v, b, S.cards[cardKey(v, b)] || 0)).join('')}</div></div>`; }).join(''));
+  sheet('menu', X.album, `<p style="font-size:13px">${X.cardsLock}</p>` + sets.map(v => { const c = setCount(v); return `<div class="set"><div class="st"><span>${vName(v)}</span><span>${S.setsDone.includes(v) ? '✅' : c + '/5 · ' + X.reward + ' +' + (20 + v * 2) + ' ' + X.spinsW}</span></div><div class="cards">${[0, 1, 2, 3, 4].map(b => cardHTML(v, b, S.cards[cardKey(v, b)] || 0)).join('')}</div></div>`; }).join(''));
 }
 function rollCards(n, rare) {
   const out = [];
@@ -687,7 +687,7 @@ function openChest(kind) {
 function checkSets() {
   for (let v = 0; v <= S.v; v++) if (!S.setsDone.includes(v) && setCount(v) === 5) {
     S.setsDone.push(v); const sp = 20 + v * 2; S.spins += sp; save(); updTop(); sfx('jackpot', .8);
-    modal(`<img class="pic" src="img/album/libro.webp" alt=""><h2 class="txt">${X.setDone}</h2><p>${vName(v)}</p><div class="big txt"><img src="img/ui/giros.webp">+${sp}</div><div class="row" id="mrow"></div>`);
+    modal(`<img class="pic" src="img/album/cofre2.webp" alt=""><h2 class="txt">${X.setDone}</h2><p>${vName(v)}</p><div class="big txt"><img src="img/ui/giros.webp">+${sp}</div><div class="row" id="mrow"></div>`);
     $('#mrow').appendChild(btn('', T.ok, closeModal)); return;
   }
 }
