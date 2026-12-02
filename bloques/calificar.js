@@ -58,7 +58,7 @@ if (typeof gzMostrarFin === 'function') { const g0 = gzMostrarFin; gzMostrarFin 
 
 // ─── cartel propio "¿Te gusta Voxelium?" (solo en la app) ───
 // Aparece en momentos tranquilos (al salir de un mundo después de jugar un rato, al completar una misión, al ganar la Guerra).
-// Se repite cada 2 días hasta que la persona toca "Calificar" (ahí se abre Google Play y no aparece más).
+// Si lo cierra, vuelve a aparecer (como mínimo 1 hora después) hasta que la persona toca "Calificar" (ahí se abre Google Play y no aparece más).
 // No pregunta antes si le gusta ni filtra a nadie: Google prohíbe mostrar la tienda solo a quien está contento.
 Object.assign(TX.es, { calT: '¿TE GUSTA VOXELIUM?', calTx: 'Tu calificación nos ayuda muchísimo a seguir agregando mundos, criaturas y aventuras.', calSi: 'Calificar', calLuego: 'Más tarde' });
 Object.assign(TX.en, { calT: 'ENJOYING VOXELIUM?', calTx: 'Your rating helps us a lot to keep adding worlds, creatures and adventures.', calSi: 'Rate', calLuego: 'Later' });
@@ -79,7 +79,7 @@ if (TX.ar) Object.assign(TX.ar, { calT: 'هل أعجبتك VOXELIUM؟', calTx: '
 `; document.head.appendChild(st); }
 cap('calCapa', `<div class="ventana"><div class="vCab"><div class="tab on" data-i="calT"></div><div style="flex:1"></div><div class="cerrar" id="calX">X</div></div>
   <div id="calCuerpo"><div class="est">${ESTRELLA.repeat(5)}</div><div class="tx" data-i="calTx"></div><div class="btn" id="calSi" data-i="calSi"></div><div id="calLuego" data-i="calLuego"></div></div></div>`);
-const CAL_CADA = 2 * 864e5;   // vuelve a preguntar cada 2 días hasta que califique
+const CAL_CADA = 60 * 60e3;   // si lo cierra (X o Más tarde) vuelve a aparecer en el próximo buen momento (como mínimo 1 hora después), hasta que califique
 const calHecho = () => { try { return localStorage.getItem('voxCalHecho') === '1'; } catch (e) { return false; } };
 let calPausoJuego = false;
 function cerrarCal(luego) {
@@ -90,7 +90,7 @@ function cerrarCal(luego) {
 function ofrecerCalificar() {
   if (!enApp() || calHecho()) return;
   let prox = 0; try { prox = +localStorage.getItem('voxCalProx') || 0; } catch (e) {}
-  if (!prox) { try { localStorage.setItem('voxCalProx', String(Date.now() + 864e5 / 2)); } catch (e) {} return; }   // la primera vez espera unas horas de juego
+  if (!prox) { try { localStorage.setItem('voxCalProx', String(Date.now() + 30 * 60e3)); } catch (e) {} return; }   // la primera vez espera media hora
   if (Date.now() < prox) return;
   if (!$('calCapa').hidden) return;
   setTimeout(() => {
