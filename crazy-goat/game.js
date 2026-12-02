@@ -227,7 +227,7 @@ function villageDone() {
   const sp = 10 + S.v, co = RB(S.v) * 5;
   sfx('jackpot', .8);
   modal(`<img class="pic" src="img/ui/cofre_oro.webp" alt=""><h2 class="txt">${T.villDone}</h2><p>${T.villDoneTx}</p><div class="big txt"><img src="img/ui/giros.webp">+${sp}</div><div class="big txt"><img src="img/ui/moneda.webp">+${fmt(co)}</div><div class="row" id="mrow"></div>`);
-  $('#mrow').appendChild(btn('', T.next, () => { closeModal(); S.spins += sp; S.v = Math.min(NV - 1, S.v + 1); S.lv = [0, 0, 0, 0, 0]; S.dmg = [0, 0, 0, 0, 0]; addCoins(co); S.food[1]++; save(); updTop(); preloadVillage(S.v); drawVillage(); eggDot(); setTimeout(() => openChest(1), 1200); }));
+  $('#mrow').appendChild(btn('', T.next, () => { closeModal(); S.spins += sp; S.v = Math.min(NV - 1, S.v + 1); S.lv = [0, 0, 0, 0, 0]; S.dmg = [0, 0, 0, 0, 0]; addCoins(co); S.food[1]++; save(); updTop(); preloadVillage(S.v); drawVillage(); eggDot(); setTimeout(() => openChest(1), 1200); setTimeout(maybeRate, 9000); }));
 }
 
 /* ───── ruleta ───── */
@@ -303,7 +303,7 @@ function finishSpin() {
   const bet = BETS[S.bet], rb = RB(S.v) * evMul('coins'), k = outcome.k, m = $('#machine');
   const win3 = () => reels.forEach(e => e.classList.add('win'));
   if (k === 'moneda') { win3(); const n = rb * 3 * bet * timingMul; sfx('premio'); goatFor('festeja'); addCoins(n, m, 16); misAdd('coins', n); floatMachine('+' + full(n)); }
-  else if (k === 'monedas') { win3(); const n = rb * 10 * bet * timingMul; sfx('jackpot', .9); setTimeout(() => sfx('wow', .8), 250); goatFor('festeja', 3000); vib([40, 60, 40]); addCoins(n, m, 34); misAdd('coins', n); floatMachine('+' + full(n)); }
+  else if (k === 'monedas') { win3(); const n = rb * 10 * bet * timingMul; sfx('jackpot', .9); setTimeout(() => sfx('wow', .8), 250); goatFor('festeja', 3000); vib([40, 60, 40]); addCoins(n, m, 34); misAdd('coins', n); if (!autoOn) setTimeout(maybeRate, 2600); floatMachine('+' + full(n)); }
   else if (k === 'par') { const n = rb * bet * timingMul; reels.forEach((e, i) => { if (outcome.syms[i] === 'moneda' || outcome.syms[i] === 'monedas') e.classList.add('win'); }); sfx('moneda'); addCoins(n, m, 8); misAdd('coins', n); floatMachine('+' + full(n)); }
   else if (k === 'escudo') { win3(); sfx('escudo'); goatFor('escudo'); if (S.shields < 3) { S.shields++; save(); updTop(); floatMachine(T.shieldWon); } else { const n = rb * 2 * bet; addCoins(n, m, 8); floatMachine(T.shieldFull); } }
   else if (k === 'giros') { win3(); const n = 6 * bet; S.spins += n; save(); updTop(); sfx('giros'); goatFor('festeja'); floatMachine(`+${n} <img src="img/ui/giros.webp" style="width:30px;vertical-align:middle">`); }
@@ -705,7 +705,7 @@ function checkSets() {
   for (let v = 0; v <= S.v; v++) if (!S.setsDone.includes(v) && setCount(v) === 5) {
     S.setsDone.push(v); const sp = 15 + v; S.spins += sp; save(); updTop(); sfx('jackpot', .8);
     modal(`<img class="pic" src="img/album/cofre2.webp" alt=""><h2 class="txt">${X.setDone}</h2><p>${vName(v)}</p><div class="big txt"><img src="img/ui/giros.webp">+${sp}</div><div class="row" id="mrow"></div>`);
-    $('#mrow').appendChild(btn('', T.ok, closeModal)); return;
+    $('#mrow').appendChild(btn('', T.ok, () => { closeModal(); setTimeout(maybeRate, 800); })); return;
   }
 }
 
@@ -869,6 +869,34 @@ function tutStep(ev) {
   else if (ev === 'collect' && S.tut === 3) { S.tut = 4; save(); setTimeout(tutShow, 1600); }
   else if (ev === 'vill' && S.tut === 4) { S.tut = 5; save(); setTimeout(tutShow, 400); }
   else if (ev === 'build' && S.tut === 5) { S.tut = 0; save(); tipClear(); setTimeout(() => { toast(X.tDone, 3000); sfx('victoria', .8); }, 600); }
+}
+
+/* ───── pedir calificación en Google Play en momentos felices ───── */
+Object.assign(X, ({
+  es: { rateT: '¿Te gusta Crazy Goat?', rateTx: 'Tocá las estrellas', rateGood: '¡Gracias! ¿Nos dejás 5 estrellas en la tienda? Nos ayuda muchísimo', rateGo: 'Calificar', rateBad: '¡Gracias! Vamos a seguir mejorando el juego', later2: 'Ahora no' },
+  en: { rateT: 'Do you like Crazy Goat?', rateTx: 'Tap the stars', rateGood: 'Thanks! Would you leave us 5 stars on the store? It helps a lot', rateGo: 'Rate', rateBad: 'Thanks! We will keep improving the game', later2: 'Not now' },
+  pt: { rateT: 'Você gosta do Crazy Goat?', rateTx: 'Toque nas estrelas', rateGood: 'Obrigado! Deixa 5 estrelas na loja? Ajuda muito', rateGo: 'Avaliar', rateBad: 'Obrigado! Vamos continuar melhorando o jogo', later2: 'Agora não' }
+})[LANG]);
+const STORE_URL = 'https://play.google.com/store/apps/details?id=com.dmithbuilds.crazygoat';
+function maybeRate() {
+  if (S.rated || (S.spinsDone || 0) < 40 || S.tut || Date.now() - (S.rateT || 0) < 2 * 864e5) return;
+  if ($('#modal').classList.contains('on') || $('#sheet').classList.contains('on') || spinning) return;
+  S.rateT = Date.now(); save();
+  modal(`<img class="pic" src="img/cabra/festeja.webp" alt=""><h2 class="txt">${X.rateT}</h2><p>${X.rateTx}</p><div class="stars5">${[1, 2, 3, 4, 5].map(i => `<span data-s="${i}">★</span>`).join('')}</div><div class="row" id="mrow"></div>`, true);
+  $('#mrow').appendChild(btn('gray', X.later2, closeModal));
+  document.querySelectorAll('.stars5 span').forEach(st => {
+    st.onmouseenter = () => document.querySelectorAll('.stars5 span').forEach(o => o.classList.toggle('on', +o.dataset.s <= +st.dataset.s));
+    st.onclick = () => {
+      const n = +st.dataset.s; document.querySelectorAll('.stars5 span').forEach(o => o.classList.toggle('on', +o.dataset.s <= n)); sfx('premio', .7);
+      setTimeout(() => {
+        if (n >= 4) {
+          modal(`<img class="pic" src="img/cabra/festeja.webp" alt=""><h2 class="txt">${'★'.repeat(5)}</h2><p>${X.rateGood}</p><div class="row" id="mrow"></div>`, true);
+          $('#mrow').appendChild(btn('', `⭐ ${X.rateGo}`, () => { S.rated = 1; save(); closeModal(); if (typeof window.rateApp === 'function') window.rateApp(); else window.open(STORE_URL, '_blank'); }));
+          $('#mrow').appendChild(btn('gray', X.later2, closeModal));
+        } else { S.rated = 1; save(); modal(`<img class="pic" src="img/cabra/base.webp" alt=""><h2 class="txt">♥</h2><p>${X.rateBad}</p><div class="row" id="mrow"></div>`, true); $('#mrow').appendChild(btn('', T.ok, closeModal)); }
+      }, 350);
+    };
+  });
 }
 
 /* ───── arranque ───── */
