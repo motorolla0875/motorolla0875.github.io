@@ -43,7 +43,7 @@ html,body{margin:0;height:100%;background:#1d1230;overflow:hidden;font-family:'L
 #spinBtn small{display:block;font-size:clamp(10px,3vw,13px);opacity:.9;margin-top:-4px}
 #spinBtn.down{transform:translateY(14%) scaleY(.9);filter:brightness(.92) drop-shadow(0 2px 3px #0005)}
 #spinBtn{transition:transform .08s}
-#nubes{position:absolute;left:-6%;right:-6%;z-index:6;pointer-events:none;background:url(img/ui/nubes.webp) center bottom/100% 100% no-repeat;animation:nube 4.5s ease-in-out infinite}
+#nubes{position:absolute;left:-6%;right:-6%;z-index:6;pointer-events:none;background:url(img/ui/nubes.webp?v=2) center bottom/100% 100% no-repeat;animation:nube 4.5s ease-in-out infinite}
 @keyframes nube{0%,100%{transform:translateY(0)}50%{transform:translateY(-9px)}}
 #spinBtn.stop{filter:hue-rotate(200deg) drop-shadow(0 6px 8px #0005)}
 #betBtn{position:absolute;right:4%;bottom:18%;width:58px;height:58px;border-radius:50%;border:3px solid #fff;background:radial-gradient(#6fd0ff,#1f6fd0);color:#fff;font-family:inherit;font-size:22px;line-height:1;cursor:pointer;box-shadow:0 4px 0 #134a8a}
@@ -174,6 +174,6 @@ html,body{margin:0;height:100%;background:#1d1230;overflow:hidden;font-family:'L
   <div id="fx"></div>
   <div id="load"><img src="img/cabra/ladrona.webp" alt=""><b>Crazy Goat</b><div id="loadBar"><i></i></div></div>
 </div>
-<script src="game.js?v=7"></script>
+<script src="game.js?v=8"></script>
 </body>
 </html>
