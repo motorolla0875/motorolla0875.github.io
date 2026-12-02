@@ -80,7 +80,7 @@ const save = () => { S.seen = Date.now(); try { localStorage.setItem(KEY, JSON.s
 /* ───── sonido ───── */
 const SND = {}; ['girar', 'freno', 'fin', 'giros', 'whoosh', 'rayo', 'bloqueo', 'victoria', 'wow', 'pierde', 'flash', 'robo', 'brillo', 'palanca', 'premio', 'premio_grande', 'jackpot', 'moneda', 'lluvia_monedas', 'boton', 'carta', 'tic1', 'tic2', 'tic3', 'tic4', 'tic5', 'tic6', 'golpe1', 'golpe2', 'rompe1', 'rompe2', 'escudo', 'martillo1', 'martillo2', 'cofre', 'toque'].forEach(n => { SND[n] = new Audio('snd/' + n + '.mp3?v=4'); SND[n].preload = 'auto'; });
 let AC = null, CLIC = null;
-function clic(vol = .5, rate = 1) { if (!S.snd) return; try { if (!AC) { AC = new (window.AudioContext || window.webkitAudioContext)(); fetch('snd/clic.mp3?v=2').then(r => r.arrayBuffer()).then(b => AC.decodeAudioData(b, d => CLIC = d)); } if (AC.state === 'suspended') AC.resume(); rodLoad(); if (!CLIC) return; const s = AC.createBufferSource(), g = AC.createGain(); s.buffer = CLIC; s.playbackRate.value = rate; g.gain.value = vol; s.connect(g).connect(AC.destination); s.start(); } catch (e) {} }
+function clic(vol = .5, rate = 1) { if (!S.snd) return; try { if (!AC) { AC = new (window.AudioContext || window.webkitAudioContext)(); fetch('snd/clic.mp3?v=2').then(r => r.arrayBuffer()).then(b => AC.decodeAudioData(b, d => CLIC = d)); } if (AC.state === 'suspended') AC.resume(); rodLoad(); loadBufs(); if (!CLIC) return; const s = AC.createBufferSource(), g = AC.createGain(); s.buffer = CLIC; s.playbackRate.value = rate; g.gain.value = vol * SFXV; s.connect(g).connect(AC.destination); s.start(); } catch (e) {} }
 let lastClic = 0, ROD = null, rodSrc = null, rodGain = null;
 function rodLoad() { if (ROD || !AC) return; ROD = 1; fetch('snd/rodillos.mp3?v=1').then(r => r.arrayBuffer()).then(b => AC.decodeAudioData(b, d => ROD = d)); }
 function rodStart() { if (!S.snd) return; clic(0); rodLoad(); if (!ROD || ROD === 1) return; rodStop(0); const s = AC.createBufferSource(), g = AC.createGain(); s.buffer = ROD; s.loop = true; s.loopStart = .03; s.loopEnd = ROD.duration - .03; g.gain.setValueAtTime(0, AC.currentTime); g.gain.linearRampToValueAtTime(.1, AC.currentTime + .15); s.connect(g).connect(AC.destination); s.start(0, .03); rodSrc = s; rodGain = g; }
@@ -99,7 +99,10 @@ function music() {
 function setMusic(k) { if (curM === k) return; curM = k; if (k === 'raid') try { MA[k].currentTime = 0; } catch (e) {} music(); }
 document.addEventListener('pointerdown', () => { clic(0); if (S.snd && MA[curM].paused) music(); }, { capture: true });
 document.addEventListener('visibilitychange', () => music());
-function sfx(n, vol = 1, rate = 1) { if (!S.snd) return; const a = SND[n]; if (!a) return; try { const c = a.cloneNode(); c.volume = Math.min(1, vol); c.playbackRate = rate; c.play().catch(() => {}); } catch (e) {} }
+const SFXV = .45;
+const BUFS = {}; let bufsLoading = false;
+function loadBufs() { if (bufsLoading || !AC) return; bufsLoading = true; Object.keys(SND).forEach(n => fetch('snd/' + n + '.mp3?v=5').then(r => r.arrayBuffer()).then(b => AC.decodeAudioData(b, d => BUFS[n] = d)).catch(() => {})); }
+function sfx(n, vol = 1, rate = 1) { if (!S.snd) return; if (AC && BUFS[n]) { try { if (AC.state === 'suspended') AC.resume(); const s = AC.createBufferSource(), g = AC.createGain(); s.buffer = BUFS[n]; s.playbackRate.value = rate; g.gain.value = Math.min(1.5, vol) * SFXV; s.connect(g).connect(AC.destination); s.start(); return; } catch (e) {} } const a = SND[n]; if (!a) return; try { const c = a.cloneNode(); c.volume = Math.min(1, vol * SFXV); c.playbackRate = rate; c.play().catch(() => {}); } catch (e) {} }
 const vib = ms => { try { navigator.vibrate && navigator.vibrate(ms); } catch (e) {} };
 
 /* ───── interfaz común ───── */
@@ -110,7 +113,7 @@ function updTop() {
   $('#coins').textContent = shownCoins >= 1e7 ? fmt(shownCoins) : Math.round(shownCoins).toLocaleString('es-AR');
   $('#shieldsP').innerHTML = [0, 1, 2].map(i => `<img src="img/ui/escudo.webp" class="${i < S.shields ? '' : 'off'}" alt="">`).join('');
   $('#starB').textContent = S.v + 1;
-  $('#spins').innerHTML = S.spins + '/' + SPIN_MAX + (spinLeftTxt ? `<small style="font-size:.7em;opacity:.85;margin-left:8px">${spinLeftTxt}</small>` : '');
+  $('#spins').textContent = S.spins + '/' + SPIN_MAX; $('#spinTime').textContent = spinLeftTxt;
   $('#barIn i').style.width = Math.min(100, S.spins / SPIN_MAX * 100) + '%';
   const b = BETS[S.bet]; $('#betBtn').innerHTML = 'x' + b + '<small>BET</small>';
   const pz = $('#prize'); if (pz && !banCall) pz.textContent = full(RB(S.v) * 10 * b);
@@ -319,11 +322,12 @@ function bannerCall(t) { banCall = t; drawSpinBg(); }
 function layoutSpin() {
   const app = $('#app'), W = app.clientWidth, H = app.clientHeight, nav = $('#nav').offsetHeight || 40, top = $('#top').offsetHeight || 56;
   const btnH = Math.min(300, W * .62) * 320 / 700, bottom = nav + 4;
-  const avail = H - top - bottom - btnH * .62 - 10;
-  const mw = Math.min(W * .97, avail / 1.5625), mh = mw * 1.5625, m = $('#machine'), mt = top + Math.max(6, (avail - mh) / 2 + 12);
+  const avail = H - top - bottom - btnH * .9 - 4;
+  const mw = Math.min(W * .97, avail / 1.5625), mh = mw * 1.5625, m = $('#machine'), mt = top + Math.max(4, (avail - mh) / 2);
   m.style.width = mw + 'px'; m.style.height = mh + 'px'; m.style.top = mt + 'px';
-  const nb = $('#nubes'); nb.style.top = (mt + mh * .8) + 'px'; nb.style.bottom = '0';
-  const bi = $('#barIn'), bx = (W - mw) / 2; bi.style.left = (bx + mw * .16) + 'px'; bi.style.width = (mw * .685) + 'px'; bi.style.top = (mt + mh * .918) + 'px'; bi.style.height = (mh * .045) + 'px';
+  const nb = $('#nubes'); nb.style.top = (mt + mh * .99) + 'px'; nb.style.bottom = '0';
+  const bi = $('#barIn'), bx = (W - mw) / 2; bi.style.left = (bx + mw * 121 / 768) + 'px'; bi.style.width = (mw * 528 / 768) + 'px'; bi.style.top = (mt + mh * 1104 / 1200) + 'px'; bi.style.height = (mh * 54 / 1200) + 'px';
+  const stt = $('#spinTime'); stt.style.left = bi.style.left; stt.style.width = bi.style.width; stt.style.top = (mt + mh * 1160 / 1200) + 'px'; stt.style.height = (mh * 36 / 1200) + 'px';
   $('#spinArea').style.bottom = bottom + 'px';
   $('#goat').style.bottom = (bottom + 2) + 'px';
   $('#sideL').style.left = '4px'; $('#sideR').style.right = '4px'; $('#sideL').style.top = $('#sideR').style.top = (mt + mh * .3) + 'px';
