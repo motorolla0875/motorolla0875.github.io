@@ -86,7 +86,7 @@ function rodLoad() { if (ROD || !AC) return; ROD = 1; fetch('snd/rodillos.mp3?v=
 function rodStart() { if (!S.snd) return; clic(0); rodLoad(); if (!ROD || ROD === 1) return; rodStop(0); const s = AC.createBufferSource(), g = AC.createGain(); s.buffer = ROD; s.loop = true; s.loopStart = .03; s.loopEnd = ROD.duration - .03; g.gain.setValueAtTime(0, AC.currentTime); g.gain.linearRampToValueAtTime(.1, AC.currentTime + .15); s.connect(g).connect(AC.destination); s.start(0, .03); rodSrc = s; rodGain = g; }
 function rodStop(fade = .25) { if (!rodSrc) return; const s = rodSrc, g = rodGain; rodSrc = null; try { g.gain.cancelScheduledValues(AC.currentTime); g.gain.setValueAtTime(g.gain.value, AC.currentTime); g.gain.linearRampToValueAtTime(0, AC.currentTime + fade); s.stop(AC.currentTime + fade + .02); } catch (e) {} }
 /* música: una por pantalla (ruleta, aldea, ataque/robo), pasa de una a otra suave */
-const MT = { spin: 'musica', vill: 'musica_aldea', raid: 'musica_ataque' }, MA = {}, MG = {}, MVOL = .55; let curM = 'spin';
+const MT = { spin: 'musica_aldea', raid: 'musica_ataque' }, MA = {}, MG = {}, MVOL = .55; let curM = 'spin';
 Object.keys(MT).forEach(k => { const a = new Audio('snd/' + MT[k] + '.mp3?v=3'); a.loop = true; a.preload = k === 'spin' ? 'auto' : 'none'; MA[k] = a; });
 function mGain(k) { if (!MG[k] && AC) { try { const g = AC.createGain(); g.gain.value = 0; AC.createMediaElementSource(MA[k]).connect(g).connect(AC.destination); MG[k] = g; } catch (e) { MG[k] = null; } } return MG[k]; }
 function music() {
@@ -171,7 +171,7 @@ function go(s) {
   screen = s; ['spin', 'village', 'rival'].forEach(x => $('#s' + x[0].toUpperCase() + x.slice(1)).classList.toggle('on', x === s));
   $('#nSpin').classList.toggle('on', s === 'spin'); $('#nVill').classList.toggle('on', s === 'village'); $('#nav').style.display = s === 'rival' ? 'none' : 'flex';
   if (s === 'spin') banCall = null;
-  setMusic(s === 'village' ? 'vill' : s === 'rival' ? 'raid' : 'spin');
+  setMusic(s === 'rival' ? 'raid' : 'spin');
   if (s === 'village') drawVillage(); if (s === 'spin') drawSpinBg();
 }
 $('#nSpin').onclick = () => { if (spinning) return; sfx('boton', .6); go('spin'); };
