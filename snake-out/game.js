@@ -104,7 +104,7 @@ function updCoins(){$("#coins").textContent=S.coins;$("#hcoins").textContent=S.c
 /* ---------- Google Play Juegos (logros y rankings) ---------- */
 // Los IDs se completan cuando se crean en Play Console (Servicios de Juegos de Google Play).
 const PG_ACH={first:"CgkI78_utKIPEAIQAA",free100:"CgkI78_utKIPEAIQAQ",free1000:"CgkI78_utKIPEAIQAg",free10000:"CgkI78_utKIPEAIQAw",lv10:"CgkI78_utKIPEAIQBA",lv50:"CgkI78_utKIPEAIQBQ",lv100:"CgkI78_utKIPEAIQBg",lv500:"CgkI78_utKIPEAIQBw",perfect:"CgkI78_utKIPEAIQCA",hard:"CgkI78_utKIPEAIQCQ",streak7:"CgkI78_utKIPEAIQCg",nohint:"CgkI78_utKIPEAIQCw"};
-const PG_LB={level:"CgkI78_utKIPEAIQDA",freed:"CgkI78_utKIPEAIQDQ",fast:""};
+const PG_LB={level:"CgkI78_utKIPEAIQDA",freed:"CgkI78_utKIPEAIQDQ",fast:"CgkI78_utKIPEAIQDw"};
 const FAST_MIN=30;
 function fmtT(t){const s=Math.max(0,t);const m=Math.floor(s/60),r=s-m*60;return m+":"+(r<10?"0":"")+r.toFixed(1)}
 const PGP=()=>{try{const C=window.Capacitor;return C&&C.isNativePlatform&&C.isNativePlatform()&&C.Plugins&&C.Plugins.PlayGames?C.Plugins.PlayGames:null}catch(e){return null}};
