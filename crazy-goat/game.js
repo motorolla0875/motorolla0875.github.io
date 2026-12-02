@@ -270,7 +270,8 @@ function layoutSpin() {
   const avail = H - top - bottom - btnH * .62 - 10;
   const mw = Math.min(W * .97, avail / 1.5625), mh = mw * 1.5625, m = $('#machine'), mt = top + Math.max(6, (avail - mh) / 2 + 12);
   m.style.width = mw + 'px'; m.style.height = mh + 'px'; m.style.top = mt + 'px';
-  const nb = $('#nubes'); nb.style.top = (mt + mh * .955) + 'px'; nb.style.bottom = '0';
+  const nb = $('#nubes'); nb.style.top = (mt + mh * .8) + 'px'; nb.style.bottom = '0';
+  const bi = $('#barIn'), bx = (W - mw) / 2; bi.style.left = (bx + mw * .16) + 'px'; bi.style.width = (mw * .685) + 'px'; bi.style.top = (mt + mh * .918) + 'px'; bi.style.height = (mh * .045) + 'px';
   $('#spinArea').style.bottom = bottom + 'px';
   $('#goat').style.bottom = (bottom + 2) + 'px';
   $('#sideL').style.left = '4px'; $('#sideR').style.right = '4px'; $('#sideL').style.top = $('#sideR').style.top = (mt + mh * .3) + 'px';
