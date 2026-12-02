@@ -217,8 +217,11 @@ function tapSnake(s){
   if(G.over||s.state!=="board")return;G.idle=0;G.tut=false;G.hint=null;
   const b=blockOf(s);
   if(b){s.state="bump";s.target=b.gap+.15;s.back=false;s.onHit=()=>{b.s.shake=.35;sfx("bump",.9);vib(40);loseHeart()};return}
-  s.state="exit";const n=s.path.length;s.holeD=n-1+exitSteps(s)-.15;s.target=s.holeD;s.vel=0;s.inHole=false;
-  const hp=pt(s,s.holeD);G.holes.push({x:hp[0],y:hp[1],t:0,glow:0,fade:0,s});
+  s.state="exit";const n=s.path.length;s.vel=0;s.inHole=false;
+  // hasta el borde de la pantalla (en coords del mundo)
+  const h=pt(s,n-1),[wl,wt]=toW(0,LY.sat),[wr,wb]=toW(W,H-50);
+  const dist=s.dx>0?(wr-h[0]):s.dx<0?(h[0]-wl):s.dy>0?(wb-h[1]):(h[1]-wt);
+  s.edgeD=n-1+Math.max(exitSteps(s),dist/G.u-.5);s.target=s.edgeD+n+1;
   s.path.forEach(([x,y])=>{if(G.occ[y][x]===s.id)G.occ[y][x]=-1});
   whoosh();vib(12);
 }
@@ -238,7 +241,7 @@ function frame(t){const dt=Math.min(.05,(t-lastT)/1000);lastT=t;if(G&&!document.
 function update(dt){
   for(const s of G.snakes){
     if(s.shake>0)s.shake-=dt;
-    if(s.state==="exit"){s.vel=Math.min(24,s.vel+dt*80);s.s+=s.vel*dt;if(!s.inHole&&s.path.length-1+s.s>=s.holeD){s.inHole=true;onInHole(s)}if(s.s>=s.target){s.state="gone";S.freed++;onFreed(s)}}
+    if(s.state==="exit"){s.vel=Math.min(30,s.vel+dt*90);s.s+=s.vel*dt;if(!s.inHole&&s.path.length-1+s.s>=s.edgeD){s.inHole=true;onInHole(s)}if(s.s>=s.target){s.state="gone";S.freed++;onFreed(s)}}
     if(s.state==="bump"){if(!s.back){s.s+=dt*14;if(s.s>=s.target){s.s=s.target;s.back=true;s.onHit&&s.onHit()}}else{s.s-=dt*10;if(s.s<=0){s.s=0;s.state="board"}}}
   }
   G.tm+=dt;
@@ -249,7 +252,8 @@ function update(dt){
   if(!G.over&&!modalOpen){G.idle+=dt;if(G.snakes.every(s=>s.state==="gone")){G.over=true;setTimeout(onWin,350)}}
 }
 function onInHole(s){
-  const h=G.holes.find(o=>o.s===s);const x=h?h.x:0,y=h?h.y:0;if(h)h.glow=.9;
+  const e=pt(s,s.edgeD),[wl,wt]=toW(0,LY.top),[wr,wb]=toW(W,LY.bot),m=G.u*.9;
+  const x=Math.min(wr-m,Math.max(wl+m,e[0])),y=Math.min(wb-m,Math.max(wt+m,e[1]));
   G.inN++;updCnt();
   if(G.tm-G.lastIn<1.0)G.combo++;else G.combo=1;G.lastIn=G.tm;G.maxCombo=Math.max(G.maxCombo,G.combo);
   const bonus=G.combo>1?Math.min(25,(G.combo-1)*5):0;G.comboPts+=bonus;
@@ -290,10 +294,6 @@ function draw(time){
   cx.fillStyle=w.c;rr(gx0-pad+4,gy0-pad+4,C*u+pad*2-8,R*u+pad*2-8,u*.6);cx.fill();
   // puntos de la grilla
   cx.fillStyle=w.g;for(let y=0;y<R;y++)for(let x=0;x<C;x++)if(inShape(G.shape,x,y,C,R)){cx.beginPath();cx.arc(gx0+(x+.5)*u,gy0+(y+.5)*u,u*.09,0,Math.PI*2);cx.fill()}
-  // cuevas
-  for(const h of G.holes){const k=Math.min(1,h.t/.22);const sc=k<1?1-Math.pow(1-k,3)*1+Math.sin(k*Math.PI)*.15:1;const a=1-h.fade/.6;const sz=u*1.25*sc;
-    cx.globalAlpha=Math.max(0,a);if(IM.hole)cx.drawImage(IM.hole,h.x-sz/2,h.y-sz/2,sz,sz);
-    if(h.glow>0&&IM.hole_glow){cx.globalAlpha=Math.max(0,a)*Math.min(1,h.glow/.3);const g=sz*1.12;cx.drawImage(IM.hole_glow,h.x-g/2,h.y-g/2,g,g)}cx.globalAlpha=1}
   // víboras (las que salen arriba de todo)
   const order=G.snakes.filter(s=>s.state!=="gone").sort((a,b)=>(a.state==="board"?0:1)-(b.state==="board"?0:1));
   for(const s of order)drawSnake(s,time);
