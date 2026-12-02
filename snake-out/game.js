@@ -202,7 +202,7 @@ function startLevel(n){
   G.snakes.forEach(s=>s.path.forEach(([x,y])=>G.occ[y][x]=s.id));
   gridLayout();
   $("#lvl").textContent=G.hard?`${T.level} ${n} · ${T.hard}`:`${T.level} ${n}`;$("#lvl").classList.toggle("hard",G.hard);if(G.hard)setTimeout(()=>toast(T.hardD),400);
-  musIdx=Math.floor((n-1)/5)%2;if(musWant)music(true);
+  musIdx=0;if(musWant)music(true);
   drawHearts();updHint();updCnt();hideZoomTut(false);setTimeout(maybeZoomTut,900);
 }
 function updCnt(){if(G)$("#cnt").innerHTML=`<img src="img/i_snake.webp" alt="">${G.inN}/${G.total}`}
@@ -253,17 +253,17 @@ function onInHole(s){
   G.inN++;updCnt();
   if(G.tm-G.lastIn<1.0)G.combo++;else G.combo=1;G.lastIn=G.tm;G.maxCombo=Math.max(G.maxCombo,G.combo);
   const bonus=G.combo>1?Math.min(25,(G.combo-1)*5):0;G.comboPts+=bonus;
-  sfx("pop",.6,30);vib(15);
+  sfx("hole",.7,30);vib(15);
   puff(x,y,HEX[s.color][0],10);sparks(x,y,6+Math.min(G.combo,6));
   G.fx.push({txt:"+"+(10+bonus),x,y:y-G.u*.4,vy:-70,t:0,life:.9,size:G.u*.55,col:"#fff"});
-  if(G.combo>=2){G.fx.push({txt:`${T.combo} x${G.combo}!`,x,y:Math.max(LY.top,y-G.u*1.2),vy:-45,t:0,life:1.1,size:Math.min(34,G.u*(.5+Math.min(G.combo,6)*.04)),col:["#ffd84a","#ff9d3b","#ff5a52","#ff86c8","#ad6bf0"][Math.min(G.combo-2,4)]});if(G.combo>=3)sfx("ding",.35,80)}
+  if(G.combo>=2){G.fx.push({txt:`${T.combo} x${G.combo}!`,x,y:Math.max(LY.top,y-G.u*1.2),vy:-45,t:0,life:1.1,size:Math.min(34,G.u*(.5+Math.min(G.combo,6)*.04)),col:["#ffd84a","#ff9d3b","#ff5a52","#ff86c8","#ad6bf0"][Math.min(G.combo-2,4)]});sfx("combo",.45,350)}
   flyCoin(x,y);
 }
 function sparks(x,y,n){for(let i=0;i<n;i++){const a=-Math.PI/2+(Math.random()-.5)*2.6,sp=120+Math.random()*180;G.fx.push({img:"spark",x,y,vx:Math.cos(a)*sp,vy:Math.sin(a)*sp,t:0,life:.7+Math.random()*.3,r:G.u*(.22+Math.random()*.18),rot:Math.random()*6})}}
 function flyCoin(x,y){const tgt=$("#coins").getBoundingClientRect(),ar=$("#app").getBoundingClientRect();
   const e=document.createElement("img");e.src="img/i_coin.webp";e.className="flycoin";const [sx,sy]=toS(x,y);e.style.left=sx+"px";e.style.top=sy+"px";$("#app").appendChild(e);
   requestAnimationFrame(()=>requestAnimationFrame(()=>{e.style.left=(tgt.left-ar.left+20)+"px";e.style.top=(tgt.top-ar.top+tgt.height/2)+"px";e.style.transform="translate(-50%,-50%) scale(.7)"}));
-  setTimeout(()=>{e.remove();S.coins++;save();updCoins();const c=$("#coins");c.classList.remove("bump");void c.offsetWidth;c.classList.add("bump")},620)}
+  setTimeout(()=>{e.remove();S.coins++;save();updCoins();sfx("coin",.35,60);const c=$("#coins");c.classList.remove("bump");void c.offsetWidth;c.classList.add("bump")},620)}
 function onFreed(s){
   if(S.freed>=1)pgUnlock("first");if(S.freed>=100)pgUnlock("free100");if(S.freed>=1000)pgUnlock("free1000");if(S.freed>=10000)pgUnlock("free10000")}
 function puff(x,y,col,n=12){for(let i=0;i<n;i++){const a=Math.random()*Math.PI*2,sp=60+Math.random()*140;G.fx.push({x,y,vx:Math.cos(a)*sp,vy:Math.sin(a)*sp,t:0,life:.5+Math.random()*.3,col,r:3+Math.random()*4})}}
@@ -385,7 +385,7 @@ function onWin(){
       <div class="tr"><span><img src="img/i_heart.webp" alt="">${T.lives} ${G.hearts}×50</span><b>+${lp}</b></div>
       <div class="tr tot"><span>${T.total}</span><b id="tot">0</b></div></div>
       <div id="wincoins">${coinImg(44)}+${got}</div><div class="col" id="m-c"></div>`,false);
-    for(let i=0;i<stars;i++)setTimeout(()=>{const e=$(".st.s"+i);if(e){e.classList.add("on");sfx("ding",.5+i*.15)}vib(20)},350+i*380);
+    for(let i=0;i<stars;i++)setTimeout(()=>{const e=$(".st.s"+i);if(e){e.classList.add("on");sfx("star",.55+i*.15)}vib(20)},350+i*380);
     const rows=[...document.querySelectorAll(".tr")];rows.forEach((r,i)=>setTimeout(()=>r.classList.add("on"),300+stars*380+i*220));
     setTimeout(()=>{const e=$("#tot");if(!e)return;const t0=performance.now();const step=t=>{const k=Math.min(1,(t-t0)/800);e.textContent=Math.round(tot*k);if(k<1)requestAnimationFrame(step);else{sfx("coin");e.parentNode.classList.add("pop")}};requestAnimationFrame(step)},300+stars*380+rows.length*220);
     let dbl=false;
@@ -448,7 +448,7 @@ $("#h-gift").onclick=()=>{sfx("tap");
   if(S.giftDay===today()){toast(T.giftLater);return}
   const got=50;
   modal(T.gift,`<img class="chest" id="chest" src="img/chest.webp" alt=""><p id="chp">${T.open}</p><div id="wincoins" style="display:none">${coinImg(44)}+${got}</div><div class="col" id="m-c" style="display:none"></div>`);
-  $("#chest").onclick=()=>{const c=$("#chest");if(c.classList.contains("open"))return;c.classList.add("open");c.src="img/chest_open.webp";sfx("win",.6);vib(40);$("#chp").textContent=T.giftD;$("#wincoins").style.display=$("#m-c").style.display="flex";$("#wincoins").classList.add("pop")};
+  $("#chest").onclick=()=>{const c=$("#chest");if(c.classList.contains("open"))return;c.classList.add("open");c.src="img/chest_open.webp";sfx("chest",.8);vib(40);$("#chp").textContent=T.giftD;$("#wincoins").style.display=$("#m-c").style.display="flex";$("#wincoins").classList.add("pop")};
   const give=n=>{S.giftDay=today();S.coins+=n;save();updCoins();sfx("coin");closeModal();goHome()};
   $("#m-c").appendChild(bigBtn(`<img src="img/i_video.webp" alt="">x2 (+${got*2})`,async()=>{if(await rewardVideo())give(got*2)},"b"));
   $("#m-c").appendChild(bigBtn(T.take,()=>give(got)));
