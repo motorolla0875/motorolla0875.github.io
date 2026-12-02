@@ -43,7 +43,7 @@ document.addEventListener("pointerdown",function f(){if(!musWant)music(true);doc
 
 /* ---------- anuncios (AdMob) ---------- */
 // AHORA SON LOS BLOQUES DE PRUEBA DE GOOGLE. Para producción: poner los bloques reales de AdMob.
-const ADS={banner:"ca-app-pub-3940256099942544/6300978111",inter:"ca-app-pub-3940256099942544/1033173712",premio:"ca-app-pub-3940256099942544/5224354917",last:Date.now(),gap:120000};
+const ADS={banner:"ca-app-pub-2217401957684585/8489553354",inter:"ca-app-pub-2217401957684585/1437059841",premio:"ca-app-pub-2217401957684585/9843444736",last:Date.now(),gap:120000};
 const AM=()=>{try{const C=window.Capacitor;return C&&C.isNativePlatform&&C.isNativePlatform()&&C.Plugins&&C.Plugins.AdMob?C.Plugins.AdMob:null}catch(e){return null}};
 let premioCargado=false,adsListos=false,interCargado=false;
 function setBH(px){document.documentElement.style.setProperty("--bh",px+"px");setTimeout(resize,60)}
