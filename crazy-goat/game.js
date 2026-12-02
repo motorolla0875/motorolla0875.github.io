@@ -12,21 +12,21 @@ const T = {
     empty: '¡Vacía!', ate: 'Tu cabra se comió', newsT: 'Mientras no estabas…', attacked: '{n} te atacó y rompió tu {b}', robbed: '{n} te robó {c} monedas', defended: '{n} te atacó, ¡pero tu escudo lo frenó!',
     revenge: '¡Vengarse!', ok: 'OK', villDone: '¡ALDEA COMPLETA!', villDoneTx: 'Ganaste un cofre con giros y monedas', next: 'Siguiente aldea', watch: 'Mirar video', watchTx: 'Mirá un video corto y ganá 15 giros', freeSpins: 'Giros gratis',
     outT: '¡Te quedaste sin giros!', outTx: 'Se recargan solos (1 cada 3 minutos) o mirá un video para ganar 15 ya.', later: 'Más tarde', liveAtk: '¡{n} te está atacando!', settings: 'Ajustes', sound: 'Sonido', on: 'Sí', off: 'No', ad: 'Anuncio',
-    bets: 'Apuesta: más giros por tirada, premios multiplicados', lvl: 'Nivel', from: 'de' },
+    bets: 'Apuesta: más giros por tirada, premios multiplicados', lvl: 'Nivel', from: 'de', hold: 'Mantené para automático', spinsIn: '+1 giro en {t}', soon: '¡Próximamente!', shopT: 'Tienda', wheelT: 'Rueda diaria', wheelTx: 'Una tirada gratis por día', wheelGo: '¡Girar la rueda!', wheelDone: 'Volvé mañana para otra tirada', mapT: 'Mapa de aldeas', rich: 'Rico de turno' },
   en: { spin: 'SPIN', stop: 'STOP!', nSpin: 'Spin', nVill: 'Village', village: 'Village', of: 'of', build: 'Build', repair: 'Repair', max: 'Max', noCoins: 'Not enough coins', noSpins: 'No spins',
     tapStop: 'Tap SPIN to roll. Hold it for auto spins', perfect: 'PERFECT! x2', good: 'GOOD! x1.5', attackT: 'HEADBUTT TIME!', attackMsg: 'Tap to launch your goat', stealT: 'EAT THEIR COINS!', stealMsg: 'Pick 3 bags. One is empty!',
     blocked: 'Blocked by a shield!', destroyed: 'You smashed their {b}!', youGot: 'You got', collect: 'Collect', shieldWon: 'Shield!', shieldFull: 'Shields full: coins', spinsWon: 'Free spins!',
     empty: 'Empty!', ate: 'Your goat ate', newsT: 'While you were away…', attacked: '{n} attacked and broke your {b}', robbed: '{n} stole {c} coins', defended: '{n} attacked you, but your shield stopped it!',
     revenge: 'Revenge!', ok: 'OK', villDone: 'VILLAGE COMPLETE!', villDoneTx: 'You won a chest with spins and coins', next: 'Next village', watch: 'Watch video', watchTx: 'Watch a short video and get 15 spins', freeSpins: 'Free spins',
     outT: 'Out of spins!', outTx: 'They refill by themselves (1 every 3 minutes) or watch a video to get 15 now.', later: 'Later', liveAtk: '{n} is attacking you!', settings: 'Settings', sound: 'Sound', on: 'On', off: 'Off', ad: 'Ad',
-    bets: 'Bet: more spins per roll, multiplied prizes', lvl: 'Level', from: 'from' },
+    bets: 'Bet: more spins per roll, multiplied prizes', lvl: 'Level', from: 'from', hold: 'Hold for auto spin', spinsIn: '+1 spin in {t}', soon: 'Coming soon!', shopT: 'Shop', wheelT: 'Daily wheel', wheelTx: 'One free spin every day', wheelGo: 'Spin the wheel!', wheelDone: 'Come back tomorrow for another spin', mapT: 'Village map', rich: 'Richest target' },
   pt: { spin: 'GIRAR', stop: 'PARE!', nSpin: 'Roleta', nVill: 'Vila', village: 'Vila', of: 'de', build: 'Construir', repair: 'Consertar', max: 'Máximo', noCoins: 'Faltam moedas', noSpins: 'Sem giros',
     tapStop: 'Toque GIRAR para jogar. Segure para giros automáticos', perfect: 'PERFEITO! x2', good: 'BOM! x1.5', attackT: 'HORA DA CABEÇADA!', attackMsg: 'Toque para lançar sua cabra', stealT: 'COMA AS MOEDAS!', stealMsg: 'Escolha 3 sacos. Um está vazio!',
     blocked: 'Bloqueado por um escudo!', destroyed: 'Você destruiu o {b}!', youGot: 'Você ganhou', collect: 'Pegar', shieldWon: 'Escudo!', shieldFull: 'Escudos cheios: moedas', spinsWon: 'Giros grátis!',
     empty: 'Vazio!', ate: 'Sua cabra comeu', newsT: 'Enquanto você estava fora…', attacked: '{n} atacou e quebrou seu {b}', robbed: '{n} roubou {c} moedas', defended: '{n} te atacou, mas seu escudo parou!',
     revenge: 'Vingança!', ok: 'OK', villDone: 'VILA COMPLETA!', villDoneTx: 'Você ganhou um baú com giros e moedas', next: 'Próxima vila', watch: 'Ver vídeo', watchTx: 'Veja um vídeo curto e ganhe 15 giros', freeSpins: 'Giros grátis',
     outT: 'Acabaram os giros!', outTx: 'Eles recarregam sozinhos (1 a cada 3 minutos) ou veja um vídeo para ganhar 15 agora.', later: 'Depois', liveAtk: '{n} está te atacando!', settings: 'Ajustes', sound: 'Som', on: 'Sim', off: 'Não', ad: 'Anúncio',
-    bets: 'Aposta: mais giros por jogada, prêmios multiplicados', lvl: 'Nível', from: 'de' }
+    bets: 'Aposta: mais giros por jogada, prêmios multiplicados', lvl: 'Nível', from: 'de', hold: 'Segure para automático', spinsIn: '+1 giro em {t}', soon: 'Em breve!', shopT: 'Loja', wheelT: 'Roda diária', wheelTx: 'Um giro grátis por dia', wheelGo: 'Girar a roda!', wheelDone: 'Volte amanhã para outro giro', mapT: 'Mapa de vilas', rich: 'Alvo mais rico' }
 }[LANG];
 const tr = (k, o) => (T[k] || k).replace(/\{(\w+)\}/g, (_, x) => o && o[x] != null ? o[x] : '');
 
@@ -81,10 +81,11 @@ const SYM = ['moneda', 'monedas', 'bolsa', 'cuernos', 'escudo', 'giros'];
 const symImg = s => `img/ui/${s}.webp`;
 let shownCoins = S.coins;
 function updTop() {
-  $('#coins').textContent = fmt(shownCoins);
+  $('#coins').textContent = shownCoins >= 1e7 ? fmt(shownCoins) : Math.round(shownCoins).toLocaleString('es-AR');
   $('#shieldsP').innerHTML = [0, 1, 2].map(i => `<img src="img/ui/escudo.webp" class="${i < S.shields ? '' : 'off'}" alt="">`).join('');
+  $('#starB').textContent = S.v + 1;
   $('#spins').textContent = S.spins + '/' + SPIN_MAX;
-  $('#spinBar i').style.width = Math.min(100, S.spins / SPIN_MAX * 100) + '%';
+  $('#barIn i').style.width = Math.min(100, S.spins / SPIN_MAX * 100) + '%';
   const b = BETS[S.bet]; $('#betBtn').innerHTML = 'x' + b + '<small>BET</small>';
 }
 function addCoins(n, fromEl) {
@@ -175,13 +176,14 @@ function villageDone() {
 /* ───── ruleta ───── */
 const reels = [...document.querySelectorAll('.reel')], RING = 12;
 const R = reels.map(el => ({ el, strip: el.querySelector('.strip'), ring: [], p: 2, v: 0, stopAt: null, from: 0, t0: 0, dur: 0, done: true }));
-function cellH() { return reels[0].clientWidth; }
+function cellH() { return reels[0].clientHeight / 3; }
 function buildRing(r) {
   r.ring = Array.from({ length: RING }, () => SYM[Math.floor(Math.random() * SYM.length)]);
-  r.strip.innerHTML = r.ring.concat(r.ring.slice(0, 3)).map(s => `<img src="${symImg(s)}" alt="">`).join('');
+  r.strip.innerHTML = r.ring.slice(-2).concat(r.ring, r.ring.slice(0, 3)).map(s => `<img src="${symImg(s)}" alt="">`).join('');
 }
-function setRing(r, i, s) { i = ((i % RING) + RING) % RING; r.ring[i] = s; const imgs = r.strip.children; imgs[i].src = symImg(s); if (i < 3) imgs[i + RING].src = symImg(s); }
-function placeReel(r) { const c = cellH(), H = r.el.clientHeight, p = ((r.p % RING) + RING) % RING; r.strip.style.transform = `translateY(${-p * c + (H - c) / 2}px)`; }
+function setRing(r, i, s) { i = ((i % RING) + RING) % RING; r.ring[i] = s; const imgs = r.strip.children; imgs[i + 2].src = symImg(s); if (i < 3) imgs[i + 2 + RING].src = symImg(s); if (i >= RING - 2) imgs[i - RING + 2].src = symImg(s); }
+function placeReel(r) { const c = cellH(), p = ((r.p % RING) + RING) % RING; r.strip.style.transform = `translateY(${-(p + 2) * c + c}px)`; }
+function sizeStrips() { const c = cellH(); R.forEach(r => [...r.strip.children].forEach(im => im.style.height = c + 'px')); }
 R.forEach(r => { buildRing(r); });
 const symAt = r => r.ring[((Math.round(r.p) % RING) + RING) % RING];
 
@@ -234,7 +236,7 @@ function requestStop(auto) {
 function floatTiming(t, c) { const r = $('#timing').getBoundingClientRect(), app = $('#app').getBoundingClientRect(); floatTxt(`<span style="font-size:26px">${t}</span>`, r.left - app.left + r.width / 2, r.top - app.top - 20, c); }
 function finishSpin() {
   spinning = false; cancelAnimationFrame(rafId);
-  if (!autoOn) $('#spinBtn').textContent = T.spin;
+  if (!autoOn) $('#spinBtn').innerHTML = spinLabel();
   const bet = BETS[S.bet], rb = RB(S.v), k = outcome.k, m = $('#machine');
   const win3 = () => reels.forEach(e => e.classList.add('win'));
   if (k === 'moneda') { win3(); const n = rb * 3 * bet * timingMul; sfx('premio'); goatFor('festeja'); addCoins(n, m); floatMachine('+' + fmt(n)); }
@@ -243,24 +245,36 @@ function finishSpin() {
   else if (k === 'escudo') { win3(); sfx('escudo'); goatFor('escudo'); if (S.shields < 3) { S.shields++; save(); updTop(); floatMachine(T.shieldWon); } else { const n = rb * 2 * bet; addCoins(n, m); floatMachine(T.shieldFull); } }
   else if (k === 'giros') { win3(); const n = 10 * bet; S.spins += n; save(); updTop(); sfx('premio_grande'); goatFor('festeja'); floatMachine(`+${n} <img src="img/ui/giros.webp" style="width:30px;vertical-align:middle">`); }
   else if (k === 'cuernos') { win3(); sfx('premio', .8); goatFor('cabezazo', 1500); setTimeout(() => startAttack(newRival(), bet * timingMul), 1100); }
-  else if (k === 'bolsa') { win3(); sfx('premio', .8); goatFor('ladrona', 1500); setTimeout(() => startSteal(newRival(true), bet * timingMul), 1100); }
+  else if (k === 'bolsa') { win3(); sfx('premio', .8); goatFor('ladrona', 1500); const r = rich; rich = null; setTimeout(() => { startSteal(r, bet * timingMul); drawSpinBg(); }, 1100); }
   else { sfx('toque', .4, .8); }
   if (S.spins <= 0 && !['cuernos', 'bolsa'].includes(k)) { setAuto(false); setTimeout(outOfSpins, 1400); }
   else if (autoOn) setTimeout(autoNext, ['monedas', 'giros'].includes(k) ? 1500 : 700);
 }
 function floatMachine(t) { const r = $('#machine').getBoundingClientRect(), app = $('#app').getBoundingClientRect(); floatTxt(t, r.left - app.left + r.width / 2, r.top - app.top + r.height * .25); }
 // un toque = una tirada; mantener apretado = tiradas automáticas
-let autoOn = false, holdT = 0;
+let autoOn = false, holdT = 0; const spinLabel = () => `${T.spin}<small>${T.hold}</small>`;
 function autoNext() { if (autoOn && !spinning && screen === 'spin' && !$('#modal').classList.contains('on') && S.spins >= BETS[S.bet]) startSpin(); else if (autoOn && S.spins < BETS[S.bet]) setAuto(false); }
-function setAuto(on) { autoOn = on; $('#spinBtn').classList.toggle('stop', on); $('#spinBtn').textContent = on ? 'AUTO ■' : T.spin; }
+function setAuto(on) { autoOn = on; $('#spinBtn').classList.toggle('stop', on); $('#spinBtn').innerHTML = on ? 'AUTO ■' : spinLabel(); }
 const sb = $('#spinBtn');
 sb.addEventListener('pointerdown', () => { if (autoOn) { setAuto(false); holdT = -1; return; } holdT = setTimeout(() => { holdT = -1; setAuto(true); sfx('boton', .7); if (!spinning) startSpin(); }, 650); });
 sb.addEventListener('pointerup', () => { if (holdT === -1) { holdT = 0; return; } clearTimeout(holdT); holdT = 0; if (!spinning) startSpin(); });
 sb.addEventListener('pointerleave', () => { if (holdT > 0) { clearTimeout(holdT); holdT = 0; } });
 sb.onclick = null;
-$('#press').onclick = () => { if (!spinning) startSpin(); };
 $('#betBtn').onclick = () => { if (spinning) return; sfx('boton', .6); S.bet = (S.bet + 1) % BETS.length; while (BETS[S.bet] > Math.max(1, S.spins) && S.bet) S.bet = 0; save(); updTop(); if (BETS[S.bet] > 1) toast(T.bets, 1500); };
-function drawSpinBg() { $('#spinBg').style.backgroundImage = `url(img/aldeas/${S.v + 1}/fondo.webp)`; $('#villName').textContent = vName(S.v); }
+let rich = null;
+function drawSpinBg() { if (!rich) rich = newRival(true); $('#banner').innerHTML = `<div class="ava">${rich.ava}</div><div class="nm">${rich.n} ${rich.f}<b>${fmt(rich.coins)}</b></div>`; }
+function layoutSpin() {
+  const app = $('#app'), W = app.clientWidth, H = app.clientHeight, nav = $('#nav').offsetHeight || 40, top = $('#top').offsetHeight || 56;
+  const btnH = Math.min(300, W * .62) * 320 / 700, bottom = nav + 4;
+  const avail = H - top - bottom - btnH * .78 - 22;
+  const mw = Math.min(W * .97, avail / 1.5625), mh = mw * 1.5625, m = $('#machine');
+  m.style.width = mw + 'px'; m.style.height = mh + 'px'; m.style.top = top + 'px';
+  $('#spinTime').style.top = (top + mh + 1) + 'px';
+  $('#spinArea').style.bottom = bottom + 'px';
+  $('#goat').style.bottom = (bottom + 2) + 'px';
+  $('#sideL').style.left = '4px'; $('#sideR').style.right = '4px'; $('#sideL').style.top = $('#sideR').style.top = (top + mh * .3) + 'px';
+  sizeStrips(); R.forEach(placeReel);
+}
 
 /* ───── giros: recarga y video ───── */
 function regen() {
@@ -268,7 +282,7 @@ function regen() {
   if (S.spins >= SPIN_MAX) { S.spinT = now; $('#spinTime').textContent = ''; return; }
   const n = Math.floor((now - S.spinT) / SPIN_EVERY);
   if (n > 0) { S.spins = Math.min(SPIN_MAX, S.spins + n); S.spinT += n * SPIN_EVERY; save(); updTop(); }
-  const left = SPIN_EVERY - (now - S.spinT); $('#spinTime').textContent = S.spins < SPIN_MAX ? Math.floor(left / 60000) + ':' + String(Math.floor(left / 1000) % 60).padStart(2, '0') : '';
+  const left = SPIN_EVERY - (now - S.spinT); $('#spinTime').textContent = S.spins < SPIN_MAX ? tr('spinsIn', { t: Math.floor(left / 60000) + ':' + String(Math.floor(left / 1000) % 60).padStart(2, '0') }) : '';
 }
 setInterval(regen, 1000);
 function outOfSpins() {
@@ -376,6 +390,27 @@ setInterval(() => {
   if (Math.random() < .3) { const e = incoming(true); if (e) { toast(tr('liveAtk', { n: e.r.n + ' ' + e.r.f })); sfx(e.pose === 'escudo' ? 'escudo' : 'golpe2', .7); goatFor(e.pose, 2500); setTimeout(() => showNews([e]), 1600); } }
 }, 240e3);
 
+/* ───── botones de los costados ───── */
+$('#bShop').onclick = () => { sfx('boton', .6); modal(`<img class="pic" src="img/ui/tienda.webp" alt=""><h2 class="txt">${T.shopT}</h2><p>${T.watchTx}</p><div class="row" id="mrow"></div>`, true);
+  $('#mrow').appendChild(btn('blue', `<img src="img/ui/giros.webp">${T.watch} +15`, () => { closeModal(); watchVideo(() => { S.spins += 15; save(); updTop(); sfx('premio_grande'); toast('+15 ' + T.freeSpins); }); })); };
+['#bMis', '#bAlb', '#bEgg'].forEach(id => $(id).onclick = () => { sfx('boton', .6); toast(T.soon); });
+const today = () => new Date().toISOString().slice(0, 10);
+function wheelDot() { $('#bWheel').innerHTML = S.wheelDay !== today() ? '<i></i>' : ''; }
+$('#bWheel').onclick = () => {
+  sfx('boton', .6);
+  if (S.wheelDay === today()) { modal(`<img class="pic" src="img/ui/rueda.webp" alt=""><h2 class="txt">${T.wheelT}</h2><p>${T.wheelDone}</p>`, true); return; }
+  modal(`<img class="pic" id="wpic" src="img/ui/rueda.webp" alt="" style="transition:transform 2.6s cubic-bezier(.2,.8,.2,1)"><h2 class="txt">${T.wheelT}</h2><p>${T.wheelTx}</p><div class="row" id="mrow"></div>`, true);
+  $('#mrow').appendChild(btn('', T.wheelGo, () => {
+    S.wheelDay = today(); save(); wheelDot(); $('#mrow').innerHTML = ''; $('#wpic').style.transform = 'rotate(1440deg)'; sfx('girar', .8);
+    const opts = [['coins', RB(S.v) * 5], ['coins', RB(S.v) * 10], ['spins', 10], ['spins', 25], ['coins', RB(S.v) * 20], ['shield', 1]], o = opts[Math.floor(Math.random() * opts.length)];
+    setTimeout(() => { closeModal(); if (o[0] === 'coins') { sfx('premio_grande'); addCoins(o[1], $('#machine')); floatMachine('+' + fmt(o[1])); } else if (o[0] === 'spins') { S.spins += o[1]; save(); updTop(); sfx('premio_grande'); floatMachine(`+${o[1]} <img src="img/ui/giros.webp" style="width:30px;vertical-align:middle">`); } else { S.shields = Math.min(3, S.shields + 1); save(); updTop(); sfx('escudo'); floatMachine(T.shieldWon); } goatFor('festeja'); }, 2700);
+  }));
+};
+$('#bMap').onclick = () => {
+  sfx('boton', .6);
+  modal(`<h2 class="txt">${T.mapT}</h2><div style="max-height:52vh;overflow:auto;display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:8px">${VILLS.map((x, i) => `<div style="position:relative;border-radius:12px;overflow:hidden;border:3px solid ${i === S.v ? '#ffd54a' : '#0004'};${i > S.v ? 'filter:grayscale(1) brightness(.6)' : ''}"><img src="img/aldeas/${i + 1}/fondo.webp" style="width:100%;height:70px;object-fit:cover;display:block"><div class="txt" style="position:absolute;left:0;right:0;bottom:2px;font-size:13px">${i + 1}. ${vName(i)}${i > S.v ? ' 🔒' : i < S.v ? ' ✓' : ''}</div></div>`).join('')}</div>`, true);
+};
+
 /* ───── ajustes ───── */
 $('#btnSet').onclick = () => {
   sfx('boton', .6);
@@ -390,12 +425,12 @@ function preloadVillage(v) { return preload([`img/aldeas/${v + 1}/fondo.webp`].c
 const CORE = ['img/ui/ruleta.webp'].concat(SYM.map(symImg), ['base', 'festeja', 'ladrona', 'cabezazo', 'escudo', 'come', 'enojada'].map(p => `img/cabra/${p}.webp`), [`img/aldeas/${S.v + 1}/fondo.webp`], vBlds(S.v).map(b => `img/aldeas/${S.v + 1}/${b}.webp`));
 preload(CORE, p => { $('#loadBar i').style.width = p * 100 + '%'; }).then(() => {
   $('#load').style.display = 'none';
-  $('#spinBtn').textContent = T.spin; updTop(); drawSpinBg(); R.forEach(placeReel); regen();
-  checkAway();
+  $('#spinBtn').innerHTML = spinLabel(); layoutSpin(); updTop(); drawSpinBg(); regen();
+  checkAway(); wheelDot();
   if (S.first) { S.first = 0; save(); setTimeout(() => { modal(`<img class="pic" src="img/cabra/ladrona.webp" alt=""><h2 class="txt">Crazy Goat</h2><p>${T.tapStop}</p><div class="row" id="mrow"></div>`); $('#mrow').appendChild(btn('', T.spin, () => { closeModal(); startSpin(); })); }, 400); }
   else save();
   preloadVillage(Math.min(NV - 1, S.v + 1));
 });
-window.addEventListener('resize', () => { R.forEach(placeReel); if (screen === 'village') drawVillage(); });
+window.addEventListener('resize', () => { layoutSpin(); if (screen === 'village') drawVillage(); });
 document.addEventListener('visibilitychange', () => { if (!document.hidden) { regen(); checkAway(); } save(); });
 window.__cg = { S, startSpin, requestStop, go, startAttack, startSteal, newRival, upgrade, drawVillage, villageDone, incoming, showNews, save, updTop };

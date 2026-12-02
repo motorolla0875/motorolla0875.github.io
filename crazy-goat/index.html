@@ -14,47 +14,45 @@ html,body{margin:0;height:100%;background:#1d1230;overflow:hidden;font-family:'L
 .scr{position:absolute;inset:0;display:none;z-index:1}.scr.on{display:block}
 .txt{text-shadow:0 2px 0 rgba(0,0,0,.45),0 0 2px rgba(0,0,0,.6)}
 /* barra de arriba */
-#top{position:absolute;top:0;left:0;right:0;z-index:20;display:flex;align-items:center;gap:8px;padding:calc(8px + env(safe-area-inset-top)) 10px 6px;background:linear-gradient(#2b1a3dee,#2b1a3d00)}
-.pill{display:flex;align-items:center;gap:6px;background:rgba(20,10,35,.72);border:2px solid #f2c14e;border-radius:99px;padding:2px 12px 2px 4px;font-size:19px;min-width:0}
-.pill img{width:30px;height:30px;object-fit:contain;flex:none}
-#coinsP{flex:1}#coins{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-#shieldsP{gap:1px;padding:2px 6px}
-#shieldsP img{width:26px;height:26px}#shieldsP img.off{filter:grayscale(1) brightness(.5);opacity:.6}
-#btnSet{width:38px;height:38px;border-radius:12px;background:rgba(20,10,35,.72);border:2px solid #f2c14e;display:flex;align-items:center;justify-content:center;font-size:20px;flex:none;cursor:pointer}
-/* pantalla ruleta */
-#sSpin{background:#000}
-#spinBg{position:absolute;inset:0;background-size:cover;background-position:center 30%;filter:saturate(1.1)}
-#spinBg:after{content:"";position:absolute;inset:0;background:linear-gradient(rgba(43,26,61,.15),rgba(43,26,61,.25) 45%,rgba(43,26,61,.9) 70%,#2b1a3d)}
-#villName{position:absolute;top:calc(58px + env(safe-area-inset-top));left:0;right:0;text-align:center;font-size:20px;z-index:3;opacity:.95}
-#goat{position:absolute;left:50%;bottom:calc(52% + 6px);transform:translateX(-50%);height:27%;z-index:4;filter:drop-shadow(0 8px 10px rgba(0,0,0,.45));transition:transform .2s}
-#goat.bounce{animation:bounce .5s}
-@keyframes bounce{0%,100%{transform:translateX(-50%) scale(1)}40%{transform:translateX(-50%) scale(1.12,.9)}70%{transform:translateX(-50%) scale(.95,1.08)}}
-#machine{position:absolute;left:50%;bottom:calc(150px + env(safe-area-inset-bottom));transform:translateX(-50%);width:86%;aspect-ratio:1/1.13;z-index:5}
-#machine .frame{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;z-index:3;pointer-events:none}
-#reels{position:absolute;left:21.5%;right:21.5%;top:31.5%;height:27%;display:flex;gap:3.5%;z-index:2;background:#1a1026;border-radius:6px}
-.reel{flex:1;position:relative;overflow:hidden;background:linear-gradient(#e9dcc4,#fff8ea 30%,#fff8ea 70%,#d9c7a6);border-radius:4px}
+#top{position:absolute;top:0;left:0;right:0;z-index:20;display:flex;align-items:center;gap:6px;padding:calc(6px + env(safe-area-inset-top)) 8px 4px}
+#coinsP{position:relative;flex:1;height:38px;min-width:0;margin-left:14px;background:linear-gradient(#8a4f22,#5e3214);border:3px solid #e8b13a;border-radius:10px;box-shadow:inset 0 2px 4px #0006,0 2px 0 #7a4a10;display:flex;align-items:center;padding:0 12px 0 34px}
+#coinsP img{position:absolute;left:-18px;top:50%;transform:translateY(-50%);width:44px;height:44px;filter:drop-shadow(0 2px 2px #0006)}
+#coins{flex:1;text-align:right;font-size:22px;color:#fff1b8;overflow:hidden;white-space:nowrap}
+#starB{position:relative;width:48px;height:46px;flex:none;background:url(img/ui/estrella.webp) center/contain no-repeat;display:flex;align-items:center;justify-content:center;font-size:19px;padding-top:5px;color:#fff;z-index:2}
+#shieldsP{display:flex;flex:none}
+#shieldsP img{width:30px;height:30px;margin-left:-8px;filter:drop-shadow(0 2px 2px #0006)}#shieldsP img:first-child{margin-left:0}#shieldsP img.off{filter:grayscale(1) brightness(.6);opacity:.55}
+#btnSet{width:42px;height:42px;flex:none;background:url(img/ui/menu.webp) center/contain no-repeat;cursor:pointer}
+#sSpin{background:#5fb0e8 url(img/ui/cielo.webp) center/cover no-repeat}
+#machine{position:absolute;left:50%;transform:translateX(-50%);z-index:5}
+#machine .frame{position:absolute;inset:0;width:100%;height:100%;z-index:3;pointer-events:none}
+#reels{position:absolute;left:12.3%;width:75.4%;top:37.1%;height:41.7%;display:flex;gap:3.2%;padding:0 3%;z-index:2;background:linear-gradient(#22152f,#3b2a4c 50%,#22152f)}
+.reel{flex:1;position:relative;overflow:hidden;background:linear-gradient(#d8c7a6,#fff9ec 18%,#fff9ec 82%,#d8c7a6);border-radius:10px;box-shadow:inset 0 0 10px #0005}
 .strip{position:absolute;left:0;right:0;top:0;will-change:transform}
-.strip img{display:block;width:84%;margin:0 8%;aspect-ratio:1;object-fit:contain}
-.reel.win{box-shadow:inset 0 0 18px 4px #ffd54a}
-#press{position:absolute;left:36%;right:36%;top:69%;height:11%;z-index:4;cursor:pointer;border-radius:50%}
-/* barra de timing */
-#timing{position:absolute;left:12%;right:12%;bottom:calc(122px + env(safe-area-inset-bottom));height:22px;z-index:6;border-radius:12px;background:#140b22;border:2px solid #f2c14e;overflow:hidden;opacity:.35;transition:opacity .2s}
-#timing.on{opacity:1}
-#timing .zone{position:absolute;top:0;bottom:0;left:40%;width:20%;background:linear-gradient(90deg,#3fae4a,#7be36a,#3fae4a)}
-#timing .gold{position:absolute;top:0;bottom:0;left:46%;width:8%;background:linear-gradient(90deg,#ffcf2e,#fff3a0,#ffcf2e)}
-#needle{position:absolute;top:-2px;bottom:-2px;width:5px;margin-left:-2px;background:#fff;box-shadow:0 0 6px #fff;left:0}
-#timingTxt{position:absolute;left:0;right:0;bottom:calc(146px + env(safe-area-inset-bottom));text-align:center;font-size:15px;z-index:6;opacity:.85}
-#spinRow{position:absolute;left:0;right:0;bottom:calc(64px + env(safe-area-inset-bottom));display:flex;align-items:center;justify-content:center;gap:10px;z-index:6}
-#spinBtn{position:relative;width:52%;height:54px;border-radius:18px;border:3px solid #7a2c00;background:linear-gradient(#ffd35a,#ff9a1f 60%,#e86b00);color:#fff;font-size:28px;cursor:pointer;box-shadow:0 5px 0 #7a2c00,0 8px 14px rgba(0,0,0,.4)}
-#spinBtn:active{transform:translateY(3px);box-shadow:0 2px 0 #7a2c00}
-#spinBtn.stop{background:linear-gradient(#ff6b6b,#e02b2b 60%,#b01212);border-color:#5a0000;box-shadow:0 5px 0 #5a0000}
-#betBtn{width:64px;height:54px;border-radius:16px;border:3px solid #2b4a8a;background:linear-gradient(#7cc3ff,#3a7be0);color:#fff;font-size:20px;line-height:1;cursor:pointer;box-shadow:0 5px 0 #1d3566}
-#betBtn small{display:block;font-size:11px;opacity:.9}
-#spinsInfo{position:absolute;left:0;right:0;bottom:calc(36px + env(safe-area-inset-bottom));display:flex;justify-content:center;align-items:center;gap:6px;z-index:6;font-size:17px}
-#spinsInfo img{width:26px;height:26px}
-#spinBar{width:120px;height:14px;border-radius:8px;background:#140b22;border:2px solid #a878ff;overflow:hidden}
-#spinBar i{display:block;height:100%;background:linear-gradient(90deg,#8d4bff,#c58bff)}
-#spinTime{font-size:13px;opacity:.8;min-width:44px}
+.strip img{display:block;width:84%;margin:0 8%;object-fit:contain}
+.reel.win{box-shadow:inset 0 0 22px 6px #ffd54a}
+#payline{position:absolute;left:10%;right:10%;top:calc(36.9% + 14.03%);height:14.03%;z-index:2;border-top:3px solid #ffd54a88;border-bottom:3px solid #ffd54a88;pointer-events:none}
+#banner{position:absolute;left:19.5%;width:61%;top:18.75%;height:12%;z-index:4;display:flex;align-items:center;justify-content:center;gap:8px;color:#5a2f0a;text-shadow:0 1px 0 #fff8}
+#banner .ava{width:15%;aspect-ratio:1;border-radius:10px;background:#fff;border:3px solid #a0611c;display:flex;align-items:center;justify-content:center;font-size:clamp(16px,6vw,26px)}
+#banner .nm{font-size:clamp(14px,4.6vw,20px);line-height:1.05}#banner .nm b{display:block;font-weight:normal;font-size:clamp(15px,5vw,22px);color:#8a3a00}
+#barIn{position:absolute;left:16%;width:68.5%;top:92.4%;height:4%;z-index:4;border-radius:8px;overflow:hidden;background:#2a1a10}
+#barIn i{position:absolute;left:0;top:0;bottom:0;background:linear-gradient(#7fe0ff,#2a9fe0)}
+#barIn span{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-size:clamp(13px,4.2vw,19px)}
+#spinTime{position:absolute;left:0;right:0;z-index:6;text-align:center;font-size:15px}
+#spinArea{position:absolute;left:0;right:0;z-index:7;display:flex;justify-content:center;align-items:flex-end}
+#spinBtn{position:relative;width:62%;max-width:300px;aspect-ratio:700/320;border:0;background:url(img/ui/boton.webp) center/contain no-repeat;color:#fff;font-family:inherit;font-size:clamp(28px,9vw,40px);cursor:pointer;padding:0 0 12%;filter:drop-shadow(0 6px 8px #0005);touch-action:none}
+#spinBtn small{display:block;font-size:clamp(10px,3vw,13px);opacity:.9;margin-top:-4px}
+#spinBtn:active{transform:translateY(3px) scale(.98)}
+#spinBtn.stop{filter:hue-rotate(200deg) drop-shadow(0 6px 8px #0005)}
+#betBtn{position:absolute;right:4%;bottom:18%;width:58px;height:58px;border-radius:50%;border:3px solid #fff;background:radial-gradient(#6fd0ff,#1f6fd0);color:#fff;font-family:inherit;font-size:22px;line-height:1;cursor:pointer;box-shadow:0 4px 0 #134a8a}
+#betBtn small{display:block;font-size:10px}
+#goat{position:absolute;left:1%;width:27%;z-index:8;filter:drop-shadow(0 6px 8px rgba(0,0,0,.4));transform-origin:50% 100%;pointer-events:none}
+#goat.bounce{animation:bounce .5s}
+@keyframes bounce{0%,100%{transform:scale(1)}40%{transform:scale(1.12,.9)}70%{transform:scale(.95,1.08)}}
+.side{position:absolute;z-index:9;display:flex;flex-direction:column;gap:10px}
+.side div{width:54px;height:54px;background-size:contain;background-repeat:no-repeat;background-position:center;cursor:pointer;filter:drop-shadow(0 3px 3px #0006);position:relative}
+.side div:active{transform:scale(.9)}
+.side div i{position:absolute;right:-2px;top:-2px;width:14px;height:14px;border-radius:50%;background:#ff3b3b;border:2px solid #fff}
+#villName{display:none}
 /* navegación */
 #nav{position:absolute;left:0;right:0;bottom:0;z-index:30;display:flex;gap:6px;padding:4px 10px calc(4px + env(safe-area-inset-bottom));background:#1d1230;border-top:2px solid #4a2f6a}
 #nav div{flex:1;height:28px;border-radius:10px;display:flex;align-items:center;justify-content:center;gap:6px;font-size:16px;color:#c9b5e8;cursor:pointer}
@@ -132,24 +130,26 @@ html,body{margin:0;height:100%;background:#1d1230;overflow:hidden;font-family:'L
 <body>
 <div id="app">
   <div id="top">
-    <div class="pill" id="coinsP"><img src="img/ui/moneda.webp" alt=""><span id="coins" class="txt">0</span></div>
-    <div class="pill" id="shieldsP"></div>
-    <div id="btnSet">⚙️</div>
+    <div id="coinsP"><img src="img/ui/moneda.webp" alt=""><span id="coins" class="txt">0</span></div>
+    <div id="starB" class="txt"></div>
+    <div id="shieldsP"></div>
+    <div id="btnSet"></div>
   </div>
 
   <div class="scr on" id="sSpin">
-    <div id="spinBg"></div>
-    <div id="villName" class="txt"></div>
-    <img id="goat" src="img/cabra/base.webp" alt="">
     <div id="machine">
       <div id="reels"><div class="reel"><div class="strip"></div></div><div class="reel"><div class="strip"></div></div><div class="reel"><div class="strip"></div></div></div>
-      <img class="frame" src="img/ui/ruleta.webp" alt="">
-      <div id="press"></div>
+      <div id="payline"></div>
+      <img class="frame" src="img/ui/maquina.webp" alt="">
+      <div id="banner"></div>
+      <div id="barIn"><i></i><span id="spins" class="txt"></span></div>
     </div>
-        <div id="spinRow"><button id="betBtn" class="txt">x1<small>BET</small></button><button id="spinBtn" class="txt"></button></div>
-    <div id="spinsInfo"><img src="img/ui/giros.webp" alt=""><span id="spins" class="txt">50</span><div id="spinBar"><i></i></div><span id="spinTime" class="txt"></span></div>
+    <div id="spinTime" class="txt"></div>
+    <div class="side" id="sideL"><div id="bShop" style="background-image:url(img/ui/tienda.webp)"></div><div id="bMis" style="background-image:url(img/ui/misiones.webp)"></div><div id="bAlb" style="background-image:url(img/ui/album.webp)"></div></div>
+    <div class="side" id="sideR"><div id="bWheel" style="background-image:url(img/ui/rueda.webp)"></div><div id="bMap" style="background-image:url(img/ui/mapa.webp)"></div><div id="bEgg" style="background-image:url(img/ui/huevo.webp)"></div></div>
+    <img id="goat" src="img/cabra/base.webp" alt="">
+    <div id="spinArea"><button id="spinBtn" class="txt"></button><button id="betBtn" class="txt">x1<small>BET</small></button></div>
   </div>
-
   <div class="scr" id="sVillage">
     <div class="vill" id="villBg"></div>
     <div id="villTitle" class="txt"><b id="villT"></b><span id="villS"></span><div id="villProg"><i></i></div></div>
@@ -170,6 +170,6 @@ html,body{margin:0;height:100%;background:#1d1230;overflow:hidden;font-family:'L
   <div id="fx"></div>
   <div id="load"><img src="img/cabra/ladrona.webp" alt=""><b>Crazy Goat</b><div id="loadBar"><i></i></div></div>
 </div>
-<script src="game.js?v=2"></script>
+<script src="game.js?v=4"></script>
 </body>
 </html>
