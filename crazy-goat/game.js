@@ -79,12 +79,12 @@ const vib = ms => { try { navigator.vibrate && navigator.vibrate(ms); } catch (e
 /* ───── interfaz común ───── */
 const SYM = ['moneda', 'monedas', 'bolsa', 'cuernos', 'escudo', 'giros'];
 const symImg = s => `img/ui/${s}.webp`;
-let shownCoins = S.coins;
+let shownCoins = S.coins, spinLeftTxt = '';
 function updTop() {
   $('#coins').textContent = shownCoins >= 1e7 ? fmt(shownCoins) : Math.round(shownCoins).toLocaleString('es-AR');
   $('#shieldsP').innerHTML = [0, 1, 2].map(i => `<img src="img/ui/escudo.webp" class="${i < S.shields ? '' : 'off'}" alt="">`).join('');
   $('#starB').textContent = S.v + 1;
-  $('#spins').textContent = S.spins + '/' + SPIN_MAX;
+  $('#spins').innerHTML = S.spins + '/' + SPIN_MAX + (spinLeftTxt ? `<small style="font-size:.7em;opacity:.85;margin-left:8px">${spinLeftTxt}</small>` : '');
   $('#barIn i').style.width = Math.min(100, S.spins / SPIN_MAX * 100) + '%';
   const b = BETS[S.bet]; $('#betBtn').innerHTML = 'x' + b + '<small>BET</small>';
 }
@@ -256,7 +256,8 @@ let autoOn = false, holdT = 0; const spinLabel = () => `${T.spin}<small>${T.hold
 function autoNext() { if (autoOn && !spinning && screen === 'spin' && !$('#modal').classList.contains('on') && S.spins >= BETS[S.bet]) startSpin(); else if (autoOn && S.spins < BETS[S.bet]) setAuto(false); }
 function setAuto(on) { autoOn = on; $('#spinBtn').classList.toggle('stop', on); $('#spinBtn').innerHTML = on ? 'AUTO ■' : spinLabel(); }
 const sb = $('#spinBtn');
-sb.addEventListener('pointerdown', () => { if (autoOn) { setAuto(false); holdT = -1; return; } holdT = setTimeout(() => { holdT = -1; setAuto(true); sfx('boton', .7); if (!spinning) startSpin(); }, 650); });
+const press = d => sb.classList.toggle('down', d);
+sb.addEventListener('pointerdown', () => { press(true); setTimeout(() => press(false), 220); if (autoOn) { setAuto(false); holdT = -1; return; } holdT = setTimeout(() => { holdT = -1; setAuto(true); sfx('boton', .7); if (!spinning) startSpin(); }, 650); });
 sb.addEventListener('pointerup', () => { if (holdT === -1) { holdT = 0; return; } clearTimeout(holdT); holdT = 0; if (!spinning) startSpin(); });
 sb.addEventListener('pointerleave', () => { if (holdT > 0) { clearTimeout(holdT); holdT = 0; } });
 sb.onclick = null;
@@ -266,23 +267,23 @@ function drawSpinBg() { if (!rich) rich = newRival(true); $('#banner').innerHTML
 function layoutSpin() {
   const app = $('#app'), W = app.clientWidth, H = app.clientHeight, nav = $('#nav').offsetHeight || 40, top = $('#top').offsetHeight || 56;
   const btnH = Math.min(300, W * .62) * 320 / 700, bottom = nav + 4;
-  const avail = H - top - bottom - btnH * .78 - 22;
-  const mw = Math.min(W * .97, avail / 1.5625), mh = mw * 1.5625, m = $('#machine');
-  m.style.width = mw + 'px'; m.style.height = mh + 'px'; m.style.top = top + 'px';
-  $('#spinTime').style.top = (top + mh + 1) + 'px';
+  const avail = H - top - bottom - btnH * .62 - 10;
+  const mw = Math.min(W * .97, avail / 1.5625), mh = mw * 1.5625, m = $('#machine'), mt = top + Math.max(6, (avail - mh) / 2 + 12);
+  m.style.width = mw + 'px'; m.style.height = mh + 'px'; m.style.top = mt + 'px';
+  const nb = $('#nubes'); nb.style.top = (mt + mh * .955) + 'px'; nb.style.bottom = '0';
   $('#spinArea').style.bottom = bottom + 'px';
   $('#goat').style.bottom = (bottom + 2) + 'px';
-  $('#sideL').style.left = '4px'; $('#sideR').style.right = '4px'; $('#sideL').style.top = $('#sideR').style.top = (top + mh * .3) + 'px';
+  $('#sideL').style.left = '4px'; $('#sideR').style.right = '4px'; $('#sideL').style.top = $('#sideR').style.top = (mt + mh * .3) + 'px';
   sizeStrips(); R.forEach(placeReel);
 }
 
 /* ───── giros: recarga y video ───── */
 function regen() {
   const now = Date.now();
-  if (S.spins >= SPIN_MAX) { S.spinT = now; $('#spinTime').textContent = ''; return; }
+  if (S.spins >= SPIN_MAX) { S.spinT = now; if (spinLeftTxt) { spinLeftTxt = ''; updTop(); } return; }
   const n = Math.floor((now - S.spinT) / SPIN_EVERY);
   if (n > 0) { S.spins = Math.min(SPIN_MAX, S.spins + n); S.spinT += n * SPIN_EVERY; save(); updTop(); }
-  const left = SPIN_EVERY - (now - S.spinT); $('#spinTime').textContent = S.spins < SPIN_MAX ? tr('spinsIn', { t: Math.floor(left / 60000) + ':' + String(Math.floor(left / 1000) % 60).padStart(2, '0') }) : '';
+  const left = SPIN_EVERY - (now - S.spinT); spinLeftTxt = S.spins < SPIN_MAX ? tr('spinsIn', { t: Math.floor(left / 60000) + ':' + String(Math.floor(left / 1000) % 60).padStart(2, '0') }) : ''; updTop();
 }
 setInterval(regen, 1000);
 function outOfSpins() {
