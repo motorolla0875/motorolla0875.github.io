@@ -74,11 +74,14 @@ const save = () => { S.seen = Date.now(); try { localStorage.setItem(KEY, JSON.s
 /* ───── sonido ───── */
 const SND = {}; ['girar', 'freno', 'palanca', 'premio', 'premio_grande', 'jackpot', 'moneda', 'lluvia_monedas', 'boton', 'carta', 'tic1', 'tic2', 'tic3', 'tic4', 'tic5', 'tic6', 'golpe1', 'golpe2', 'rompe1', 'rompe2', 'escudo', 'martillo1', 'martillo2', 'cofre', 'toque'].forEach(n => { SND[n] = new Audio('snd/' + n + '.mp3?v=2'); SND[n].preload = 'auto'; });
 let AC = null, CLIC = null;
-function clic(vol = .5, rate = 1) { if (!S.snd) return; try { if (!AC) { AC = new (window.AudioContext || window.webkitAudioContext)(); fetch('snd/clic.mp3?v=2').then(r => r.arrayBuffer()).then(b => AC.decodeAudioData(b, d => CLIC = d)); } if (AC.state === 'suspended') AC.resume(); if (!CLIC) return; const s = AC.createBufferSource(), g = AC.createGain(); s.buffer = CLIC; s.playbackRate.value = rate; g.gain.value = vol; s.connect(g).connect(AC.destination); s.start(); } catch (e) {} }
-let lastClic = 0;
-const MUS = new Audio('snd/musica.mp3'); MUS.loop = true; MUS.volume = .28;
+function clic(vol = .5, rate = 1) { if (!S.snd) return; try { if (!AC) { AC = new (window.AudioContext || window.webkitAudioContext)(); fetch('snd/clic.mp3?v=2').then(r => r.arrayBuffer()).then(b => AC.decodeAudioData(b, d => CLIC = d)); } if (AC.state === 'suspended') AC.resume(); rodLoad(); if (!CLIC) return; const s = AC.createBufferSource(), g = AC.createGain(); s.buffer = CLIC; s.playbackRate.value = rate; g.gain.value = vol; s.connect(g).connect(AC.destination); s.start(); } catch (e) {} }
+let lastClic = 0, ROD = null, rodSrc = null, rodGain = null;
+function rodLoad() { if (ROD || !AC) return; ROD = 1; fetch('snd/rodillos.mp3?v=1').then(r => r.arrayBuffer()).then(b => AC.decodeAudioData(b, d => ROD = d)); }
+function rodStart() { if (!S.snd) return; clic(0); rodLoad(); if (!ROD || ROD === 1) return; rodStop(0); const s = AC.createBufferSource(), g = AC.createGain(); s.buffer = ROD; s.loop = true; s.loopStart = .03; s.loopEnd = ROD.duration - .03; g.gain.setValueAtTime(0, AC.currentTime); g.gain.linearRampToValueAtTime(.22, AC.currentTime + .15); s.connect(g).connect(AC.destination); s.start(0, .03); rodSrc = s; rodGain = g; }
+function rodStop(fade = .25) { if (!rodSrc) return; const s = rodSrc, g = rodGain; rodSrc = null; try { g.gain.cancelScheduledValues(AC.currentTime); g.gain.setValueAtTime(g.gain.value, AC.currentTime); g.gain.linearRampToValueAtTime(0, AC.currentTime + fade); s.stop(AC.currentTime + fade + .02); } catch (e) {} }
+const MUS = new Audio('snd/musica.mp3?v=2'); MUS.loop = true; MUS.volume = .28;
 function music() { if (S.snd) MUS.play().catch(() => {}); else MUS.pause(); }
-document.addEventListener('pointerdown', () => { if (S.snd && MUS.paused) music(); }, { capture: true });
+document.addEventListener('pointerdown', () => { if (S.snd && MUS.paused) music(); clic(0); }, { capture: true });
 document.addEventListener('visibilitychange', () => { if (document.hidden) MUS.pause(); else music(); });
 function sfx(n, vol = 1, rate = 1) { if (!S.snd) return; const a = SND[n]; if (!a) return; try { const c = a.cloneNode(); c.volume = Math.min(1, vol); c.playbackRate = rate; c.play().catch(() => {}); } catch (e) {} }
 const vib = ms => { try { navigator.vibrate && navigator.vibrate(ms); } catch (e) {} };
@@ -214,7 +217,7 @@ function startSpin() {
   S.spins -= bet; S.spinsDone++; save(); updTop();
   spinning = true; stopReq = false; timingMul = 1; outcome = pickOutcome();
   reels.forEach(e => e.classList.remove('win'));
-  sfx('palanca', .8); clic(0);
+  sfx('palanca', .8); rodStart();
   R.forEach((r, i) => { r.v = 0; r.stopAt = null; r.brakeAt = null; r.done = false; r.acc = 26 + i * 2; });
   needleT = performance.now();
   autoStopT = setTimeout(() => requestStop(true), 900);
@@ -243,6 +246,7 @@ function requestStop(auto) {
 }
 function floatTiming(t, c) { const r = $('#timing').getBoundingClientRect(), app = $('#app').getBoundingClientRect(); floatTxt(`<span style="font-size:26px">${t}</span>`, r.left - app.left + r.width / 2, r.top - app.top - 20, c); }
 function finishSpin() {
+  rodStop();
   spinning = false; cancelAnimationFrame(rafId);
   if (!autoOn) $('#spinBtn').innerHTML = spinLabel();
   const bet = BETS[S.bet], rb = RB(S.v), k = outcome.k, m = $('#machine');
