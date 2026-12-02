@@ -235,6 +235,9 @@ function whoosh(){if(!sndOn)return;try{AC=AC||new (window.AudioContext||window.w
   const g=AC.createGain();g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(.35,t+.04);g.gain.exponentialRampToValueAtTime(.0001,t+len);
   src.connect(f);f.connect(g);g.connect(AC.destination);src.start(t)}catch(e){}}
 
+function blip(f){if(!sndOn)return;try{AC=AC||new (window.AudioContext||window.webkitAudioContext)();const t=AC.currentTime;
+  const o=AC.createOscillator(),g=AC.createGain();o.type="triangle";o.frequency.setValueAtTime(f,t);o.frequency.exponentialRampToValueAtTime(f*1.25,t+.05);
+  g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(.18,t+.008);g.gain.exponentialRampToValueAtTime(.0001,t+.07);o.connect(g);g.connect(AC.destination);o.start(t);o.stop(t+.08)}catch(e){}}
 /* ---------- ciclo ---------- */
 let lastT=performance.now();
 function frame(t){const dt=Math.min(.05,(t-lastT)/1000);lastT=t;if(G&&!document.hidden)update(dt);draw(t/1000);requestAnimationFrame(frame)}
@@ -387,7 +390,7 @@ function onWin(){
       <div id="wincoins">${coinImg(44)}+${got}</div><div class="col" id="m-c"></div>`,false);
     for(let i=0;i<stars;i++)setTimeout(()=>{const e=$(".st.s"+i);if(e){e.classList.add("on");sfx("star",.55+i*.15)}vib(20)},350+i*380);
     const rows=[...document.querySelectorAll(".tr")];rows.forEach((r,i)=>setTimeout(()=>r.classList.add("on"),300+stars*380+i*220));
-    setTimeout(()=>{const e=$("#tot");if(!e)return;const t0=performance.now();const step=t=>{const k=Math.min(1,(t-t0)/800);e.textContent=Math.round(tot*k);if(k<1)requestAnimationFrame(step);else{sfx("coin");e.parentNode.classList.add("pop")}};requestAnimationFrame(step)},300+stars*380+rows.length*220);
+    setTimeout(()=>{const e=$("#tot");if(!e)return;const t0=performance.now();let lt=0;const step=t=>{const k=Math.min(1,(t-t0)/800);e.textContent=Math.round(tot*k);if(t-lt>55&&k<1){lt=t;blip(600+k*900)}if(k<1)requestAnimationFrame(step);else{sfx("coin");e.parentNode.classList.add("pop")}};requestAnimationFrame(step)},300+stars*380+rows.length*220);
     let dbl=false;
     const bx2=bigBtn(`<img src="img/i_video.webp" alt="">${T.x2}`,async()=>{if(dbl)return;if(await rewardVideo()){dbl=true;S.coins+=got;save();updCoins();sfx("coin");$("#wincoins").innerHTML=`${coinImg(44)}+${got*2}`;bx2.style.display="none"}},"b");
     $("#m-c").appendChild(bx2);$("#m-c").appendChild(bigBtn(T.next,()=>{closeModal();nextLevel()}));
