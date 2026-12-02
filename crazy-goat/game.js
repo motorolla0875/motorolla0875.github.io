@@ -73,6 +73,9 @@ const save = () => { S.seen = Date.now(); try { localStorage.setItem(KEY, JSON.s
 
 /* ───── sonido ───── */
 const SND = {}; ['girar', 'freno', 'palanca', 'premio', 'premio_grande', 'jackpot', 'moneda', 'lluvia_monedas', 'boton', 'carta', 'tic1', 'tic2', 'tic3', 'tic4', 'tic5', 'tic6', 'golpe1', 'golpe2', 'rompe1', 'rompe2', 'escudo', 'martillo1', 'martillo2', 'cofre', 'toque'].forEach(n => { SND[n] = new Audio('snd/' + n + '.mp3'); SND[n].preload = 'auto'; });
+let AC = null, CLIC = null;
+function clic(vol = .5, rate = 1) { if (!S.snd) return; try { if (!AC) { AC = new (window.AudioContext || window.webkitAudioContext)(); fetch('snd/clic.mp3').then(r => r.arrayBuffer()).then(b => AC.decodeAudioData(b, d => CLIC = d)); } if (AC.state === 'suspended') AC.resume(); if (!CLIC) return; const s = AC.createBufferSource(), g = AC.createGain(); s.buffer = CLIC; s.playbackRate.value = rate; g.gain.value = vol; s.connect(g).connect(AC.destination); s.start(); } catch (e) {} }
+let lastClic = 0;
 function sfx(n, vol = 1, rate = 1) { if (!S.snd) return; const a = SND[n]; if (!a) return; try { const c = a.cloneNode(); c.volume = Math.min(1, vol); c.playbackRate = rate; c.play().catch(() => {}); } catch (e) {} }
 const vib = ms => { try { navigator.vibrate && navigator.vibrate(ms); } catch (e) {} };
 
@@ -207,7 +210,7 @@ function startSpin() {
   S.spins -= bet; S.spinsDone++; save(); updTop();
   spinning = true; stopReq = false; timingMul = 1; outcome = pickOutcome();
   reels.forEach(e => e.classList.remove('win'));
-  sfx('palanca', .8); setTimeout(() => sfx('girar', .7), 120);
+  sfx('palanca', .8); clic(0);
   R.forEach((r, i) => { r.v = 0; r.stopAt = null; r.brakeAt = null; r.done = false; r.acc = 26 + i * 2; });
   needleT = performance.now();
   autoStopT = setTimeout(() => requestStop(true), 900);
@@ -220,6 +223,7 @@ function startSpin() {
       if (r.stopAt === null && r.brakeAt !== null && t >= r.brakeAt) { const target = Math.ceil(r.p) + 4; setRing(r, target, outcome.syms[i]); r.from = r.p; r.stopAt = target; r.t0 = t; r.dur = Math.max(350, (target - r.p) * 3 / Math.max(8, r.v) * 1000); }
       if (r.stopAt === null) { r.v = Math.min(22, r.v + r.acc * dt); r.p += r.v * dt; }
       else { const k = Math.min(1, (t - r.t0) / r.dur), e = 1 - Math.pow(1 - k, 3) + Math.sin(k * Math.PI) * .02; r.p = r.from + (r.stopAt - r.from) * e; if (k >= 1) { r.p = r.stopAt; r.done = true; sfx('freno', .9, 1 + i * .08); vib(15); } }
+      const f = Math.floor(r.p); if (f !== r.lastF) { r.lastF = f; if (t - lastClic > 55) { lastClic = t; clic(r.stopAt === null ? .35 : .6, .95 + Math.random() * .1); } }
       placeReel(r);
     });
     if (all) return finishSpin();
