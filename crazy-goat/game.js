@@ -11,21 +11,21 @@ const T = {
     blocked: '¡Bloqueado por un escudo!', destroyed: '¡Destrozaste su {b}!', youGot: 'Ganaste', collect: 'Juntar', shieldWon: '¡Escudo!', shieldFull: 'Escudos llenos: monedas', spinsWon: '¡Giros gratis!',
     empty: '¡Vacía!', ate: 'Tu cabra se comió', newsT: 'Mientras no estabas…', attacked: '{n} te atacó y rompió tu {b}', robbed: '{n} te robó {c} monedas', defended: '{n} te atacó, ¡pero tu escudo lo frenó!',
     revenge: '¡Vengarse!', ok: 'OK', villDone: '¡ALDEA COMPLETA!', villDoneTx: 'Ganaste un cofre con giros y monedas', next: 'Siguiente aldea', watch: 'Mirar video', watchTx: 'Mirá un video corto y ganá 15 giros', freeSpins: 'Giros gratis',
-    outT: '¡Te quedaste sin giros!', outTx: 'Se recargan solos (1 cada 3 minutos) o mirá un video para ganar 15 ya.', later: 'Más tarde', liveAtk: '¡{n} te está atacando!', settings: 'Ajustes', sound: 'Sonido', on: 'Sí', off: 'No', ad: 'Anuncio',
+    outT: '¡Te quedaste sin giros!', outTx: 'Se recargan solos (1 cada 10 minutos) o mirá un video para ganar 10 ya.', later: 'Más tarde', liveAtk: '¡{n} te está atacando!', settings: 'Ajustes', sound: 'Sonido', on: 'Sí', off: 'No', ad: 'Anuncio',
     bets: 'Apuesta: más giros por tirada, premios multiplicados', lvl: 'Nivel', from: 'de', hold: 'Mantené para automático', spinsIn: '+1 giro en {t}', soon: '¡Próximamente!', shopT: 'Tienda', wheelT: 'Rueda diaria', wheelTx: 'Una tirada gratis por día', wheelGo: '¡Girar la rueda!', wheelDone: 'Volvé mañana para otra tirada', mapT: 'Mapa de aldeas', rich: 'Rico de turno' },
   en: { spin: 'SPIN', stop: 'STOP!', nSpin: 'Spin', nVill: 'Village', village: 'Village', of: 'of', build: 'Build', repair: 'Repair', max: 'Max', noCoins: 'Not enough coins', noSpins: 'No spins',
     tapStop: 'Tap SPIN to roll. Hold it for auto spins', perfect: 'PERFECT! x2', good: 'GOOD! x1.5', attackT: 'HEADBUTT TIME!', attackMsg: 'Tap to launch your goat', stealT: 'EAT THEIR COINS!', stealMsg: 'Pick 3 bags. One is empty!',
     blocked: 'Blocked by a shield!', destroyed: 'You smashed their {b}!', youGot: 'You got', collect: 'Collect', shieldWon: 'Shield!', shieldFull: 'Shields full: coins', spinsWon: 'Free spins!',
     empty: 'Empty!', ate: 'Your goat ate', newsT: 'While you were away…', attacked: '{n} attacked and broke your {b}', robbed: '{n} stole {c} coins', defended: '{n} attacked you, but your shield stopped it!',
     revenge: 'Revenge!', ok: 'OK', villDone: 'VILLAGE COMPLETE!', villDoneTx: 'You won a chest with spins and coins', next: 'Next village', watch: 'Watch video', watchTx: 'Watch a short video and get 15 spins', freeSpins: 'Free spins',
-    outT: 'Out of spins!', outTx: 'They refill by themselves (1 every 3 minutes) or watch a video to get 15 now.', later: 'Later', liveAtk: '{n} is attacking you!', settings: 'Settings', sound: 'Sound', on: 'On', off: 'Off', ad: 'Ad',
+    outT: 'Out of spins!', outTx: 'They refill by themselves (1 every 10 minutes) or watch a video to get 10 now.', later: 'Later', liveAtk: '{n} is attacking you!', settings: 'Settings', sound: 'Sound', on: 'On', off: 'Off', ad: 'Ad',
     bets: 'Bet: more spins per roll, multiplied prizes', lvl: 'Level', from: 'from', hold: 'Hold for auto spin', spinsIn: '+1 spin in {t}', soon: 'Coming soon!', shopT: 'Shop', wheelT: 'Daily wheel', wheelTx: 'One free spin every day', wheelGo: 'Spin the wheel!', wheelDone: 'Come back tomorrow for another spin', mapT: 'Village map', rich: 'Richest target' },
   pt: { spin: 'GIRAR', stop: 'PARE!', nSpin: 'Roleta', nVill: 'Vila', village: 'Vila', of: 'de', build: 'Construir', repair: 'Consertar', max: 'Máximo', noCoins: 'Faltam moedas', noSpins: 'Sem giros',
     tapStop: 'Toque GIRAR para jogar. Segure para giros automáticos', perfect: 'PERFEITO! x2', good: 'BOM! x1.5', attackT: 'HORA DA CABEÇADA!', attackMsg: 'Toque para lançar sua cabra', stealT: 'COMA AS MOEDAS!', stealMsg: 'Escolha 3 sacos. Um está vazio!',
     blocked: 'Bloqueado por um escudo!', destroyed: 'Você destruiu o {b}!', youGot: 'Você ganhou', collect: 'Pegar', shieldWon: 'Escudo!', shieldFull: 'Escudos cheios: moedas', spinsWon: 'Giros grátis!',
     empty: 'Vazio!', ate: 'Sua cabra comeu', newsT: 'Enquanto você estava fora…', attacked: '{n} atacou e quebrou seu {b}', robbed: '{n} roubou {c} moedas', defended: '{n} te atacou, mas seu escudo parou!',
     revenge: 'Vingança!', ok: 'OK', villDone: 'VILA COMPLETA!', villDoneTx: 'Você ganhou um baú com giros e moedas', next: 'Próxima vila', watch: 'Ver vídeo', watchTx: 'Veja um vídeo curto e ganhe 15 giros', freeSpins: 'Giros grátis',
-    outT: 'Acabaram os giros!', outTx: 'Eles recarregam sozinhos (1 a cada 3 minutos) ou veja um vídeo para ganhar 15 agora.', later: 'Depois', liveAtk: '{n} está te atacando!', settings: 'Ajustes', sound: 'Som', on: 'Sim', off: 'Não', ad: 'Anúncio',
+    outT: 'Acabaram os giros!', outTx: 'Eles recarregam sozinhos (1 a cada 10 minutos) ou veja um vídeo para ganhar 10 agora.', later: 'Depois', liveAtk: '{n} está te atacando!', settings: 'Ajustes', sound: 'Som', on: 'Sim', off: 'Não', ad: 'Anúncio',
     bets: 'Aposta: mais giros por jogada, prêmios multiplicados', lvl: 'Nível', from: 'de', hold: 'Segure para automático', spinsIn: '+1 giro em {t}', soon: 'Em breve!', shopT: 'Loja', wheelT: 'Roda diária', wheelTx: 'Um giro grátis por dia', wheelGo: 'Girar a roda!', wheelDone: 'Volte amanhã para outro giro', mapT: 'Mapa de vilas', rich: 'Alvo mais rico' }
 }[LANG];
 Object.assign(T, ({
@@ -68,8 +68,10 @@ const NV = VILLS.length, MAXL = 4;
 
 /* ───── economía ───── */
 const RB = v => Math.round(1000 * Math.pow(1.5, v));                 // premio base de la ruleta
-const costOf = (v, b, L) => Math.round(4000 * Math.pow(1.5, v) * (1 + 0.3 * b) * (0.6 + 0.4 * L) * (typeof evMul === 'function' ? evMul('build') : 1) / 100) * 100;
-const SPIN_MAX = 50, SPIN_EVERY = 180e3, BETS = [1, 2, 3, 5];
+// costo total de cada aldea = tiradas que debería llevar (30·(v+1)^1.25) × monedas promedio por tirada (2.73 premios base)
+const VC = v => 30 * Math.pow(v + 1, 1.25) * 2.73;
+const costOf = (v, b, L) => Math.round(VC(v) * RB(v) * (1 + 0.3 * b) * (0.6 + 0.4 * L) / 51.2 * (typeof evMul === 'function' ? evMul('build') : 1) / 100) * 100;
+const SPIN_MAX = 50, SPIN_EVERY = 600e3, BETS = [1, 2, 3, 5];
 const fmt = n => { n = Math.round(n); if (n >= 1e9) return (n / 1e9).toFixed(n >= 1e10 ? 0 : 1) + 'B'; if (n >= 1e6) return (n / 1e6).toFixed(n >= 1e7 ? 0 : 1) + 'M'; if (n >= 1e4) return Math.round(n / 1e3) + 'K'; return n.toLocaleString(); };
 
 /* ───── estado guardado ───── */
@@ -222,7 +224,7 @@ function upgrade(b, el) {
 }
 function noMoney() { sfx('toque', .8, .7); toast(T.noCoins); vib(60); }
 function villageDone() {
-  const sp = 20 + S.v * 2, co = RB(S.v) * 15;
+  const sp = 10 + S.v, co = RB(S.v) * 5;
   sfx('jackpot', .8);
   modal(`<img class="pic" src="img/ui/cofre_oro.webp" alt=""><h2 class="txt">${T.villDone}</h2><p>${T.villDoneTx}</p><div class="big txt"><img src="img/ui/giros.webp">+${sp}</div><div class="big txt"><img src="img/ui/moneda.webp">+${fmt(co)}</div><div class="row" id="mrow"></div>`);
   $('#mrow').appendChild(btn('', T.next, () => { closeModal(); S.spins += sp; S.v = Math.min(NV - 1, S.v + 1); S.lv = [0, 0, 0, 0, 0]; S.dmg = [0, 0, 0, 0, 0]; addCoins(co); S.food[1]++; save(); updTop(); preloadVillage(S.v); drawVillage(); eggDot(); setTimeout(() => openChest(1), 1200); }));
@@ -249,7 +251,7 @@ function pickOutcome() {
   if (window.__force) { const k = window.__force; window.__force = null; return { k, syms: [k, k, k] }; }
   const x = Math.random();
   // probabilidades: 3 monedas .18 | 3 pilas .05 | par de monedas .22 | robo .08 | ataque .10 | escudo .10 | giros .04 | nada .23
-  const tbl = [['moneda', .18], ['monedas', .05], ['par', .22], ['bolsa', .08], ['cuernos', .10], ['escudo', .10], ['giros', .04], ['nada', .23]];
+  const tbl = [['moneda', .17], ['monedas', .04], ['par', .22], ['bolsa', .07], ['cuernos', .09], ['escudo', .09], ['giros', .025], ['nada', .305]];
   let a = 0, k = 'nada'; for (const [n, p] of tbl) { a += p; if (x < a) { k = n; break; } }
   let syms;
   if (k === 'par') { const c = Math.random() < .7 ? 'moneda' : 'monedas'; const o = SYM.filter(s => s !== 'moneda' && s !== 'monedas')[Math.floor(Math.random() * 4)]; syms = [c, c, o]; syms.sort(() => Math.random() - .5); }
@@ -263,7 +265,7 @@ function startSpin() {
   if (S.spins < bet) { if (S.spins > 0) { S.bet = 0; updTop(); return startSpin(); } return outOfSpins(); }
   if (S.spins >= SPIN_MAX) S.spinT = Date.now();
   S.spins -= bet; S.spinsDone++; save(); updTop(); misAdd('spin'); tutStep('spin');
-  if (petOn('ardilla') && Math.random() < .15) { S.spins += bet; save(); setTimeout(() => { updTop(); toast(xr('petBack', { p: X.ardilla })); }, 1200); }
+  if (petOn('ardilla') && Math.random() < .1) { S.spins += bet; save(); setTimeout(() => { updTop(); toast(xr('petBack', { p: X.ardilla })); }, 1200); }
   spinning = true; stopReq = false; timingMul = 1; outcome = pickOutcome();
   reels.forEach(e => e.classList.remove('win'));
   sfx('boton', .9); rodStart();
@@ -304,7 +306,7 @@ function finishSpin() {
   else if (k === 'monedas') { win3(); const n = rb * 10 * bet * timingMul; sfx('jackpot', .9); setTimeout(() => sfx('wow', .8), 250); goatFor('festeja', 3000); vib([40, 60, 40]); addCoins(n, m, 34); misAdd('coins', n); floatMachine('+' + full(n)); }
   else if (k === 'par') { const n = rb * bet * timingMul; reels.forEach((e, i) => { if (outcome.syms[i] === 'moneda' || outcome.syms[i] === 'monedas') e.classList.add('win'); }); sfx('moneda'); addCoins(n, m, 8); misAdd('coins', n); floatMachine('+' + full(n)); }
   else if (k === 'escudo') { win3(); sfx('escudo'); goatFor('escudo'); if (S.shields < 3) { S.shields++; save(); updTop(); floatMachine(T.shieldWon); } else { const n = rb * 2 * bet; addCoins(n, m, 8); floatMachine(T.shieldFull); } }
-  else if (k === 'giros') { win3(); const n = 10 * bet; S.spins += n; save(); updTop(); sfx('giros'); goatFor('festeja'); floatMachine(`+${n} <img src="img/ui/giros.webp" style="width:30px;vertical-align:middle">`); }
+  else if (k === 'giros') { win3(); const n = 6 * bet; S.spins += n; save(); updTop(); sfx('giros'); goatFor('festeja'); floatMachine(`+${n} <img src="img/ui/giros.webp" style="width:30px;vertical-align:middle">`); }
   else if (k === 'cuernos') { win3(); sfx('premio', .8); bannerCall(T.atkBan); goatFor('cabezazo', 1500); const mul = bet * timingMul; setTimeout(() => chooseTarget(mul), 900); }
   else if (k === 'bolsa') { win3(); sfx('premio', .8); bannerCall(T.raidBan); goatFor('ladrona', 1500); const r = rich; setTimeout(() => goatIntro(() => { rich = null; startSteal(r, bet * timingMul); }, 'ladrona'), 900); }
   else { sfx('toque', .4, .8); }
@@ -352,10 +354,15 @@ function regen() {
 setInterval(regen, 1000);
 function outOfSpins() {
   modal(`<img class="pic" src="img/cabra/enojada.webp" alt=""><h2 class="txt">${T.outT}</h2><p>${T.outTx}</p><div class="row" id="mrow"></div>`, true);
-  $('#mrow').appendChild(btn('blue', `<img src="img/ui/giros.webp">${T.watch} +15`, () => { closeModal(); watchVideo(() => { S.spins += 15; save(); updTop(); sfx('premio_grande'); toast('+15 ' + T.freeSpins); }); }));
+  if (adsLeft() > 0) $('#mrow').appendChild(btn('blue', `<img src="img/ui/giros.webp">${T.watch} +10 (${adsLeft()})`, () => { closeModal(); watchVideo(() => { S.spins += 10; save(); updTop(); sfx('premio_grande'); toast('+10 ' + T.freeSpins); }); }));
+  $('#mrow').appendChild(btn('', `<img src="img/tienda/giros2.webp">60 · US$ 0.99`, () => { toast(X.paySoon); }));
   $('#mrow').appendChild(btn('gray', T.later, closeModal));
 }
+const AD_MAX = 5;
+function adsLeft() { if (S.adDay !== today()) { S.adDay = today(); S.adN = 0; } return AD_MAX - (S.adN || 0); }
 function watchVideo(cb) {
+  if (adsLeft() <= 0) { toast(X.noAds, 2600); return; }
+  const cb0 = cb; cb = () => { S.adN = (S.adN || 0) + 1; save(); cb0(); };
   if (typeof window.rewardVideo === 'function') { window.rewardVideo().then(ok => ok && cb()); return; }
   let n = 3; modal(`<h2 class="txt">${T.ad} (test)</h2><div class="big txt" id="adn">3</div>`);
   const t = setInterval(() => { n--; $('#adn').textContent = n; if (n <= 0) { clearInterval(t); closeModal(); cb(); } }, 1000);
@@ -500,7 +507,7 @@ setInterval(() => {
 
 /* ───── botones de los costados ───── */
 $('#bShop').onclick = () => { sfx('boton', .6); modal(`<img class="pic" src="img/ui/tienda.webp" alt=""><h2 class="txt">${T.shopT}</h2><p>${T.watchTx}</p><div class="row" id="mrow"></div>`, true);
-  $('#mrow').appendChild(btn('blue', `<img src="img/ui/giros.webp">${T.watch} +15`, () => { closeModal(); watchVideo(() => { S.spins += 15; save(); updTop(); sfx('premio_grande'); toast('+15 ' + T.freeSpins); }); })); };
+  $('#mrow').appendChild(btn('blue', `<img src="img/ui/giros.webp">${T.watch} +10`, () => { closeModal(); watchVideo(() => { S.spins += 10; save(); updTop(); sfx('premio_grande'); toast('+10 ' + T.freeSpins); }); })); };
 ['#bMis', '#bAlb', '#bEgg'].forEach(id => $(id).onclick = () => { sfx('boton', .6); toast(T.soon); });
 const today = () => new Date().toISOString().slice(0, 10);
 function wheelDot() { $('#bWheel').innerHTML = S.wheelDay !== today() ? '<i></i>' : ''; }
@@ -510,7 +517,7 @@ $('#bWheel').onclick = () => {
   modal(`<img class="pic" id="wpic" src="img/ui/rueda.webp" alt="" style="transition:transform 2.6s cubic-bezier(.2,.8,.2,1)"><h2 class="txt">${T.wheelT}</h2><p>${T.wheelTx}</p><div class="row" id="mrow"></div>`, true);
   $('#mrow').appendChild(btn('', T.wheelGo, () => {
     S.wheelDay = today(); save(); wheelDot(); $('#mrow').innerHTML = ''; $('#wpic').style.transform = 'rotate(1440deg)'; sfx('girar', .8);
-    const opts = [['coins', RB(S.v) * 5], ['coins', RB(S.v) * 10], ['spins', 10], ['spins', 25], ['coins', RB(S.v) * 20], ['shield', 1], ['food', 1]], o = opts[Math.floor(Math.random() * opts.length)];
+    const opts = [['coins', RB(S.v) * 3], ['coins', RB(S.v) * 6], ['spins', 5], ['spins', 10], ['coins', RB(S.v) * 12], ['shield', 1], ['food', 1]], o = opts[Math.floor(Math.random() * opts.length)];
     setTimeout(() => { closeModal(); if (o[0] === 'coins') { sfx('premio_grande'); addCoins(o[1], $('#machine')); floatMachine('+' + fmt(o[1])); } else if (o[0] === 'spins') { S.spins += o[1]; save(); updTop(); sfx('premio_grande'); floatMachine(`+${o[1]} <img src="img/ui/giros.webp" style="width:30px;vertical-align:middle">`); } else if (o[0] === 'food') { S.food[0]++; save(); sfx('premio'); floatMachine(`+1 <img src="img/mascotas/comida1.webp" style="width:34px;vertical-align:middle">`); } else { S.shields = Math.min(3, S.shields + 1); save(); updTop(); sfx('escudo'); floatMachine(T.shieldWon); } goatFor('festeja'); }, 2700);
   }));
 };
@@ -551,6 +558,7 @@ const X = ({
     missions: 'Missões diárias', mSpin: 'Gire {n} vezes', mAtk: 'Ataque {n} vilas', mRaid: 'Roube {n} vezes', mBuild: 'Construa {n} vezes', mCoins: 'Ganhe {n} moedas na roleta', claim: 'Pegar', chestAll: 'Complete as 3 e abra o baú', newDay: 'Novas missões amanhã',
     album: 'Álbum de cartas', setOf: 'Coleção {v}', setDone: 'Coleção completa!', reward: 'Prêmio', chest: ['Baú de madeira', 'Baú de ouro', 'Baú mágico'], tapOpen: 'Toque para abrir', tapGo: 'Toque para continuar', newCard: 'NOVA!', cardsLock: 'As coleções abrem ao chegar em cada vila', next2: 'Próximo' }
 })[LANG];
+Object.assign(X, ({ es: { noAds: 'Ya viste todos los videos de hoy. ¡Volvé mañana!', adsLeftT: 'Videos de hoy: {n} de 5' }, en: { noAds: 'You watched all of today\'s videos. Come back tomorrow!', adsLeftT: 'Today\'s videos: {n} of 5' }, pt: { noAds: 'Você já viu todos os vídeos de hoje. Volte amanhã!', adsLeftT: 'Vídeos de hoje: {n} de 5' } })[LANG]);
 const xr = (k, o) => (X[k] || k).replace(/\{(\w+)\}/g, (_, x) => o && o[x] != null ? o[x] : '');
 S.food = S.food || [3, 0, 0]; S.pets = S.pets || []; S.cards = S.cards || {}; S.setsDone = S.setsDone || []; if (S.mus == null) S.mus = 1;
 
@@ -568,14 +576,14 @@ const closeSheet = () => { $('#sheet').classList.remove('on'); $('#sheet').inner
 function openShop() {
   const rb = RB(S.v), it = (img, label, pr, cls, tag, fn) => ({ img, label, pr, cls, tag, fn });
   const vids = [
-    it('tienda/giros1', '+15 ' + X.spinsW, '▶ ' + X.video, 'vid', X.free, () => watchVideo(() => { S.spins += 15; save(); updTop(); sfx('giros'); toast('+15 ' + X.spinsW); })),
-    it('tienda/monedas1', '+' + fmt(rb * 4), '▶ ' + X.video, 'vid', X.free, () => watchVideo(() => { closeSheet(); addCoins(rb * 4, $('#machine'), 14); sfx('premio'); })),
+    it('tienda/giros1', '+10 ' + X.spinsW, '▶ ' + X.video, 'vid', X.free, () => watchVideo(() => { S.spins += 10; save(); updTop(); sfx('giros'); toast('+10 ' + X.spinsW); })),
+    it('tienda/monedas1', '+' + fmt(rb * 3), '▶ ' + X.video, 'vid', X.free, () => watchVideo(() => { closeSheet(); addCoins(rb * 3, $('#machine'), 14); sfx('premio'); })),
     it('tienda/escudos', '+1 ' + X.shieldsW, '▶ ' + X.video, 'vid', X.free, () => watchVideo(() => { S.shields = Math.min(3, S.shields + 1); save(); updTop(); sfx('escudo'); }))];
   const paid = [
-    it('tienda/giros1', '25 ' + X.spinsW, 'US$ 0.99'), it('tienda/giros2', '80 ' + X.spinsW, 'US$ 2.99'), it('tienda/giros3', '250 ' + X.spinsW, 'US$ 7.99', '', X.best),
-    it('tienda/monedas1', fmt(rb * 20), 'US$ 0.99'), it('tienda/monedas2', fmt(rb * 70), 'US$ 2.99'), it('tienda/monedas3', fmt(rb * 250), 'US$ 7.99', '', X.best)];
+    it('tienda/giros1', '60 ' + X.spinsW, 'US$ 0.99'), it('tienda/giros2', '200 ' + X.spinsW, 'US$ 2.99', '', '+11%'), it('tienda/giros3', '600 ' + X.spinsW, 'US$ 7.99', '', X.best),
+    it('tienda/monedas1', fmt(VC(S.v) * rb * .2), 'US$ 0.99'), it('tienda/monedas2', fmt(VC(S.v) * rb * .7), 'US$ 2.99', '', '+17%'), it('tienda/monedas3', fmt(VC(S.v) * rb * 2.2), 'US$ 7.99', '', X.best)];
   const card = (x, i, g) => `<div class="item" data-g="${g}" data-i="${i}">${x.tag ? `<span class="tagx">${x.tag}</span>` : ''}<img src="img/${x.img}.webp" alt=""><b>${x.label}</b><span class="pr ${x.cls || ''}">${x.pr}</span></div>`;
-  sheet('shop', X.shop, `<div class="grid3">${vids.map((x, i) => card(x, i, 'v')).join('')}</div><h3>${X.spinsW[0].toUpperCase() + X.spinsW.slice(1)} · ${X.coinsW}</h3><div class="grid3">${paid.map((x, i) => card(x, i, 'p')).join('')}</div>`);
+  sheet('shop', X.shop, `<p style="margin:0 0 6px">${xr('adsLeftT', { n: adsLeft() })}</p><div class="grid3">${vids.map((x, i) => card(x, i, 'v')).join('')}</div><h3>${X.spinsW[0].toUpperCase() + X.spinsW.slice(1)} · ${X.coinsW}</h3><div class="grid3">${paid.map((x, i) => card(x, i, 'p')).join('')}</div>`);
   $('#spb').querySelectorAll('.item').forEach(el => el.onclick = () => { sfx('boton', .6); if (el.dataset.g === 'v') vids[+el.dataset.i].fn(); else toast(X.paySoon); });
 }
 
@@ -651,10 +659,10 @@ function misDot() { const M = misDay(); $('#bMis').innerHTML = M.list.some(m => 
 function openMissions() {
   const draw = () => {
     const M = misDay(), all = M.list.every(m => m.c);
-    $('#spb').innerHTML = M.list.map((m, i) => `<div class="mis"><img src="img/ui/${m.k === 'spin' ? 'giros' : m.k === 'atk' ? 'cuernos' : m.k === 'raid' ? 'bolsa' : m.k === 'build' ? 'estrella' : 'moneda'}.webp" style="width:40px" alt=""><div class="mt">${xr(m.t, { n: m.k === 'coins' ? fmt(m.g) : m.g })}<small>${m.k === 'coins' ? fmt(m.p) + ' / ' + fmt(m.g) : m.p + ' / ' + m.g} · 🪙 ${fmt(RB(S.v) * 3)}</small><div class="mb"><i style="width:${m.p / m.g * 100}%"></i></div></div>${m.c ? '<span class="ok">✔</span>' : m.p >= m.g ? `<button class="btn" data-i="${i}" style="padding:6px 12px;font-size:16px">${X.claim}</button>` : ''}</div>`).join('') +
+    $('#spb').innerHTML = M.list.map((m, i) => `<div class="mis"><img src="img/ui/${m.k === 'spin' ? 'giros' : m.k === 'atk' ? 'cuernos' : m.k === 'raid' ? 'bolsa' : m.k === 'build' ? 'estrella' : 'moneda'}.webp" style="width:40px" alt=""><div class="mt">${xr(m.t, { n: m.k === 'coins' ? fmt(m.g) : m.g })}<small>${m.k === 'coins' ? fmt(m.p) + ' / ' + fmt(m.g) : m.p + ' / ' + m.g} · 🪙 ${fmt(RB(S.v) * 2)}</small><div class="mb"><i style="width:${m.p / m.g * 100}%"></i></div></div>${m.c ? '<span class="ok">✔</span>' : m.p >= m.g ? `<button class="btn" data-i="${i}" style="padding:6px 12px;font-size:16px">${X.claim}</button>` : ''}</div>`).join('') +
       `<img src="img/ui/cofre_mision.webp" id="misChest" style="display:block;width:130px;margin:8px auto 0;${all && !M.chest ? 'animation:wob 1.4s infinite;cursor:pointer' : M.chest ? 'opacity:.4' : 'filter:grayscale(.7)'}" alt=""><p>${M.chest ? X.newDay : X.chestAll}</p>`;
-    $('#spb').querySelectorAll('button').forEach(b => b.onclick = () => { const m = M.list[+b.dataset.i]; m.c = 1; save(); sfx('premio'); const n = RB(S.v) * 3; S.coins += n; shownCoins = S.coins; save(); updTop(); floatTxt('+' + full(n), 200, 300); misDot(); draw(); });
-    if (all && !M.chest) $('#misChest').onclick = () => { M.chest = 1; S.spins += 10; S.food[0]++; save(); updTop(); misDot(); closeSheet(); toast(`+10 ${X.spinsW} · +1 ${X.food[0]}`, 2200); openChest(0); };
+    $('#spb').querySelectorAll('button').forEach(b => b.onclick = () => { const m = M.list[+b.dataset.i]; m.c = 1; save(); sfx('premio'); const n = RB(S.v) * 2; S.coins += n; shownCoins = S.coins; save(); updTop(); floatTxt('+' + full(n), 200, 300); misDot(); draw(); });
+    if (all && !M.chest) $('#misChest').onclick = () => { M.chest = 1; S.spins += 8; S.food[0]++; save(); updTop(); misDot(); closeSheet(); toast(`+8 ${X.spinsW} · +1 ${X.food[0]}`, 2200); openChest(0); };
   };
   sheet('menu', X.missions, ''); draw();
 }
@@ -666,7 +674,7 @@ function setCount(v) { return [0, 1, 2, 3, 4].filter(b => S.cards[cardKey(v, b)]
 function cardHTML(v, b, n) { return `<div class="card ${n ? '' : 'no'}"><img src="img/aldeas/${v + 1}/${vBlds(v)[b]}.webp" alt="">${n > 1 ? `<span class="n">x${n}</span>` : ''}</div>`; }
 function openAlbum() {
   const sets = []; for (let v = 0; v <= Math.min(NV - 1, S.v); v++) sets.push(v);
-  sheet('menu', X.album, `<p style="font-size:13px">${X.cardsLock}</p>` + sets.map(v => { const c = setCount(v); return `<div class="set"><div class="st"><span>${vName(v)}</span><span>${S.setsDone.includes(v) ? '✅' : c + '/5 · ' + X.reward + ' +' + (20 + v * 2) + ' ' + X.spinsW}</span></div><div class="cards">${[0, 1, 2, 3, 4].map(b => cardHTML(v, b, S.cards[cardKey(v, b)] || 0)).join('')}</div></div>`; }).join(''));
+  sheet('menu', X.album, `<p style="font-size:13px">${X.cardsLock}</p>` + sets.map(v => { const c = setCount(v); return `<div class="set"><div class="st"><span>${vName(v)}</span><span>${S.setsDone.includes(v) ? '✅' : c + '/5 · ' + X.reward + ' +' + (15 + v) + ' ' + X.spinsW}</span></div><div class="cards">${[0, 1, 2, 3, 4].map(b => cardHTML(v, b, S.cards[cardKey(v, b)] || 0)).join('')}</div></div>`; }).join(''));
 }
 function rollCards(n, rare) {
   const out = [];
@@ -695,7 +703,7 @@ function openChest(kind) {
 }
 function checkSets() {
   for (let v = 0; v <= S.v; v++) if (!S.setsDone.includes(v) && setCount(v) === 5) {
-    S.setsDone.push(v); const sp = 20 + v * 2; S.spins += sp; save(); updTop(); sfx('jackpot', .8);
+    S.setsDone.push(v); const sp = 15 + v; S.spins += sp; save(); updTop(); sfx('jackpot', .8);
     modal(`<img class="pic" src="img/album/cofre2.webp" alt=""><h2 class="txt">${X.setDone}</h2><p>${vName(v)}</p><div class="big txt"><img src="img/ui/giros.webp">+${sp}</div><div class="row" id="mrow"></div>`);
     $('#mrow').appendChild(btn('', T.ok, closeModal)); return;
   }
@@ -819,7 +827,7 @@ function evInfo() { const [k, ic] = evCur(); modal(`<img class="pic" src="img/ui
 setInterval(() => { if ($('#evChip')) $('#evChip span').textContent = '⏱ ' + evLeft(); if (S.evSeen !== dayIdx() && screen === 'spin' && !spinning && !$('#modal').classList.contains('on') && !$('#sheet').classList.contains('on') && !S.tut) { S.evSeen = dayIdx(); save(); evDraw(); evInfo(); } }, 1000);
 
 /* premio diario: 7 días seguidos */
-const DAILY = [['spins', 5], ['coins', 5], ['spins', 10], ['food', 1], ['chest', 0], ['spins', 20], ['chest', 1]];
+const DAILY = [['spins', 5], ['coins', 3], ['spins', 8], ['food', 1], ['chest', 0], ['spins', 15], ['chest', 1]];
 function dailyIcon(d) { return d[0] === 'spins' ? 'ui/giros' : d[0] === 'coins' ? 'ui/monedas' : d[0] === 'food' ? 'mascotas/comida1' : `album/cofre${d[1] + 1}`; }
 function dailyLabel(d) { return d[0] === 'spins' ? '+' + d[1] : d[0] === 'coins' ? '+' + fmt(RB(S.v) * d[1]) : d[0] === 'food' ? '+1' : X.chest[d[1]].split(' ')[0]; }
 function dailyCheck() {
