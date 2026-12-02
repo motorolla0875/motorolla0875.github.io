@@ -156,6 +156,18 @@ html,body{margin:0;height:100%;background:#1d1230;overflow:hidden;font-family:'L
 .conf{position:absolute;top:-24px;width:9px;height:16px;border-radius:2px;pointer-events:none}
 .shieldBig{position:absolute;width:210px;margin:-105px 0 0 -105px;z-index:97;pointer-events:none;filter:drop-shadow(0 0 22px #7fd3ff) drop-shadow(0 0 6px #fff)}
 .reel .strip img{transition:none}
+
+#goat{animation:breathe 3.2s ease-in-out infinite}
+@keyframes breathe{0%,100%{transform:scale(1,1) rotate(0)}30%{transform:scale(1.012,1.03) rotate(-1.2deg)}60%{transform:scale(1,1.01) rotate(.8deg)}}
+#bEgg{animation:wob 3s ease-in-out infinite;transform-origin:50% 90%}
+@keyframes wob{0%,60%,100%{transform:rotate(0)}66%{transform:rotate(-9deg)}72%{transform:rotate(8deg)}78%{transform:rotate(-6deg)}84%{transform:rotate(4deg)}90%{transform:rotate(-2deg)}}
+#bWheel{background-image:none!important}
+#bWheel::before{content:'';position:absolute;left:19.3%;top:15.73%;width:58.4%;height:58.4%;border-radius:50%;background:repeating-conic-gradient(#f2584a 0 44deg,#5a2a10 44deg 45deg,#3cb4ea 45deg 89deg,#5a2a10 89deg 90deg,#8cc83a 90deg 134deg,#5a2a10 134deg 135deg);animation:rueda 3.5s linear infinite}
+#bWheel::after{content:'';position:absolute;inset:0;background:url(img/ui/rueda_marco.webp) center/contain no-repeat}
+#bWheel i{z-index:2}
+@keyframes rueda{to{transform:rotate(360deg)}}
+#bShop,#bMap{animation:bob 2.6s ease-in-out infinite}#bMis{animation:bob 2.6s ease-in-out -.9s infinite}#bAlb{animation:bob 2.6s ease-in-out -1.7s infinite}
+@keyframes bob{0%,100%{transform:translateY(0)}50%{transform:translateY(-3px)}}
 </style>
 </head>
 <body>
@@ -204,6 +216,6 @@ html,body{margin:0;height:100%;background:#1d1230;overflow:hidden;font-family:'L
   <div id="flash"></div>
   <div id="load"><img src="img/cabra/ladrona.webp" alt=""><b>Crazy Goat</b><div id="loadBar"><i></i></div></div>
 </div>
-<script src="game.js?v=14"></script>
+<script src="game.js?v=15"></script>
 </body>
 </html>
