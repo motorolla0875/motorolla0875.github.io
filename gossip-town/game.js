@@ -13,7 +13,7 @@ const MAXEN = 100, REGEN = 120000;
 const CHAINS = ['coffee', 'bakery', 'tools', 'flower', 'sea', 'tea'];
 const GEN_AFTER = { coffee: -1, bakery: -1, tools: 0, flower: 3, sea: 6, tea: 9 }; // unlocked after progress
 const PEOPLE = ['rose', 'sam', 'nora', 'leo', 'victoria'];
-const VERSION = '1.0.0';
+const VERSION = '1.0.2';
 
 /* ---------------- texts ---------------- */
 const NAMES = {
@@ -64,7 +64,7 @@ const TX = {
     cafe: "Grandma's Café", mansion: 'The Old Mansion', soon: 'Coming soon', mansionTx: 'Finish the café to unlock the mansion and its secrets.', mansionSoon: 'Chapter 2: The Mansion on the Hill. New story coming soon!',
     go: 'Go', helpTx: 'Tap the producers to make items. Drag two identical items together to merge them into a better one. Serve your neighbors\' orders to earn stars, then use stars to renovate the café and unlock the story!',
     tut0: 'Tap the coffee machine to make an item!', tut1: 'Drag one item onto an identical one to merge them!', tut2: 'Order ready! Tap Serve to earn stars ★', tut3: 'Go back to the café and use your stars to renovate!',
-    privacy: 'Privacy policy', rateT: 'Enjoying Gossip Town?', rateTx: 'Your 5 stars help Mia keep the café open and bring you new chapters sooner!', rateBtn: 'Rate us', later: 'Later', version: 'Version', chapter: 'Chapter {n}',
+    privacy: 'Privacy policy', rateT: 'Enjoying Gossip Town?', rateTx: 'Your 5 stars help Mia keep the café open and bring you new chapters sooner!', rateBtn: 'Rate us', achBtn: 'Achievements', later: 'Later', version: 'Version', chapter: 'Chapter {n}',
     t0: 'Clear out the trash', t0d: 'Boxes, papers and a broken chair everywhere.',
     t1: 'Fix the floor', t1d: 'Patch the broken wooden planks.',
     t2: 'Repaint the walls', t2d: 'Fresh stripes like grandma used to have.',
@@ -94,7 +94,7 @@ const TX = {
     cafe: 'El café de la abuela', mansion: 'La vieja mansión', soon: 'Muy pronto', mansionTx: 'Terminá el café para desbloquear la mansión y sus secretos.', mansionSoon: 'Capítulo 2: La mansión de la colina. ¡Nueva historia muy pronto!',
     go: 'Ir', helpTx: 'Tocá los productores para crear objetos. Arrastrá dos objetos iguales juntos para unirlos en uno mejor. Serví los pedidos de los vecinos para ganar estrellas y usalas para renovar el café y desbloquear la historia.',
     tut0: '¡Tocá la cafetera para crear un objeto!', tut1: '¡Arrastrá un objeto sobre otro igual para unirlos!', tut2: '¡Pedido listo! Tocá Servir para ganar estrellas ★', tut3: '¡Volvé al café y usá tus estrellas para renovarlo!',
-    privacy: 'Política de privacidad', rateT: '¿Te gusta Gossip Town?', rateTx: '¡Tus 5 estrellas ayudan a Mia a mantener el café abierto y a que lleguen nuevos capítulos!', rateBtn: 'Calificar', later: 'Más tarde', version: 'Versión', chapter: 'Capítulo {n}',
+    privacy: 'Política de privacidad', rateT: '¿Te gusta Gossip Town?', rateTx: '¡Tus 5 estrellas ayudan a Mia a mantener el café abierto y a que lleguen nuevos capítulos!', rateBtn: 'Calificar', achBtn: 'Logros', later: 'Más tarde', version: 'Versión', chapter: 'Capítulo {n}',
     t0: 'Sacar la basura', t0d: 'Cajas, papeles y una silla rota por todos lados.',
     t1: 'Arreglar el piso', t1d: 'Reparar las tablas de madera rotas.',
     t2: 'Pintar las paredes', t2d: 'Rayas nuevas como las que tenía la abuela.',
@@ -124,7 +124,7 @@ const TX = {
     cafe: 'O café da vovó', mansion: 'A velha mansão', soon: 'Em breve', mansionTx: 'Termine o café para desbloquear a mansão e seus segredos.', mansionSoon: 'Capítulo 2: A mansão da colina. Nova história em breve!',
     go: 'Ir', helpTx: 'Toque nos produtores para criar itens. Arraste dois itens iguais juntos para combiná-los em um melhor. Sirva os pedidos dos vizinhos para ganhar estrelas e use-as para reformar o café e desbloquear a história!',
     tut0: 'Toque na máquina de café para criar um item!', tut1: 'Arraste um item sobre outro igual para combiná-los!', tut2: 'Pedido pronto! Toque em Servir para ganhar estrelas ★', tut3: 'Volte ao café e use suas estrelas para reformar!',
-    privacy: 'Política de privacidade', rateT: 'Está gostando de Gossip Town?', rateTx: 'Suas 5 estrelas ajudam a Mia a manter o café aberto e a trazer novos capítulos mais rápido!', rateBtn: 'Avaliar', later: 'Depois', version: 'Versão', chapter: 'Capítulo {n}',
+    privacy: 'Política de privacidade', rateT: 'Está gostando de Gossip Town?', rateTx: 'Suas 5 estrelas ajudam a Mia a manter o café aberto e a trazer novos capítulos mais rápido!', rateBtn: 'Avaliar', achBtn: 'Conquistas', later: 'Depois', version: 'Versão', chapter: 'Capítulo {n}',
     t0: 'Tirar o lixo', t0d: 'Caixas, papéis e uma cadeira quebrada por todo lado.',
     t1: 'Consertar o piso', t1d: 'Reparar as tábuas de madeira quebradas.',
     t2: 'Pintar as paredes', t2d: 'Listras novas como a vovó tinha.',
@@ -398,6 +398,17 @@ function load() {
 let saveT = 0;
 function save() { clearTimeout(saveT); saveT = setTimeout(() => { try { localStorage.setItem(SAVE_KEY, JSON.stringify(S)); } catch (e) {} }, 250); }
 S = load(); LANG = S.lang;
+// ---- Google Play Games achievements (keys map to ids in app.js) ----
+function ach(k) { if (!S.ach) S.ach = {}; if (S.ach[k]) return; S.ach[k] = 1; save(); try { window.gtAch && window.gtAch(k); } catch (e) {} }
+function achCheck() {
+  for (let i = 0; i < S.area && i < 7; i++) ach('area' + i);
+  if (S.lvl >= 5) ach('lvl5'); if (S.lvl >= 10) ach('lvl10'); if (S.lvl >= 20) ach('lvl20');
+  const n = S.ordN || 0; if (n >= 25) ach('ord25'); if (n >= 100) ach('ord100');
+  if ((S.streak || 0) >= 7) ach('streak7');
+}
+window.gtAchList = () => Object.keys(S.ach || {});
+setTimeout(achCheck, 3000);
+
 if (!S.mig2) { // old save from the 9-task café
   const OLD = ['t0', 't1', 't2', 't3', 't4', 't5', 't6', 't7', 't8'];
   const ids = AREAS[0].tasks.map(x => x.id);
@@ -514,7 +525,7 @@ document.addEventListener('click', e => { const b = e.target.closest('[data-shop
 function pillPos(k) { const scr = document.querySelector('.screen.on'); const el = scr && scr.querySelector(`[data-k="${k}"]`); return el ? center(el) : { x: 300, y: 30 }; }
 function addXP(n) {
   S.xp += n;
-  while (S.xp >= xpNeed()) { S.xp -= xpNeed(); S.lvl++; levelUp(); }
+  while (S.xp >= xpNeed()) { S.xp -= xpNeed(); S.lvl++; levelUp(); achCheck(); }
 }
 
 /* ---------------- board ---------------- */
@@ -600,6 +611,7 @@ function doMerge(from, to) {
   snd(a.l + 1 >= 7 ? 'wow' : a.l + 1 >= 5 ? 'brillo' : 'toque', .9); vib(18);
   addXP(a.l + 1 >= 5 ? 1 : 0);
   if (S.tut === 1) { S.tut = 2; }
+  ach('merge1'); if (a.l + 1 >= 8) ach('max');
   save(); renderBoard();
   const d = $('#bd').children[to]; d.classList.add('mrg'); setTimeout(() => d.classList.remove('mrg'), 460);
   tutUpdate();
@@ -743,6 +755,7 @@ function serve(k) {
   snd('brillo', .35); vib(25);
   addXP(o.stars * 3);
   if (S.tut === 2 || S.tut < 3) { S.tut = 3; }
+  S.ordN = (S.ordN || 0) + 1; achCheck();
   S.chestN = (S.chestN || 0) + 1; if (S.chestN >= 5) { S.chestN = 0; orderChest(); }
   fillOrders(); save();
   setTimeout(() => { renderBoard(); renderPills(); tutUpdate(); }, 380);
@@ -832,7 +845,7 @@ function openSettings() {
     <button id="sLang"><img src="img/st_lang_on.webp">${langName[LANG]}</button>
     <button id="sHelp"><img src="img/st_help_on.webp">${t('help')}</button>
     <button id="sShop"><img src="img/st_shop.webp">${t('shop')}</button>
-  </div><div class="row"><button class="btn sm" id="sRate">${t('rateBtn')} ★★★★★</button></div><p class="muted">Gossip Town · ${t('version')} ${VERSION}<br><a class="lnk" href="https://motorolla0875.github.io/gossip-town/privacy/" target="_blank" rel="noopener">${t('privacy')}</a></p>`);
+  </div>${window.gtShowAch ? `<div class="row"><button class="btn sm" id="sAch">🏆 ${t('achBtn')}</button></div>` : ''}<div class="row"><button class="btn sm" id="sRate">${t('rateBtn')} ★★★★★</button></div><p class="muted">Gossip Town · ${t('version')} ${VERSION}<br><a class="lnk" href="https://motorolla0875.github.io/gossip-town/privacy/" target="_blank" rel="noopener">${t('privacy')}</a></p>`);
   $('#sMus').onclick = () => { S.mus ^= 1; save(); if (S.mus) { curMus = ''; playMusic(screenMus); } else music.pause(); openSettings(); };
   $('#sSnd').onclick = () => { S.snd ^= 1; save(); snd('tic1', .35); openSettings(); };
   $('#sVib').onclick = () => { S.vib ^= 1; save(); vib(30); openSettings(); };
@@ -840,6 +853,7 @@ function openSettings() {
   $('#sHelp').onclick = () => popup(t('help'), `<img class="bigimg" src="img/cat_4.webp"><p>${t('helpTx')}</p><div class="row"><button class="btn" id="hOk">${t('ok')}</button></div>`) || ($('#hOk').onclick = closePop);
   $('#sShop').onclick = openShop;
   $('#sRate').onclick = () => { S.rated = 0; askRate(); };
+  if ($('#sAch')) $('#sAch').onclick = () => window.gtShowAch();
 }
 
 const STORE_URL = 'https://play.google.com/store/apps/details?id=com.dmithbuilds.gossiptown';
@@ -861,7 +875,7 @@ function dailyGift() {
   popup(t('dailyT'), `<p>${t('dailyTx')}</p><div class="days">${DAILY.map((r, j) => `<div class="dy${j === k ? ' on' : ''}${j < k ? ' got' : ''}"><b>${t('day')} ${j + 1}</b><img src="img/${j === 6 ? 'ch_chest2' : 'ic_gift'}.webp">${rw(r)}</div>`).join('')}</div>
     <div class="row"><button class="btn" id="dGet">${t('collect')}</button></div>`);
   $('#dGet').onclick = () => {
-    const r = DAILY[k]; S.coins += r[0]; S.gems += r[1]; S.en += r[2]; S.dayLast = td; S.streak = k + 1; save();
+    const r = DAILY[k]; S.coins += r[0]; S.gems += r[1]; S.en += r[2]; S.dayLast = td; S.streak = k + 1; achCheck(); save();
     const p = center($('#dGet')); closePop(); snd('premio', .7);
     if (r[0]) fly('img/ic_coin.webp', p, pillPos('coins'), 4, renderPills, ting);
     if (r[1]) fly('img/ic_gem.webp', p, pillPos('gems'), 3, renderPills);
@@ -1005,7 +1019,7 @@ function doTask() {
       const before = S.newGen; ensureGensSafe();
       if (S.newGen && S.newGen !== before) toast(t('newGen', { g: NAMES[LANG].gen[S.newGen] }), 2600);
       if (areaDone) {
-        S.area++; S.task = 0; save(); renderPills();
+        S.area++; S.task = 0; achCheck(); save(); renderPills();
         if (curArea()) setTimeout(() => {
           const nm = t('areaNames')[S.area], img = S.area === 1 ? 'bg_mansion' : curArea().bg;
           popup(t('newArea'), `<img src="img/${img}.webp" style="width:60%;max-height:300px;object-fit:cover;border-radius:18px"><p>${S.area === 1 ? t('areaMansion') : t('newAreaTx', { a: nm })}</p><div class="row"><button class="btn" id="goArea">${t('goThere')}</button></div>`);

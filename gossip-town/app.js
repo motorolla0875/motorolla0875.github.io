@@ -4,6 +4,7 @@
 //  window.gtBuy(id)                       RevenueCat purchase (gems_80, gems_500, gems_1200); grants via window.gtGrant
 //  window.gtPrices                        local prices
 //  window.rateApp()                       in-app review
+//  window.gtAch(key) / gtShowAch()        Google Play Games achievements
 (() => {
   const C = window.Capacitor;
   if (!C || !C.isNativePlatform || !C.isNativePlatform()) return;
@@ -93,6 +94,23 @@
         return false;
       }
     };
+  }
+
+  // ── Google Play Games achievements ──
+  const PG = P.PlayGames;
+  if (PG) {
+    const ACH = { merge1: 'CgkIiKiwqrwXEAIQBw', area0: 'CgkIiKiwqrwXEAIQCA', area1: 'CgkIiKiwqrwXEAIQDQ', area2: 'CgkIiKiwqrwXEAIQAA', area3: 'CgkIiKiwqrwXEAIQCQ', area4: 'CgkIiKiwqrwXEAIQAw', area5: 'CgkIiKiwqrwXEAIQDg', area6: 'CgkIiKiwqrwXEAIQBQ', ord25: 'CgkIiKiwqrwXEAIQBg', ord100: 'CgkIiKiwqrwXEAIQAQ', max: 'CgkIiKiwqrwXEAIQCw', lvl5: 'CgkIiKiwqrwXEAIQDA', lvl10: 'CgkIiKiwqrwXEAIQBA', lvl20: 'CgkIiKiwqrwXEAIQCg', streak7: 'CgkIiKiwqrwXEAIQAg' };
+    let inside = false;
+    const sync = () => { if (!inside || !window.gtAchList) return; for (const k of window.gtAchList()) if (ACH[k]) { try { PG.unlockAchievement({ id: ACH[k] }); } catch (e) {} } };
+    window.gtAch = k => { if (inside && ACH[k]) { try { PG.unlockAchievement({ id: ACH[k] }); } catch (e) {} } };
+    window.gtShowAch = async () => {
+      if (!inside) { try { const r = await PG.signIn(); inside = !!(r && r.signedIn); } catch (e) {} if (inside) sync(); }
+      if (inside) { try { await PG.showAchievements(); } catch (e) {} }
+      else say({ en: 'Could not connect to Google Play Games', es: 'No se pudo conectar con Google Play Juegos', pt: 'Não foi possível conectar ao Google Play Games' });
+    };
+    const chk = async () => { try { const r = await PG.check(); inside = !!(r && r.signedIn); } catch (e) {} if (inside) sync(); };
+    setTimeout(chk, 4000); setTimeout(() => { if (!inside) chk(); }, 12000);
+    document.addEventListener('visibilitychange', () => { if (!document.hidden && !inside) setTimeout(chk, 1500); });
   }
 
   // ── In-app review ──
