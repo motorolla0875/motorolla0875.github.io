@@ -85,7 +85,7 @@ img{-webkit-user-drag:none}
 .c.need .it{animation:bob 1.2s ease-in-out infinite}
 .c.need::before{content:'';position:absolute;right:1px;top:1px;width:12px;height:12px;border-radius:50%;background:#55b545;border:2px solid #fff;z-index:2}
 .c.hide .it{opacity:.25}
-.c.pop .it{animation:merge .45s ease-out}
+.c.mrg .it{animation:merge .45s ease-out}
 .c.max::before{content:'';position:absolute;inset:6%;border-radius:50%;background:radial-gradient(rgba(255,230,120,.7),transparent 70%)}
 .info{position:absolute;left:8px;right:8px;bottom:calc(env(safe-area-inset-bottom) + 8px);height:72px;box-sizing:border-box;overflow:hidden;background:rgba(255,248,236,.97);border-radius:18px;display:flex;align-items:center;gap:10px;padding:6px 10px;box-shadow:0 3px 0 rgba(0,0,0,.15);z-index:4}
 .info img.ii{width:52px;height:52px;object-fit:contain}

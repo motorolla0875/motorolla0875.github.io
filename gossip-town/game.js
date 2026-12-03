@@ -601,7 +601,7 @@ function doMerge(from, to) {
   addXP(a.l + 1 >= 5 ? 1 : 0);
   if (S.tut === 1) { S.tut = 2; }
   save(); renderBoard();
-  const d = $('#bd').children[to]; d.classList.add('pop'); setTimeout(() => d.classList.remove('pop'), 460);
+  const d = $('#bd').children[to]; d.classList.add('mrg'); setTimeout(() => d.classList.remove('mrg'), 460);
   tutUpdate();
 }
 function drop(from, to) {
@@ -626,7 +626,7 @@ function produce(i) {
   const l = Math.random() < .18 ? 2 : 1;
   B[j] = { c: g, l };
   const from = center($('#bd').children[i]), to = center($('#bd').children[j]);
-  const gc = $('#bd').children[i]; gc.classList.add('pop'); setTimeout(() => gc.classList.remove('pop'), 460);
+  const gc = $('#bd').children[i]; gc.classList.add('mrg'); setTimeout(() => gc.classList.remove('mrg'), 460);
   B[j].hide = 1; renderBoard();
   const fx = $('#fx'); const im = document.createElement('img'); im.src = isrc(B[j]); im.className = 'fly'; im.style.width = im.style.height = cs * .9 + 'px'; fx.appendChild(im);
   im.animate([{ left: from.x + 'px', top: from.y + 'px', transform: 'translate(-50%,-50%) scale(.4)' }, { left: (from.x + to.x) / 2 + 'px', top: Math.min(from.y, to.y) - 30 + 'px', transform: 'translate(-50%,-50%) scale(1)', offset: .5 }, { left: to.x + 'px', top: to.y + 'px', transform: 'translate(-50%,-50%) scale(1)' }], { duration: 330, easing: 'ease-out' }).onfinish = () => { im.remove(); if (B[j]) delete B[j].hide; renderCell(j, needSet()); };
