@@ -355,7 +355,7 @@ setInterval(regen, 1000);
 function outOfSpins() {
   modal(`<img class="pic" src="img/cabra/enojada.webp" alt=""><h2 class="txt">${T.outT}</h2><p>${T.outTx}</p><div class="row" id="mrow"></div>`, true);
   if (adsLeft() > 0) $('#mrow').appendChild(btn('blue', `<img src="img/ui/giros.webp">${T.watch} +10 (${adsLeft()})`, () => { closeModal(); watchVideo(() => { S.spins += 10; save(); updTop(); sfx('premio_grande'); toast('+10 ' + T.freeSpins); }); }));
-  $('#mrow').appendChild(btn('', `<img src="img/tienda/giros2.webp">60 · US$ 0.99`, () => { toast(X.paySoon); }));
+  $('#mrow').appendChild(btn('', `<img src="img/tienda/giros1.webp">60 · ${(window.cgPrices && window.cgPrices.spins_60) || DEF_PR.spins_60}`, () => { closeModal(); buyPack('spins_60'); }));
   $('#mrow').appendChild(btn('gray', T.later, closeModal));
 }
 const AD_MAX = 5;
@@ -573,18 +573,31 @@ function sheet(kind, title, html, onClose) {
 const closeSheet = () => { $('#sheet').classList.remove('on'); $('#sheet').innerHTML = ''; };
 
 /* ───── tienda ───── */
+const DEF_PR = { spins_60: 'US$ 0.99', spins_200: 'US$ 2.99', spins_600: 'US$ 7.99', coins_small: 'US$ 0.99', coins_medium: 'US$ 2.99', coins_large: 'US$ 7.99' };
+const PACKS = { spins_60: { s: 60 }, spins_200: { s: 200 }, spins_600: { s: 600 }, coins_small: { c: .2 }, coins_medium: { c: .7 }, coins_large: { c: 2.2 } };
+let buying = false;
+async function buyPack(k) {
+  if (typeof window.cgBuy !== 'function') { toast(X.paySoon); return; }
+  if (buying) return; buying = true;
+  let ok = false; try { ok = await window.cgBuy(k); } catch (e) {} buying = false;
+  if (!ok) return;
+  const p = PACKS[k]; closeSheet();
+  if (p.s) { S.spins += p.s; save(); updTop(); sfx('premio_grande'); toast('+' + p.s + ' ' + X.spinsW); }
+  else { const n = Math.round(VC(S.v) * RB(S.v) * p.c); addCoins(n, $('#machine'), 18); sfx('premio_grande'); }
+}
 function openShop() {
   const rb = RB(S.v), it = (img, label, pr, cls, tag, fn) => ({ img, label, pr, cls, tag, fn });
   const vids = [
     it('tienda/giros1', '+10 ' + X.spinsW, '▶ ' + X.video, 'vid', X.free, () => watchVideo(() => { S.spins += 10; save(); updTop(); sfx('giros'); toast('+10 ' + X.spinsW); })),
     it('tienda/monedas1', '+' + fmt(rb * 3), '▶ ' + X.video, 'vid', X.free, () => watchVideo(() => { closeSheet(); addCoins(rb * 3, $('#machine'), 14); sfx('premio'); })),
     it('tienda/escudos', '+1 ' + X.shieldsW, '▶ ' + X.video, 'vid', X.free, () => watchVideo(() => { S.shields = Math.min(3, S.shields + 1); save(); updTop(); sfx('escudo'); }))];
+  const PR = k => (window.cgPrices && window.cgPrices[k]) || DEF_PR[k];
   const paid = [
-    it('tienda/giros1', '60 ' + X.spinsW, 'US$ 0.99'), it('tienda/giros2', '200 ' + X.spinsW, 'US$ 2.99', '', '+11%'), it('tienda/giros3', '600 ' + X.spinsW, 'US$ 7.99', '', X.best),
-    it('tienda/monedas1', fmt(VC(S.v) * rb * .2), 'US$ 0.99'), it('tienda/monedas2', fmt(VC(S.v) * rb * .7), 'US$ 2.99', '', '+17%'), it('tienda/monedas3', fmt(VC(S.v) * rb * 2.2), 'US$ 7.99', '', X.best)];
+    it('tienda/giros1', '60 ' + X.spinsW, PR('spins_60'), '', '', () => buyPack('spins_60')), it('tienda/giros2', '200 ' + X.spinsW, PR('spins_200'), '', '+11%', () => buyPack('spins_200')), it('tienda/giros3', '600 ' + X.spinsW, PR('spins_600'), '', X.best, () => buyPack('spins_600')),
+    it('tienda/monedas1', fmt(VC(S.v) * rb * .2), PR('coins_small'), '', '', () => buyPack('coins_small')), it('tienda/monedas2', fmt(VC(S.v) * rb * .7), PR('coins_medium'), '', '+17%', () => buyPack('coins_medium')), it('tienda/monedas3', fmt(VC(S.v) * rb * 2.2), PR('coins_large'), '', X.best, () => buyPack('coins_large'))];
   const card = (x, i, g) => `<div class="item" data-g="${g}" data-i="${i}">${x.tag ? `<span class="tagx">${x.tag}</span>` : ''}<img src="img/${x.img}.webp" alt=""><b>${x.label}</b><span class="pr ${x.cls || ''}">${x.pr}</span></div>`;
   sheet('shop', X.shop, `<p style="margin:0 0 6px">${xr('adsLeftT', { n: adsLeft() })}</p><div class="grid3">${vids.map((x, i) => card(x, i, 'v')).join('')}</div><h3>${X.spinsW[0].toUpperCase() + X.spinsW.slice(1)} · ${X.coinsW}</h3><div class="grid3">${paid.map((x, i) => card(x, i, 'p')).join('')}</div>`);
-  $('#spb').querySelectorAll('.item').forEach(el => el.onclick = () => { sfx('boton', .6); if (el.dataset.g === 'v') vids[+el.dataset.i].fn(); else toast(X.paySoon); });
+  $('#spb').querySelectorAll('.item').forEach(el => el.onclick = () => { sfx('boton', .6); (el.dataset.g === 'v' ? vids : paid)[+el.dataset.i].fn(); });
 }
 
 /* ───── ajustes ───── */
