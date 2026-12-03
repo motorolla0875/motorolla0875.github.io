@@ -3,7 +3,7 @@
 @font-face{font-family:Fredoka;font-weight:700;font-display:swap;src:url(fonts/fredoka-latin-700-normal.woff2) format('woff2')}
 :root{--cream:#fff8ec;--mint:#7fcfb0;--mintd:#4fa98a;--brown:#5b3a29;--pink:#f28aa0;--gold:#f6c343;--cs:48px}
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent;user-select:none;-webkit-user-select:none}
-html,body{margin:0;height:100%;background:#24504c;overflow:hidden;font-family:Fredoka,'Arial Rounded MT Bold',system-ui,sans-serif;color:var(--brown);touch-action:none}
+html,body{margin:0;height:100%;background:#24504c;overflow:hidden;overscroll-behavior:none;position:fixed;inset:0;width:100%;font-family:Fredoka,'Arial Rounded MT Bold',system-ui,sans-serif;color:var(--brown);touch-action:none}
 button{font-family:inherit;cursor:pointer}
 img{-webkit-user-drag:none}
 #app{position:relative;max-width:520px;height:100%;margin:0 auto;overflow:hidden;background:#2f6b66}
@@ -189,3 +189,4 @@ img{-webkit-user-drag:none}
 .dy.on{border-color:#f39226;background:#fff1dc;transform:scale(1.05)}.dy.got{opacity:.45}
 .dy:last-child{grid-column:span 2}
 .pill.chp{padding-right:8px}
+#bd,#board{touch-action:none}
