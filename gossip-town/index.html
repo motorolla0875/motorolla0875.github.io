@@ -1,0 +1,63 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<meta name="theme-color" content="#7fcfb0">
+<title>Gossip Town: Merge Games</title>
+<meta name="description" content="Renovate a cozy seaside café, merge items, serve your neighbors and uncover love, drama and secrets. Plays offline.">
+<link rel="icon" href="img/ch_biscuit.webp">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&display=swap">
+<link rel="stylesheet" href="style.css?v=1">
+</head>
+<body>
+<div id="app">
+
+  <section id="load" class="screen on">
+    <img class="cover" src="img/bg_loading.webp" alt="">
+    <img class="logo" src="img/logo.webp" alt="Gossip Town">
+    <div class="lbar"><div id="lfill"></div></div>
+    <div id="ltxt" class="ltxt">Loading…</div>
+  </section>
+
+  <section id="cafe" class="screen">
+    <div id="room" class="room"></div>
+    <div class="top">
+      <button class="rbtn" id="cSet"><img src="img/st_gear.webp" alt=""></button>
+      <div class="pills" id="cPills"></div>
+    </div>
+    <div class="cbot">
+      <button class="rbtn big" id="cMap"><img src="img/bg_map.webp" class="mapic" alt=""><span data-t="map"></span></button>
+      <button class="btn play" id="cPlay" data-t="play"></button>
+      <button class="rbtn big" id="cTask"><img src="img/ic_star.webp" alt=""><span data-t="tasks"></span><b id="cTaskN" class="badge"></b></button>
+    </div>
+  </section>
+
+  <section id="board" class="screen">
+    <div class="top">
+      <button class="rbtn" id="bBack"><img src="img/f_counter2.webp" alt=""></button>
+      <div class="pills" id="bPills"></div>
+    </div>
+    <div class="orders" id="orders"></div>
+    <div class="bwrap" id="bwrap"><div class="bd" id="bd"></div></div>
+    <div class="info" id="info"></div>
+    <div class="tut" id="tut"><img src="img/cat_2.webp" alt=""><span id="tutTxt"></span></div>
+  </section>
+
+  <section id="map" class="screen">
+    <div class="room" id="mapRoom"><img src="img/bg_map.webp" class="full" alt=""></div>
+    <div class="top">
+      <button class="rbtn" id="mBack"><img src="img/st_back.webp" alt=""></button>
+      <div class="pills" id="mPills"></div>
+    </div>
+  </section>
+
+  <div id="dlg" class="dlg"></div>
+  <div id="pop" class="pop"></div>
+  <div id="fx" class="fx"></div>
+  <div id="toast" class="toast"></div>
+</div>
+<script src="game.js?v=1"></script>
+</body>
+</html>
