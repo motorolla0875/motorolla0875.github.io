@@ -5,8 +5,6 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <title>Crazy Goat: Coin Spin &amp; Raid</title>
 <meta name="theme-color" content="#5e3214">
-<link rel="icon" href="img/icon192.png">
-<link rel="apple-touch-icon" href="img/icon192.png">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Lilita+One&display=swap" rel="stylesheet">
 <style>
@@ -53,7 +51,7 @@ html,body{margin:0;height:100%;background:#3a1d0a;overflow:hidden;font-family:'L
 #spinBtn.stop{filter:hue-rotate(200deg) drop-shadow(0 6px 8px #0005)}
 #betBtn{position:absolute;right:4%;bottom:18%;width:58px;height:58px;border-radius:50%;border:3px solid #fff;background:radial-gradient(#6fd0ff,#1f6fd0);color:#fff;font-family:inherit;font-size:22px;line-height:1;cursor:pointer;box-shadow:0 4px 0 #134a8a}
 #betBtn small{display:block;font-size:10px}
-#goat{position:absolute;left:1%;height:min(48vw,250px);width:auto;max-width:42%;object-fit:contain;object-position:0 100%;z-index:8;filter:drop-shadow(0 6px 8px rgba(0,0,0,.4));transform-origin:50% 100%;pointer-events:none}
+#goat{position:absolute;left:1%;width:27%;z-index:8;filter:drop-shadow(0 6px 8px rgba(0,0,0,.4));transform-origin:50% 100%;pointer-events:none}
 #goat.bounce{animation:bounce .5s}
 @keyframes bounce{0%,100%{transform:scale(1)}40%{transform:scale(1.12,.9)}70%{transform:scale(.95,1.08)}}
 .side{position:absolute;z-index:9;display:flex;flex-direction:column;gap:10px}
@@ -301,7 +299,7 @@ html,body{margin:0;height:100%;background:#3a1d0a;overflow:hidden;font-family:'L
     <div id="spinTime" class="txt"></div>
     <div class="side" id="sideL"><div id="bShop" style="background-image:url(img/ui/tienda.webp)"></div><div id="bNews" style="background-image:url(img/ui/cuernos.webp)"></div><div id="bMis" style="background-image:url(img/ui/misiones.webp)"></div><div id="bAlb" style="background-image:url(img/ui/album.webp)"></div></div>
     <div class="side" id="sideR"><div id="bWheel" style="background-image:url(img/ui/rueda.webp)"></div><div id="bMap" style="background-image:url(img/ui/mapa.webp)"></div><div id="bEgg" style="background-image:url(img/ui/huevo.webp)"></div></div>
-    <img id="petImg" alt=""><img id="goat" src="img/goat/base.webp" alt="">
+    <img id="petImg" alt=""><img id="goat" src="img/cabra/base.webp" alt="">
     <div id="spinArea"><div id="spinWrap"><div id="spinBase"></div><button id="spinBtn" class="txt"></button></div><button id="betBtn" class="txt">x1<small>BET</small></button></div>
   </div>
   <div class="scr" id="sVillage">
@@ -316,7 +314,7 @@ html,body{margin:0;height:100%;background:#3a1d0a;overflow:hidden;font-family:'L
     <div id="rivBlds"></div>
     <div id="rivalMsg" class="txt"></div>
     <div id="reticle"></div>
-    <img id="attackGoat" src="img/goat/cabezazo.webp" alt="">
+    <img id="attackGoat" src="img/cabra/cabezazo.webp" alt="">
     <div id="rivalBtn"></div>
   </div>
 
@@ -328,8 +326,8 @@ html,body{margin:0;height:100%;background:#3a1d0a;overflow:hidden;font-family:'L
   <div id="fx"></div>
   <div id="result" class="txt"></div>
   <div id="flash"></div>
-  <div id="load"><img src="img/goat/ladrona.webp" alt=""><b>Crazy Goat</b><div id="loadBar"><i></i></div></div>
+  <div id="load"><img src="img/cabra/ladrona.webp" alt=""><b>Crazy Goat</b><div id="loadBar"><i></i></div></div>
 </div>
-<script src="game.js?v=38"></script>
+<script src="game.js?v=37"></script>
 </body>
 </html>

@@ -165,7 +165,7 @@ function toast(t, ms = 1800) { const d = document.createElement('div'); d.classN
 function modal(html, closeX) { $('#mbox').innerHTML = (closeX ? '<div class="x" id="mx">✕</div>' : '') + html; $('#modal').classList.add('on'); if (closeX) $('#mx').onclick = () => { sfx('boton', .6); closeModal(); }; sfx('carta', .5); }
 function closeModal() { $('#modal').classList.remove('on'); }
 const btn = (cls, html, fn) => { const b = document.createElement('button'); b.className = 'btn ' + cls + ' txt'; b.innerHTML = html; b.onclick = () => { sfx('boton', .6); fn(); }; return b; };
-function setGoat(p, bounce) { const g = $('#goat'); if (!g.src.endsWith(p + '.webp')) g.src = 'img/goat/' + p + '.webp'; if (bounce) { g.classList.remove('bounce'); void g.offsetWidth; g.classList.add('bounce'); } }
+function setGoat(p, bounce) { const g = $('#goat'); if (!g.src.endsWith(p + '.webp')) g.src = 'img/cabra/' + p + '.webp'; if (bounce) { g.classList.remove('bounce'); void g.offsetWidth; g.classList.add('bounce'); } }
 let goatT = 0; function goatFor(p, ms = 2200) { setGoat(p, true); clearTimeout(goatT); goatT = setTimeout(() => setGoat('base'), ms); }
 
 /* ───── pantallas ───── */
@@ -353,7 +353,7 @@ function regen() {
 }
 setInterval(regen, 1000);
 function outOfSpins() {
-  modal(`<img class="pic" src="img/goat/enojada.webp" alt=""><h2 class="txt">${T.outT}</h2><p>${T.outTx}</p><div class="row" id="mrow"></div>`, true);
+  modal(`<img class="pic" src="img/cabra/enojada.webp" alt=""><h2 class="txt">${T.outT}</h2><p>${T.outTx}</p><div class="row" id="mrow"></div>`, true);
   if (adsLeft() > 0) $('#mrow').appendChild(btn('blue', `<img src="img/ui/giros.webp">${T.watch} +10 (${adsLeft()})`, () => { closeModal(); watchVideo(() => { S.spins += 10; save(); updTop(); sfx('premio_grande'); toast('+10 ' + T.freeSpins); }); }));
   $('#mrow').appendChild(btn('', `<img src="img/tienda/giros2.webp">60 · US$ 0.99`, () => { toast(X.paySoon); }));
   $('#mrow').appendChild(btn('gray', T.later, closeModal));
@@ -387,7 +387,7 @@ function showRival(r, title, msg) {
 function flash(ms = 380, peak = 1) { const f = $('#flash'); f.animate([{ opacity: 0 }, { opacity: peak, offset: .25 }, { opacity: 0 }], { duration: ms, easing: 'ease-out' }); }
 function goatIntro(cb, pose = 'cabezazo') {
   const fx = $('#fx'), app = $('#app').getBoundingClientRect(), m = $('#machine').getBoundingClientRect();
-  const g = document.createElement('img'); g.src = `img/goat/${pose}.webp`; g.style.cssText = `position:absolute;width:40%;left:30%;top:${m.top - app.top + m.height * .35}px;z-index:61;filter:drop-shadow(0 10px 14px #0007)`; fx.appendChild(g);
+  const g = document.createElement('img'); g.src = `img/cabra/${pose}.webp`; g.style.cssText = `position:absolute;width:40%;left:30%;top:${m.top - app.top + m.height * .35}px;z-index:61;filter:drop-shadow(0 10px 14px #0007)`; fx.appendChild(g);
   sfx('whoosh', .9);
   g.animate([{ transform: 'scale(.3) rotate(-10deg)', opacity: 0 }, { transform: 'scale(1.1) rotate(4deg)', opacity: 1, offset: .35 }, { transform: 'scale(5) rotate(0deg)', opacity: 1 }], { duration: 620, easing: 'cubic-bezier(.5,0,.9,.6)', fill: 'forwards' });
   setTimeout(() => { sfx('flash', .6); const f = $('#flash'); f.style.opacity = 1; g.remove(); cb(); setTimeout(() => { f.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 420, easing: 'ease-out' }); f.style.opacity = 0; }, 60); }, 560);
@@ -441,7 +441,7 @@ function coinPop(el) { const fx = $('#rivBlds'), app = $('#app').getBoundingClie
 let pendChest = null;
 function resultScreen(pose, l1, n, party) {
   const R = $('#result');
-  R.innerHTML = `<img class="pic" src="img/goat/${pose}.webp" alt=""><div class="l1">${l1}</div><div class="l2">${T.youWon}</div><div class="num"><img src="img/ui/moneda.webp" alt=""><span id="resN">0</span></div><div class="tap">${T.tapCollect}</div>`;
+  R.innerHTML = `<img class="pic" src="img/cabra/${pose}.webp" alt=""><div class="l1">${l1}</div><div class="l2">${T.youWon}</div><div class="num"><img src="img/ui/moneda.webp" alt=""><span id="resN">0</span></div><div class="tap">${T.tapCollect}</div>`;
   R.classList.add('on'); sfx(party ? 'victoria' : 'brillo', .9);
   const t0 = performance.now(), st = t => { const p = Math.min(1, (t - t0) / 900); $('#resN').textContent = full(n * (1 - Math.pow(1 - p, 3))); if (p < 1) requestAnimationFrame(st); }; requestAnimationFrame(st);
   if (party) { const cols = ['#ffd54a', '#ff4d6d', '#4dd2ff', '#7be36a', '#c77dff', '#ff9f43']; for (let i = 0; i < 70; i++) { const c = document.createElement('div'); c.className = 'conf'; c.style.left = Math.random() * 100 + '%'; c.style.background = cols[i % cols.length]; R.appendChild(c); const H = R.clientHeight; c.animate([{ transform: `translateY(0) rotate(0)` }, { transform: `translate(${(Math.random() - .5) * 120}px,${H + 40}px) rotate(${Math.random() * 900}deg)` }], { duration: 1800 + Math.random() * 1800, delay: Math.random() * 900, easing: 'linear', iterations: 2 }); } }
@@ -466,7 +466,7 @@ function startSteal(r, mul) {
 }
 function resultModal(pose, txt, n) {
   sfx(n > 0 ? 'premio_grande' : 'toque', .8);
-  modal(`<img class="pic" src="img/goat/${pose}.webp" alt=""><h2 class="txt">${txt}</h2><p>${T.youGot}</p><div class="big txt"><img src="img/ui/moneda.webp">${fmt(n)}</div><div class="row" id="mrow"></div>`);
+  modal(`<img class="pic" src="img/cabra/${pose}.webp" alt=""><h2 class="txt">${txt}</h2><p>${T.youGot}</p><div class="big txt"><img src="img/ui/moneda.webp">${fmt(n)}</div><div class="row" id="mrow"></div>`);
   $('#mrow').appendChild(btn('', T.collect, () => { closeModal(); go('spin'); setTimeout(() => addCoins(n, $('#machine')), 200); if (S.spins <= 0) { setAuto(false); setTimeout(outOfSpins, 1600); } else if (autoOn) setTimeout(autoNext, 1500); }));
 }
 
@@ -487,7 +487,7 @@ function incoming(live) {
 function showNews(list, live) {
   list = list.filter(Boolean); if (!list.length) return;
   const last = list[list.length - 1];
-  modal(`<img class="pic" src="img/goat/${last.pose}.webp" alt=""><h2 class="txt">${live ? X.news + '!' : T.newsT}</h2>${list.map(x => `<p>${x.txt}</p>`).join('')}<div class="row" id="mrow"></div>`);
+  modal(`<img class="pic" src="img/cabra/${last.pose}.webp" alt=""><h2 class="txt">${live ? X.news + '!' : T.newsT}</h2>${list.map(x => `<p>${x.txt}</p>`).join('')}<div class="row" id="mrow"></div>`);
   const atkd = list.slice().reverse().find(x => x.pose === 'enojada' && x.e);
   if (atkd) $('#mrow').appendChild(btn('red', `<img src="img/ui/cuernos.webp">${T.revenge}`, () => { closeModal(); markRevenge(atkd.e); }));
   $('#mrow').appendChild(btn('gray', T.ok, closeModal));
@@ -747,7 +747,7 @@ function chooseTarget(mul) {
 }
 function openNews() {
   const draw = () => {
-    $('#spb').innerHTML = S.news.length ? S.news.map((e, i) => `<div class="mis" style="${e.av ? 'opacity:.6' : ''}"><div style="font-size:30px">${e.r.ava}</div><div class="mt">${e.r.n} ${e.r.f}<small>${didTxt(e)} · ${ago(e.t)}</small></div>${e.k === 'blk' ? '<span class="ok">🛡️</span>' : e.av ? `<span style="font-size:13px;color:#2f9b2f">✔ ${X.avenged}</span>` : S.revT === e.id ? `<span style="font-size:13px;color:#b03000">🎯 ${X.revOn}</span>` : `<button class="btn red" data-i="${i}" style="padding:6px 10px;font-size:15px">${T.revenge}</button>`}</div>`).join('') : `<img class="petbig" src="img/goat/escudo.webp" alt=""><p>${X.noNews}</p>`;
+    $('#spb').innerHTML = S.news.length ? S.news.map((e, i) => `<div class="mis" style="${e.av ? 'opacity:.6' : ''}"><div style="font-size:30px">${e.r.ava}</div><div class="mt">${e.r.n} ${e.r.f}<small>${didTxt(e)} · ${ago(e.t)}</small></div>${e.k === 'blk' ? '<span class="ok">🛡️</span>' : e.av ? `<span style="font-size:13px;color:#2f9b2f">✔ ${X.avenged}</span>` : S.revT === e.id ? `<span style="font-size:13px;color:#b03000">🎯 ${X.revOn}</span>` : `<button class="btn red" data-i="${i}" style="padding:6px 10px;font-size:15px">${T.revenge}</button>`}</div>`).join('') : `<img class="petbig" src="img/cabra/escudo.webp" alt=""><p>${X.noNews}</p>`;
     $('#spb').querySelectorAll('button[data-i]').forEach(b => b.onclick = () => { sfx('boton', .6); markRevenge(S.news[+b.dataset.i]); draw(); });
   };
   sheet('menu', X.news, ''); draw();
@@ -882,7 +882,7 @@ function maybeRate() {
   if (S.rated || (S.spinsDone || 0) < 40 || S.tut || Date.now() - (S.rateT || 0) < 2 * 864e5) return;
   if ($('#modal').classList.contains('on') || $('#sheet').classList.contains('on') || spinning) return;
   S.rateT = Date.now(); save();
-  modal(`<img class="pic" src="img/goat/festeja.webp" alt=""><h2 class="txt">${X.rateT}</h2><p>${X.rateTx}</p><div class="stars5">${[1, 2, 3, 4, 5].map(i => `<span data-s="${i}">★</span>`).join('')}</div><div class="row" id="mrow"></div>`, true);
+  modal(`<img class="pic" src="img/cabra/festeja.webp" alt=""><h2 class="txt">${X.rateT}</h2><p>${X.rateTx}</p><div class="stars5">${[1, 2, 3, 4, 5].map(i => `<span data-s="${i}">★</span>`).join('')}</div><div class="row" id="mrow"></div>`, true);
   $('#mrow').appendChild(btn('gray', X.later2, closeModal));
   document.querySelectorAll('.stars5 span').forEach(st => {
     st.onmouseenter = () => document.querySelectorAll('.stars5 span').forEach(o => o.classList.toggle('on', +o.dataset.s <= +st.dataset.s));
@@ -890,10 +890,10 @@ function maybeRate() {
       const n = +st.dataset.s; document.querySelectorAll('.stars5 span').forEach(o => o.classList.toggle('on', +o.dataset.s <= n)); sfx('premio', .7);
       setTimeout(() => {
         if (n >= 4) {
-          modal(`<img class="pic" src="img/goat/festeja.webp" alt=""><h2 class="txt">${'★'.repeat(5)}</h2><p>${X.rateGood}</p><div class="row" id="mrow"></div>`, true);
+          modal(`<img class="pic" src="img/cabra/festeja.webp" alt=""><h2 class="txt">${'★'.repeat(5)}</h2><p>${X.rateGood}</p><div class="row" id="mrow"></div>`, true);
           $('#mrow').appendChild(btn('', `⭐ ${X.rateGo}`, () => { S.rated = 1; save(); closeModal(); if (typeof window.rateApp === 'function') window.rateApp(); else window.open(STORE_URL, '_blank'); }));
           $('#mrow').appendChild(btn('gray', X.later2, closeModal));
-        } else { S.rated = 1; save(); modal(`<img class="pic" src="img/goat/base.webp" alt=""><h2 class="txt">♥</h2><p>${X.rateBad}</p><div class="row" id="mrow"></div>`, true); $('#mrow').appendChild(btn('', T.ok, closeModal)); }
+        } else { S.rated = 1; save(); modal(`<img class="pic" src="img/cabra/base.webp" alt=""><h2 class="txt">♥</h2><p>${X.rateBad}</p><div class="row" id="mrow"></div>`, true); $('#mrow').appendChild(btn('', T.ok, closeModal)); }
       }, 350);
     };
   });
@@ -902,12 +902,12 @@ function maybeRate() {
 /* ───── arranque ───── */
 function preload(list, onp) { let n = 0; return Promise.all(list.map(src => new Promise(res => { const i = new Image(); i.onload = i.onerror = () => { n++; onp && onp(n / list.length); res(); }; i.src = src; }))); }
 function preloadVillage(v) { return preload([`img/aldeas/${v + 1}/fondo.webp`].concat(vBlds(v).map(b => `img/aldeas/${v + 1}/${b}.webp`))); }
-const CORE = ['img/ui/ruleta.webp'].concat(SYM.map(symImg), ['base', 'festeja', 'ladrona', 'cabezazo', 'escudo', 'come', 'enojada'].map(p => `img/goat/${p}.webp`), [`img/aldeas/${S.v + 1}/fondo.webp`], vBlds(S.v).map(b => `img/aldeas/${S.v + 1}/${b}.webp`));
+const CORE = ['img/ui/ruleta.webp'].concat(SYM.map(symImg), ['base', 'festeja', 'ladrona', 'cabezazo', 'escudo', 'come', 'enojada'].map(p => `img/cabra/${p}.webp`), [`img/aldeas/${S.v + 1}/fondo.webp`], vBlds(S.v).map(b => `img/aldeas/${S.v + 1}/${b}.webp`));
 preload(CORE, p => { $('#loadBar i').style.width = p * 100 + '%'; }).then(() => {
   $('#load').style.display = 'none';
   $('#spinBtn').innerHTML = spinLabel(); layoutSpin(); updTop(); drawSpinBg(); regen();
   checkAway(); wheelDot(); eggDot(); misDot(); petShow(); newsDot(); evDraw(); if (!S.first && !S.tut) setTimeout(dailyCheck, 500); if (S.tut) setTimeout(tutShow, 600);
-  if (S.first) { S.first = 0; save(); setTimeout(() => { modal(`<img class="pic" src="img/goat/ladrona.webp" alt=""><h2 class="txt">Crazy Goat</h2><p>${T.tapStop}</p><p style="margin-bottom:4px">${X.yourName}</p><input id="nmIn" class="nmIn" maxlength="14" placeholder="${X.guest}"><div class="row" id="mrow"></div>`); $('#mrow').appendChild(btn('', T.spin, () => { const v = $('#nmIn').value.trim(); if (v) { S.name = v; save(); } closeModal(); S.tut = 1; S.dLast = dayIdx(); S.dStreak = 1; S.evSeen = dayIdx(); save(); tutShow(); })); }, 400); }
+  if (S.first) { S.first = 0; save(); setTimeout(() => { modal(`<img class="pic" src="img/cabra/ladrona.webp" alt=""><h2 class="txt">Crazy Goat</h2><p>${T.tapStop}</p><p style="margin-bottom:4px">${X.yourName}</p><input id="nmIn" class="nmIn" maxlength="14" placeholder="${X.guest}"><div class="row" id="mrow"></div>`); $('#mrow').appendChild(btn('', T.spin, () => { const v = $('#nmIn').value.trim(); if (v) { S.name = v; save(); } closeModal(); S.tut = 1; S.dLast = dayIdx(); S.dStreak = 1; S.evSeen = dayIdx(); save(); tutShow(); })); }, 400); }
   else save();
   preloadVillage(Math.min(NV - 1, S.v + 1));
 });
