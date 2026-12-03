@@ -1063,7 +1063,7 @@ $('#mBack').onclick = () => { snd('tic1', .35); show('cafe'); };
 const bd = $('#bd');
 bd.addEventListener('pointerdown', bdDown);
 window.addEventListener('pointermove', bdMove);
-document.addEventListener('touchmove', e => { if (drag || e.target.closest('#bd')) e.preventDefault(); }, { passive: false });
+['touchstart', 'touchmove'].forEach(ev => document.addEventListener(ev, e => { if (e.target.closest('#bd') || (ev === 'touchmove' && (drag || !e.target.closest('.orders, .card, .shop')))) e.preventDefault(); }, { passive: false }));
 window.addEventListener('pointerup', bdUp);
 window.addEventListener('pointercancel', e => { if (drag && drag.g) { drag.g.remove(); } drag = null; renderBoard(); });
 

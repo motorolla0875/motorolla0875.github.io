@@ -189,4 +189,5 @@ img{-webkit-user-drag:none}
 .dy.on{border-color:#f39226;background:#fff1dc;transform:scale(1.05)}.dy.got{opacity:.45}
 .dy:last-child{grid-column:span 2}
 .pill.chp{padding-right:8px}
-#bd,#board{touch-action:none}
+#bd,#board,#app,html,body{touch-action:none}
+.orders,.card{touch-action:pan-x pan-y}
