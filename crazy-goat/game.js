@@ -326,7 +326,7 @@ sb.addEventListener('pointerleave', () => { if (holdT > 0) { clearTimeout(holdT)
 sb.onclick = null;
 $('#betBtn').onclick = () => { if (spinning) return; sfx('boton', .6); S.bet = (S.bet + 1) % BETS.length; while (BETS[S.bet] > Math.max(1, S.spins) && S.bet) S.bet = 0; save(); updTop(); if (BETS[S.bet] > 1) toast(T.bets, 1500); };
 let rich = null, banCall = null;
-function drawSpinBg() { if (!rich) rich = newRival(true); $('#banner').innerHTML = `<div class="rich"><div class="ava">${rich.ava}</div>${rich.n} ${rich.f} <b>${fmt(rich.coins)}</b></div>${S.revT && S.news && S.news.find(e => e.id === S.revT && !e.av) ? `<div class="rich" style="color:#b03000">🎯 ${X.revOn}: ${S.news.find(e => e.id === S.revT).r.n}</div>` : ''}<div class="prize${banCall ? ' call' : ''}" id="prize">${banCall || full(RB(S.v) * 10 * BETS[S.bet])}</div>`; }
+function drawSpinBg() { if (!rich) rich = realRival('raid') || newRival(true); $('#banner').innerHTML = `<div class="rich"><div class="ava">${rich.ava}</div>${rich.n} ${rich.f} <b>${fmt(rich.coins)}</b></div>${S.revT && S.news && S.news.find(e => e.id === S.revT && !e.av) ? `<div class="rich" style="color:#b03000">🎯 ${X.revOn}: ${S.news.find(e => e.id === S.revT).r.n}</div>` : ''}<div class="prize${banCall ? ' call' : ''}" id="prize">${banCall || full(RB(S.v) * 10 * BETS[S.bet])}</div>`; }
 function bannerCall(t) { banCall = t; drawSpinBg(); }
 function layoutSpin() {
   const app = $('#app'), W = app.clientWidth, H = app.clientHeight, nav = $('#nav').offsetHeight || 40, top = $('#top').offsetHeight || 56;
@@ -371,6 +371,8 @@ function watchVideo(cb) {
 /* ───── rivales (simulados por ahora; después vienen del servidor) ───── */
 const RIVALS = [['Martín', 'AR', '🇦🇷'], ['Lucía', 'MX', '🇲🇽'], ['João', 'BR', '🇧🇷'], ['Emily', 'US', '🇺🇸'], ['Carlos', 'ES', '🇪🇸'], ['Sofía', 'CO', '🇨🇴'], ['Valentina', 'CL', '🇨🇱'], ['Pedro', 'PT', '🇵🇹'], ['Jake', 'UK', '🇬🇧'], ['Ana', 'PE', '🇵🇪'], ['Diego', 'UY', '🇺🇾'], ['Camila', 'VE', '🇻🇪'], ['Lukas', 'DE', '🇩🇪'], ['Chloé', 'FR', '🇫🇷'], ['Matteo', 'IT', '🇮🇹'], ['Aiko', 'JP', '🇯🇵'], ['Rafael', 'BR', '🇧🇷'], ['Mia', 'CA', '🇨🇦'], ['Omar', 'EG', '🇪🇬'], ['Priya', 'IN', '🇮🇳'], ['Bruno', 'AR', '🇦🇷'], ['Fernanda', 'BR', '🇧🇷'], ['Tom', 'AU', '🇦🇺'], ['Isabella', 'MX', '🇲🇽'], ['Kenji', 'JP', '🇯🇵'], ['Nina', 'PL', '🇵🇱'], ['Mateo', 'PY', '🇵🇾'], ['Ayşe', 'TR', '🇹🇷'], ['Rizky', 'ID', '🇮🇩'], ['Gabriela', 'EC', '🇪🇨']];
 const AVA = ['🐐', '🦊', '🐷', '🐻', '🐼', '🐸', '🐵', '🦁', '🐯', '🐰', '🐨', '🐮'];
+/* rival real del servidor (net.js) si hay; si no, uno inventado */
+function realRival(k) { try { return typeof window.cgTake === 'function' ? window.cgTake(k) : null; } catch (e) { return null; } }
 function newRival(rich) {
   const [n, c, f] = RIVALS[Math.floor(Math.random() * RIVALS.length)];
   const v = Math.max(0, Math.min(NV - 1, S.v + Math.floor(Math.random() * 3) - 1));
@@ -428,6 +430,7 @@ function launchGoat(el) {
       setTimeout(() => { sfx('moneda', .6); }, 250);
       g.style.transition = 'top .5s ease-in, opacity .5s'; g.style.top = '110%';
     }
+    if (r.pid && typeof window.cgHit === 'function') window.cgHit('atk', r.pid, bi, 0);
     if (atk.rev) { atk.rev.av = 1; if (S.revT === atk.rev.id) S.revT = null; save(); newsDot(); }
     misAdd('atk'); if (!r.shield && Math.random() < .35) pendChest = 0;
     setWon(n, true); floatTxt(`<span style="font-size:40px">+${full(n)}</span>`, bx, by - 30);
@@ -452,7 +455,8 @@ function resultScreen(pose, l1, n, party) {
 function startSteal(r, mul) {
   if (petOn('perro')) mul *= 1.5; mul *= evMul('raid');
   showRival(r, T.stealT, T.stealMsg);
-  const amts = [.35, .2, .1, 0].map(x => Math.round(r.coins * x * mul / 10) * 10).sort(() => Math.random() - .5);
+  let amts = [.35, .2, .1, 0].map(x => Math.round(r.coins * x * mul / 10) * 10).sort(() => Math.random() - .5);
+  if (r.pid) { const tot = amts.reduce((a, b) => a + b, 0), cap = r.coins * .4; if (tot > cap) amts = amts.map(a => Math.round(a * cap / tot / 10) * 10); }
   const L = layout($('#sRival')), spots = [[30, 52], [70, 52], [30, 72], [70, 72]];
   let picks = 0, total = 0;
   $('#rivBlds').innerHTML += spots.map((p, i) => `<div class="hay" data-i="${i}" style="left:${L.x0 + L.w * p[0] / 100}px;top:${L.y0 + L.h * p[1] / 100}px;z-index:90"><img src="img/ui/bolsa.webp" alt=""><div class="amt txt"></div></div>`).join('');
@@ -461,6 +465,7 @@ function startSteal(r, mul) {
     const a = amts[+h.dataset.i]; total += a;
     h.querySelector('.amt').textContent = a ? '+' + fmt(a) : T.empty; h.querySelector('img').style.opacity = a ? .35 : .15;
     if (a) { sfx('moneda', .8); setTimeout(() => sfx('moneda', .6, 1.2), 120); vib(25); coinPop(h); setWon(total, true); } else { sfx('pierde', .7); vib(80); }
+    if (picks === 3 && r.pid && typeof window.cgHit === 'function') window.cgHit('raid', r.pid, 0, total);
     if (picks === 3) { misAdd('raid'); if (Math.random() < .5) pendChest = 0; } if (picks === 3) setTimeout(() => { sfx('robo', .7); setTimeout(() => resultScreen('come', tr('raidDone', { n: r.n }), total, total > 0), 500); }, 700);
   });
 }
@@ -495,13 +500,13 @@ function showNews(list, live) {
 }
 function checkAway() {
   const mins = (Date.now() - (S.seen || Date.now())) / 60000;
-  if (S.first || mins < 8) return;
+  if (S.first || mins < 8 || (window.cgReal || 0) >= 30) return;
   const n = Math.min(3, Math.max(1, Math.floor(mins / 25))); const list = [];
   for (let i = 0; i < n; i++) if (Math.random() < .65) list.push(incoming());
   if (list.length) setTimeout(() => showNews(list), 900);
 }
 setInterval(() => {
-  if (spinning || screen !== 'spin' || $('#modal').classList.contains('on') || S.spinsDone < 15) return;
+  if (spinning || screen !== 'spin' || $('#modal').classList.contains('on') || S.spinsDone < 15 || (window.cgReal || 0) >= 30) return;
   if (Math.random() < .3) { const before = S.coins; const e = incoming(true); if (e) liveHit(e, before); }
 }, 240e3);
 
@@ -742,7 +747,7 @@ S.news = S.news || [];
 const ago = t => { const m = Math.floor((Date.now() - t) / 60000); return m < 1 ? X.now : m < 60 ? xr('agoM', { n: m }) : m < 1440 ? xr('agoH', { n: Math.floor(m / 60) }) : xr('agoD', { n: Math.floor(m / 1440) }); };
 const revList = () => S.news.filter(e => e.k !== 'blk' && !e.av && Date.now() - e.t < 72 * 3600e3);
 function newsDot() { const n = revList().length; const b = $('#bNews'); if (b) b.innerHTML = n ? `<i style="width:20px;height:20px;font-size:12px;font-style:normal;display:flex;align-items:center;justify-content:center">${n}</i>` : ''; }
-function rivalOf(e) { return { n: e.r.n, f: e.r.f, ava: e.r.ava, v: Math.min(NV - 1, e.r.v), lv: e.r.lv.slice(), dmg: [0, 0, 0, 0, 0], shield: Math.random() < .2, coins: e.r.coins }; }
+function rivalOf(e) { return { n: e.r.n, f: e.r.f, ava: e.r.ava, v: Math.min(NV - 1, e.r.v), lv: e.r.lv.slice(), dmg: [0, 0, 0, 0, 0], shield: e.pid ? false : Math.random() < .2, coins: e.r.coins, pid: e.pid }; }
 function didTxt(e) { return e.k === 'atk' ? xr('didAtk', { b: bName(e.bv != null ? e.bv : S.v, e.b) }) : e.k === 'raid' ? xr('didRaid', { c: fmt(e.c) }) : X.didBlk; }
 function markRevenge(e) { S.revT = e.id; save(); toast(xr('revengeOn', { n: e.r.n }), 2600); drawSpinBg(); }
 function chooseTarget(mul) {
@@ -750,12 +755,12 @@ function chooseTarget(mul) {
   const marked = S.revT && S.news.find(e => e.id === S.revT && !e.av);
   if (marked) return go2(rivalOf(marked), marked);
   const list = revList().slice(0, 4);
-  if (!list.length) return go2(newRival());
+  if (!list.length) return go2(realRival('atk') || newRival());
   const close = sheet('menu', X.who, `<p style="color:#b03000">${X.revBonus}</p>` + list.map((e, i) => `<div class="mis"><div style="font-size:30px">${e.r.ava}</div><div class="mt">${e.r.n} ${e.r.f}<small>${didTxt(e)} · ${ago(e.t)}</small></div><button class="btn red" data-i="${i}" style="padding:6px 10px;font-size:15px">${T.revenge}</button></div>`).join('') + `<div style="text-align:center;margin-top:8px"><button class="btn" id="tgR">🎲 ${X.random}</button></div>`, () => {});
   let done = false; const pick = (r, e) => { if (done) return; done = true; closeSheet(); go2(r, e); };
   $('#spb').querySelectorAll('button[data-i]').forEach(b => b.onclick = () => { sfx('boton', .6); const e = list[+b.dataset.i]; pick(rivalOf(e), e); });
-  $('#tgR').onclick = () => { sfx('boton', .6); pick(newRival()); };
-  $('#spx').onclick = () => { sfx('boton', .6); pick(newRival()); };
+  $('#tgR').onclick = () => { sfx('boton', .6); pick(realRival('atk') || newRival()); };
+  $('#spx').onclick = () => { sfx('boton', .6); pick(realRival('atk') || newRival()); };
   $('#sheet').onclick = null;
 }
 function openNews() {
@@ -926,4 +931,4 @@ preload(CORE, p => { $('#loadBar i').style.width = p * 100 + '%'; }).then(() => 
 });
 window.addEventListener('resize', () => { layoutSpin(); if (screen === 'village') drawVillage(); });
 document.addEventListener('visibilitychange', () => { if (!document.hidden) { regen(); checkAway(); } save(); });
-window.__cg = { dailyCheck, evInfo, tutShow, S, startSpin, requestStop, go, startAttack, startSteal, newRival, upgrade, drawVillage, villageDone, incoming, showNews, save, updTop };
+window.__cg = { logNews, liveHit, bName, tr, xr, dailyCheck, evInfo, tutShow, S, startSpin, requestStop, go, startAttack, startSteal, newRival, upgrade, drawVillage, villageDone, incoming, showNews, save, updTop };
