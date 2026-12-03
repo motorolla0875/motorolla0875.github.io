@@ -64,7 +64,7 @@ const TX = {
     cafe: "Grandma's Café", mansion: 'The Old Mansion', soon: 'Coming soon', mansionTx: 'Finish the café to unlock the mansion and its secrets.', mansionSoon: 'Chapter 2: The Mansion on the Hill. New story coming soon!',
     go: 'Go', helpTx: 'Tap the producers to make items. Drag two identical items together to merge them into a better one. Serve your neighbors\' orders to earn stars, then use stars to renovate the café and unlock the story!',
     tut0: 'Tap the coffee machine to make an item!', tut1: 'Drag one item onto an identical one to merge them!', tut2: 'Order ready! Tap Serve to earn stars ★', tut3: 'Go back to the café and use your stars to renovate!',
-    privacy: 'Privacy policy', version: 'Version', chapter: 'Chapter {n}',
+    privacy: 'Privacy policy', rateT: 'Enjoying Gossip Town?', rateTx: 'Your 5 stars help Mia keep the café open and bring you new chapters sooner!', rateBtn: 'Rate us', later: 'Later', version: 'Version', chapter: 'Chapter {n}',
     t0: 'Clear out the trash', t0d: 'Boxes, papers and a broken chair everywhere.',
     t1: 'Fix the floor', t1d: 'Patch the broken wooden planks.',
     t2: 'Repaint the walls', t2d: 'Fresh stripes like grandma used to have.',
@@ -92,7 +92,7 @@ const TX = {
     cafe: 'El café de la abuela', mansion: 'La vieja mansión', soon: 'Muy pronto', mansionTx: 'Terminá el café para desbloquear la mansión y sus secretos.', mansionSoon: 'Capítulo 2: La mansión de la colina. ¡Nueva historia muy pronto!',
     go: 'Ir', helpTx: 'Tocá los productores para crear objetos. Arrastrá dos objetos iguales juntos para unirlos en uno mejor. Serví los pedidos de los vecinos para ganar estrellas y usalas para renovar el café y desbloquear la historia.',
     tut0: '¡Tocá la cafetera para crear un objeto!', tut1: '¡Arrastrá un objeto sobre otro igual para unirlos!', tut2: '¡Pedido listo! Tocá Servir para ganar estrellas ★', tut3: '¡Volvé al café y usá tus estrellas para renovarlo!',
-    privacy: 'Política de privacidad', version: 'Versión', chapter: 'Capítulo {n}',
+    privacy: 'Política de privacidad', rateT: '¿Te gusta Gossip Town?', rateTx: '¡Tus 5 estrellas ayudan a Mia a mantener el café abierto y a que lleguen nuevos capítulos!', rateBtn: 'Calificar', later: 'Más tarde', version: 'Versión', chapter: 'Capítulo {n}',
     t0: 'Sacar la basura', t0d: 'Cajas, papeles y una silla rota por todos lados.',
     t1: 'Arreglar el piso', t1d: 'Reparar las tablas de madera rotas.',
     t2: 'Pintar las paredes', t2d: 'Rayas nuevas como las que tenía la abuela.',
@@ -120,7 +120,7 @@ const TX = {
     cafe: 'O café da vovó', mansion: 'A velha mansão', soon: 'Em breve', mansionTx: 'Termine o café para desbloquear a mansão e seus segredos.', mansionSoon: 'Capítulo 2: A mansão da colina. Nova história em breve!',
     go: 'Ir', helpTx: 'Toque nos produtores para criar itens. Arraste dois itens iguais juntos para combiná-los em um melhor. Sirva os pedidos dos vizinhos para ganhar estrelas e use-as para reformar o café e desbloquear a história!',
     tut0: 'Toque na máquina de café para criar um item!', tut1: 'Arraste um item sobre outro igual para combiná-los!', tut2: 'Pedido pronto! Toque em Servir para ganhar estrelas ★', tut3: 'Volte ao café e use suas estrelas para reformar!',
-    privacy: 'Política de privacidade', version: 'Versão', chapter: 'Capítulo {n}',
+    privacy: 'Política de privacidade', rateT: 'Está gostando de Gossip Town?', rateTx: 'Suas 5 estrelas ajudam a Mia a manter o café aberto e a trazer novos capítulos mais rápido!', rateBtn: 'Avaliar', later: 'Depois', version: 'Versão', chapter: 'Capítulo {n}',
     t0: 'Tirar o lixo', t0d: 'Caixas, papéis e uma cadeira quebrada por todo lado.',
     t1: 'Consertar o piso', t1d: 'Reparar as tábuas de madeira quebradas.',
     t2: 'Pintar as paredes', t2d: 'Listras novas como a vovó tinha.',
@@ -267,15 +267,15 @@ const STORY = {
 };
 
 const TASKS = [
-  { id: 't0', cost: 2, img: 'tools2', clean: 1 },
-  { id: 't1', cost: 3, img: 'tools4', clean: 1 },
-  { id: 't2', cost: 3, img: 'tools5', clean: 1 },
-  { id: 't3', cost: 3, img: 'tools6', clean: 1 },
+  { id: 't0', cost: 2, img: 'task_clean', clean: 1 },
+  { id: 't1', cost: 3, img: 'task_floor', clean: 1 },
+  { id: 't2', cost: 3, img: 'task_paint', clean: 1 },
+  { id: 't3', cost: 3, img: 'task_window', clean: 1 },
   { id: 't4', cost: 4, img: 'f_counter2', furn: 'counter' },
   { id: 't5', cost: 4, img: 'f_table2', furn: 'table' },
   { id: 't6', cost: 4, img: 'f_lamp2', furn: 'lamp' },
   { id: 't7', cost: 5, img: 'f_sign2', furn: 'sign' },
-  { id: 't8', cost: 5, img: 'ic_gift' }
+  { id: 't8', cost: 5, img: 'task_ribbon' }
 ];
 // furniture spots in the café room (% of room): x center, bottom, width
 const FURN = {
@@ -342,6 +342,17 @@ function playMusic(n) {
     musFade = setInterval(() => { music.volume = Math.max(0, music.volume - 0.06); if (music.volume <= 0.01) { clearInterval(musFade); start(); } }, 40);
   } else start();
 }
+function ting(i = 0) {
+  if (!S.snd || !actx) return;
+  try {
+    const t0 = actx.currentTime + 0.01; const base = 1760 * Math.pow(2, (i % 3) / 12);
+    [base, base * 1.5].forEach((f, k) => {
+      const o = actx.createOscillator(), g = actx.createGain(); o.type = 'sine'; o.frequency.value = f;
+      const st = t0 + k * 0.045; g.gain.setValueAtTime(0, st); g.gain.linearRampToValueAtTime(0.05, st + 0.006); g.gain.exponentialRampToValueAtTime(0.0001, st + 0.28);
+      o.connect(g); g.connect(actx.destination); o.start(st); o.stop(st + 0.3);
+    });
+  } catch (e) {}
+}
 let screenMus = 'cafe';
 document.addEventListener('visibilitychange', () => { if (document.hidden) music.pause(); else if (S.mus && curMus) music.play().catch(() => {}); });
 const vib = ms => { if (S.vib && navigator.vibrate) try { navigator.vibrate(ms); } catch (e) {} };
@@ -349,7 +360,7 @@ const vib = ms => { if (S.vib && navigator.vibrate) try { navigator.vibrate(ms);
 /* ---------------- helpers ---------------- */
 function toast(m, ms = 1800) { const el = $('#toast'); el.textContent = m; el.classList.add('on'); clearTimeout(el._t); el._t = setTimeout(() => el.classList.remove('on'), ms); }
 function center(el) { const r = el.getBoundingClientRect(), a = $('#app').getBoundingClientRect(); return { x: r.left - a.left + r.width / 2, y: r.top - a.top + r.height / 2, w: r.width }; }
-function fly(src, from, to, n = 1, done) {
+function fly(src, from, to, n = 1, done, each) {
   const fx = $('#fx');
   for (let i = 0; i < n; i++) {
     const im = document.createElement('img'); im.src = src; im.className = 'fly'; fx.appendChild(im);
@@ -357,7 +368,7 @@ function fly(src, from, to, n = 1, done) {
     im.animate([{ left: from.x + 'px', top: from.y + 'px', transform: 'translate(-50%,-50%) scale(.6)' },
                 { left: from.x + ox + 'px', top: from.y + oy + 'px', transform: 'translate(-50%,-50%) scale(1.1)', offset: .3 },
                 { left: to.x + 'px', top: to.y + 'px', transform: 'translate(-50%,-50%) scale(.7)' }],
-               { duration: 700 + i * 70, easing: 'ease-in', fill: 'forwards' }).onfinish = () => { im.remove(); if (i === n - 1 && done) done(); };
+               { duration: 700 + i * 70, easing: 'ease-in', fill: 'forwards' }).onfinish = () => { im.remove(); each && each(i); if (i === n - 1 && done) done(); };
   }
 }
 function burst(p, src = 'fx_burst', size = 90) {
@@ -453,9 +464,11 @@ function layoutBoard() {
   const scr = $('#board'); const H = scr.clientHeight, W = scr.clientWidth;
   const top = (parseFloat(getComputedStyle($('.orders')).top) || 62) + 78;
   const bottom = 84 + 8;
-  cs = Math.floor(Math.min((W - 24 - 12) / COLS - 2, (H - top - bottom - 24) / ROWS - 2));
+  cs = Math.floor(Math.min(((W - 16) / 1.16 - 12) / COLS, ((H - top - bottom - 10) / 1.12 - 16) / ROWS));
   cs = Math.max(30, Math.min(cs, 74));
-  document.documentElement.style.setProperty('--cs', cs + 'px');
+  const iw = COLS * cs + 12, ih = ROWS * cs + 16;
+  const ds = document.documentElement.style;
+  ds.setProperty('--cs', cs + 'px'); ds.setProperty('--fx', Math.round(iw * .078 + 2) + 'px'); ds.setProperty('--fy', Math.round(ih * .056 + 2) + 'px');
   const bw = $('#bwrap'); bw.style.top = top + 'px'; bw.style.bottom = bottom + 'px';
 }
 function cellAt(x, y) {
@@ -557,7 +570,7 @@ function renderInfo() {
   el.innerHTML = `<img class="ii" src="${isrc(x)}"><div class="tx"><b>${iname(x)}</b><small>${hint}</small></div>${sell}`;
   const sb = $('#sellB'); if (sb) sb.onclick = () => {
     const p = center($('#bd').children[sel]); B[sel] = null; S.coins += sellVal(x);
-    fly('img/ic_coin.webp', p, pillPos('coins'), 3, () => renderPills()); snd('moneda'); sel = -1; save(); renderBoard();
+    fly('img/ic_coin.webp', p, pillPos('coins'), 3, () => renderPills(), ting); sel = -1; save(); renderBoard();
   };
 }
 const sellVal = x => Math.pow(2, x.l - 1);
@@ -616,11 +629,11 @@ function serve(k) {
   S.orders.splice(k, 1);
   S.coins += o.coins; S.stars += o.stars;
   setTimeout(() => {
-    fly('img/ic_coin.webp', cp, pillPos('coins'), 4, () => renderPills());
+    fly('img/ic_coin.webp', cp, pillPos('coins'), 4, () => renderPills(), ting);
     fly('img/ic_star.webp', cp, { x: center($('#bBack')).x, y: center($('#bBack')).y }, o.stars);
     floatTxt(cp, '+' + o.stars + '★');
   }, 350);
-  snd('lluvia_monedas', .8); vib(25);
+  snd('brillo', .35); vib(25);
   addXP(o.stars * 3);
   if (S.tut === 2 || S.tut < 3) { S.tut = 3; }
   fillOrders(); save();
@@ -640,9 +653,11 @@ function tutUpdate() {
 function noEnergy() {
   snd('pierde', .2);
   const left = REGEN - (Date.now() - S.enT);
-  popup(t('noEnergy'), `<img class="bigimg" src="img/shop_en2.webp"><p>${t('noEnergyTx')}</p><p class="muted">${t('next', { t: fmtT(left) })}</p>
-    <div class="row"><button class="btn pink" id="enAd"><img src="img/st_info.webp" style="display:none">${t('watch')} +20 <img src="img/ic_energy.webp"></button>
-    <button class="btn org" id="enBuy">+30 <img src="img/ic_energy.webp"> · ${SHOP.energy[0].coins} <img src="img/ic_coin.webp"></button></div>`);
+  popup(t('noEnergy'), `<img class="bigimg" src="img/mia_tired.webp" style="width:70%;max-width:240px"><p>${t('noEnergyTx')}</p><p class="muted">${t('next', { t: fmtT(left) })}</p>
+    <div class="row"><button class="btn pink" id="enAd">${t('watch')} +20 <img src="img/ic_energy.webp"></button>
+    <button class="btn org" id="enBuy">+30 <img src="img/ic_energy.webp"> · ${SHOP.energy[0].coins} <img src="img/ic_coin.webp"></button></div>
+    <div class="row"><button class="btn" id="enShop"><img src="img/st_shop.webp">${t('shop')} · <img src="img/shop_en3.webp"> <img src="img/shop_gem2.webp"></button></div>`);
+  $('#enShop').onclick = () => { snd('tic1', .35); openShop(); };
   $('#enAd').onclick = () => adReward(() => { S.en += 20; save(); renderPills(); closePop(); toast('+20 ⚡'); snd('premio'); });
   $('#enBuy').onclick = () => { buyItem(SHOP.energy[0]); closePop(); };
 }
@@ -686,7 +701,7 @@ function buyItem(it, btn) {
   }
   if (it.coins) { if (S.coins < it.coins) { toast(t('notEnough', { x: t('coinsW') })); snd('pierde', .2); return; } S.coins -= it.coins; }
   else { if (S.gems < it.cost) { toast(t('notEnough', { x: t('gemsW') })); snd('pierde', .2); return; } S.gems -= it.cost; }
-  if (it.id[0] === 'c') { S.coins += it.n; fly('img/ic_coin.webp', p, pillPos('coins'), 5, renderPills); snd('lluvia_monedas'); }
+  if (it.id[0] === 'c') { S.coins += it.n; fly('img/ic_coin.webp', p, pillPos('coins'), 5, renderPills, ting); }
   else { S.en += it.n; fly('img/ic_energy.webp', p, pillPos('en'), 4, renderPills); snd('premio'); }
   save(); renderPills(); toast(t('bought'));
 }
@@ -706,21 +721,31 @@ function openSettings() {
     <button id="sLang"><img src="img/st_lang_on.webp">${langName[LANG]}</button>
     <button id="sHelp"><img src="img/st_help_on.webp">${t('help')}</button>
     <button id="sShop"><img src="img/st_shop.webp">${t('shop')}</button>
-  </div><p class="muted">Gossip Town · ${t('version')} ${VERSION}<br><a class="lnk" href="https://motorolla0875.github.io/gossip-town/privacy/" target="_blank" rel="noopener">${t('privacy')}</a></p>`);
+  </div><div class="row"><button class="btn sm" id="sRate">${t('rateBtn')} ★★★★★</button></div><p class="muted">Gossip Town · ${t('version')} ${VERSION}<br><a class="lnk" href="https://motorolla0875.github.io/gossip-town/privacy/" target="_blank" rel="noopener">${t('privacy')}</a></p>`);
   $('#sMus').onclick = () => { S.mus ^= 1; save(); if (S.mus) { curMus = ''; playMusic(screenMus); } else music.pause(); openSettings(); };
   $('#sSnd').onclick = () => { S.snd ^= 1; save(); snd('tic1', .35); openSettings(); };
   $('#sVib').onclick = () => { S.vib ^= 1; save(); vib(30); openSettings(); };
   $('#sLang').onclick = () => { const L = ['en', 'es', 'pt']; LANG = S.lang = L[(L.indexOf(LANG) + 1) % 3]; save(); applyT(); refresh(); openSettings(); };
   $('#sHelp').onclick = () => popup(t('help'), `<img class="bigimg" src="img/cat_4.webp"><p>${t('helpTx')}</p><div class="row"><button class="btn" id="hOk">${t('ok')}</button></div>`) || ($('#hOk').onclick = closePop);
   $('#sShop').onclick = openShop;
+  $('#sRate').onclick = () => { S.rated = 0; askRate(); };
 }
 
+const STORE_URL = 'https://play.google.com/store/apps/details?id=com.dmithbuilds.gossiptown';
+function askRate() {
+  if (S.rated) return;
+  popup(t('rateT'), `<img src="img/rate.webp" style="width:80%;max-width:280px;border-radius:20px"><p>${t('rateTx')}</p>
+    <div class="row"><button class="btn" id="rtYes">${t('rateBtn')} ★★★★★</button></div><div class="row"><button class="btn gray sm" id="rtNo">${t('later')}</button></div>`);
+  $('#rtYes').onclick = () => { S.rated = 1; save(); closePop(); snd('premio', .6);
+    if (typeof window.rateApp === 'function') window.rateApp(); else window.open(STORE_URL, '_blank'); toast(t('bought')); };
+  $('#rtNo').onclick = () => { snd('tic1', .35); closePop(); };
+}
 function levelUp() {
   const gift = 5 + Math.min(10, S.lvl);
   S.gems += gift; S.en = Math.max(S.en, MAXEN); S.enT = Date.now(); save();
   setTimeout(() => {
     playMusic('win');
-    popup(t('levelUp'), `<img class="bigimg" src="img/ch_chest2.webp"><p style="font-size:26px;font-weight:700">${t('level')} ${S.lvl}</p><p>${t('levelUpTx')}</p>
+    popup(t('levelUp'), `<img class="bigimg" src="img/mia_jump.webp" style="width:62%;max-width:230px"><p style="font-size:26px;font-weight:700">${t('level')} ${S.lvl}</p><p>${t('levelUpTx')}</p>
       <div class="reward"><span><img src="img/ic_gem.webp">+${gift}</span><span><img src="img/ic_energy.webp">${MAXEN}</span></div><div class="row"><button class="btn" id="luOk">${t('ok')}</button></div>`, '', () => playMusic(screenMus));
     snd('victoria');
     $('#luOk').onclick = () => { closePop(); playMusic(screenMus); renderPills(); };
@@ -773,7 +798,9 @@ function renderRoom(popKey) {
   }
   h += `<img class="obj tap" id="rMia" src="img/ch_mia.webp" style="left:50%;bottom:13%;width:20%;z-index:95" alt="">`;
   if (S.task >= 1) h += `<img class="obj tap" id="rCat" src="img/cat_1.webp" style="left:27%;bottom:9%;width:15%;z-index:96" alt="">`;
-  room.innerHTML = h; roomFit(room);
+  if (S.furn.sign != null) { const p = FURN.sign[0]; const cols = ['#5b3a29', '#3f8a70', '#2d3f6b'];
+    h += `<div class="signtx" style="left:${p.x}%;top:${p.t + [11.7, 11.0, 10.9][S.furn.sign]}%;color:${cols[S.furn.sign]}">Rose's Café</div>`; }
+  room.innerHTML = h; roomFit(room); room.style.setProperty('--rw', room.clientWidth + 'px');
   room.querySelectorAll('[data-f]').forEach(im => im.onclick = () => chooseFurn(im.dataset.f, false));
   const cat = $('#rCat'); if (cat) cat.onclick = () => { snd('miau', .9, 1.4); cat.style.animation = 'wiggle .5s'; setTimeout(() => cat.style.animation = '', 520); };
   $('#rMia').onclick = () => { snd('tic1', .35); $('#rMia').style.animation = 'wiggle .5s'; setTimeout(() => $('#rMia') && ($('#rMia').style.animation = ''), 520); };
@@ -789,7 +816,7 @@ function chooseFurn(k, first, done) {
 }
 function openTasks() {
   const tk = TASKS[S.task];
-  if (!tk) { popup(t('taskTitle'), `<img class="bigimg" src="img/bg_mansion.webp" style="border-radius:16px;width:70%"><p>${t('allDone')}</p>`); return; }
+  if (!tk) { popup(t('taskTitle'), `<img class="bigimg" src="img/task_party.webp"><p>${t('allDone')}</p><img src="img/bg_mansion.webp" style="border-radius:16px;width:60%">`); return; }
   const can = S.stars >= tk.cost;
   const list = TASKS.map((x, j) => j < S.task ? `<div class="task done"><img src="img/${x.img}.webp"><div class="tx"><b>✓ ${t(x.id)}</b></div></div>` : '').join('');
   popup(t('taskTitle'), `<div class="task"><img src="img/${tk.img}.webp"><div class="tx"><b>${t(tk.id)}</b><small>${t(tk.id + 'd')}</small></div></div>
@@ -814,7 +841,7 @@ function doTask() {
     const after = () => {
       const before = S.newGen; ensureGensSafe();
       if (S.newGen && S.newGen !== before) toast(t('newGen', { g: NAMES[LANG].gen[S.newGen] }), 2600);
-      if (S.task === 5 && !S.rated && typeof window.rateApp === 'function') { S.rated = 1; save(); setTimeout(() => window.rateApp(), 1500); }
+      if ((S.task === 5 || S.task === 9) && !S.rated) setTimeout(askRate, 1200);
     };
     if (STORY[tk.id]) setTimeout(() => playStory(tk.id, after), 600); else after();
   };
