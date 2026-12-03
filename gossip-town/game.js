@@ -1063,6 +1063,9 @@ $('#mBack').onclick = () => { snd('tic1', .35); show('cafe'); };
 const bd = $('#bd');
 bd.addEventListener('pointerdown', bdDown);
 window.addEventListener('pointermove', bdMove);
+// never let the page or any container drift sideways (iOS)
+const pin = () => { if (window.scrollX || window.scrollY) window.scrollTo(0, 0); ['#app', '#board', '#bwrap', '.screen.on'].forEach(q => { const e = document.querySelector(q); if (e && (e.scrollLeft || e.scrollTop)) { e.scrollLeft = 0; e.scrollTop = 0; } }); };
+window.addEventListener('scroll', pin, { passive: true }); document.addEventListener('scroll', pin, { capture: true, passive: true });
 ['touchstart', 'touchmove'].forEach(ev => document.addEventListener(ev, e => { if (e.target.closest('#bd') || (ev === 'touchmove' && (drag || !e.target.closest('.orders, .card, .shop')))) e.preventDefault(); }, { passive: false }));
 window.addEventListener('pointerup', bdUp);
 window.addEventListener('pointercancel', e => { if (drag && drag.g) { drag.g.remove(); } drag = null; renderBoard(); });

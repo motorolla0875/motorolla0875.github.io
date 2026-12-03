@@ -6,8 +6,8 @@
 html,body{margin:0;height:100%;background:#24504c;overflow:hidden;overscroll-behavior:none;position:fixed;inset:0;width:100%;font-family:Fredoka,'Arial Rounded MT Bold',system-ui,sans-serif;color:var(--brown);touch-action:none}
 button{font-family:inherit;cursor:pointer}
 img{-webkit-user-drag:none}
-#app{position:relative;max-width:520px;height:100%;margin:0 auto;overflow:hidden;background:#2f6b66}
-.screen{position:absolute;inset:0;display:none;overflow:hidden}
+#app{position:fixed;top:0;bottom:0;left:0;right:0;max-width:520px;margin:0 auto;overflow:hidden;overflow:clip;contain:layout paint;background:#2f6b66}
+.screen{position:absolute;inset:0;display:none;overflow:hidden;overflow:clip}
 .screen.on{display:block}
 .cover{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
 
@@ -158,7 +158,7 @@ img{-webkit-user-drag:none}
 .lnk{color:var(--mintd);font-weight:600}
 
 /* fx */
-.fx{position:absolute;inset:0;pointer-events:none;z-index:40}
+.fx{position:absolute;inset:0;pointer-events:none;z-index:40;overflow:hidden;overflow:clip;contain:strict}
 .fly{position:absolute;width:40px;height:40px;object-fit:contain;transform:translate(-50%,-50%);will-change:transform,left,top}
 .ghost{position:absolute;pointer-events:none;object-fit:contain;transform:translate(-50%,-55%) scale(1.15);filter:drop-shadow(0 8px 6px rgba(0,0,0,.35));z-index:50}
 .burst{position:absolute;transform:translate(-50%,-50%);animation:burst .6s ease-out forwards}
