@@ -587,11 +587,14 @@ async function buyPack(k) {
   if (typeof window.cgBuy !== 'function') { toast(X.paySoon); return; }
   if (buying) return; buying = true;
   let ok = false; try { ok = await window.cgBuy(k); } catch (e) {} buying = false;
-  if (!ok) return;
-  const p = PACKS[k]; closeSheet();
+  if (ok) closeSheet();
+}
+/* entrega del paquete (la llama app.js cuando Google Play y RevenueCat confirman la compra) */
+window.cgGrant = k => {
+  const p = PACKS[k]; if (!p) return;
   if (p.s) { S.spins += p.s; save(); updTop(); sfx('premio_grande'); toast('+' + p.s + ' ' + X.spinsW); }
   else { const n = Math.round(VC(S.v) * RB(S.v) * p.c); addCoins(n, $('#machine'), 18); sfx('premio_grande'); }
-}
+};
 function openShop() {
   const rb = RB(S.v), it = (img, label, pr, cls, tag, fn) => ({ img, label, pr, cls, tag, fn });
   const vids = [

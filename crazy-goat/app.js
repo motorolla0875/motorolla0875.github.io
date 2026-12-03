@@ -65,16 +65,39 @@
         arrancando = null; return listo;
       })();
     };
-    setTimeout(arrancar, 1500);
+    // cada compra se entrega una sola vez, por su número de transacción. Si Google cobró pero
+    // RevenueCat todavía no la pudo verificar, se entrega sola cuando la verifica (al volver a abrir).
+    const entregar = ci => {
+      const txs = (ci && ci.nonSubscriptionTransactions) || []; if (!txs.length) return;
+      S.cgTx = S.cgTx || []; let nuevo = false;
+      for (const t of txs) {
+        const id = t.transactionIdentifier || t.storeTransactionIdentifier; if (!id || S.cgTx.includes(id)) continue;
+        S.cgTx.push(id); nuevo = true;
+        const k = IDS.find(x => (t.productIdentifier || '').indexOf(x) === 0);
+        if (k && typeof window.cgGrant === 'function') window.cgGrant(k);
+      }
+      if (nuevo) { S.cgTx = S.cgTx.slice(-200); save(); }
+    };
+    const _arr = arrancar;
+    const arrancar2 = async () => {
+      const ok = await _arr();
+      if (ok && !listener) { listener = true; try { PUR.addCustomerInfoUpdateListener(ci => entregar(ci)); } catch (e) {} try { const r = await PUR.getCustomerInfo(); entregar(r.customerInfo); } catch (e) {} }
+      return ok;
+    };
+    let listener = false;
+    setTimeout(arrancar2, 1500);
+    document.addEventListener('visibilitychange', () => { if (!document.hidden && listo) PUR.getCustomerInfo().then(r => entregar(r.customerInfo)).catch(() => {}); });
     const err = () => { try { toast(LANG === 'es' ? 'No se pudo conectar con Google Play' : LANG === 'pt' ? 'Não foi possível conectar ao Google Play' : "Couldn't connect to Google Play", 2200); } catch (e) {} };
     window.cgBuy = async key => {
-      if (!(await arrancar())) { err(); return false; }
+      if (!(await arrancar2())) { err(); return false; }
       if (!prods[key]) await cargarProductos();
       const p = prods[key]; if (!p) { err(); return false; }
-      try { await PUR.purchaseStoreProduct({ product: p }); return true; }
+      try { const r = await PUR.purchaseStoreProduct({ product: p }); entregar(r && r.customerInfo); return true; }
       catch (e) {
         if (e && (e.userCancelled || e.code === '1' || /cancel/i.test(String(e.message || '')))) return false;
-        console.warn('compra fallida', e); err(); return false;
+        console.warn('compra fallida', e);
+        try { toast(LANG === 'es' ? 'Compra recibida: tu paquete llega en cuanto Google la confirme' : LANG === 'pt' ? 'Compra recebida: seu pacote chega quando o Google confirmar' : 'Purchase received: your pack arrives as soon as Google confirms it', 3200); } catch (x) {}
+        return false;
       }
     };
   }
