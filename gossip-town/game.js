@@ -11,7 +11,7 @@ const $ = s => document.querySelector(s);
 const COLS = 7, ROWS = 9, N = COLS * ROWS;
 const MAXEN = 100, REGEN = 120000;
 const CHAINS = ['coffee', 'bakery', 'tools', 'flower', 'sea', 'tea'];
-const GEN_AFTER = { coffee: -1, bakery: -1, tools: 0, flower: 2, sea: 4, tea: 6 }; // unlocked after task index
+const GEN_AFTER = { coffee: -1, bakery: -1, tools: 0, flower: 3, sea: 6, tea: 9 }; // unlocked after progress
 const PEOPLE = ['rose', 'sam', 'nora', 'leo', 'victoria'];
 const VERSION = '1.0.0';
 
@@ -73,7 +73,8 @@ const TX = {
     t5: 'Tables and chairs', t5d: 'A cozy spot for the neighbors.',
     t6: 'Lamps and plants', t6d: 'Warm light and something green.',
     t7: 'Hang the café sign', t7d: 'Let the whole harbor know!',
-    t8: 'Grand reopening!', t8d: 'Invite the whole town.'
+    t8: 'Grand reopening!', t8d: 'Invite the whole town.',
+    tc1: "Sweep the cobwebs", tc1d: "Spiders, out! Sorry, spiders.", tr: "Lay a cozy rug", trd: "Something soft under the customers' feet.", ts: "Hang the shelves", tsd: "A place for jars, cups and little treasures.", tch: "Reading corner", tchd: "A comfy armchair for slow afternoons.", tf: "Hang a painting", tfd: "A little art makes it feel like home.", m0: "Move the old boxes", m0d: "Forty years of dust and junk.", m1: "Fix the ceiling", m1d: "Patch the holes before it rains!", m2: "Repair the floor", m2d: "Replace the broken wooden planks.", m3: "Fix the window", m3d: "Bring back the view of the lighthouse.", m4: "Restore the wallpaper", m4d: "Rose-colored, just like Grandma remembers.", m5: "Fireplace", m5d: "Warm and cozy again.", m6: "Bookcase", m6d: "Full of stories, old and new.", m7: "Chandelier", m7d: "Light up the grand room.", m8: "Sofa", m8d: "Room for the whole family.", m9: "Piano", m9d: "Grandma used to play here.", m10: "Mansion party!", m10d: "Invite the whole town and reveal the truth.", taskTitleM: "Mansion tasks", newArea: "New area unlocked!", areaMansion: "The Old Mansion is open! Restore it and uncover the family secret.", allDone2: "You restored the mansion! Chapter 3 is coming soon.", goThere: "Let's go!", dailyT: "Daily gift", dailyTx: "Come back every day for bigger gifts!", day: "Day", collect: "Collect", chestT: "Order chest!", chestTx: "You served 5 orders. Here is your reward!"
   },
   es: {
     play: 'Jugar', tasks: 'Tareas', map: 'Mapa', loading: 'Cargando…', tap: 'Tocá para jugar',
@@ -101,7 +102,8 @@ const TX = {
     t5: 'Mesas y sillas', t5d: 'Un rincón cómodo para los vecinos.',
     t6: 'Lámparas y plantas', t6d: 'Luz cálida y algo de verde.',
     t7: 'Colgar el cartel', t7d: '¡Que se entere todo el puerto!',
-    t8: '¡Gran reapertura!', t8d: 'Invitá a todo el pueblo.'
+    t8: '¡Gran reapertura!', t8d: 'Invitá a todo el pueblo.',
+    tc1: "Sacar las telarañas", tc1d: "¡Afuera, arañas! Perdón, arañas.", tr: "Poner una alfombra", trd: "Algo suave bajo los pies de los clientes.", ts: "Colgar los estantes", tsd: "Un lugar para frascos, tazas y pequeños tesoros.", tch: "Rincón de lectura", tchd: "Un sillón cómodo para tardes tranquilas.", tf: "Colgar un cuadro", tfd: "Un poco de arte lo hace sentir como en casa.", m0: "Sacar las cajas viejas", m0d: "Cuarenta años de polvo y cachivaches.", m1: "Arreglar el techo", m1d: "¡Tapar los agujeros antes de que llueva!", m2: "Reparar el piso", m2d: "Cambiar las tablas de madera rotas.", m3: "Arreglar la ventana", m3d: "Que vuelva la vista del faro.", m4: "Restaurar el empapelado", m4d: "Color rosa, como lo recuerda la abuela.", m5: "Chimenea", m5d: "Cálida y acogedora otra vez.", m6: "Biblioteca", m6d: "Llena de historias, viejas y nuevas.", m7: "Araña de luz", m7d: "Que se ilumine el gran salón.", m8: "Sillón", m8d: "Lugar para toda la familia.", m9: "Piano", m9d: "La abuela tocaba acá.", m10: "¡Fiesta en la mansión!", m10d: "Invitá a todo el pueblo y revelá la verdad.", taskTitleM: "Tareas de la mansión", newArea: "¡Nueva zona desbloqueada!", areaMansion: "¡La vieja mansión está abierta! Restaurala y descubrí el secreto de la familia.", allDone2: "¡Restauraste la mansión! El capítulo 3 llega pronto.", goThere: "¡Vamos!", dailyT: "Regalo diario", dailyTx: "¡Volvé todos los días para regalos más grandes!", day: "Día", collect: "Recoger", chestT: "¡Cofre de pedidos!", chestTx: "Serviste 5 pedidos. ¡Acá está tu premio!"
   },
   pt: {
     play: 'Jogar', tasks: 'Tarefas', map: 'Mapa', loading: 'Carregando…', tap: 'Toque para jogar',
@@ -129,7 +131,8 @@ const TX = {
     t5: 'Mesas e cadeiras', t5d: 'Um cantinho aconchegante para os vizinhos.',
     t6: 'Luminárias e plantas', t6d: 'Luz quentinha e um pouco de verde.',
     t7: 'Pendurar a placa', t7d: 'Que todo o porto fique sabendo!',
-    t8: 'Grande reinauguração!', t8d: 'Convide a cidade toda.'
+    t8: 'Grande reinauguração!', t8d: 'Convide a cidade toda.',
+    tc1: "Tirar as teias de aranha", tc1d: "Fora, aranhas! Desculpa, aranhas.", tr: "Colocar um tapete", trd: "Algo macio sob os pés dos clientes.", ts: "Pendurar as prateleiras", tsd: "Um lugar para potes, xícaras e pequenos tesouros.", tch: "Cantinho de leitura", tchd: "Uma poltrona confortável para tardes tranquilas.", tf: "Pendurar um quadro", tfd: "Um pouco de arte deixa tudo com cara de casa.", m0: "Tirar as caixas velhas", m0d: "Quarenta anos de poeira e tralhas.", m1: "Consertar o teto", m1d: "Tapar os buracos antes que chova!", m2: "Reparar o piso", m2d: "Trocar as tábuas de madeira quebradas.", m3: "Consertar a janela", m3d: "Trazer de volta a vista do farol.", m4: "Restaurar o papel de parede", m4d: "Cor-de-rosa, como a vovó lembra.", m5: "Lareira", m5d: "Quentinha e aconchegante de novo.", m6: "Estante", m6d: "Cheia de histórias, antigas e novas.", m7: "Lustre", m7d: "Ilumine o grande salão.", m8: "Sofá", m8d: "Lugar para a família toda.", m9: "Piano", m9d: "A vovó tocava aqui.", m10: "Festa na mansão!", m10d: "Convide a cidade toda e revele a verdade.", taskTitleM: "Tarefas da mansão", newArea: "Nova área desbloqueada!", areaMansion: "A velha mansão está aberta! Restaure-a e descubra o segredo da família.", allDone2: "Você restaurou a mansão! O capítulo 3 chega em breve.", goThere: "Vamos!", dailyT: "Presente diário", dailyTx: "Volte todos os dias para presentes maiores!", day: "Dia", collect: "Pegar", chestT: "Baú de pedidos!", chestTx: "Você serviu 5 pedidos. Aqui está sua recompensa!"
   }
 };
 
@@ -141,6 +144,26 @@ const WHO = {
 
 // story: [speaker, emotion|null, text]  — scene/drama set per block
 const STORY = {
+  tf: { scene: 'sc_boat', lines: {
+    en: [["leo", 0, "Nice painting! Did you know your grandma used to paint my old boat every summer?"], ["mia", "surprised", "Really? I had no idea she painted!"], ["leo", 0, "Come sail with me tonight. I'll show you the best sunset in Seabright."], ["mia", "happy", "…Okay. Just one sunset."], ["nora", 0, "\"Just one sunset.\" Sure, Mia. The WHOLE harbor saw you two!"], ["biscuit", 0, "Meow!"]],
+    es: [["leo", 0, "¡Lindo cuadro! ¿Sabías que tu abuela pintaba mi bote viejo todos los veranos?"], ["mia", "surprised", "¿En serio? ¡No sabía que pintaba!"], ["leo", 0, "Vení a navegar conmigo esta noche. Te muestro el mejor atardecer de Seabright."], ["mia", "happy", "…Bueno. Solo un atardecer."], ["nora", 0, "\"Solo un atardecer.\" Claro, Mia. ¡TODO el puerto los vio!"], ["biscuit", 0, "¡Miau!"]],
+    pt: [["leo", 0, "Que quadro bonito! Sabia que sua avó pintava meu barco velho todo verão?"], ["mia", "surprised", "Sério? Eu nem sabia que ela pintava!"], ["leo", 0, "Venha velejar comigo hoje à noite. Vou te mostrar o pôr do sol mais lindo de Seabright."], ["mia", "happy", "…Tá bom. Só um pôr do sol."], ["nora", 0, "\"Só um pôr do sol.\" Sei, Mia. O porto INTEIRO viu vocês dois!"], ["biscuit", 0, "Miau!"]] } },
+  m0: { drama: 1, lines: {
+    en: [["narr", 0, "The old mansion on the hill. Nobody has opened these doors in forty years…"], ["mia", "surprised", "Grandma… it's huge! And so dusty!"], ["rose", 0, "I grew up here, sweetheart. Before the Hales took everything."], ["mia", "angry", "Took it? How?"], ["rose", 0, "Clean it up first. Some memories are hidden under the dust."], ["biscuit", 0, "Meow?"]],
+    es: [["narr", 0, "La vieja mansión de la colina. Hace cuarenta años que nadie abre estas puertas…"], ["mia", "surprised", "Abuela… ¡es enorme! ¡Y tiene tanto polvo!"], ["rose", 0, "Yo crecí acá, cariño. Antes de que los Hale se quedaran con todo."], ["mia", "angry", "¿Se quedaron con todo? ¿Cómo?"], ["rose", 0, "Primero limpiemos. Hay recuerdos escondidos bajo el polvo."], ["biscuit", 0, "¿Miau?"]],
+    pt: [["narr", 0, "A velha mansão da colina. Ninguém abre estas portas há quarenta anos…"], ["mia", "surprised", "Vovó… é enorme! E quanta poeira!"], ["rose", 0, "Eu cresci aqui, querida. Antes de os Hale ficarem com tudo."], ["mia", "angry", "Ficaram com tudo? Como?"], ["rose", 0, "Primeiro vamos limpar. Há lembranças escondidas debaixo da poeira."], ["biscuit", 0, "Miau?"]] } },
+  m4: { scene: 'sc_letters', lines: {
+    en: [["mia", "surprised", "Grandma, look! An old chest… full of love letters!"], ["rose", 0, "Oh my… I thought these were lost forever."], ["mia", "surprised", "They're signed… \"Edward Hale\"? Victoria's grandfather?!"], ["rose", 0, "We were in love, Mia. He promised this house to me. His family never forgave him."], ["nora", 0, "Hold on. Rose and old Mr. Hale?! This is the BIGGEST gossip in Seabright history!"], ["mia", "happy", "Nora! Not a word to anyone!"], ["nora", 0, "…I'll try. No promises."]],
+    es: [["mia", "surprised", "¡Abuela, mirá! Un baúl viejo… ¡lleno de cartas de amor!"], ["rose", 0, "Ay… pensé que se habían perdido para siempre."], ["mia", "surprised", "Están firmadas… ¿\"Edward Hale\"? ¿¡El abuelo de Victoria?!"], ["rose", 0, "Estábamos enamorados, Mia. Él me prometió esta casa. Su familia nunca se lo perdonó."], ["nora", 0, "Esperen. ¿¡Rose y el viejo señor Hale?! ¡Es el chisme MÁS GRANDE de la historia de Seabright!"], ["mia", "happy", "¡Nora! ¡Ni una palabra a nadie!"], ["nora", 0, "…Voy a intentar. No prometo nada."]],
+    pt: [["mia", "surprised", "Vovó, olha! Um baú velho… cheio de cartas de amor!"], ["rose", 0, "Ai… pensei que estivessem perdidas para sempre."], ["mia", "surprised", "Estão assinadas… \"Edward Hale\"? O avô da Victoria?!"], ["rose", 0, "Nós éramos apaixonados, Mia. Ele me prometeu esta casa. A família dele nunca o perdoou."], ["nora", 0, "Esperem. A Rose e o velho senhor Hale?! É a MAIOR fofoca da história de Seabright!"], ["mia", "happy", "Nora! Nem uma palavra a ninguém!"], ["nora", 0, "…Vou tentar. Não prometo nada."]] } },
+  m8: { drama: 1, lines: {
+    en: [["victoria", 0, "What are you doing in MY mansion?!"], ["mia", "angry", "It's not yours, Victoria. It never was."], ["victoria", 0, "I have the deed. Signed by my family. Stamped by the town."], ["leo", 0, "Funny. Half the harbor says that stamp is newer than my boat."], ["victoria", 0, "Gossip! Nothing but gossip!"], ["mia", "happy", "Then let's finish the house… and let the truth come out."]],
+    es: [["victoria", 0, "¿¡Qué hacen en MI mansión?!"], ["mia", "angry", "No es tuya, Victoria. Nunca lo fue."], ["victoria", 0, "Tengo la escritura. Firmada por mi familia. Sellada por el pueblo."], ["leo", 0, "Qué gracioso. Medio puerto dice que ese sello es más nuevo que mi bote."], ["victoria", 0, "¡Chismes! ¡Nada más que chismes!"], ["mia", "happy", "Entonces terminemos la casa… y que salga la verdad."]],
+    pt: [["victoria", 0, "O que vocês estão fazendo na MINHA mansão?!"], ["mia", "angry", "Ela não é sua, Victoria. Nunca foi."], ["victoria", 0, "Eu tenho a escritura. Assinada pela minha família. Carimbada pela cidade."], ["leo", 0, "Engraçado. Meio porto diz que esse carimbo é mais novo que o meu barco."], ["victoria", 0, "Fofoca! Nada além de fofoca!"], ["mia", "happy", "Então vamos terminar a casa… e deixar a verdade aparecer."]] } },
+  m10: { scene: 'sc_gate', win: 1, lines: {
+    en: [["narr", 0, "The whole town came to see the restored mansion…"], ["mia", "happy", "Victoria, look at this photo. Your grandfather and my grandma. In front of this house."], ["victoria", 0, "That's… impossible. Grandfather never talked about her."], ["rose", 0, "He wrote every week, dear. The letters are all here. The house was a gift of love."], ["victoria", 0, "…So the deed was a lie my family told for forty years."], ["leo", 0, "Maybe it's time to stop fighting and start over."], ["nora", 0, "Ladies and gentlemen, the gossip of the CENTURY! I need to sit down."], ["mia", "happy", "Welcome to the family mansion, everyone! And Victoria… you're welcome too."], ["narr", 0, "Chapter 3 is coming soon. Seabright still has plenty of secrets…"]],
+    es: [["narr", 0, "Todo el pueblo vino a ver la mansión restaurada…"], ["mia", "happy", "Victoria, mirá esta foto. Tu abuelo y mi abuela. Frente a esta casa."], ["victoria", 0, "Eso… es imposible. El abuelo nunca habló de ella."], ["rose", 0, "Me escribía todas las semanas, querida. Las cartas están todas acá. La casa fue un regalo de amor."], ["victoria", 0, "…Entonces la escritura fue una mentira de mi familia durante cuarenta años."], ["leo", 0, "Capaz es hora de dejar de pelear y empezar de nuevo."], ["nora", 0, "¡Damas y caballeros, el chisme del SIGLO! Necesito sentarme."], ["mia", "happy", "¡Bienvenidos todos a la mansión de la familia! Y Victoria… vos también sos bienvenida."], ["narr", 0, "El capítulo 3 llega pronto. Seabright todavía guarda muchos secretos…"]],
+    pt: [["narr", 0, "A cidade inteira veio ver a mansão restaurada…"], ["mia", "happy", "Victoria, olha esta foto. Seu avô e minha avó. Na frente desta casa."], ["victoria", 0, "Isso… é impossível. O vovô nunca falou dela."], ["rose", 0, "Ele escrevia toda semana, querida. As cartas estão todas aqui. A casa foi um presente de amor."], ["victoria", 0, "…Então a escritura foi uma mentira da minha família por quarenta anos."], ["leo", 0, "Talvez seja hora de parar de brigar e começar de novo."], ["nora", 0, "Senhoras e senhores, a fofoca do SÉCULO! Preciso me sentar."], ["mia", "happy", "Bem-vindos à mansão da família! E Victoria… você também é bem-vinda."], ["narr", 0, "O capítulo 3 chega em breve. Seabright ainda guarda muitos segredos…"]] } },
   intro: { scene: 'sc_arrival', lines: {
     en: [['narr', 0, 'Seabright. A tiny harbor town where everybody knows everybody\'s business…'],
          ['mia', 'surprised', 'Grandma\'s café… it\'s a total disaster!'],
@@ -266,25 +289,35 @@ const STORY = {
          ['mia', 'happy', 'Então é para lá que vamos agora!']] } }
 };
 
-const TASKS = [
-  { id: 't0', cost: 2, img: 'task_clean', clean: 1 },
-  { id: 't1', cost: 3, img: 'task_floor', clean: 1 },
-  { id: 't2', cost: 3, img: 'task_paint', clean: 1 },
-  { id: 't3', cost: 3, img: 'task_window', clean: 1 },
-  { id: 't4', cost: 4, img: 'f_counter2', furn: 'counter' },
-  { id: 't5', cost: 4, img: 'f_table2', furn: 'table' },
-  { id: 't6', cost: 4, img: 'f_lamp2', furn: 'lamp' },
-  { id: 't7', cost: 5, img: 'f_sign2', furn: 'sign' },
-  { id: 't8', cost: 5, img: 'task_ribbon' }
+const AREAS = [
+  { id: 'cafe', bg: 'bg_cafe', ruin: 'bg_cafe_ruin', mia: { x: 50, b: 13, w: 20 }, cat: { x: 37, b: 3, w: 14 }, tasks: [
+    { id: 't0', cost: 2, img: 'task_clean', clean: 1 }, { id: 'tc1', cost: 2, img: 'ui_web', clean: 1 },
+    { id: 't1', cost: 3, img: 'task_floor', clean: 1 }, { id: 't2', cost: 3, img: 'task_paint', clean: 1 },
+    { id: 't3', cost: 3, img: 'task_window', clean: 1 }, { id: 't4', cost: 4, img: 'f_counter2', furn: 'counter' },
+    { id: 'tr', cost: 4, img: 'f_rug2', furn: 'rug' }, { id: 't5', cost: 5, img: 'f_table2', furn: 'table' },
+    { id: 'ts', cost: 5, img: 'f_shelf2', furn: 'shelf' }, { id: 't6', cost: 5, img: 'f_lamp2', furn: 'lamp' },
+    { id: 'tch', cost: 6, img: 'f_chair2', furn: 'chair' }, { id: 'tf', cost: 6, img: 'f_frame2', furn: 'frame' },
+    { id: 't7', cost: 6, img: 'f_sign2', furn: 'sign' }, { id: 't8', cost: 8, img: 'task_ribbon' }] },
+  { id: 'mansion', bg: 'bg_mansion_in', ruin: 'bg_mansion_ruin', mia: { x: 31, b: 4, w: 20 }, cat: { x: 14, b: 3, w: 13 }, tasks: [
+    { id: 'm0', cost: 5, img: 'task_clean', clean: 1 }, { id: 'm1', cost: 5, img: 'ui_web', clean: 1 },
+    { id: 'm2', cost: 6, img: 'task_floor', clean: 1 }, { id: 'm3', cost: 6, img: 'task_window', clean: 1 },
+    { id: 'm4', cost: 6, img: 'task_paint', clean: 1 }, { id: 'm5', cost: 7, img: 'f_fireplace2', furn: 'fireplace' },
+    { id: 'm6', cost: 7, img: 'f_bookcase2', furn: 'bookcase' }, { id: 'm7', cost: 7, img: 'f_chandelier2', furn: 'chandelier' },
+    { id: 'm8', cost: 8, img: 'f_sofa2', furn: 'sofa' }, { id: 'm9', cost: 8, img: 'f_piano2', furn: 'piano' },
+    { id: 'm10', cost: 10, img: 'task_party' }] }
 ];
-// furniture spots in the café room (% of room): x center, bottom, width
+// furniture spots (% of room): x center, b bottom or t top, w width, z optional
 const FURN = {
-  counter: [{ x: 31, b: 28, w: 54 }],
-  table: [{ x: 66, b: 8, w: 40 }],
-  lamp: [{ x: 14, b: 37, w: 17 }, { x: 84, b: 30, w: 15 }],
-  sign: [{ x: 50, t: 11, w: 30 }]
+  counter: [{ x: 31, b: 28, w: 54 }], table: [{ x: 66, b: 8, w: 40 }],
+  lamp: [{ x: 14, b: 37, w: 17 }, { x: 84, b: 30, w: 15 }], sign: [{ x: 50, t: 11, w: 30 }],
+  rug: [{ x: 52, b: 6, w: 60, z: 5 }], shelf: [{ x: 83, t: 27, w: 17 }], chair: [{ x: 16, b: 9, w: 28 }], frame: [{ x: 13, t: 21, w: 12 }],
+  fireplace: [{ x: 22, b: 35, w: 26 }], bookcase: [{ x: 67, b: 35, w: 17 }], chandelier: [{ x: 43, t: 5, w: 26 }],
+  sofa: [{ x: 43, b: 14, w: 54 }], piano: [{ x: 75, b: 2, w: 44 }]
 };
-
+const FURN_AREA = {}; AREAS.forEach((a, i) => a.tasks.forEach(tk => { if (tk.furn) FURN_AREA[tk.furn] = i; }));
+const curArea = () => AREAS[S.area] || null;
+const curTask = () => { const a = curArea(); return a && a.tasks[S.task]; };
+const prog = () => AREAS.slice(0, S.area).reduce((n, a) => n + a.tasks.length, 0) + (curArea() ? S.task : 0);
 const SHOP = {
   gems: [{ id: 'gems_80', n: 80, img: 'shop_gem1', pr: 'US$ 0.99' }, { id: 'gems_500', n: 500, img: 'shop_gem2', pr: 'US$ 4.99' }, { id: 'gems_1200', n: 1200, img: 'shop_gem3', pr: 'US$ 9.99' }],
   coins: [{ id: 'c1', n: 500, img: 'shop_coin1', cost: 10 }, { id: 'c2', n: 1500, img: 'shop_coin2', cost: 25 }, { id: 'c3', n: 5000, img: 'shop_coin3', cost: 70 }],
@@ -298,7 +331,7 @@ const SAVE_KEY = 'gt_save_v1';
 function defState() {
   const nl = (navigator.language || 'en').slice(0, 2);
   return { v: 1, coins: 100, gems: 20, stars: 0, xp: 0, lvl: 1, en: MAXEN, enT: Date.now(), board: null, orders: [], orderN: 0,
-    task: 0, furn: {}, seen: {}, tut: 0, mus: 1, snd: 1, vib: 1, lang: ['es', 'pt'].includes(nl) ? nl : 'en', adT: 0, rated: 0 };
+    task: 0, area: 0, viewA: 0, furn: {}, dayLast: '', streak: 0, chestN: 0, mig2: 1, seen: {}, tut: 0, mus: 1, snd: 1, vib: 1, lang: ['es', 'pt'].includes(nl) ? nl : 'en', adT: 0, rated: 0 };
 }
 function load() {
   try { const j = JSON.parse(localStorage.getItem(SAVE_KEY)); if (j && j.v === 1) return Object.assign(defState(), j); } catch (e) {}
@@ -307,6 +340,13 @@ function load() {
 let saveT = 0;
 function save() { clearTimeout(saveT); saveT = setTimeout(() => { try { localStorage.setItem(SAVE_KEY, JSON.stringify(S)); } catch (e) {} }, 250); }
 S = load(); LANG = S.lang;
+if (!S.mig2) { // old save from the 9-task café
+  const OLD = ['t0', 't1', 't2', 't3', 't4', 't5', 't6', 't7', 't8'];
+  const ids = AREAS[0].tasks.map(x => x.id);
+  S.task = S.task >= OLD.length ? ids.length : ids.indexOf(OLD[S.task]);
+  if (S.task >= ids.length) { S.area = 1; S.task = 0; }
+  S.viewA = S.area; S.mig2 = 1;
+}
 const t = (k, o) => { let s = (TX[LANG] && TX[LANG][k]) || TX.en[k] || k; if (o) for (const p in o) s = s.replace('{' + p + '}', o[p]); return s; };
 const iname = it => it.g ? NAMES[LANG].gen[it.g] : NAMES[LANG][it.c][it.l - 1];
 const isrc = it => 'img/' + (it.g ? 'gen_' + it.g : it.c + it.l) + '.webp';
@@ -407,9 +447,9 @@ function pillsHTML(withStars) {
 }
 function renderPills() {
   $('#cPills').innerHTML = pillsHTML(true);
-  $('#bPills').innerHTML = pillsHTML(false);
+  $('#bPills').innerHTML = `<div class="pill chp"><img src="img/ch_chest1.webp">${S.chestN || 0}/5</div>` + pillsHTML(false);
   $('#mPills').innerHTML = pillsHTML(true);
-  const n = TASKS[S.task] && S.stars >= TASKS[S.task].cost ? '!' : '';
+  const n = curTask() && S.stars >= curTask().cost ? '!' : '';
   $('#cTaskN').textContent = n;
 }
 document.addEventListener('click', e => { const b = e.target.closest('[data-shop]'); if (b) { snd('tic1', .35); openShop(); } });
@@ -423,7 +463,7 @@ function addXP(n) {
 let B, sel = -1, cs = 48;
 const idx = (r, c) => r * COLS + c;
 const rc = i => [Math.floor(i / COLS), i % COLS];
-function unlockedChains() { return CHAINS.filter(c => GEN_AFTER[c] < S.task); }
+function unlockedChains() { return CHAINS.filter(c => GEN_AFTER[c] < prog()); }
 function newBoard() {
   const b = Array(N).fill(null);
   const lockPool = ['coffee', 'bakery', 'coffee', 'bakery', 'tools', 'flower'];
@@ -591,7 +631,7 @@ function genOrder() {
   if (S.orderN < scripted.length) it = scripted[S.orderN];
   else {
     const ch = unlockedChains();
-    const maxL = Math.min(7, 2 + Math.floor(S.lvl / 2) + (S.task >= 5 ? 1 : 0));
+    const maxL = Math.min(7, 2 + Math.floor(S.lvl / 2) + (prog() >= 7 ? 1 : 0) + (prog() >= 18 ? 1 : 0));
     const minL = Math.max(2, maxL - 3);
     const n = S.lvl >= 3 && Math.random() < .45 ? 2 : 1;
     it = []; const used = [];
@@ -645,6 +685,7 @@ function serve(k) {
   snd('brillo', .35); vib(25);
   addXP(o.stars * 3);
   if (S.tut === 2 || S.tut < 3) { S.tut = 3; }
+  S.chestN = (S.chestN || 0) + 1; if (S.chestN >= 5) { S.chestN = 0; orderChest(); }
   fillOrders(); save();
   setTimeout(() => { renderBoard(); renderPills(); tutUpdate(); }, 380);
 }
@@ -653,7 +694,7 @@ function serve(k) {
 function tutUpdate() {
   const el = $('#tut'); let k = '';
   if (S.tut === 0) k = 'tut0'; else if (S.tut === 1) k = 'tut1'; else if (S.tut === 2) k = 'tut2';
-  else if (S.tut === 3 && S.task === 0 && S.stars >= TASKS[0].cost) k = 'tut3';
+  else if (S.tut === 3 && prog() === 0 && S.stars >= curTask().cost) k = 'tut3';
   if (S.tut === 2 && !S.orders.some(o => orderReady(o).every(i => i >= 0))) k = '';
   if (k) { $('#tutTxt').textContent = t(k); el.classList.add('on'); } else el.classList.remove('on');
 }
@@ -749,6 +790,31 @@ function askRate() {
     if (typeof window.rateApp === 'function') window.rateApp(); else window.open(STORE_URL, '_blank'); toast(t('bought')); };
   $('#rtNo').onclick = () => { snd('tic1', .35); closePop(); };
 }
+const DAILY = [[50, 0, 20], [0, 5, 0], [100, 0, 30], [0, 10, 0], [200, 0, 0], [0, 15, 50], [0, 30, 100]];
+const today = () => { const d = new Date(); return d.getFullYear() + '-' + (d.getMonth() + 1) + '-' + d.getDate(); };
+function dailyGift() {
+  const td = today(); if (S.dayLast === td) return;
+  const y = new Date(Date.now() - 864e5); const yd = y.getFullYear() + '-' + (y.getMonth() + 1) + '-' + y.getDate();
+  const k = S.dayLast === yd ? (S.streak % 7) : 0;
+  const rw = r => (r[0] ? `<span><img src="img/ic_coin.webp">${r[0]}</span>` : '') + (r[1] ? `<span><img src="img/ic_gem.webp">${r[1]}</span>` : '') + (r[2] ? `<span><img src="img/ic_energy.webp">${r[2]}</span>` : '');
+  popup(t('dailyT'), `<p>${t('dailyTx')}</p><div class="days">${DAILY.map((r, j) => `<div class="dy${j === k ? ' on' : ''}${j < k ? ' got' : ''}"><b>${t('day')} ${j + 1}</b><img src="img/${j === 6 ? 'ch_chest2' : 'ic_gift'}.webp">${rw(r)}</div>`).join('')}</div>
+    <div class="row"><button class="btn" id="dGet">${t('collect')}</button></div>`);
+  $('#dGet').onclick = () => {
+    const r = DAILY[k]; S.coins += r[0]; S.gems += r[1]; S.en += r[2]; S.dayLast = td; S.streak = k + 1; save();
+    const p = center($('#dGet')); closePop(); snd('premio', .7);
+    if (r[0]) fly('img/ic_coin.webp', p, pillPos('coins'), 4, renderPills, ting);
+    if (r[1]) fly('img/ic_gem.webp', p, pillPos('gems'), 3, renderPills);
+    if (r[2]) fly('img/ic_energy.webp', p, pillPos('en'), 3, renderPills);
+  };
+}
+function orderChest() {
+  const c = 40 + S.lvl * 10, g = 3, e = 15;
+  S.coins += c; S.gems += g; S.en += e; save();
+  setTimeout(() => {
+    popup(t('chestT'), `<img class="bigimg" src="img/ch_chest2.webp"><p>${t('chestTx')}</p><div class="reward"><span><img src="img/ic_coin.webp">+${c}</span><span><img src="img/ic_gem.webp">+${g}</span><span><img src="img/ic_energy.webp">+${e}</span></div><div class="row"><button class="btn" id="chOk">${t('ok')}</button></div>`);
+    snd('cofre', .6); $('#chOk').onclick = () => { closePop(); renderPills(); };
+  }, 1300);
+}
 function levelUp() {
   const gift = 5 + Math.min(10, S.lvl);
   S.gems += gift; S.en = Math.max(S.en, MAXEN); S.enT = Date.now(); save();
@@ -816,18 +882,22 @@ function roomFit(room) {
 }
 function renderRoom(popKey) {
   const room = $('#room');
-  const cleaned = Math.min(4, S.task);
-  let h = `<img src="img/bg_cafe.webp" alt=""><img class="ruin" src="img/bg_cafe_ruin.webp" alt="" style="opacity:${1 - cleaned / 4}">`;
+  const vi = Math.min(S.viewA, AREAS.length - 1), A = AREAS[vi];
+  const nClean = A.tasks.filter(x => x.clean).length;
+  const doneN = vi < S.area ? A.tasks.length : S.task;
+  const cleaned = A.tasks.slice(0, doneN).filter(x => x.clean).length;
+  let h = `<img src="img/${A.bg}.webp" alt=""><img class="ruin" src="img/${A.ruin}.webp" alt="" style="opacity:${1 - cleaned / nClean}">`;
   for (const k in FURN) {
-    if (S.furn[k] == null) continue;
-    FURN[k].forEach((p, j) => {
+    if (S.furn[k] == null || FURN_AREA[k] !== vi) continue;
+    FURN[k].forEach(p => {
       const pos = p.t != null ? `top:${p.t}%` : `bottom:${p.b}%`;
-      h += `<img class="obj tap${popKey === k ? ' pop' : ''}" data-f="${k}" src="img/f_${k}${S.furn[k] + 1}.webp" style="left:${p.x}%;${pos};width:${p.w}%;z-index:${p.t != null ? 1 : 100 - p.b}" alt="">`;
+      const z = p.z != null ? p.z : p.t != null ? 2 : 100 - p.b;
+      h += `<img class="obj tap${popKey === k ? ' pop' : ''}" data-f="${k}" src="img/f_${k}${S.furn[k] + 1}.webp" style="left:${p.x}%;${pos};width:${p.w}%;z-index:${z}" alt="">`;
     });
   }
-  h += `<img class="obj tap" id="rMia" src="img/ch_mia.webp" style="left:50%;bottom:13%;width:20%;z-index:95" alt="">`;
-  if (S.task >= 1) h += `<img class="obj tap" id="rCat" src="img/cat_1.webp" style="left:27%;bottom:9%;width:15%;z-index:96" alt="">`;
-  if (S.furn.sign != null) { const p = FURN.sign[0]; const cols = ['#5b3a29', '#3f8a70', '#2d3f6b'];
+  h += `<img class="obj tap" id="rMia" src="img/ch_mia.webp" style="left:${A.mia.x}%;bottom:${A.mia.b}%;width:${A.mia.w}%;z-index:95" alt="">`;
+  if (vi > 0 || S.task >= 1) h += `<img class="obj tap" id="rCat" src="img/cat_1.webp" style="left:${A.cat.x}%;bottom:${A.cat.b}%;width:${A.cat.w}%;z-index:96" alt="">`;
+  if (vi === 0 && S.furn.sign != null) { const p = FURN.sign[0]; const cols = ['#5b3a29', '#3f8a70', '#2d3f6b'];
     h += `<div class="signtx" style="left:${p.x}%;top:${p.t + [11.7, 11.0, 10.9][S.furn.sign]}%;color:${cols[S.furn.sign]}">Rose's Café</div>`; }
   room.innerHTML = h; roomFit(room); room.style.setProperty('--rw', room.clientWidth + 'px');
   room.querySelectorAll('[data-f]').forEach(im => im.onclick = () => chooseFurn(im.dataset.f, false));
@@ -844,11 +914,13 @@ function chooseFurn(k, first, done) {
   });
 }
 function openTasks() {
-  const tk = TASKS[S.task];
-  if (!tk) { popup(t('taskTitle'), `<img class="bigimg" src="img/task_party.webp"><p>${t('allDone')}</p><img src="img/bg_mansion.webp" style="border-radius:16px;width:60%">`); return; }
+  const A = curArea(), tk = curTask();
+  if (!A) { popup(t('taskTitleM'), `<img class="bigimg" src="img/task_party.webp"><p>${t('allDone2')}</p>`); return; }
+  if (S.viewA !== S.area) { S.viewA = S.area; save(); renderRoom(); }
   const can = S.stars >= tk.cost;
-  const list = TASKS.map((x, j) => j < S.task ? `<div class="task done"><img src="img/${x.img}.webp"><div class="tx"><b>✓ ${t(x.id)}</b></div></div>` : '').join('');
-  popup(t('taskTitle'), `<div class="task"><img src="img/${tk.img}.webp"><div class="tx"><b>${t(tk.id)}</b><small>${t(tk.id + 'd')}</small></div></div>
+  const list = A.tasks.map((x, j) => j < S.task ? `<div class="task done"><img src="img/${x.img}.webp"><div class="tx"><b>✓ ${t(x.id)}</b></div></div>` : '').reverse().join('');
+  popup(S.area ? t('taskTitleM') : t('taskTitle'), `<p class="muted">${t('chapter', { n: S.area + 1 })} · ${S.task}/${A.tasks.length}</p>
+    <div class="task"><img src="img/${tk.img}.webp"><div class="tx"><b>${t(tk.id)}</b><small>${t(tk.id + 'd')}</small></div></div>
     <div class="row"><button class="btn${can ? '' : ' gray'}" id="doTask">${t('renovate')} · ${tk.cost} <img src="img/ic_star.webp"></button></div>
     ${can ? '' : `<p class="muted">${t('needStars')} (${S.stars}/${tk.cost} ★)</p><div class="row"><button class="btn org" id="goPlay">${t('play')}</button></div>`}
     ${list}`);
@@ -856,21 +928,30 @@ function openTasks() {
   const gp = $('#goPlay'); if (gp) gp.onclick = () => { closePop(); show('board'); };
 }
 function doTask() {
-  const tk = TASKS[S.task];
+  const A = curArea(), tk = curTask();
   S.stars -= tk.cost; save(); renderPills();
   snd('martillo1'); setTimeout(() => snd('martillo2'), 350); setTimeout(() => snd('martillo1'), 700); vib(40);
-  const room = $('#room'); const scr = $('#cafe');
+  const scr = $('#cafe');
   for (let i = 0; i < 6; i++) setTimeout(() => {
     const im = document.createElement('img'); im.src = 'img/fx_cloud.webp'; im.className = 'dust';
     im.style.cssText = `left:${20 + Math.random() * 60}%;top:${45 + Math.random() * 35}%;width:${100 + Math.random() * 60}px`; scr.appendChild(im); setTimeout(() => im.remove(), 1150);
   }, i * 120);
   const finish = () => {
-    S.task++; save();
-    renderRoom(); renderPills();
+    S.task++;
+    const areaDone = S.task >= A.tasks.length;
+    save(); renderRoom(); renderPills();
     const after = () => {
       const before = S.newGen; ensureGensSafe();
       if (S.newGen && S.newGen !== before) toast(t('newGen', { g: NAMES[LANG].gen[S.newGen] }), 2600);
-      if ((S.task === 5 || S.task === 9) && !S.rated) setTimeout(askRate, 1200);
+      if (areaDone) {
+        S.area++; S.task = 0; save(); renderPills();
+        if (curArea()) setTimeout(() => {
+          popup(t('newArea'), `<img src="img/bg_mansion.webp" style="width:72%;border-radius:18px"><p>${t('areaMansion')}</p><div class="row"><button class="btn" id="goArea">${t('goThere')}</button></div>`);
+          snd('premio', .6);
+          $('#goArea').onclick = () => { closePop(); S.viewA = S.area; save(); renderRoom(); setTimeout(() => burst(center($('#rMia')), 'fx_stars', 160), 300); if (!S.rated) setTimeout(askRate, 3000); };
+        }, 500);
+        else setTimeout(() => popup(t('taskTitleM'), `<img class="bigimg" src="img/task_party.webp"><p>${t('allDone2')}</p>`), 500);
+      } else if (prog() === 6 && !S.rated) setTimeout(askRate, 1200);
     };
     if (STORY[tk.id]) setTimeout(() => playStory(tk.id, after), 600); else after();
   };
@@ -885,14 +966,15 @@ function ensureGensSafe() { const had = B.filter(x => x && x.g).length; ensureGe
 function renderMap() {
   const room = $('#mapRoom'); roomFit(room);
   room.querySelectorAll('.pin').forEach(p => p.remove());
-  const pins = [{ k: 'cafe', x: 24, y: 63, on: 1 }, { k: 'mansion', x: 47, y: 13, on: 0 }];
+  const pins = [{ k: 'cafe', a: 0, x: 24, y: 63 }, { k: 'mansion', a: 1, x: 47, y: 13 }];
   pins.forEach(p => {
-    const b = document.createElement('button'); b.className = 'pin' + (p.on ? '' : ' lock');
-    b.style.left = p.x + '%'; b.style.top = p.y + '%'; b.innerHTML = `<b>${p.on ? '' : '🔒 '}${t(p.k)}</b><i></i>`;
+    const on = S.area >= p.a;
+    const b = document.createElement('button'); b.className = 'pin' + (on ? '' : ' lock');
+    b.style.left = p.x + '%'; b.style.top = p.y + '%'; b.innerHTML = `<b>${on ? '' : '🔒 '}${t(p.k)}</b><i></i>`;
     b.onclick = () => {
       snd('tic1', .35);
-      if (p.k === 'cafe') show('cafe');
-      else popup(t('mansion'), `<img src="img/bg_mansion.webp" style="width:70%;border-radius:16px"><p>${S.task >= TASKS.length ? t('mansionSoon') : t('mansionTx')}</p><p class="muted">${t('soon')}</p>`);
+      if (on) { S.viewA = p.a; save(); show('cafe'); }
+      else popup(t('mansion'), `<img src="img/bg_mansion.webp" style="width:70%;border-radius:16px"><p>${t('mansionTx')}</p>`);
     };
     room.appendChild(b);
   });
@@ -917,7 +999,7 @@ $('#cPlay').onclick = () => { snd('tic1', .35); show('board'); };
 $('#cTask').onclick = () => { snd('tic1', .35); openTasks(); };
 $('#cMap').onclick = () => { snd('tic1', .35); show('map'); };
 $('#cSet').onclick = () => { snd('tic1', .35); openSettings(); };
-$('#bBack').onclick = () => { snd('tic1', .35); sel = -1; show('cafe'); if (S.task === 0 && S.stars >= TASKS[0].cost) setTimeout(openTasks, 400); };
+$('#bBack').onclick = () => { snd('tic1', .35); sel = -1; show('cafe'); if (prog() === 0 && S.stars >= curTask().cost) setTimeout(openTasks, 400); };
 $('#mBack').onclick = () => { snd('tic1', .35); show('cafe'); };
 const bd = $('#bd');
 bd.addEventListener('pointerdown', bdDown);
@@ -943,7 +1025,8 @@ function ready() {
   $('#load').onclick = () => {
     $('#load').onclick = null; initAudio();
     show('cafe');
-    if (!S.seen.intro) setTimeout(() => playStory('intro'), 300);
+    if (!S.seen.intro) setTimeout(() => playStory('intro', () => { S.dayLast = today(); S.streak = 1; save(); }), 300);
+    else setTimeout(dailyGift, 700);
   };
 }
 $('#ltxt').textContent = t('loading');
