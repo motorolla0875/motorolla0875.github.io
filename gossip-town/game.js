@@ -353,6 +353,17 @@ function ting(i = 0) {
     });
   } catch (e) {}
 }
+function chime() {
+  if (!S.snd || !actx) return;
+  try {
+    const t0 = actx.currentTime + 0.02;
+    [1046.5, 1318.5, 1568, 2093].forEach((f, k) => {
+      const o = actx.createOscillator(), g = actx.createGain(); o.type = 'sine'; o.frequency.value = f;
+      const st = t0 + k * 0.11; g.gain.setValueAtTime(0, st); g.gain.linearRampToValueAtTime(0.045, st + 0.01); g.gain.exponentialRampToValueAtTime(0.0001, st + 0.6);
+      o.connect(g); g.connect(actx.destination); o.start(st); o.stop(st + 0.65);
+    });
+  } catch (e) {}
+}
 let screenMus = 'cafe';
 document.addEventListener('visibilitychange', () => { if (document.hidden) music.pause(); else if (S.mus && curMus) music.play().catch(() => {}); });
 const vib = ms => { if (S.vib && navigator.vibrate) try { navigator.vibrate(ms); } catch (e) {} };
@@ -464,11 +475,9 @@ function layoutBoard() {
   const scr = $('#board'); const H = scr.clientHeight, W = scr.clientWidth;
   const top = (parseFloat(getComputedStyle($('.orders')).top) || 62) + 78;
   const bottom = 84 + 8;
-  cs = Math.floor(Math.min(((W - 16) / 1.16 - 12) / COLS, ((H - top - bottom - 10) / 1.12 - 16) / ROWS));
+  cs = Math.floor(Math.min((W - 24 - 12) / COLS - 2, (H - top - bottom - 24) / ROWS - 2));
   cs = Math.max(30, Math.min(cs, 74));
-  const iw = COLS * cs + 12, ih = ROWS * cs + 16;
-  const ds = document.documentElement.style;
-  ds.setProperty('--cs', cs + 'px'); ds.setProperty('--fx', Math.round(iw * .078 + 2) + 'px'); ds.setProperty('--fy', Math.round(ih * .056 + 2) + 'px');
+  document.documentElement.style.setProperty('--cs', cs + 'px');
   const bw = $('#bwrap'); bw.style.top = top + 'px'; bw.style.bottom = bottom + 'px';
 }
 function cellAt(x, y) {
@@ -744,11 +753,10 @@ function levelUp() {
   const gift = 5 + Math.min(10, S.lvl);
   S.gems += gift; S.en = Math.max(S.en, MAXEN); S.enT = Date.now(); save();
   setTimeout(() => {
-    playMusic('win');
+    chime();
     popup(t('levelUp'), `<img class="bigimg" src="img/mia_jump.webp" style="width:62%;max-width:230px"><p style="font-size:26px;font-weight:700">${t('level')} ${S.lvl}</p><p>${t('levelUpTx')}</p>
-      <div class="reward"><span><img src="img/ic_gem.webp">+${gift}</span><span><img src="img/ic_energy.webp">${MAXEN}</span></div><div class="row"><button class="btn" id="luOk">${t('ok')}</button></div>`, '', () => playMusic(screenMus));
-    snd('victoria');
-    $('#luOk').onclick = () => { closePop(); playMusic(screenMus); renderPills(); };
+      <div class="reward"><span><img src="img/ic_gem.webp">+${gift}</span><span><img src="img/ic_energy.webp">${MAXEN}</span></div><div class="row"><button class="btn" id="luOk">${t('ok')}</button></div>`, '');
+    $('#luOk').onclick = () => { closePop(); renderPills(); };
   }, 900);
 }
 

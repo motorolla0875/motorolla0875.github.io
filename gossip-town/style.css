@@ -71,8 +71,7 @@ img{-webkit-user-drag:none}
 .ord .rw img{width:18px;height:18px}
 .ord .btn{padding:6px 10px;font-size:15px;border-radius:12px}
 .bwrap{position:absolute;left:0;right:0;display:flex;align-items:center;justify-content:center}
-.bd{position:relative;display:grid;grid-template-columns:repeat(7,var(--cs));grid-auto-rows:var(--cs);gap:2px;padding:var(--fy) var(--fx);background:rgba(255,246,228,.75);background-clip:content-box;border-radius:22px;filter:drop-shadow(0 8px 10px rgba(0,0,0,.25))}
-.bd::after{content:'';position:absolute;inset:0;background:url(img/board_frame.webp) center/100% 100% no-repeat;pointer-events:none;z-index:3}
+.bd{position:relative;display:grid;grid-template-columns:repeat(7,var(--cs));grid-auto-rows:var(--cs);gap:2px;padding:6px;background:linear-gradient(#c8925e,#a8703f);border-radius:18px;box-shadow:0 6px 0 #7a4c25,0 10px 18px rgba(0,0,0,.3)}
 .c{position:relative;border-radius:9px;background:#fff3dc}
 .c.alt{background:#d5efe2}
 .c .it{position:absolute;left:5%;top:5%;width:90%;height:90%;object-fit:contain;pointer-events:none;filter:drop-shadow(0 2px 1px rgba(0,0,0,.25))}
