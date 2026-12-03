@@ -761,29 +761,50 @@ function levelUp() {
 }
 
 /* ---------------- dialogue ---------------- */
+function pageSound() {
+  if (!S.snd || !actx) return;
+  try {
+    const len = 0.45, n = Math.floor(actx.sampleRate * len), bf = actx.createBuffer(1, n, actx.sampleRate), d = bf.getChannelData(0);
+    for (let i = 0; i < n; i++) { const p = i / n; d[i] = (Math.random() * 2 - 1) * Math.sin(Math.PI * p) * (0.6 + 0.4 * Math.sin(p * 30)); }
+    const src = actx.createBufferSource(); src.buffer = bf;
+    const f = actx.createBiquadFilter(); f.type = 'bandpass'; f.frequency.value = 2600; f.Q.value = 0.7;
+    const g = actx.createGain(); g.gain.value = 0.07;
+    src.connect(f); f.connect(g); g.connect(actx.destination); src.start();
+  } catch (e) {}
+}
 function playStory(id, done) {
   const st = STORY[id]; if (!st) { done && done(); return; }
   const lines = st.lines[LANG] || st.lines.en;
-  const el = $('#dlg'); let k = 0;
+  const el = $('#dlg'); let k = 0, closing = false;
   playMusic(st.win ? 'win' : st.drama ? 'drama' : 'cafe');
   el.className = 'dlg on' + (st.scene ? ' withscene' : '');
-  const finish = () => { el.className = 'dlg'; el.innerHTML = ''; S.seen[id] = 1; save(); playMusic(screenMus); done && done(); };
+  el.innerHTML = (st.scene ? `<div class="book"><div class="page in"><img src="img/${st.scene}.webp" alt=""><i class="fold"></i></div></div>` : '') +
+    `<div class="cast"></div><div class="box"><div class="nm"></div><div class="txt"></div><div class="nx">${t('tapNext')}</div></div><button class="skip">${t('skip')}</button>`;
+  if (st.scene) pageSound();
+  const finish = () => {
+    if (closing) return; closing = true; clearTimeout(el._tm);
+    const end = () => { el.className = 'dlg'; el.innerHTML = ''; S.seen[id] = 1; save(); playMusic(screenMus); done && done(); };
+    const pg = el.querySelector('.page');
+    if (pg) { pg.classList.remove('in'); pg.classList.add('out'); pageSound(); setTimeout(end, 560); } else end();
+  };
   const show = () => {
     if (k >= lines.length) { finish(); return; }
     const [who, emo, txt] = lines[k];
     const left = who === 'mia';
     const chr = who === 'narr' ? '' : `<img class="chr ${left ? 'l' : 'r'}" src="img/ch_${who}.webp" alt="">`;
     const other = who !== 'mia' && who !== 'narr' && !st.scene ? `<img class="chr l dim" src="img/ch_mia.webp" alt="">` : '';
-    const face = who === 'mia' && emo ? `<img class="face" src="img/mia_${emo}.webp" alt="">` : '';
-    el.innerHTML = (st.scene ? `<img class="scene" src="img/${st.scene}.webp" alt="">` : '') + other + chr +
-      `<div class="box">${WHO[LANG][who] ? `<div class="nm">${WHO[LANG][who]}</div>` : ''}${face}<div class="txt"></div><div class="nx">${t('tapNext')}</div></div><button class="skip">${t('skip')}</button>`;
-    const tx = el.querySelector('.txt'); let n = 0; el._typing = true;
+    el.querySelector('.cast').innerHTML = other + chr;
+    const box = el.querySelector('.box'), nm = box.querySelector('.nm');
+    nm.textContent = WHO[LANG][who] || ''; nm.style.display = WHO[LANG][who] ? '' : 'none';
+    const old = box.querySelector('.face'); if (old) old.remove();
+    if (who === 'mia' && emo) { const f = document.createElement('img'); f.className = 'face'; f.src = `img/mia_${emo}.webp`; box.appendChild(f); }
+    const tx = box.querySelector('.txt'); let n = 0; el._typing = true;
     const tick = () => { n += 2; tx.textContent = txt.slice(0, n); if (n < txt.length) el._tm = setTimeout(tick, 18); else el._typing = false; };
     tick();
     if (who === 'biscuit') snd('miau', .8, 1.4); else snd('tic1', .25);
-    el.querySelector('.skip').onclick = e => { e.stopPropagation(); clearTimeout(el._tm); finish(); };
-    el.onclick = () => { if (el._typing) { clearTimeout(el._tm); tx.textContent = txt; el._typing = false; return; } k++; show(); };
   };
+  el.querySelector('.skip').onclick = e => { e.stopPropagation(); finish(); };
+  el.onclick = () => { if (closing) return; if (el._typing) { clearTimeout(el._tm); el.querySelector('.txt').textContent = lines[k][2]; el._typing = false; return; } k++; show(); };
   show();
 }
 
