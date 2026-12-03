@@ -431,6 +431,7 @@ function launchGoat(el) {
       g.style.transition = 'top .5s ease-in, opacity .5s'; g.style.top = '110%';
     }
     if (r.pid && typeof window.cgHit === 'function') window.cgHit('atk', r.pid, bi, 0);
+    S.atkN = (S.atkN || 0) + 1; if (atk.rev) S.revN = (S.revN || 0) + 1; save();
     if (atk.rev) { atk.rev.av = 1; if (S.revT === atk.rev.id) S.revT = null; save(); newsDot(); }
     misAdd('atk'); if (!r.shield && Math.random() < .35) pendChest = 0;
     setWon(n, true); floatTxt(`<span style="font-size:40px">+${full(n)}</span>`, bx, by - 30);
@@ -466,6 +467,7 @@ function startSteal(r, mul) {
     h.querySelector('.amt').textContent = a ? '+' + fmt(a) : T.empty; h.querySelector('img').style.opacity = a ? .35 : .15;
     if (a) { sfx('moneda', .8); setTimeout(() => sfx('moneda', .6, 1.2), 120); vib(25); coinPop(h); setWon(total, true); } else { sfx('pierde', .7); vib(80); }
     if (picks === 3 && r.pid && typeof window.cgHit === 'function') window.cgHit('raid', r.pid, 0, total);
+    if (picks === 3) { S.raidN = (S.raidN || 0) + 1; save(); }
     if (picks === 3) { misAdd('raid'); if (Math.random() < .5) pendChest = 0; } if (picks === 3) setTimeout(() => { sfx('robo', .7); setTimeout(() => resultScreen('come', tr('raidDone', { n: r.n }), total, total > 0), 500); }, 700);
   });
 }

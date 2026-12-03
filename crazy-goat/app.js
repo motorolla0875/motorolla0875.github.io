@@ -83,3 +83,44 @@
   const R = P.InAppReview;
   if (R) window.rateApp = () => { try { R.requestReview(); } catch (e) {} };
 })();
+
+// ═════════ LOGROS Y RANKINGS DE GOOGLE PLAY JUEGOS (solo en la app) ═════════
+(() => {
+  const C = window.Capacitor;
+  if (!C || !C.isNativePlatform || !C.isNativePlatform()) return;
+  const PG = C.Plugins && C.Plugins.PlayGames; if (!PG) return;
+  const ACH = {
+    spin: 'CggIoZfL8lsQAhAB', atk: 'CggIoZfL8lsQAhAC', raid: 'CggIoZfL8lsQAhAD', rev: 'CggIoZfL8lsQAhAE', vill1: 'CggIoZfL8lsQAhAF',
+    vill5: 'CggIoZfL8lsQAhAG', vill10: 'CggIoZfL8lsQAhAH', million: 'CggIoZfL8lsQAhAI', pet: 'CggIoZfL8lsQAhAJ', set: 'CggIoZfL8lsQAhAK'
+  };
+  const LB = { village: 'CggIoZfL8lsQAhAL', attacks: 'CggIoZfL8lsQAhAM' };
+  let dentro = false;
+  const conds = () => ({
+    spin: (S.spinsDone || 0) >= 1, atk: (S.atkN || 0) >= 1, raid: (S.raidN || 0) >= 1, rev: (S.revN || 0) >= 1, vill1: S.v >= 1,
+    vill5: S.v >= 4, vill10: S.v >= 9, million: S.coins >= 1e6, pet: (S.pets || []).length >= 1, set: (S.setsDone || []).length >= 1
+  });
+  function revisar() {
+    if (!dentro) return;
+    S.achOk = S.achOk || {}; S.lbOk = S.lbOk || {}; let cambio = false;
+    const c = conds();
+    for (const k in ACH) if (c[k] && !S.achOk[k]) { try { PG.unlockAchievement({ id: ACH[k] }); S.achOk[k] = 1; cambio = true; } catch (e) {} }
+    const sc = { village: S.v + 1, attacks: S.atkN || 0 };
+    for (const k in LB) if (sc[k] > (S.lbOk[k] || 0)) { try { PG.submitScore({ id: LB[k], score: sc[k] }); S.lbOk[k] = sc[k]; cambio = true; } catch (e) {} }
+    if (cambio) save();
+  }
+  setTimeout(async () => { try { const r = await PG.check(); dentro = !!(r && r.signedIn); } catch (e) {} if (!dentro) setTimeout(async () => { try { const r = await PG.check(); dentro = !!(r && r.signedIn); } catch (e) {} revisar(); }, 8000); revisar(); }, 6000);
+  setInterval(revisar, 10000);
+  document.addEventListener('visibilitychange', () => { if (!document.hidden) setTimeout(revisar, 1500); });
+
+  // botones en Ajustes: Logros y Rankings
+  const TX = ({ es: ['Logros', 'Rankings'], en: ['Achievements', 'Leaderboards'], pt: ['Conquistas', 'Rankings'] })[LANG] || ['Achievements', 'Leaderboards'];
+  const _os = openSettings;
+  openSettings = function () {
+    _os();
+    const row = document.createElement('div'); row.className = 'row'; row.style.cssText = 'justify-content:center;margin-top:10px;gap:8px';
+    const b1 = btn('', `🏆 ${TX[0]}`, () => { PG.showAchievements().catch(() => {}); });
+    const b2 = btn('blue', `📊 ${TX[1]}`, () => { PG.showLeaderboard().catch(() => {}); });
+    row.appendChild(b1); row.appendChild(b2);
+    const sb = $('#spb'); if (sb) sb.parentNode.appendChild(row);
+  };
+})();
