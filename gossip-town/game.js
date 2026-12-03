@@ -390,7 +390,7 @@ function renderPills() {
   const n = TASKS[S.task] && S.stars >= TASKS[S.task].cost ? '!' : '';
   $('#cTaskN').textContent = n;
 }
-document.addEventListener('click', e => { const b = e.target.closest('[data-shop]'); if (b) { snd('clic'); openShop(); } });
+document.addEventListener('click', e => { const b = e.target.closest('[data-shop]'); if (b) { snd('tic1', .35); openShop(); } });
 function pillPos(k) { const scr = document.querySelector('.screen.on'); const el = scr && scr.querySelector(`[data-k="${k}"]`); return el ? center(el) : { x: 300, y: 30 }; }
 function addXP(n) {
   S.xp += n;
@@ -501,7 +501,7 @@ function produce(i) {
   const g = B[i].g; tickEnergy();
   if (S.en <= 0) { noEnergy(); return; }
   const j = nearestEmpty(i);
-  if (j < 0) { toast(t('boardFull')); snd('pierde', .6); return; }
+  if (j < 0) { toast(t('boardFull')); snd('pierde', .2); return; }
   S.en--; if (S.en === MAXEN - 1) S.enT = Date.now();
   const l = Math.random() < .18 ? 2 : 1;
   B[j] = { c: g, l };
@@ -547,7 +547,7 @@ function bdUp(e) {
 function tapCell(i) {
   const x = B[i];
   if (x && x.g) { sel = i; produce(i); renderInfo(); return; }
-  sel = x ? i : -1; snd('clic', .4); renderBoard();
+  sel = x ? i : -1; snd('tic1', .35); renderBoard();
 }
 function renderInfo() {
   const el = $('#info'); const x = sel >= 0 ? B[sel] : null;
@@ -638,7 +638,7 @@ function tutUpdate() {
 
 /* ---------------- energy popups ---------------- */
 function noEnergy() {
-  snd('pierde', .6);
+  snd('pierde', .2);
   const left = REGEN - (Date.now() - S.enT);
   popup(t('noEnergy'), `<img class="bigimg" src="img/shop_en2.webp"><p>${t('noEnergyTx')}</p><p class="muted">${t('next', { t: fmtT(left) })}</p>
     <div class="row"><button class="btn pink" id="enAd"><img src="img/st_info.webp" style="display:none">${t('watch')} +20 <img src="img/ic_energy.webp"></button>
@@ -656,8 +656,8 @@ function adReward(cb) {
 /* ---------------- popups ---------------- */
 function popup(title, html, cls = '', onClose) {
   const p = $('#pop'); p.innerHTML = `<div class="card ${cls}"><button class="x" aria-label="close"></button><h2>${title}</h2>${html}</div>`;
-  p.classList.add('on'); snd('carta', .6);
-  p.querySelector('.x').onclick = () => { snd('clic'); closePop(); onClose && onClose(); };
+  p.classList.add('on');
+  p.querySelector('.x').onclick = () => { snd('tic1', .35); closePop(); onClose && onClose(); };
   p._close = onClose;
 }
 function closePop() { const p = $('#pop'); p.classList.remove('on'); p.innerHTML = ''; }
@@ -684,8 +684,8 @@ function buyItem(it, btn) {
     window.gtBuy(it.id).then(ok => { if (ok) { grant(it.id); } });
     return;
   }
-  if (it.coins) { if (S.coins < it.coins) { toast(t('notEnough', { x: t('coinsW') })); snd('pierde', .5); return; } S.coins -= it.coins; }
-  else { if (S.gems < it.cost) { toast(t('notEnough', { x: t('gemsW') })); snd('pierde', .5); return; } S.gems -= it.cost; }
+  if (it.coins) { if (S.coins < it.coins) { toast(t('notEnough', { x: t('coinsW') })); snd('pierde', .2); return; } S.coins -= it.coins; }
+  else { if (S.gems < it.cost) { toast(t('notEnough', { x: t('gemsW') })); snd('pierde', .2); return; } S.gems -= it.cost; }
   if (it.id[0] === 'c') { S.coins += it.n; fly('img/ic_coin.webp', p, pillPos('coins'), 5, renderPills); snd('lluvia_monedas'); }
   else { S.en += it.n; fly('img/ic_energy.webp', p, pillPos('en'), 4, renderPills); snd('premio'); }
   save(); renderPills(); toast(t('bought'));
@@ -708,7 +708,7 @@ function openSettings() {
     <button id="sShop"><img src="img/st_shop.webp">${t('shop')}</button>
   </div><p class="muted">Gossip Town · ${t('version')} ${VERSION}<br><a class="lnk" href="https://motorolla0875.github.io/gossip-town/privacy/" target="_blank" rel="noopener">${t('privacy')}</a></p>`);
   $('#sMus').onclick = () => { S.mus ^= 1; save(); if (S.mus) { curMus = ''; playMusic(screenMus); } else music.pause(); openSettings(); };
-  $('#sSnd').onclick = () => { S.snd ^= 1; save(); snd('clic'); openSettings(); };
+  $('#sSnd').onclick = () => { S.snd ^= 1; save(); snd('tic1', .35); openSettings(); };
   $('#sVib').onclick = () => { S.vib ^= 1; save(); vib(30); openSettings(); };
   $('#sLang').onclick = () => { const L = ['en', 'es', 'pt']; LANG = S.lang = L[(L.indexOf(LANG) + 1) % 3]; save(); applyT(); refresh(); openSettings(); };
   $('#sHelp').onclick = () => popup(t('help'), `<img class="bigimg" src="img/cat_4.webp"><p>${t('helpTx')}</p><div class="row"><button class="btn" id="hOk">${t('ok')}</button></div>`) || ($('#hOk').onclick = closePop);
@@ -776,7 +776,7 @@ function renderRoom(popKey) {
   room.innerHTML = h; roomFit(room);
   room.querySelectorAll('[data-f]').forEach(im => im.onclick = () => chooseFurn(im.dataset.f, false));
   const cat = $('#rCat'); if (cat) cat.onclick = () => { snd('miau', .9, 1.4); cat.style.animation = 'wiggle .5s'; setTimeout(() => cat.style.animation = '', 520); };
-  $('#rMia').onclick = () => { snd('clic', .4); $('#rMia').style.animation = 'wiggle .5s'; setTimeout(() => $('#rMia') && ($('#rMia').style.animation = ''), 520); };
+  $('#rMia').onclick = () => { snd('tic1', .35); $('#rMia').style.animation = 'wiggle .5s'; setTimeout(() => $('#rMia') && ($('#rMia').style.animation = ''), 520); };
 }
 function chooseFurn(k, first, done) {
   const cur = S.furn[k];
@@ -796,7 +796,7 @@ function openTasks() {
     <div class="row"><button class="btn${can ? '' : ' gray'}" id="doTask">${t('renovate')} · ${tk.cost} <img src="img/ic_star.webp"></button></div>
     ${can ? '' : `<p class="muted">${t('needStars')} (${S.stars}/${tk.cost} ★)</p><div class="row"><button class="btn org" id="goPlay">${t('play')}</button></div>`}
     ${list}`);
-  $('#doTask').onclick = () => { if (!can) { snd('pierde', .5); return; } closePop(); doTask(); };
+  $('#doTask').onclick = () => { if (!can) { snd('pierde', .2); return; } closePop(); doTask(); };
   const gp = $('#goPlay'); if (gp) gp.onclick = () => { closePop(); show('board'); };
 }
 function doTask() {
@@ -834,7 +834,7 @@ function renderMap() {
     const b = document.createElement('button'); b.className = 'pin' + (p.on ? '' : ' lock');
     b.style.left = p.x + '%'; b.style.top = p.y + '%'; b.innerHTML = `<b>${p.on ? '' : '🔒 '}${t(p.k)}</b><i></i>`;
     b.onclick = () => {
-      snd('clic');
+      snd('tic1', .35);
       if (p.k === 'cafe') show('cafe');
       else popup(t('mansion'), `<img src="img/bg_mansion.webp" style="width:70%;border-radius:16px"><p>${S.task >= TASKS.length ? t('mansionSoon') : t('mansionTx')}</p><p class="muted">${t('soon')}</p>`);
     };
@@ -857,12 +857,12 @@ window.addEventListener('resize', () => { if (cur === 'board') layoutBoard(); if
 setInterval(() => { tickEnergy(); if (cur !== 'load') renderPills(); }, 1000);
 
 /* buttons */
-$('#cPlay').onclick = () => { snd('boton'); show('board'); };
-$('#cTask').onclick = () => { snd('clic'); openTasks(); };
-$('#cMap').onclick = () => { snd('clic'); show('map'); };
-$('#cSet').onclick = () => { snd('clic'); openSettings(); };
-$('#bBack').onclick = () => { snd('clic'); sel = -1; show('cafe'); if (S.task === 0 && S.stars >= TASKS[0].cost) setTimeout(openTasks, 400); };
-$('#mBack').onclick = () => { snd('clic'); show('cafe'); };
+$('#cPlay').onclick = () => { snd('tic1', .35); show('board'); };
+$('#cTask').onclick = () => { snd('tic1', .35); openTasks(); };
+$('#cMap').onclick = () => { snd('tic1', .35); show('map'); };
+$('#cSet').onclick = () => { snd('tic1', .35); openSettings(); };
+$('#bBack').onclick = () => { snd('tic1', .35); sel = -1; show('cafe'); if (S.task === 0 && S.stars >= TASKS[0].cost) setTimeout(openTasks, 400); };
+$('#mBack').onclick = () => { snd('tic1', .35); show('cafe'); };
 const bd = $('#bd');
 bd.addEventListener('pointerdown', bdDown);
 window.addEventListener('pointermove', bdMove);
