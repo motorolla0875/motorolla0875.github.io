@@ -165,7 +165,7 @@ function toast(t, ms = 1800) { const d = document.createElement('div'); d.classN
 function modal(html, closeX) { $('#mbox').innerHTML = (closeX ? '<div class="x" id="mx">✕</div>' : '') + html; $('#modal').classList.add('on'); if (closeX) $('#mx').onclick = () => { sfx('boton', .6); closeModal(); }; sfx('carta', .5); }
 function closeModal() { $('#modal').classList.remove('on'); }
 const btn = (cls, html, fn) => { const b = document.createElement('button'); b.className = 'btn ' + cls + ' txt'; b.innerHTML = html; b.onclick = () => { sfx('boton', .6); fn(); }; return b; };
-function setGoat(p, bounce) { const g = $('#goat'); if (!g.src.endsWith(p + '.webp')) g.src = 'img/cabra/' + p + '.webp'; if (bounce) { g.classList.remove('bounce'); void g.offsetWidth; g.classList.add('bounce'); } }
+function setGoat(p, bounce) { const g = $('#goat'), u = 'img/cabra/' + p + '.webp' + (p === 'base' ? '?v=2' : ''); if (!g.src.endsWith(u)) g.src = u; if (bounce) { g.classList.remove('bounce'); void g.offsetWidth; g.classList.add('bounce'); } }
 let goatT = 0; function goatFor(p, ms = 2200) { setGoat(p, true); clearTimeout(goatT); goatT = setTimeout(() => setGoat('base'), ms); }
 
 /* ───── pantallas ───── */
