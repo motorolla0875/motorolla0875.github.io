@@ -1,0 +1,101 @@
+'use strict';
+// Only inside the Google Play app (Capacitor). On the web it does nothing.
+//  window.rewardVideo() -> Promise<bool>  AdMob rewarded video
+//  window.gtBuy(id)                       RevenueCat purchase (gems_80, gems_500, gems_1200); grants via window.gtGrant
+//  window.gtPrices                        local prices
+//  window.rateApp()                       in-app review
+(() => {
+  const C = window.Capacitor;
+  if (!C || !C.isNativePlatform || !C.isNativePlatform()) return;
+  const P = C.Plugins || {};
+  const L = () => (window.gtLang ? window.gtLang() : 'en');
+  const say = (m, ms) => { try { window.gtToast && window.gtToast(m[L()] || m.en, ms || 2200); } catch (e) {} };
+
+  // ── AdMob (dmith.builds, app Gossip Town) ──
+  const AD_ID = 'ca-app-pub-2217401957684585/7957773149';
+  const M = P.AdMob;
+  if (M) {
+    let ready = null, loaded = false;
+    const load = () => M.prepareRewardVideoAd({ adId: AD_ID }).then(() => { loaded = true; }).catch(() => { loaded = false; setTimeout(load, 30000); });
+    const start = () => ready || (ready = (async () => {
+      try { await M.initialize({}); } catch (e) {}
+      try { const ci = await M.requestConsentInfo(); if (ci && ci.isConsentFormAvailable && ci.status === 'REQUIRED') await M.showConsentForm(); } catch (e) {}
+      load(); return true;
+    })());
+    setTimeout(start, 3000);
+    window.rewardVideo = () => new Promise(res => {
+      let end = false, got = false; const hs = [];
+      const finish = r => { if (end) return; end = true; window.gtMute && window.gtMute(false); hs.forEach(h => { try { h.remove(); } catch (e) {} }); loaded = false; load();
+        if (!r) say({ en: 'Video not ready, try again soon', es: 'El video no está listo, probá en un rato', pt: 'O vídeo não está pronto, tente daqui a pouco' });
+        res(!!r); };
+      (async () => {
+        const ok = await Promise.race([start(), new Promise(r => setTimeout(() => r(false), 4000))]);
+        if (!ok) return finish(false);
+        try {
+          if (!loaded) await M.prepareRewardVideoAd({ adId: AD_ID });
+          hs.push(await M.addListener('onRewardedVideoAdReward', () => { got = true; }));
+          hs.push(await M.addListener('onRewardedVideoAdDismissed', () => finish(got)));
+          hs.push(await M.addListener('onRewardedVideoAdFailedToShow', () => finish(false)));
+          window.gtMute && window.gtMute(true);
+          await M.showRewardVideoAd(); got = true;
+        } catch (e) { finish(false); }
+      })();
+      setTimeout(() => finish(got), 150000);
+    });
+  }
+
+  // ── Purchases (RevenueCat, project Gossip Town) ──
+  const RC_KEY = 'goog_BHzhtCXQkkwqppuZHEgtQzcUDdR';
+  const IDS = ['gems_80', 'gems_500', 'gems_1200'];
+  const PUR = P.Purchases;
+  window.gtPrices = {};
+  if (PUR) {
+    let ok = false, starting = null, listening = false; const prods = {};
+    const loadProducts = async () => {
+      try {
+        const r = await PUR.getProducts({ productIdentifiers: IDS, type: 'NON_SUBSCRIPTION' });
+        for (const p of r.products || []) { const id = IDS.find(k => p.identifier === k || p.identifier.indexOf(k + ':') === 0); if (id) { prods[id] = p; if (p.priceString) window.gtPrices[id] = p.priceString; } }
+      } catch (e) {}
+    };
+    // each purchase is granted once, by transaction id (also purchases confirmed later)
+    const seen = () => { try { return JSON.parse(localStorage.getItem('gt_tx') || '[]'); } catch (e) { return []; } };
+    const deliver = ci => {
+      const txs = (ci && ci.nonSubscriptionTransactions) || []; if (!txs.length) return;
+      const s = seen(); let n = false;
+      for (const t of txs) {
+        const id = t.transactionIdentifier || t.storeTransactionIdentifier; if (!id || s.includes(id)) continue;
+        s.push(id); n = true;
+        const k = IDS.find(x => (t.productIdentifier || '').indexOf(x) === 0);
+        if (k && window.gtGrant) window.gtGrant(k);
+      }
+      if (n) try { localStorage.setItem('gt_tx', JSON.stringify(s.slice(-200))); } catch (e) {}
+    };
+    const start = () => {
+      if (ok) return Promise.resolve(true);
+      if (starting) return starting;
+      return starting = (async () => {
+        try { await PUR.configure({ apiKey: RC_KEY }); ok = true; await loadProducts(); } catch (e) { console.warn('RevenueCat', e); }
+        if (ok && !listening) { listening = true; try { PUR.addCustomerInfoUpdateListener(ci => deliver(ci)); } catch (e) {} try { const r = await PUR.getCustomerInfo(); deliver(r.customerInfo); } catch (e) {} }
+        starting = null; return ok;
+      })();
+    };
+    setTimeout(start, 1500);
+    document.addEventListener('visibilitychange', () => { if (!document.hidden && ok) PUR.getCustomerInfo().then(r => deliver(r.customerInfo)).catch(() => {}); });
+    const fail = () => say({ en: "Couldn't connect to Google Play", es: 'No se pudo conectar con Google Play', pt: 'Não foi possível conectar ao Google Play' });
+    window.gtBuy = async id => {
+      if (!(await start())) { fail(); return false; }
+      if (!prods[id]) await loadProducts();
+      const p = prods[id]; if (!p) { fail(); return false; }
+      try { const r = await PUR.purchaseStoreProduct({ product: p }); deliver(r && r.customerInfo); return true; }
+      catch (e) {
+        if (e && (e.userCancelled || e.code === '1' || /cancel/i.test(String(e.message || '')))) return false;
+        say({ en: 'Purchase received: your gems arrive as soon as Google confirms it', es: 'Compra recibida: tus gemas llegan en cuanto Google la confirme', pt: 'Compra recebida: suas gemas chegam quando o Google confirmar' }, 3200);
+        return false;
+      }
+    };
+  }
+
+  // ── In-app review ──
+  const R = P.InAppReview;
+  if (R) window.rateApp = () => { try { R.requestReview(); } catch (e) {} };
+})();

@@ -804,7 +804,7 @@ function buyItem(it, btn) {
   const p = btn ? center(btn) : { x: 200, y: 300 };
   if (it.pr) { // real money
     if (typeof window.gtBuy !== 'function') { toast(t('inApp')); return; }
-    window.gtBuy(it.id).then(ok => { if (ok) { grant(it.id); } });
+    window.gtBuy(it.id); // the app grants through window.gtGrant once Google confirms
     return;
   }
   if (it.coins) { if (S.coins < it.coins) { toast(t('notEnough', { x: t('coinsW') })); snd('pierde', .2); return; } S.coins -= it.coins; }
@@ -818,6 +818,9 @@ function grant(id) {
   S.gems += g.n; save(); renderPills(); snd('premio_grande'); toast('+' + g.n + ' 💎');
 }
 window.gtGrant = grant;
+window.gtToast = (m, ms) => toast(m, ms);
+window.gtLang = () => LANG;
+window.gtMute = on => { try { if (on) { music.pause(); if (actx) actx.suspend(); } else { if (actx) actx.resume(); if (S.mus && curMus) music.play().catch(() => {}); } } catch (e) {} };
 
 function openSettings() {
   const ic = (k, on) => `img/st_${k}_${on ? 'on' : 'off'}.webp`;
