@@ -51,7 +51,7 @@ function fit(){
 addEventListener('resize',fit);
 function render(){
   let h=`<img src="img/m_${model}.webp" style="left:0;top:0;width:${D.W}px;height:${D.H}px">`;
-  for(const c of ORDER){const it=D.items.find(i=>i.id===wear[c]); if(it&&(!it.only||it.only.includes(model))) h+=`<img src="img/${it.id}.webp" style="left:${it.x}px;top:${it.y}px;width:${it.w}px;height:${it.h}px">`;}
+  for(const c of ORDER){const it=D.items.find(i=>i.id===wear[c]); if(it&&(!it.only||it.only.includes(model))){const P=(D.patch||{})[model+'|'+it.id]; if(P) h+=`<img src="img/p_${model}_${it.id}.webp" style="left:${P[0]}px;top:${P[1]}px;width:${P[2]}px;height:${P[3]}px">`; h+=`<img src="img/${it.id}.webp" style="left:${it.x}px;top:${it.y}px;width:${it.w}px;height:${it.h}px">`;}}
   $('#stage').innerHTML=h;
   $('#left').innerHTML=CATS.map(([k,e,n])=>`<button class="cb ${k===cat?'sel':''}" data-c="${k}"><span>${e}</span>${n}</button>`).join('');
   if(cat==='modelo'){ $('#right').innerHTML=D.models.map(m=>`<button class="ob ${m===model?'sel':''}" data-m="${m}"><img src="img/t_m_${m}.webp" alt=""></button>`).join(''); }
