@@ -373,3 +373,30 @@ img{-webkit-user-drag:none}
 .set{gap:10px 4px}
 .set button{font-size:13px;line-height:1.1;text-align:center}
 .gst{color:#ffd84d;-webkit-text-stroke:3px #b06a00}
+
+.gpacks{display:flex;gap:6px;justify-content:center;margin:6px 0}
+.gpk{position:relative;flex:1;border:3px solid #ffd3ea;background:#fff;border-radius:16px;padding:14px 2px 6px;display:flex;flex-direction:column;align-items:center;gap:2px;transition:transform .12s}
+.gpk:active{transform:scale(.94)}
+.gpk>img{width:62px;height:62px;object-fit:contain}
+.gpk b{font-size:16px;color:#a3175f;display:flex;align-items:center;gap:2px}
+.gpk b img{width:16px;height:16px}
+.gpk i{position:absolute;top:-11px;left:50%;transform:translateX(-50%);white-space:nowrap;font-style:normal;font-size:11px;font-weight:700;color:#fff;background:linear-gradient(#ff6fae,#e0338c);border:2px solid #fff;border-radius:10px;padding:1px 7px;box-shadow:0 2px 0 #a3175f}
+.gpk:last-child{border-color:#ffd66b;box-shadow:0 0 12px rgba(255,200,60,.7)}
+.gpk .ubtn{min-width:0;width:94%;height:40px;font-size:15px;padding:0 6px 4px}
+.bpack{display:flex;align-items:center;gap:6px;width:100%;margin:10px 0 0;border:3px solid #e2c2ff;background:linear-gradient(#fbf3ff,#efdcff);border-radius:18px;padding:6px}
+.bpi{display:flex}.bpi img{width:34px;height:34px;margin-right:-8px}
+.bpt{flex:1;display:flex;flex-direction:column;text-align:left;padding-left:8px}
+.bpt b{color:#7a3fc4;font-size:16px}.bpt small{color:#8a6aa6;font-size:12px}
+.bpack .ubtn{min-width:0;height:44px;font-size:17px;padding:0 14px 4px}
+
+.card.m3card h2{color:#fff;font-size:26px;-webkit-text-stroke:5px #c2206f;paint-order:stroke;text-shadow:0 4px 0 #8c1150}
+.gpk .ubtn{white-space:nowrap;font-size:13px;-webkit-text-stroke-width:3px;padding:0 2px 4px}
+.ubtn{white-space:nowrap}
+#gFree{font-size:17px}
+.bpi img{width:28px;height:28px}
+.bpt b{font-size:15px;white-space:nowrap}.bpt small{white-space:nowrap}
+.bpack .ubtn{padding:0 10px 4px;flex:none}
+.bpack{gap:2px;padding:6px 4px}
+.bpt{min-width:0;padding-left:10px}.bpt b{font-size:14px}.bpt small{white-space:normal;line-height:1.1}
+.bpack .ubtn{height:40px;font-size:15px;padding:0 4px 4px;border-width:0}
+.bpack .ubtn img{width:20px;height:20px}

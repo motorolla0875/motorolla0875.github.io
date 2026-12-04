@@ -656,7 +656,7 @@ function buyItem(it, btn) {
 }
 function grant(id) {
   const g = SHOP.gems.find(x => x.id === id); if (!g) return;
-  S.gems += g.n; save(); renderPills(); snd('premio_grande'); toast('+' + g.n + ' 💎');
+  S.gems += g.n; save(); renderPills(); snd('premio_grande'); toast('+' + g.n + ' 💎'); if (window.__afterGrant) { const f = window.__afterGrant; window.__afterGrant = null; setTimeout(f, 300); }
 }
 window.gtGrant = grant;
 window.gtToast = (m, ms) => toast(m, ms);
@@ -879,7 +879,7 @@ function renderMap() {
 let cur = 'load';
 function show(s) {
   document.querySelectorAll('.screen').forEach(e => e.classList.toggle('on', e.id === s));
-  cur = s; screenMus = (s === 'board' || s === 'm3') ? 'board' : 'cafe'; playMusic(screenMus);
+  cur = s; screenMus = s === 'm3' ? (window.__m3mus || 'board') : s === 'board' ? 'board' : 'cafe'; playMusic(screenMus);
   renderPills();
   if (s === 'cafe') { renderRoom(); }
   if (s === 'board') { fillOrders(); layoutBoard(); renderBoard(); tutUpdate(); }
@@ -906,7 +906,7 @@ window.addEventListener('scroll', pin, { passive: true }); document.addEventList
 window.addEventListener('pointerup', bdUp);
 window.addEventListener('pointercancel', e => { if (drag && drag.g) { drag.g.remove(); } drag = null; renderBoard(); });
 
-window.AP = { get S() { return S; }, save, snd, ting, chime, toast, popup, closePop, show, renderPills, burst, floatTxt, adReward, openShop, playMusic,
+window.AP = { SHOP, buyItem, gemPrice: id => (window.gtPrices && window.gtPrices[id]) || SHOP.gems.find(g => g.id === id).pr, get S() { return S; }, save, snd, ting, chime, toast, popup, closePop, show, renderPills, burst, floatTxt, adReward, openShop, playMusic,
   lang: () => LANG, cur: () => cur, canUnlock: () => !!(curTask() && S.stars >= curTask().cost) };
 /* ---------------- boot ---------------- */
 B = S.board || newBoard(); S.board = B;

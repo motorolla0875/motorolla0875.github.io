@@ -13,19 +13,19 @@ const MAXL = 5, LREG = 20 * 60000, INTER_GAP = 120000;
 const COSTS = [3, 3, 4, 4, 5, 5, 6, 6, 7, 8];
 
 const TX3 = {
-  es: { level: 'Nivel {n}', moves: 'Movimientos', play: 'Jugar', goals: 'Objetivos', win: '¡Nivel superado!', lose: '¡Sin movimientos!', loseTx: '¡Te falta muy poco! ¿Seguís?',
+  es: { gemOfferT: '¡Conseguí gemas!', gemOfferTx: 'Necesitás {n} gemas. Elegí un paquete:', freeGems: 'Gemas gratis', boMore: '¿Querés más {x}?', boPack: 'Pack de ayudas', boPackTx: '+3 de cada ayuda', best: '¡Mejor precio!', popular: 'Popular', level: 'Nivel {n}', moves: 'Movimientos', play: 'Jugar', goals: 'Objetivos', win: '¡Nivel superado!', lose: '¡Sin movimientos!', loseTx: '¡Te falta muy poco! ¿Seguís?',
     plus5: '+5 movimientos', giveUp: 'Rendirse', next: 'Siguiente nivel', agency: 'Ir a la agencia', retry: 'Reintentar', failT: 'Nivel perdido', failTx: 'Perdiste una vida. ¡Probá de nuevo!',
     noLives: 'Sin vidas', livesTx: 'Las vidas se recargan 1 cada 20 minutos.', nextLife: 'Próxima vida en {t}', lifeAd: '+1 vida', lifeGems: '+5 vidas',
     starsGot: '+{n} estrellas para la historia', canUnlock: '¡Ya podés desbloquear un look nuevo!', ice: 'Rompé el cristal', box: 'Abrí las cajas',
     hint0: 'Deslizá una pieza para juntar 3 iguales', boosters: 'Ayudas', boW: 'Varita: rompe una pieza', boS: 'Tijeras: corta una fila', boB: 'Brocha: borra un color',
     tapTarget: 'Tocá una pieza del tablero', getMore: '¿Querés más?', watch: 'Ver video', gems: 'gemas', notEnough: 'No tenés suficientes gemas', shuffle: '¡Mezclando!', great: ['¡Genial!', '¡Divino!', '¡Fabuloso!', '¡Súper estrella!'] },
-  en: { level: 'Level {n}', moves: 'Moves', play: 'Play', goals: 'Goals', win: 'Level complete!', lose: 'Out of moves!', loseTx: "You're so close! Keep going?",
+  en: { gemOfferT: 'Get gems!', gemOfferTx: 'You need {n} gems. Pick a pack:', freeGems: 'Free gems', boMore: 'Want more {x}?', boPack: 'Booster pack', boPackTx: '+3 of every booster', best: 'Best value!', popular: 'Popular', level: 'Level {n}', moves: 'Moves', play: 'Play', goals: 'Goals', win: 'Level complete!', lose: 'Out of moves!', loseTx: "You're so close! Keep going?",
     plus5: '+5 moves', giveUp: 'Give up', next: 'Next level', agency: 'Go to the agency', retry: 'Try again', failT: 'Level failed', failTx: 'You lost a life. Try again!',
     noLives: 'No lives', livesTx: 'Lives refill 1 every 20 minutes.', nextLife: 'Next life in {t}', lifeAd: '+1 life', lifeGems: '+5 lives',
     starsGot: '+{n} stars for the story', canUnlock: 'You can unlock a new look!', ice: 'Break the crystal', box: 'Open the boxes',
     hint0: 'Swipe a piece to match 3 of the same', boosters: 'Boosters', boW: 'Wand: breaks one piece', boS: 'Scissors: cuts a row', boB: 'Brush: clears a color',
     tapTarget: 'Tap a piece on the board', getMore: 'Want more?', watch: 'Watch video', gems: 'gems', notEnough: 'Not enough gems', shuffle: 'Shuffling!', great: ['Great!', 'Gorgeous!', 'Fabulous!', 'Superstar!'] },
-  pt: { level: 'Nível {n}', moves: 'Movimentos', play: 'Jogar', goals: 'Objetivos', win: 'Nível concluído!', lose: 'Sem movimentos!', loseTx: 'Falta muito pouco! Continuar?',
+  pt: { gemOfferT: 'Pegue gemas!', gemOfferTx: 'Você precisa de {n} gemas. Escolha um pacote:', freeGems: 'Gemas grátis', boMore: 'Quer mais {x}?', boPack: 'Pacote de ajudas', boPackTx: '+3 de cada ajuda', best: 'Melhor preço!', popular: 'Popular', level: 'Nível {n}', moves: 'Movimentos', play: 'Jogar', goals: 'Objetivos', win: 'Nível concluído!', lose: 'Sem movimentos!', loseTx: 'Falta muito pouco! Continuar?',
     plus5: '+5 movimentos', giveUp: 'Desistir', next: 'Próximo nível', agency: 'Ir para a agência', retry: 'Tentar de novo', failT: 'Nível perdido', failTx: 'Você perdeu uma vida. Tente de novo!',
     noLives: 'Sem vidas', livesTx: 'As vidas recarregam 1 a cada 20 minutos.', nextLife: 'Próxima vida em {t}', lifeAd: '+1 vida', lifeGems: '+5 vidas',
     starsGot: '+{n} estrelas para a história', canUnlock: 'Você já pode desbloquear um look novo!', ice: 'Quebre o cristal', box: 'Abra as caixas',
@@ -405,10 +405,32 @@ async function applyBooster(i) {
 }
 function boosterShop(k) {
   const name = { w: T('boW'), s: T('boS'), b: T('boB') }[k], im = { w: 'u_wand', s: 'u_scis', b: 'u_brush' }[k];
-  A.popup(T('boosters'), `<img class="bigimg" src="img/${im}.webp" style="width:40%"><p>${name}</p><p class="muted">${T('getMore')}</p>
-    <div class="row"><button class="ubtn" id="boAd">▶ +1</button><button class="ubtn gold" id="boGem">+3 · 15 <img src="img/ic_gem.webp"></button></div>`, 'm3card');
-  $('#boAd').onclick = () => A.adReward(() => { S().bo[k]++; A.save(); A.closePop(); hud(); A.snd('premio'); });
-  $('#boGem').onclick = () => { if (S().gems < 15) { A.toast(T('notEnough')); return; } S().gems -= 15; S().bo[k] += 3; A.save(); A.renderPills(); A.closePop(); hud(); A.snd('premio'); };
+  const done = (n, all) => { const bo = S().bo; if (all) ['w', 's', 'b'].forEach(x => bo[x] += n); else bo[k] += n; A.save(); A.closePop(); hud(); A.snd('premio'); confetti(14, false); };
+  A.popup(T('boosters'), `<img class="bigimg" src="img/${im}.webp" style="width:34%"><p><b>${name}</b></p>
+    <div class="row"><button class="ubtn big go" id="boAd">▶ ${T('watch')} +1</button></div>
+    <div class="row"><button class="ubtn gold" id="boGem">+3 · 15 <img src="img/ic_gem.webp"></button></div>
+    <button class="bpack" id="boPack"><span class="bpi"><img src="img/u_wand.webp"><img src="img/u_scis.webp"><img src="img/u_brush.webp"></span><span class="bpt"><b>${T('boPack')}</b><small>${T('boPackTx')}</small></span><span class="ubtn lila">40 <img src="img/ic_gem.webp"></span></button>
+    <p class="muted">${S().gems} <img src="img/ic_gem.webp" style="width:16px;vertical-align:middle"></p>`, 'm3card');
+  $('#boAd').onclick = () => A.adReward(() => done(1));
+  $('#boGem').onclick = () => spend(15, () => done(3));
+  $('#boPack').onclick = () => spend(40, () => done(3, true));
+}
+
+/* ---------- gemas: compra directa ---------- */
+function spend(n, then) {
+  if (S().gems >= n) { S().gems -= n; A.save(); A.renderPills(); then(); return; }
+  gemOffer(n, then);
+}
+function gemOffer(need, then) {
+  const tags = ['', T('popular'), T('best')];
+  A.popup(T('gemOfferT'), `<p>${T('gemOfferTx', { n: need })}</p><div class="gpacks">${A.SHOP.gems.map((g, k) => `<button class="gpk" data-g="${g.id}">${tags[k] ? `<i>${tags[k]}</i>` : ''}<img src="img/${g.img}.webp"><b>${g.n} <img src="img/ic_gem.webp"></b><span class="ubtn${k === 2 ? ' gold' : ''}">${A.gemPrice(g.id)}</span></button>`).join('')}</div>
+    <div class="row"><button class="ubtn pink" id="gFree">▶ ${T('freeGems')} +5 <img src="img/ic_gem.webp"></button></div>`, 'm3card');
+  document.querySelectorAll('.gpk').forEach(b => b.onclick = () => {
+    const it = A.SHOP.gems.find(x => x.id === b.dataset.g);
+    window.__afterGrant = () => { if (S().gems >= need) { A.closePop(); spend(need, then); } };
+    A.buyItem(it, b);
+  });
+  $('#gFree').onclick = () => A.adReward(() => { S().gems += 5; A.save(); A.renderPills(); A.snd('premio'); if (S().gems >= need) { A.closePop(); spend(need, then); } else gemOffer(need, then); });
 }
 
 /* ---------- fin de nivel ---------- */
@@ -460,7 +482,7 @@ function outOfMoves() {
     <div class="row"><button class="ubtn gold" id="oGem">${T('plus5')} · 10 <img src="img/ic_gem.webp"></button></div><div class="row"><button class="ubtn lila" id="oQuit">${T('giveUp')}</button></div>`, 'm3card', () => fail());
   const cont = () => { A.closePop(); moves += 5; busy = false; hud(); armHint(); A.snd('premio'); confetti(16, false); };
   $('#oAd').onclick = () => A.adReward(cont);
-  $('#oGem').onclick = () => { if (S().gems < 10) { A.toast(T('notEnough')); return; } S().gems -= 10; A.save(); A.renderPills(); cont(); };
+  $('#oGem').onclick = () => spend(10, cont);
   $('#oQuit').onclick = () => { A.closePop(); fail(); };
 }
 function fail() {
@@ -475,7 +497,7 @@ function noLives() {
   A.popup(T('noLives'), `<img class="bigimg" src="img/u_heart.webp" style="width:34%"><p>${T('livesTx')}</p><p class="muted">${T('nextLife', { t: fmt(LREG - (Date.now() - s.livT)) })}</p>
     <div class="row"><button class="ubtn big" id="lAd">▶ ${T('lifeAd')}</button></div><div class="row"><button class="ubtn gold" id="lGem">${T('lifeGems')} · 20 <img src="img/ic_gem.webp"></button></div>`, 'm3card');
   $('#lAd').onclick = () => A.adReward(() => { s.lives++; A.save(); A.renderPills(); A.closePop(); A.snd('premio'); intro(s.m3); });
-  $('#lGem').onclick = () => { if (s.gems < 20) { A.toast(T('notEnough')); return; } s.gems -= 20; s.lives += 5; A.save(); A.renderPills(); A.closePop(); A.snd('premio'); intro(s.m3); };
+  $('#lGem').onclick = () => spend(20, () => { s.lives += 5; A.save(); A.renderPills(); A.closePop(); A.snd('premio'); intro(s.m3); });
 }
 
 /* ---------- inicio de nivel ---------- */
@@ -492,7 +514,7 @@ function intro(n) {
 function start(n) {
   L = levelDef(n); ICE = L.ice.slice(); BOX = L.box.slice(); moves = L.moves; boMode = null; sel = -1; busy = true; score = 0; TH = thresholds(L);
   goals = L.goals.map(g => ({ ...g, have: 0, n: g.t === 'c' ? g.n : g.t === 'ice' ? ICE.filter(Boolean).length : BOX.filter(Boolean).length }));
-  $('#m3Mv').textContent = ''; A.show('m3'); fxInit(); hud(); layout(); fillStart(); drawStatic(true); startT = Date.now();
+  $('#m3Mv').textContent = ''; window.__m3mus = n % 2 ? 'board' : 'board2'; A.show('m3'); fxInit(); hud(); layout(); fillStart(); drawStatic(true); startT = Date.now();
   document.querySelectorAll('#m3Bar .mk').forEach(m => m.classList.remove('on'));
   ['.m3hd', '.m3boost'].forEach(q => { const e = $(q); e.style.animation = 'none'; e.offsetWidth; e.style.animation = ''; });
   P.forEach((p, i) => { if (!p) return; const [r, c] = rc(i); place(p, r - R - 1, c, true); p.el.style.opacity = 0; });
@@ -512,7 +534,7 @@ b0.addEventListener('pointerdown', onDown);
 window.addEventListener('pointermove', onMove);
 window.addEventListener('pointerup', onUp);
 window.addEventListener('resize', () => { if (A.cur() === 'm3' && P) { layout(); drawStatic(false); } });
-$('#m3Back').onclick = () => { if (busy) return; A.snd('tic1', .35); clearHint(); A.show('cafe'); };
+$('#m3Back').onclick = () => { if (busy) return; A.snd('tic1', .35); clearHint(); maybeInter(() => A.show('cafe')); };
 $('#cPlay').onclick = () => { A.snd('tic1', .35); intro(S().m3 || 1); };
 A.m3Costs = COSTS;
 window.__m3dbg = { findMove: () => findMove(), cs: () => cs, moves: () => moves, goals: () => goals, score: () => score, th: () => TH, busy: () => busy, swap: (a, b) => trySwap(a, b), lv: () => L && L.n };
