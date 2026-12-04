@@ -9,8 +9,7 @@
 @font-face{font-family:F;src:url(fonts/fredoka-latin-600-normal.woff2) format('woff2');font-weight:600}
 @font-face{font-family:F;src:url(fonts/fredoka-latin-700-normal.woff2) format('woff2');font-weight:700}
 *{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent;user-select:none}
-html,body{height:100%;overflow:hidden;background:#2a1240;font-family:F,system-ui,sans-serif;color:#fff}
-#bg{position:fixed;inset:0;background:url(img/fondo.webp) center/cover}
+html,body{height:100%;overflow:hidden;background:#e9c8ef;font-family:F,system-ui,sans-serif;color:#fff}
 #stage{position:fixed;left:50%;top:0;transform-origin:top center;pointer-events:none}
 #stage img{position:absolute}
 #menu{position:fixed;inset:0;display:flex;align-items:flex-end;justify-content:center;padding-bottom:calc(env(safe-area-inset-bottom) + 9vh);background:linear-gradient(0deg,#2a124099,transparent 40%);z-index:5}
@@ -30,7 +29,6 @@ html,body{height:100%;overflow:hidden;background:#2a1240;font-family:F,system-ui
 </style>
 </head>
 <body>
-<div id="bg"></div>
 <div id="stage"></div>
 <div id="menu"><button class="play" id="bPlay">JUGAR</button></div>
 <div id="left" class="side"></div>
@@ -38,19 +36,20 @@ html,body{height:100%;overflow:hidden;background:#2a1240;font-family:F,system-ui
 <script>
 'use strict';
 const $=s=>document.querySelector(s);
-const CATS=[['top','👚','Arriba'],['abajo','👗','Abajo'],['pies','👠','Calzado']];
-const ORDER=['pies','top','abajo'];
-let D, wear={top:'top_marinero',abajo:'abajo_cuadros',pies:'pies_medias_mocasines'}, cat='top';
+const CATS=[['abajo','👗','Abajo']];
+const ORDER=['top','abajo'];
+let D, wear={abajo:'abajo_cuadros'}, cat='abajo';
 fetch('data.json').then(r=>r.json()).then(d=>{D=d;fit();render();});
 function fit(){
   if(!D) return; const st=$('#stage');
-  const sc=Math.min(innerHeight*1.02/D.H, innerWidth*1.6/D.W);
+  // la modelo ocupa del 20% al 88% de la imagen: la agrandamos para que llene la pantalla
+  const sc=Math.max(innerHeight*0.92/(D.H*0.68), innerWidth/D.W);
   st.style.width=D.W+'px'; st.style.height=D.H+'px';
-  st.style.transform=`translateX(-50%) scale(${sc})`; st.style.top=(innerHeight-D.H*sc)*.55+'px';
+  st.style.transform=`translateX(-50%) scale(${sc})`; st.style.top=(innerHeight*0.04-D.H*0.20*sc)+'px';
 }
 addEventListener('resize',fit);
 function render(){
-  let h=`<img src="img/afro.webp" style="left:0;top:0;width:${D.W}px;height:${D.H}px">`;
+  let h=`<img src="img/base.webp" style="left:0;top:0;width:${D.W}px;height:${D.H}px">`;
   for(const c of ORDER){const it=D.items.find(i=>i.id===wear[c]); if(it) h+=`<img src="img/${it.id}.webp" style="left:${it.x}px;top:${it.y}px;width:${it.w}px;height:${it.h}px">`;}
   $('#stage').innerHTML=h;
   $('#left').innerHTML=CATS.map(([k,e,n])=>`<button class="cb ${k===cat?'sel':''}" data-c="${k}"><span>${e}</span>${n}</button>`).join('');
