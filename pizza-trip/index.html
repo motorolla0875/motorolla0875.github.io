@@ -1,0 +1,66 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<meta name="theme-color" content="#ffcf4a">
+<title>Pizza Trip: Food Truck</title>
+<link rel="icon" href="img/icon.png">
+<link rel="stylesheet" href="style.css?v=2">
+</head>
+<body>
+<div id="app">
+
+  <!-- MENU -->
+  <section id="sMenu" class="screen on">
+    <div class="menuBg"></div>
+    <div class="logo"><span class="l1">PIZZA</span><span class="l2">TRIP</span><small id="tSub"></small></div>
+    <img class="truck" id="menuTruck" src="img/truck.png" alt="" onerror="this.style.display='none'">
+    <div class="menuBtns">
+      <button class="btn big" id="bPlay"></button>
+      <button class="btn" id="bAlbum"></button>
+    </div>
+    <div class="langs"><button data-l="es">ES</button><button data-l="en">EN</button><button data-l="pt">PT</button></div>
+  </section>
+
+  <!-- MAP -->
+  <section id="sMap" class="screen">
+    <div class="topbar"><button class="ico" id="bMapBack">‹</button><div class="title" id="tMap"></div><div class="coins"><b>🪙</b><span class="cn">0</span></div></div>
+    <div id="mapList"></div>
+  </section>
+
+  <!-- LEVELS -->
+  <section id="sLv" class="screen">
+    <div class="topbar"><button class="ico" id="bLvBack">‹</button><div class="title" id="tLv"></div><div class="coins"><b>🪙</b><span class="cn">0</span></div></div>
+    <div id="lvGrid"></div>
+  </section>
+
+  <!-- GAME -->
+  <section id="sGame" class="screen">
+    <div id="scene">
+      <div id="sceneBg"></div>
+      <div id="cust"><img id="custImg" alt=""><div id="custFace">🙂</div></div>
+      <div id="bubble"><div id="bubTxt"></div><div id="bubHint"></div></div>
+      <div class="hud">
+        <button class="ico" id="bQuit">‹</button>
+        <div class="dayInfo"><span id="dayTxt"></span><span id="custCount"></span></div>
+        <div class="coins"><b>🪙</b><span class="cn">0</span></div>
+      </div>
+      <button id="bHint" class="hintBtn">💡</button>
+    </div>
+    <div id="kitchen">
+      <div id="steps"></div>
+      <canvas id="cv"></canvas>
+      <div id="tip"></div>
+      <div id="bar"></div>
+      <div id="act"><button class="btn" id="bUndo">↶</button><button class="btn go" id="bNext"></button></div>
+    </div>
+  </section>
+
+  <!-- POPUP -->
+  <div id="pop" class="pop"><div class="card" id="popCard"></div></div>
+  <div id="toast"></div>
+</div>
+<script src="game.js?v=2"></script>
+</body>
+</html>
