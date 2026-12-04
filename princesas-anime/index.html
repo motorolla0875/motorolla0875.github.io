@@ -37,9 +37,9 @@ html,body{height:100%;overflow:hidden;background:#e9c8ef;font-family:F,system-ui
 <script>
 'use strict';
 const $=s=>document.querySelector(s);
-const CATS=[['arriba','👚','Arriba'],['abajo','👗','Falda'],['medias','🧦','Medias'],['zapatos','👠','Zapatos'],['pelo','🎀','Pelo']];
+const CATS=[['modelo','👩','Modelo'],['arriba','👚','Arriba'],['abajo','👗','Falda'],['medias','🧦','Medias'],['zapatos','👠','Zapatos'],['pelo','🎀','Pelo']];
 const ORDER=['medias','zapatos','abajo','arriba','pelo'];
-let D, wear={arriba:'arriba_marinera',abajo:'abajo_marinero_mono',medias:'medias_blancas',zapatos:'zapatos_maryjane'}, cat='arriba';
+let model='afro', D, wear={arriba:'arriba_marinera',abajo:'abajo_marinero_mono',medias:'medias_blancas',zapatos:'zapatos_maryjane'}, cat='arriba';
 fetch('data.json').then(r=>r.json()).then(d=>{D=d;fit();render();});
 function fit(){
   if(!D) return; const st=$('#stage');
@@ -50,14 +50,15 @@ function fit(){
 }
 addEventListener('resize',fit);
 function render(){
-  let h=`<img src="img/base.webp" style="left:0;top:0;width:${D.W}px;height:${D.H}px">`;
-  for(const c of ORDER){const it=D.items.find(i=>i.id===wear[c]); if(it) h+=`<img src="img/${it.id}.webp" style="left:${it.x}px;top:${it.y}px;width:${it.w}px;height:${it.h}px">`;}
+  let h=`<img src="img/m_${model}.webp" style="left:0;top:0;width:${D.W}px;height:${D.H}px">`;
+  for(const c of ORDER){const it=D.items.find(i=>i.id===wear[c]); if(it&&(!it.only||it.only.includes(model))) h+=`<img src="img/${it.id}.webp" style="left:${it.x}px;top:${it.y}px;width:${it.w}px;height:${it.h}px">`;}
   $('#stage').innerHTML=h;
   $('#left').innerHTML=CATS.map(([k,e,n])=>`<button class="cb ${k===cat?'sel':''}" data-c="${k}"><span>${e}</span>${n}</button>`).join('');
-  const list=D.items.filter(i=>i.cat===cat);
-  $('#right').innerHTML=`<button class="ob none ${wear[cat]?'':'sel'}" data-i="">Nada</button>`+list.map(i=>`<button class="ob ${wear[cat]===i.id?'sel':''}" data-i="${i.id}"><img src="img/t_${i.id}.webp" alt=""></button>`).join('');
+  if(cat==='modelo'){ $('#right').innerHTML=D.models.map(m=>`<button class="ob ${m===model?'sel':''}" data-m="${m}"><img src="img/t_m_${m}.webp" alt=""></button>`).join(''); }
+  else { const list=D.items.filter(i=>i.cat===cat&&(!i.only||i.only.includes(model)));
+  $('#right').innerHTML=`<button class="ob none ${wear[cat]?'':'sel'}" data-i="">Nada</button>`+list.map(i=>`<button class="ob ${wear[cat]===i.id?'sel':''}" data-i="${i.id}"><img src="img/t_${i.id}.webp" alt=""></button>`).join(''); }
   document.querySelectorAll('.cb').forEach(b=>b.onclick=()=>{cat=b.dataset.c;tick();render()});
-  document.querySelectorAll('.ob').forEach(b=>b.onclick=()=>{const i=b.dataset.i; if(i) wear[cat]=i; else delete wear[cat]; tick(1);render()});
+  document.querySelectorAll('.ob').forEach(b=>b.onclick=()=>{ if(b.dataset.m){model=b.dataset.m;tick(1);render();return;} const i=b.dataset.i; if(i) wear[cat]=i; else delete wear[cat]; tick(1);render()});
 }
 let AC; function tick(hi){try{AC=AC||new (window.AudioContext||window.webkitAudioContext)();const o=AC.createOscillator(),g=AC.createGain();o.type='triangle';o.frequency.value=hi?1100:700;g.gain.setValueAtTime(.1,AC.currentTime);g.gain.exponentialRampToValueAtTime(.001,AC.currentTime+.12);o.connect(g).connect(AC.destination);o.start();o.stop(AC.currentTime+.12)}catch(e){}}
 $('#bPlay').onclick=()=>{tick(1);$('#menu').remove();document.body.classList.add('on')};
