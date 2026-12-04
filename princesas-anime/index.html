@@ -1,0 +1,213 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<title>Princesas Anime: Moda y Vestir</title>
+<meta name="theme-color" content="#2a1240">
+<style>
+@font-face{font-family:F;src:url(fonts/fredoka-latin-500-normal.woff2) format('woff2');font-weight:500}
+@font-face{font-family:F;src:url(fonts/fredoka-latin-600-normal.woff2) format('woff2');font-weight:600}
+@font-face{font-family:F;src:url(fonts/fredoka-latin-700-normal.woff2) format('woff2');font-weight:700}
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent;user-select:none}
+html,body{height:100%;overflow:hidden;background:#2a1240;font-family:F,system-ui,sans-serif;color:#fff}
+.scr{position:fixed;inset:0;display:none;flex-direction:column;background:radial-gradient(120% 80% at 50% 0%,#ff9fd2 0%,#c56cf0 38%,#4b1f7a 78%,#2a1240 100%)}
+.scr.on{display:flex}
+.spark{position:absolute;inset:0;pointer-events:none;background-image:radial-gradient(2px 2px at 20% 30%,#fff9,transparent),radial-gradient(2px 2px at 70% 20%,#fff8,transparent),radial-gradient(1.5px 1.5px at 40% 70%,#fff7,transparent),radial-gradient(2px 2px at 85% 60%,#fff8,transparent),radial-gradient(1.5px 1.5px at 10% 85%,#fff6,transparent);animation:tw 3s ease-in-out infinite alternate}
+@keyframes tw{to{opacity:.35}}
+.btn{border:0;font:700 20px F;color:#fff;padding:14px 26px;border-radius:999px;background:linear-gradient(180deg,#ff6fb5,#e0338c);box-shadow:0 5px 0 #a3175f,0 10px 20px #0005;cursor:pointer}
+.btn:active{transform:translateY(3px);box-shadow:0 2px 0 #a3175f}
+.btn.alt{background:linear-gradient(180deg,#a98bff,#7650e6);box-shadow:0 5px 0 #4a2ea8,0 10px 20px #0005}
+.btn.sm{font-size:16px;padding:10px 18px}
+.top{display:flex;align-items:center;justify-content:space-between;padding:calc(env(safe-area-inset-top) + 10px) 14px 8px;gap:8px;z-index:2}
+.pill{background:#0006;border-radius:999px;padding:6px 12px;font:600 16px F;display:flex;gap:6px;align-items:center}
+.back{background:#0006;border:0;color:#fff;font:700 18px F;width:40px;height:40px;border-radius:50%}
+/* menú */
+#sMenu{align-items:center;justify-content:center;text-align:center;gap:18px}
+#sMenu h1{font:700 46px/1 F;letter-spacing:1px;text-shadow:0 4px 0 #a3175f,0 8px 24px #0006}
+#sMenu h1 span{display:block;font-size:22px;color:#ffe3f3;text-shadow:none;margin-top:8px;font-weight:600}
+.trio{display:flex;justify-content:center;height:46vh;margin:-6px 0 4px}
+.trio img{height:100%;margin:0 -9%;filter:drop-shadow(0 10px 16px #0007)}
+.trio img:nth-child(2){height:106%;z-index:1}
+/* elegir modelo */
+#grid{flex:1;overflow:auto;display:grid;grid-template-columns:repeat(3,1fr);gap:10px;padding:6px 12px 20px}
+.card{background:linear-gradient(180deg,#ffffff30,#ffffff10);border:2px solid #ffffff40;border-radius:18px;overflow:hidden;position:relative;aspect-ratio:.62}
+.card img{position:absolute;left:50%;top:4%;height:118%;transform:translateX(-50%)}
+.card b{position:absolute;left:0;right:0;bottom:0;padding:6px;background:linear-gradient(0deg,#2a1240dd,transparent);font:600 14px F;text-align:center}
+h2{font:700 24px F;text-align:center;text-shadow:0 3px 0 #0004}
+/* vestir */
+#sDress{background:radial-gradient(90% 55% at 50% 30%,#ffd3ec 0%,#e6a6ff 45%,#6a2fa3 85%)}
+#req{margin:0 12px;background:#fff;color:#4b1f7a;border-radius:16px;padding:8px 12px;font:600 14px/1.25 F;box-shadow:0 6px 14px #0004;display:flex;gap:10px;align-items:center}
+#req .av{font-size:30px}
+#req small{display:block;color:#e0338c;font-weight:700;font-size:12px}
+#stageWrap{flex:1;position:relative;min-height:0}
+#stage{position:absolute;left:50%;top:0;transform-origin:top center}
+#stage img{position:absolute;pointer-events:none}
+#floor{position:absolute;left:50%;bottom:2%;width:60%;height:5%;transform:translateX(-50%);background:radial-gradient(closest-side,#4b1f7a88,transparent)}
+#trend{position:absolute;right:10px;top:8px;background:#ffde59;color:#5a2a00;font:700 12px F;padding:6px 10px;border-radius:12px;transform:rotate(4deg);box-shadow:0 4px 10px #0004;z-index:3;max-width:44%}
+#panel{background:#fff;border-radius:22px 22px 0 0;padding:8px 10px calc(env(safe-area-inset-bottom) + 10px);color:#4b1f7a;box-shadow:0 -6px 20px #0005}
+#tabs{display:flex;gap:6px;margin-bottom:8px}
+#tabs button{flex:1;border:0;border-radius:12px;padding:8px 2px;font:600 13px F;background:#f1e6ff;color:#6a3bb5}
+#tabs button.on{background:#e0338c;color:#fff}
+#items{display:flex;gap:8px;overflow-x:auto;padding-bottom:4px;height:96px}
+.it{flex:0 0 84px;height:90px;border-radius:14px;background:#faf3ff;border:3px solid transparent;display:flex;align-items:center;justify-content:center;position:relative}
+.it img{max-width:78px;max-height:82px}
+.it.on{border-color:#e0338c;background:#ffe3f3}
+.it .tag{position:absolute;left:3px;top:3px;font-size:13px}
+.it.none{font:600 12px F;color:#999}
+#act{display:flex;gap:8px;margin-top:8px}
+#act .btn{flex:1}
+/* revista */
+#sMag{align-items:center;justify-content:center;gap:14px;padding:16px}
+#cover{width:min(88vw,420px);aspect-ratio:3/4.4;border-radius:10px;box-shadow:0 14px 40px #0008;background:#fff}
+#res{font:700 20px F;text-align:center}
+.row{display:flex;gap:10px}
+#toast{position:fixed;left:50%;top:18%;transform:translateX(-50%);background:#000c;padding:10px 18px;border-radius:14px;font:600 16px F;opacity:0;transition:opacity .25s;z-index:9;pointer-events:none;text-align:center}
+#toast.on{opacity:1}
+</style>
+</head>
+<body>
+<div id="sMenu" class="scr on"><div class="spark"></div>
+  <h1>Princesas Anime<span>Moda y Vestir</span></h1>
+  <div class="trio"><img src="img/menu_rubia.webp" alt=""><img src="img/menu_coreana.webp" alt=""><img src="img/menu_afro.webp" alt=""></div>
+  <button class="btn" id="bPlay">JUGAR ✨</button>
+  <div class="pill">🪙 <span class="coins">0</span> · ⭐ <span id="stars">0</span></div>
+</div>
+
+<div id="sPick" class="scr"><div class="spark"></div>
+  <div class="top"><button class="back" data-go="sMenu">‹</button><h2>Elegí tu modelo</h2><div class="pill">🪙 <span class="coins">0</span></div></div>
+  <div id="grid"></div>
+</div>
+
+<div id="sDress" class="scr">
+  <div class="top"><button class="back" data-go="sPick">‹</button><div class="pill" id="lvl">Cliente 1</div><div class="pill">🪙 <span class="coins">0</span></div></div>
+  <div id="req"></div>
+  <div id="stageWrap"><div id="floor"></div><div id="trend"></div><div id="stage"></div></div>
+  <div id="panel">
+    <div id="tabs"></div>
+    <div id="items"></div>
+    <div id="act"><button class="btn alt sm" id="bRand">🎲 Al azar</button><button class="btn sm" id="bDone">¡Listo! 📸</button></div>
+  </div>
+</div>
+
+<div id="sMag" class="scr"><div class="spark"></div>
+  <canvas id="cover" width="900" height="1320"></canvas>
+  <div id="res"></div>
+  <div class="row"><button class="btn alt sm" id="bShare">Compartir 💌</button><button class="btn sm" id="bNext">Siguiente ▶</button></div>
+</div>
+<div id="toast"></div>
+
+<script>
+'use strict';
+const $=s=>document.querySelector(s);
+const W=768,H=1376;
+const NAMES={afro:'Amara',rubia:'Lily',azul:'Aoi',pelirroja:'Scarlett',india:'Priya',castana:'Emma',latina:'Valentina',platinada:'Elsa',coreana:'Hana'};
+const ORDER=['afro','rubia','azul','pelirroja','india','castana','latina','platinada','coreana'];
+const STYLES={colegiala:{n:'Colegiala',e:'🎀'},magica:{n:'Chica mágica',e:'🪄'},idol:{n:'Idol pop',e:'🎤'},harajuku:{n:'Harajuku',e:'🐱'},lolita:{n:'Gótica lolita',e:'🦇'},gyaru:{n:'Gyaru Y2K',e:'💿'}};
+const CATS=[['top','👚 Arriba'],['abajo','👗 Abajo'],['pies','👢 Calzado'],['cabeza','👑 Accesorios']];
+const LAYER_ORDER=['pies','abajo','top','cabeza'];
+const CLIENTS=[
+ {e:'👩‍🎤',t:'Tengo un show esta noche en Akihabara. ¡Quiero brillar como una idol!',s:'idol'},
+ {e:'👩‍🏫',t:'Primer día en la academia de Tokio. Algo clásico de uniforme, por favor.',s:'colegiala'},
+ {e:'🧚',t:'Voy a una convención de anime disfrazada de heroína mágica.',s:'magica'},
+ {e:'🛹',t:'Paseo de compras por Harajuku con mis amigas. ¡Algo cómodo y kawaii!',s:'harajuku'},
+ {e:'🕯️',t:'Fiesta de té en un castillo antiguo… quiero un look oscuro y elegante.',s:'lolita'},
+ {e:'📼',t:'Noche de karaoke estilo 2000. ¡Brillos, jean y mucha onda!',s:'gyaru'}];
+let DATA={}, S={coins:0,stars:0,n:0,shared:0}, cur={m:null,wear:{},cat:'top',client:null};
+try{Object.assign(S,JSON.parse(localStorage.getItem('pa_save')||'{}'))}catch(e){}
+const save=()=>{try{localStorage.setItem('pa_save',JSON.stringify(S))}catch(e){}; document.querySelectorAll('.coins').forEach(e=>e.textContent=S.coins); $('#stars').textContent=S.stars;};
+const toast=(t,ms)=>{const e=$('#toast');e.textContent=t;e.classList.add('on');clearTimeout(e._t);e._t=setTimeout(()=>e.classList.remove('on'),ms||1600)};
+const show=id=>{document.querySelectorAll('.scr').forEach(s=>s.classList.toggle('on',s.id===id)); if(id==='sDress') fit();};
+document.querySelectorAll('[data-go]').forEach(b=>b.onclick=()=>show(b.dataset.go));
+const day=Math.floor(Date.now()/864e5); const TREND=Object.keys(STYLES)[day%6];
+
+// sonidos simples
+let AC; const beep=(f,d,t)=>{try{AC=AC||new (window.AudioContext||window.webkitAudioContext)();const o=AC.createOscillator(),g=AC.createGain();o.type=t||'sine';o.frequency.value=f;g.gain.setValueAtTime(.12,AC.currentTime);g.gain.exponentialRampToValueAtTime(.001,AC.currentTime+d);o.connect(g).connect(AC.destination);o.start();o.stop(AC.currentTime+d)}catch(e){}};
+const pop=()=>{beep(880,.08,'triangle');setTimeout(()=>beep(1320,.08,'triangle'),50)};
+
+fetch('data.json').then(r=>r.json()).then(d=>{DATA=d; buildPick(); save();});
+
+function buildPick(){
+  $('#grid').innerHTML=ORDER.map(m=>`<div class="card" data-m="${m}"><img src="img/${m}.webp" alt=""><b>${NAMES[m]}</b></div>`).join('');
+  document.querySelectorAll('.card').forEach(c=>c.onclick=()=>startDress(c.dataset.m));
+}
+$('#bPlay').onclick=()=>{pop();show('sPick')};
+
+function itemsOf(m,cat){return (DATA[m]||[]).filter(it=>it[0].endsWith('_'+cat))}
+function startDress(m){
+  pop(); cur.m=m; cur.wear={}; cur.cat='top';
+  cur.client=CLIENTS[(S.n+ORDER.indexOf(m))%CLIENTS.length];
+  $('#lvl').textContent='Clienta '+(S.n+1);
+  $('#req').innerHTML=`<div class="av">${cur.client.e}</div><div><small>PEDIDO DE LA CLIENTA</small>${cur.client.t}</div>`;
+  $('#trend').innerHTML=`🔥 Tendencia de hoy:<br>${STYLES[TREND].e} ${STYLES[TREND].n} (x2 🪙)`;
+  $('#tabs').innerHTML=CATS.map(([k,n])=>`<button data-c="${k}">${n}</button>`).join('');
+  document.querySelectorAll('#tabs button').forEach(b=>b.onclick=()=>{cur.cat=b.dataset.c;renderItems()});
+  show('sDress'); renderStage(); renderItems();
+}
+function fit(){
+  const w=$('#stageWrap'); const r=w.getBoundingClientRect(); if(!r.height) return;
+  const sc=Math.min(r.height/H*1.04, r.width/W*1.25);
+  const st=$('#stage'); st.style.width=W+'px'; st.style.height=H+'px'; st.style.transform=`translateX(-50%) scale(${sc})`;
+  st.style.top=(r.height-H*sc*0.97)+'px';
+}
+addEventListener('resize',fit);
+function renderStage(){
+  const st=$('#stage'); let h=`<img src="img/${cur.m}.webp" style="left:0;top:0;width:${W}px;height:${H}px">`;
+  for(const c of LAYER_ORDER){const k=cur.wear[c]; if(!k) continue; const it=DATA[cur.m].find(i=>i[0]===k); if(it) h+=`<img src="img/${cur.m}_${k}.webp" style="left:${it[1]}px;top:${it[2]}px;width:${it[3]}px;height:${it[4]}px">`;}
+  st.innerHTML=h;
+}
+function renderItems(){
+  document.querySelectorAll('#tabs button').forEach(b=>b.classList.toggle('on',b.dataset.c===cur.cat));
+  const list=itemsOf(cur.m,cur.cat);
+  $('#items').innerHTML=`<div class="it none ${cur.wear[cur.cat]?'':'on'}" data-k="">Sin<br>nada</div>`+list.map(it=>{const st=it[0].split('_')[0];return `<div class="it ${cur.wear[cur.cat]===it[0]?'on':''}" data-k="${it[0]}"><span class="tag">${STYLES[st]?STYLES[st].e:''}</span><img src="img/t_${cur.m}_${it[0]}.webp" alt=""></div>`}).join('');
+  document.querySelectorAll('#items .it').forEach(d=>d.onclick=()=>{const k=d.dataset.k; if(k) cur.wear[cur.cat]=k; else delete cur.wear[cur.cat]; pop(); renderStage(); renderItems();});
+}
+$('#bRand').onclick=()=>{for(const [c] of CATS){const l=itemsOf(cur.m,c); if(l.length&&(c!=='cabeza'||Math.random()<.4)) cur.wear[c]=l[Math.random()*l.length|0][0]; else delete cur.wear[c];} pop(); renderStage(); renderItems();};
+
+function score(){
+  const want=cur.client.s; const ws=Object.values(cur.wear).map(k=>k.split('_')[0]);
+  const main=['top','abajo','pies'].filter(c=>cur.wear[c]);
+  let pts=main.length*8;                       // completo
+  pts+=ws.filter(s=>s===want).length*20;        // cumple el pedido
+  const same=new Set(main.map(c=>cur.wear[c].split('_')[0])).size===1 && main.length===3; if(same) pts+=10; // look coordinado
+  const stars=pts>=80?3:pts>=50?2:pts>=24?1:0;
+  const trend=ws.includes(TREND);
+  return {pts,stars,trend};
+}
+$('#bDone').onclick=async()=>{
+  if(!cur.wear.top||!cur.wear.abajo){toast('Elegí al menos una prenda de arriba y una de abajo 👗');return}
+  const r=score(); let coins=10+r.stars*15; if(r.trend) coins*=2;
+  S.coins+=coins; S.stars+=r.stars; S.n++; save();
+  [523,659,784,1046].forEach((f,i)=>setTimeout(()=>beep(f,.18,'triangle'),i*110));
+  await drawCover(r);
+  $('#res').innerHTML=`${'⭐'.repeat(r.stars)||'💔'} ${['¡Uy! No era lo que pidió','¡Bien!','¡Muy lindo!','¡Perfecto, le encantó!'][r.stars]}<br>+${coins} 🪙${r.trend?' (tendencia x2)':''}`;
+  show('sMag');
+};
+$('#bNext').onclick=()=>startDress(ORDER[(ORDER.indexOf(cur.m)+1)%ORDER.length]);
+const load=src=>new Promise(res=>{const i=new Image();i.onload=()=>res(i);i.onerror=()=>res(null);i.src=src});
+async function drawCover(r){
+  const c=$('#cover'),x=c.getContext('2d'),CW=c.width,CH=c.height;
+  const g=x.createLinearGradient(0,0,0,CH); const cols={colegiala:['#9ad0ff','#3a5fbf'],magica:['#ffc6ea','#c45bd6'],idol:['#ffd1e8','#ff6fb5'],harajuku:['#d9c6ff','#7650e6'],lolita:['#6b5a7a','#1d1424'],gyaru:['#d6f0ff','#7fa8d6']}[cur.client.s];
+  g.addColorStop(0,cols[0]);g.addColorStop(1,cols[1]);x.fillStyle=g;x.fillRect(0,0,CW,CH);
+  for(let i=0;i<60;i++){x.fillStyle=`rgba(255,255,255,${Math.random()*.6})`;x.beginPath();x.arc(Math.random()*CW,Math.random()*CH,Math.random()*4+1,0,7);x.fill()}
+  x.textAlign='center';x.fillStyle='#fff';x.font='700 150px F';x.shadowColor='#0005';x.shadowBlur=20;x.fillText('KAWAII',CW/2,170);
+  x.font='700 54px F';x.fillText('S T A R',CW/2,232);x.shadowBlur=0;
+  const sc=CH*0.86/H, ox=(CW-W*sc)/2, oy=CH-H*sc+20;
+  const base=await load(`img/${cur.m}.webp`); if(base) x.drawImage(base,ox,oy,W*sc,H*sc);
+  for(const cc of LAYER_ORDER){const k=cur.wear[cc]; if(!k) continue; const it=DATA[cur.m].find(i=>i[0]===k); const im=await load(`img/${cur.m}_${k}.webp`); if(im) x.drawImage(im,ox+it[1]*sc,oy+it[2]*sc,it[3]*sc,it[4]*sc);}
+  x.fillStyle='#fff';x.textAlign='left';x.font='700 46px F';x.shadowColor='#000a';x.shadowBlur=12;
+  x.fillText(NAMES[cur.m].toUpperCase(),40,330); x.font='600 34px F';
+  x.fillText(STYLES[cur.client.s].n,40,375); x.fillText('¡El look de la',40,CH-150); x.fillText('semana!',40,CH-108);
+  x.textAlign='right'; x.font='700 60px F'; x.fillText('⭐'.repeat(r.stars)||'',CW-40,350);
+  x.font='600 30px F'; x.fillText('Princesas Anime',CW-40,CH-40); x.shadowBlur=0;
+}
+$('#bShare').onclick=()=>{
+  $('#cover').toBlob(async b=>{
+    const f=new File([b],'mi-look.png',{type:'image/png'});
+    try{ if(navigator.canShare&&navigator.canShare({files:[f]})){await navigator.share({files:[f],title:'Mi look en Princesas Anime'}); S.shared++; save(); return;} }catch(e){return}
+    const a=document.createElement('a');a.href=URL.createObjectURL(b);a.download='mi-look.png';a.click();toast('Imagen guardada 📥');
+  },'image/png');
+};
+</script>
+</body>
+</html>
