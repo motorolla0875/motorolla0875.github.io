@@ -619,7 +619,7 @@ function adReward(cb) {
 
 /* ---------------- popups ---------------- */
 function popup(title, html, cls = '', onClose) {
-  const p = $('#pop'); p.innerHTML = `<div class="card ${cls}"><button class="x" aria-label="close"></button><h2>${title}</h2>${html}</div>`;
+  const p = $('#pop'); p.innerHTML = `<div class="card ${cls}"><button class="x" aria-label="close"></button><h2>${title}</h2><div class="cb">${html}</div></div>`;
   p.classList.add('on');
   p.querySelector('.x').onclick = () => { snd('tic1', .35); closePop(); onClose && onClose(); };
   p._close = onClose;
@@ -672,13 +672,13 @@ function openSettings() {
     <button id="sVib"><img src="${ic('vibe', S.vib)}">${t('vibration')}</button>
     <button id="sLang"><img src="img/st_lang_on.webp">${langName[LANG]}</button>
     <button id="sHelp"><img src="img/st_help_on.webp">${t('help')}</button>
-    <button id="sShop"><img src="img/st_shop.webp">${t('shop')}</button>
-  </div>${window.gtShowAch ? `<div class="row"><button class="btn sm" id="sAch">🏆 ${t('achBtn')}</button></div>` : ''}<div class="row"><button class="btn sm" id="sRate">${t('rateBtn')} ★★★★★</button></div><p class="muted">Gossip Town · ${t('version')} ${VERSION}<br><a class="lnk" href="https://motorolla0875.github.io/gossip-town/privacy/" target="_blank" rel="noopener">${t('privacy')}</a></p>`);
+    <button id="sShop"><img src="img/b_shop.webp">${t('shop')}</button>
+  </div>${window.gtShowAch ? `<div class="row"><button class="btn sm" id="sAch">🏆 ${t('achBtn')}</button></div>` : ''}<div class="row"><button class="btn sm" id="sRate">${t('rateBtn')} <span class="gst">★★★★★</span></button></div><p class="muted">Anime Princess · ${t('version')} ${VERSION}<br><a class="lnk" href="https://motorolla0875.github.io/anime-princess/privacy/" target="_blank" rel="noopener">${t('privacy')}</a></p>`);
   $('#sMus').onclick = () => { S.mus ^= 1; save(); if (S.mus) { curMus = ''; playMusic(screenMus); } else music.pause(); openSettings(); };
   $('#sSnd').onclick = () => { S.snd ^= 1; save(); snd('tic1', .35); openSettings(); };
   $('#sVib').onclick = () => { S.vib ^= 1; save(); vib(30); openSettings(); };
   $('#sLang').onclick = () => { const L = ['en', 'es', 'pt']; LANG = S.lang = L[(L.indexOf(LANG) + 1) % 3]; save(); applyT(); refresh(); openSettings(); };
-  $('#sHelp').onclick = () => popup(t('help'), `<img class="bigimg" src="img/cat_4.webp"><p>${t('helpTx')}</p><div class="row"><button class="btn" id="hOk">${t('ok')}</button></div>`) || ($('#hOk').onclick = closePop);
+  $('#sHelp').onclick = () => popup(t('help'), `<img class="bigimg" src="img/rate.webp" style="border-radius:18px"><p>${t('helpTx')}</p><div class="row"><button class="btn" id="hOk">${t('ok')}</button></div>`) || ($('#hOk').onclick = closePop);
   $('#sShop').onclick = openShop;
   $('#sRate').onclick = () => { S.rated = 0; askRate(); };
   if ($('#sAch')) $('#sAch').onclick = () => window.gtShowAch();
@@ -915,7 +915,7 @@ ensureGens(); delete S.newGen;
 buildBoard(); fillOrders(); tickEnergy(); applyT();
 
 const IMGS = ['bg_loading', 'bg_board', 'logo', 'ch_mia', 'ch_rose', 'ch_nora', 'ch_victoria', 'pt_rose', 'pt_nora', 'pt_victoria', 'pt_mia',
-  'ic_coin', 'ic_gem', 'ic_energy', 'ic_star', 'fx_burst', 'fx_stars', 'fx_sparkle', 'ui_close', 'st_gear', 'st_back', 'sc_llegada', 'look_zara0', 'look_zara1', 'look_luna0']
+  'ic_coin', 'ic_gem', 'ic_energy', 'ic_star', 'fx_burst', 'fx_stars', 'fx_sparkle', 'u_close', 'b_gear', 'b_back', 'b_models', 'b_looks', 'u_popup', 'u_btn_green', 'u_btn_pink', 'sc_llegada', 'look_zara0', 'look_zara1', 'look_luna0']
   .concat(CHAINS.flatMap(c => [1, 2, 3, 4, 5, 6, 7, 8].map(l => c + l)), CHAINS.map(c => 'gen_' + c));
 let loaded = 0;
 const bump = () => { loaded++; $('#lfill').style.width = Math.round(loaded / IMGS.length * 100) + '%'; if (loaded === IMGS.length) ready(); };
