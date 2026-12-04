@@ -201,6 +201,8 @@ function load() {
 let saveT = 0;
 function save() { clearTimeout(saveT); saveT = setTimeout(() => { try { localStorage.setItem(SAVE_KEY, JSON.stringify(S)); } catch (e) {} }, 250); }
 S = load(); LANG = S.lang;
+const TEST_INF = true; // PRUEBA: estrellas infinitas (poner false para volver a bloquear)
+if (TEST_INF) S.stars = 9999;
 // ---- Google Play Games achievements (keys map to ids in app.js) ----
 function ach(k) { if (!S.ach) S.ach = {}; if (S.ach[k]) return; S.ach[k] = 1; save(); try { window.gtAch && window.gtAch(k); } catch (e) {} }
 function achCheck() {
@@ -789,6 +791,7 @@ function chooseFurn(k, first, done) {
   });
 }
 function openTasks() {
+  if (TEST_INF) S.stars = 9999;
   const A = curArea(), tk = curTask();
   if (!A) { popup(t('taskTitleM'), `<img src="img/sc_desfile.webp" style="width:80%;border-radius:16px"><p>${t('season')}</p>`); return; }
   if (S.viewA !== S.area) { S.viewA = S.area; save(); renderRoom(); }
