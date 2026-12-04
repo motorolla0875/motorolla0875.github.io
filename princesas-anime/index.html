@@ -18,12 +18,13 @@ html,body{height:100%;overflow:hidden;background:#e9c8ef;font-family:F,system-ui
 .side{position:fixed;top:50%;transform:translateY(-50%);display:none;flex-direction:column;gap:12px;z-index:3}
 .on .side{display:flex}
 #left{left:max(8px,env(safe-area-inset-left))}
-#right{right:max(8px,env(safe-area-inset-right))}
+#right{right:max(8px,env(safe-area-inset-right));max-height:84vh;overflow-y:auto;justify-content:flex-start;padding:6px 4px;scrollbar-width:none}
+#right::-webkit-scrollbar{display:none}
 .cb,.ob{width:64px;height:64px;border-radius:18px;border:3px solid #fff;background:#ffffffd9;box-shadow:0 6px 14px #0004;display:flex;align-items:center;justify-content:center;flex-direction:column;color:#7a3fc4;font:600 11px F}
 .cb span{font-size:26px;line-height:1}
 .cb.sel{background:linear-gradient(180deg,#ff7cc0,#e0338c);color:#fff}
-.ob{width:74px;height:84px}
-.ob img{max-width:66px;max-height:76px}
+.ob{width:72px;height:78px;flex:0 0 auto}
+.ob img{max-width:64px;max-height:70px}
 .ob.sel{border-color:#e0338c;box-shadow:0 0 0 3px #ff7cc0,0 6px 14px #0004}
 .ob.none{font-size:13px;color:#a77}
 </style>
@@ -36,9 +37,9 @@ html,body{height:100%;overflow:hidden;background:#e9c8ef;font-family:F,system-ui
 <script>
 'use strict';
 const $=s=>document.querySelector(s);
-const CATS=[['abajo','👗','Abajo']];
-const ORDER=['top','abajo'];
-let D, wear={abajo:'abajo_negra_lineas'}, cat='abajo';
+const CATS=[['arriba','👚','Arriba'],['abajo','👗','Falda'],['medias','🧦','Medias'],['zapatos','👠','Zapatos']];
+const ORDER=['medias','zapatos','abajo','arriba'];
+let D, wear={arriba:'arriba_marinera',abajo:'abajo_marinero_mono',medias:'medias_blancas',zapatos:'zapatos_maryjane'}, cat='arriba';
 fetch('data.json').then(r=>r.json()).then(d=>{D=d;fit();render();});
 function fit(){
   if(!D) return; const st=$('#stage');
