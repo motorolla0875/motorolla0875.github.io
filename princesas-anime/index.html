@@ -37,8 +37,8 @@ html,body{height:100%;overflow:hidden;background:#e9c8ef;font-family:F,system-ui
 <script>
 'use strict';
 const $=s=>document.querySelector(s);
-const CATS=[['arriba','👚','Arriba'],['abajo','👗','Falda'],['medias','🧦','Medias'],['zapatos','👠','Zapatos']];
-const ORDER=['medias','zapatos','abajo','arriba'];
+const CATS=[['arriba','👚','Arriba'],['abajo','👗','Falda'],['medias','🧦','Medias'],['zapatos','👠','Zapatos'],['pelo','🎀','Pelo']];
+const ORDER=['medias','zapatos','abajo','arriba','pelo'];
 let D, wear={arriba:'arriba_marinera',abajo:'abajo_marinero_mono',medias:'medias_blancas',zapatos:'zapatos_maryjane'}, cat='arriba';
 fetch('data.json').then(r=>r.json()).then(d=>{D=d;fit();render();});
 function fit(){
