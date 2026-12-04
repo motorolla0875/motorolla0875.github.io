@@ -1,5 +1,5 @@
 'use strict';
-// Only inside the Google Play app (Capacitor). On the web it does nothing.
+// Only inside the store apps (Capacitor: Google Play and App Store). On the web it does nothing.
 //  window.rewardVideo() -> Promise<bool>  AdMob rewarded video
 //  window.gtBuy(id)                       RevenueCat purchase (gems_80, gems_500, gems_1200); grants via window.gtGrant
 //  window.gtPrices                        local prices
@@ -10,10 +10,12 @@
   if (!C || !C.isNativePlatform || !C.isNativePlatform()) return;
   const P = C.Plugins || {};
   const L = () => (window.gtLang ? window.gtLang() : 'en');
+  const IOS = C.getPlatform && C.getPlatform() === 'ios';
+  const STORE = IOS ? 'App Store' : 'Google Play';
   const say = (m, ms) => { try { window.gtToast && window.gtToast(m[L()] || m.en, ms || 2200); } catch (e) {} };
 
   // ── AdMob (dmith.builds, app Gossip Town) ──
-  const AD_ID = 'ca-app-pub-2217401957684585/7957773149';
+  const AD_ID = IOS ? 'ca-app-pub-2217401957684585/2437621649' : 'ca-app-pub-2217401957684585/7957773149';
   const M = P.AdMob;
   if (M) {
     let ready = null, loaded = false;
@@ -46,16 +48,19 @@
   }
 
   // ── Purchases (RevenueCat, project Gossip Town) ──
-  const RC_KEY = 'goog_BHzhtCXQkkwqppuZHEgtQzcUDdR';
+  const RC_KEY = IOS ? 'appl_iYSNCCGxqfkfKVcCAGPwSrjtxGc' : 'goog_BHzhtCXQkkwqppuZHEgtQzcUDdR';
   const IDS = ['gems_80', 'gems_500', 'gems_1200'];
+  // en App Store los productos se llaman gossiptown.gems_80, etc.
+  const SID = k => (IOS ? 'gossiptown.' + k : k);
+  const match = (pid, k) => { pid = String(pid || ''); return pid === SID(k) || pid.indexOf(SID(k) + ':') === 0; };
   const PUR = P.Purchases;
   window.gtPrices = {};
   if (PUR) {
     let ok = false, starting = null, listening = false; const prods = {};
     const loadProducts = async () => {
       try {
-        const r = await PUR.getProducts({ productIdentifiers: IDS, type: 'NON_SUBSCRIPTION' });
-        for (const p of r.products || []) { const id = IDS.find(k => p.identifier === k || p.identifier.indexOf(k + ':') === 0); if (id) { prods[id] = p; if (p.priceString) window.gtPrices[id] = p.priceString; } }
+        const r = await PUR.getProducts({ productIdentifiers: IDS.map(SID), type: 'NON_SUBSCRIPTION' });
+        for (const p of r.products || []) { const id = IDS.find(k => match(p.identifier, k)); if (id) { prods[id] = p; if (p.priceString) window.gtPrices[id] = p.priceString; } }
       } catch (e) {}
     };
     // each purchase is granted once, by transaction id (also purchases confirmed later)
@@ -66,7 +71,7 @@
       for (const t of txs) {
         const id = t.transactionIdentifier || t.storeTransactionIdentifier; if (!id || s.includes(id)) continue;
         s.push(id); n = true;
-        const k = IDS.find(x => (t.productIdentifier || '').indexOf(x) === 0);
+        const k = IDS.find(x => match(t.productIdentifier, x));
         if (k && window.gtGrant) window.gtGrant(k);
       }
       if (n) try { localStorage.setItem('gt_tx', JSON.stringify(s.slice(-200))); } catch (e) {}
@@ -82,7 +87,7 @@
     };
     setTimeout(start, 1500);
     document.addEventListener('visibilitychange', () => { if (!document.hidden && ok) PUR.getCustomerInfo().then(r => deliver(r.customerInfo)).catch(() => {}); });
-    const fail = () => say({ en: "Couldn't connect to Google Play", es: 'No se pudo conectar con Google Play', pt: 'Não foi possível conectar ao Google Play' });
+    const fail = () => say({ en: "Couldn't connect to " + STORE, es: 'No se pudo conectar con ' + STORE, pt: 'Não foi possível conectar à ' + STORE });
     window.gtBuy = async id => {
       if (!(await start())) { fail(); return false; }
       if (!prods[id]) await loadProducts();
@@ -90,7 +95,7 @@
       try { const r = await PUR.purchaseStoreProduct({ product: p }); deliver(r && r.customerInfo); return true; }
       catch (e) {
         if (e && (e.userCancelled || e.code === '1' || /cancel/i.test(String(e.message || '')))) return false;
-        say({ en: 'Purchase received: your gems arrive as soon as Google confirms it', es: 'Compra recibida: tus gemas llegan en cuanto Google la confirme', pt: 'Compra recebida: suas gemas chegam quando o Google confirmar' }, 3200);
+        say({ en: 'Purchase received: your gems arrive as soon as ' + STORE + ' confirms it', es: 'Compra recibida: tus gemas llegan en cuanto ' + STORE + ' la confirme', pt: 'Compra recebida: suas gemas chegam quando a ' + STORE + ' confirmar' }, 3200);
         return false;
       }
     };
