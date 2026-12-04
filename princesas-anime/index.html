@@ -38,7 +38,7 @@ html,body{height:100%;overflow:hidden;background:#e9c8ef;font-family:F,system-ui
 const $=s=>document.querySelector(s);
 const CATS=[['abajo','👗','Abajo']];
 const ORDER=['top','abajo'];
-let D, wear={abajo:'abajo_cuadros'}, cat='abajo';
+let D, wear={abajo:'abajo_negra_lineas'}, cat='abajo';
 fetch('data.json').then(r=>r.json()).then(d=>{D=d;fit();render();});
 function fit(){
   if(!D) return; const st=$('#stage');
