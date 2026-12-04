@@ -27,20 +27,31 @@ html,body{height:100%;overflow:hidden;background:#e9c8ef;font-family:F,system-ui
 .ob img{max-width:64px;max-height:70px}
 .ob.sel{border-color:#e0338c;box-shadow:0 0 0 3px #ff7cc0,0 6px 14px #0004}
 .ob.none{font-size:13px;color:#a77}
+.pick{position:fixed;inset:0;z-index:6;display:none;flex-direction:column;align-items:center;background:linear-gradient(180deg,#c99be8,#f3c4e2);padding:calc(env(safe-area-inset-top) + 18px) 14px calc(env(safe-area-inset-bottom) + 14px);overflow-y:auto}
+.pick h1{font:700 26px F;color:#fff;text-shadow:0 3px 0 #a3175f;margin-bottom:14px}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:14px;width:100%;max-width:520px}
+.card{border:4px solid #fff;border-radius:22px;overflow:hidden;box-shadow:0 8px 18px #0004;background:#fff;aspect-ratio:3/5;padding:0}
+.card img{width:100%;height:100%;object-fit:cover;display:block}
+#back{position:fixed;top:calc(env(safe-area-inset-top) + 10px);left:max(10px,env(safe-area-inset-left));z-index:4;width:52px;height:52px;border-radius:50%;border:3px solid #fff;background:linear-gradient(180deg,#ff7cc0,#e0338c);color:#fff;font:700 26px F;box-shadow:0 5px 12px #0005;display:none}
+.on #back{display:block}
+#left{top:calc(50% + 30px)}
 </style>
 </head>
 <body>
 <div id="stage"></div>
 <div id="menu"><button class="play" id="bPlay">JUGAR</button></div>
+<div id="pick" class="pick"><h1>Elegí tu modelo</h1><div class="grid" id="grid"></div></div>
+<button id="back" aria-label="Volver">‹</button>
 <div id="left" class="side"></div>
 <div id="right" class="side"></div>
 <script>
 'use strict';
 const $=s=>document.querySelector(s);
-const CATS=[['modelo','👩','Modelo'],['arriba','👚','Arriba'],['abajo','👗','Falda'],['medias','🧦','Medias'],['zapatos','👠','Zapatos'],['pelo','🎀','Pelo']];
+const CATS=[['arriba','👚','Arriba'],['abajo','👗','Falda'],['medias','🧦','Medias'],['zapatos','👠','Zapatos'],['pelo','🎀','Pelo']];
 const ORDER=['medias','zapatos','abajo','arriba','pelo'];
-let model='afro', D, wear={arriba:'arriba_marinera',abajo:'abajo_marinero_mono',medias:'medias_blancas',zapatos:'zapatos_maryjane'}, cat='arriba';
-fetch('data.json').then(r=>r.json()).then(d=>{D=d;fit();render();});
+let model='afro', D, W={}, wear={}, cat='arriba';
+const START={arriba:'arriba_marinera',abajo:'abajo_marinero_mono',medias:'medias_blancas',zapatos:'zapatos_maryjane'};
+fetch('data.json').then(r=>r.json()).then(d=>{D=d;wear={...START};fit();render();});
 function fit(){
   if(!D) return; const st=$('#stage');
   // la modelo ocupa del 20% al 88% de la imagen: la agrandamos para que llene la pantalla
@@ -53,15 +64,18 @@ function render(){
   let h=`<img src="img/m_${model}.webp" style="left:0;top:0;width:${D.W}px;height:${D.H}px">`;
   for(const c of ORDER){const it=D.items.find(i=>i.id===wear[c]); if(it&&(!it.only||it.only.includes(model))){const P=(D.patch||{})[model+'|'+it.id]; if(P) h+=`<img src="img/p_${model}_${it.id}.webp" style="left:${P[0]}px;top:${P[1]}px;width:${P[2]}px;height:${P[3]}px">`; h+=`<img src="img/${it.id}.webp" style="left:${it.x}px;top:${it.y}px;width:${it.w}px;height:${it.h}px">`;}}
   $('#stage').innerHTML=h;
-  $('#left').innerHTML=CATS.map(([k,e,n])=>`<button class="cb ${k===cat?'sel':''}" data-c="${k}"><span>${e}</span>${n}</button>`).join('');
-  if(cat==='modelo'){ $('#right').innerHTML=D.models.map(m=>`<button class="ob ${m===model?'sel':''}" data-m="${m}"><img src="img/t_m_${m}.webp" alt=""></button>`).join(''); }
-  else { const list=D.items.filter(i=>i.cat===cat&&(!i.only||i.only.includes(model)));
+  $('#left').innerHTML=CATS.filter(([k])=>D.items.some(i=>i.cat===k&&(!i.only||i.only.includes(model)))).map(([k,e,n])=>`<button class="cb ${k===cat?'sel':''}" data-c="${k}"><span>${e}</span>${n}</button>`).join('');
+  { const list=D.items.filter(i=>i.cat===cat&&(!i.only||i.only.includes(model)));
   $('#right').innerHTML=`<button class="ob none ${wear[cat]?'':'sel'}" data-i="">Nada</button>`+list.map(i=>`<button class="ob ${wear[cat]===i.id?'sel':''}" data-i="${i.id}"><img src="img/t_${i.id}.webp" alt=""></button>`).join(''); }
   document.querySelectorAll('.cb').forEach(b=>b.onclick=()=>{cat=b.dataset.c;tick();render()});
-  document.querySelectorAll('.ob').forEach(b=>b.onclick=()=>{ if(b.dataset.m){model=b.dataset.m;tick(1);render();return;} const i=b.dataset.i; if(i) wear[cat]=i; else delete wear[cat]; tick(1);render()});
+  document.querySelectorAll('.ob').forEach(b=>b.onclick=()=>{ const i=b.dataset.i; if(i) wear[cat]=i; else delete wear[cat]; tick(1);render()});
 }
 let AC; function tick(hi){try{AC=AC||new (window.AudioContext||window.webkitAudioContext)();const o=AC.createOscillator(),g=AC.createGain();o.type='triangle';o.frequency.value=hi?1100:700;g.gain.setValueAtTime(.1,AC.currentTime);g.gain.exponentialRampToValueAtTime(.001,AC.currentTime+.12);o.connect(g).connect(AC.destination);o.start();o.stop(AC.currentTime+.12)}catch(e){}}
-$('#bPlay').onclick=()=>{tick(1);$('#menu').remove();document.body.classList.add('on')};
+function showPick(){document.body.classList.remove('on');$('#stage').style.visibility='hidden';$('#grid').innerHTML=D.models.map(m=>`<button class="card" data-m="${m}"><img src="img/c_${m}.webp" alt=""></button>`).join('');$('#pick').style.display='flex';
+  document.querySelectorAll('.card').forEach(b=>b.onclick=()=>openModel(b.dataset.m));}
+function openModel(m){tick(1);model=m;wear=W[m]=W[m]||{...START};cat='arriba';$('#pick').style.display='none';render();$('#stage').style.visibility='visible';document.body.classList.add('on');}
+$('#back').onclick=()=>{tick();showPick()};
+$('#bPlay').onclick=()=>{tick(1);$('#menu').remove();showPick()};
 </script>
 </body>
 </html>
