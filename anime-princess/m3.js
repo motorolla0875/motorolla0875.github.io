@@ -78,7 +78,7 @@ function trail(from, to, cb) {
 function word(key, big) {
   const L3 = ['es', 'en', 'pt'].includes(A.lang()) ? A.lang() : 'en';
   const e = document.createElement('img'); e.className = 'm3word' + (big ? ' big' : ''); e.src = `img/w_${L3}_${key}.webp`; $('#m3').appendChild(e);
-  setTimeout(() => e.remove(), big ? 2000 : 1350);
+  setTimeout(() => e.remove(), big ? 2000 : 1900);
   if (FX.cv) { const W = FX.cv.clientWidth, H = FX.cv.clientHeight; for (let j = 0; j < 10; j++) { const a = Math.random() * 6.28; fxAdd({ x: W / 2 + Math.cos(a) * W * .3, y: H * .44 + Math.sin(a) * 40, vx: Math.cos(a) * 2, vy: Math.sin(a) * 2, g: 0, dr: .97, rot: 0, vr: .08, s: 22 + Math.random() * 16, img: 'fx_spark', life: .8, max: .8, fade: 1, shrink: 1 }); } }
 }
 function pts(i, n, k) { const p = cellCenter(i); const e = document.createElement('div'); e.className = 'pts'; e.textContent = n; e.style.cssText = `left:${p.x}px;top:${p.y}px;--pc:${['#e0338c', '#d4142c', '#2a8fd0', '#8a46d8', '#9a7ab0', '#d48a00'][k] || '#e0338c'}`; $('#fx').appendChild(e); setTimeout(() => e.remove(), 900); }
@@ -300,13 +300,14 @@ async function gravity() {
 }
 function curRow(p) { const m = /translate\(([-\d.]+)px,\s*([-\d.]+)px\)/.exec(p.el.style.transform); return m ? [Math.round(+m[2] / cs)] : [0]; }
 
+let wordT = 0, wordDone = 0;
 async function cascade(pref) {
-  combo = 0; let g = groups(pref);
+  combo = 0; wordDone = 0; let g = groups(pref);
   while (g.length) {
     const cells = [], makes = [];
     g.forEach(x => { cells.push(...x.cells); if (x.make) makes.push({ at: x.at, s: x.make }); });
     const big = g.reduce((s, x) => s + x.cells.length, 0);
-    let wk = combo - 1; if (big >= 8) wk++; if (big >= 6 && wk < 0) wk = 0; if (wk >= 0) word(Math.min(wk, 3));
+    let wk = combo - 2; if (big >= 9) wk = Math.max(wk, 0) + 1; if (wk >= 0 && !wordDone && Date.now() - wordT > 7000) { wordDone = 1; wordT = Date.now(); word(Math.min(wk, 3)); }
     await blast(cells, makes, cells); await gravity(); combo++; g = groups(null);
   }
   if (!hasMoves()) { word('shuf'); await wait(700); shuffle(); P.forEach(p => { if (p && p.el) { p.el.classList.remove('born'); p.el.offsetWidth; p.el.classList.add('born'); } }); await wait(500); }
