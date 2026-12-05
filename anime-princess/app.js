@@ -52,7 +52,7 @@
     // intersticial entre niveles (m3.js decide cuándo: cada 2 min, desde el nivel 3)
     let iReady = false;
     const iLoad = () => M.prepareInterstitial({ adId: INT_ID }).then(() => { iReady = true; }).catch(() => { iReady = false; setTimeout(iLoad, 45000); });
-    setTimeout(() => start().then(iLoad), 5000);
+    setTimeout(() => start().then(iLoad), 1500);
     window.showInter = () => new Promise(res => {
       if (!iReady) { iLoad(); return res(false); }
       let end = false; const hs = [];

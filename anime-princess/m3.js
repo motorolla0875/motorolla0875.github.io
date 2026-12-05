@@ -445,7 +445,7 @@ function starsFor() { return score >= TH[2] ? 3 : score >= TH[1] ? 2 : 1; }
 function thresholds(d) { const r = x => Math.round(x / 100) * 100; return [r(d.moves * 200), r(d.moves * 400), r(d.moves * 580)]; }
 function maybeInter(cb) {
   const s = S();
-  if (typeof window.showInter === 'function' && L.n >= 3 && Date.now() - (s.interT || 0) > INTER_GAP) {
+  if (typeof window.showInter === 'function' && Date.now() - (s.interT || 0) > INTER_GAP) {
     s.interT = Date.now(); A.save(); Promise.resolve(window.showInter()).catch(() => {}).then(() => cb());
   } else cb();
 }
@@ -510,7 +510,7 @@ function intro(n) {
   A.popup(`<span class="lvt">${T('level', { n })}</span>`, `<div class="m3stars">${[1, 2, 3].map(k => `<div class="st"><img src="img/u_star0.webp">${k <= best ? '<img class="on" src="img/u_star.webp">' : ''}</div>`).join('')}</div>
     <p><b>${T('goals')}</b></p><div class="m3goalsP">${gl}</div><p>${T('moves')}: <b>${d.moves}</b></p>
     <p class="hearts">${'<img src="img/u_heart.webp">'.repeat(Math.min(s.lives, MAXL))}</p><div class="row"><button class="ubtn big go" id="iGo">${T('play')}</button></div>`, 'm3card');
-  $('#iGo').onclick = () => { A.snd('tic1', .4); A.closePop(); start(n); };
+  $('#iGo').onclick = () => { A.snd('tic1', .4); A.closePop(); maybeInter(() => start(n)); };
 }
 function start(n) {
   L = levelDef(n); ICE = L.ice.slice(); BOX = L.box.slice(); moves = L.moves; boMode = null; sel = -1; busy = true; score = 0; TH = thresholds(L);
