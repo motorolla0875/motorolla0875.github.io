@@ -125,7 +125,7 @@
   // ── Achievements: Google Play Games (Android) / Game Center (iPhone) ──
   const PG = IOS ? P.GameCenter : P.PlayGames;
   if (PG) {
-    const PLAY = {/*PLAY_IDS*/};
+    const PLAY = { area0: 'CgkInqOgz_0fEAIQCg', area1: 'CgkInqOgz_0fEAIQBg', area2: 'CgkInqOgz_0fEAIQAQ', area3: 'CgkInqOgz_0fEAIQAg', area4: 'CgkInqOgz_0fEAIQCQ', area5: 'CgkInqOgz_0fEAIQCw', area6: 'CgkInqOgz_0fEAIQEQ', area7: 'CgkInqOgz_0fEAIQBA', area8: 'CgkInqOgz_0fEAIQDA', area9: 'CgkInqOgz_0fEAIQAw', lv1: 'CgkInqOgz_0fEAIQDQ', lv10: 'CgkInqOgz_0fEAIQDw', lv25: 'CgkInqOgz_0fEAIQBw', lv50: 'CgkInqOgz_0fEAIQAA', lv100: 'CgkInqOgz_0fEAIQBQ', star3: 'CgkInqOgz_0fEAIQEA', crown: 'CgkInqOgz_0fEAIQDg', streak7: 'CgkInqOgz_0fEAIQCA' };
     const aid = k => (PLAY[k] ? (IOS ? 'animeprincess.' + k : PLAY[k]) : null);
     const GAMES = IOS ? 'Game Center' : 'Google Play Games';
     let inside = false;
