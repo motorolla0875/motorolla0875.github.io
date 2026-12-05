@@ -386,7 +386,7 @@ VIEWS.chat = (m) => {
     <form id="cf"><textarea id="cin" rows="1" placeholder="${esc(T('chatPh'))}"></textarea><button class="snd" aria-label="${esc(T('send'))}">${I('send')}</button></form>`;
   h += `<div class="cnt" style="margin-top:6px;justify-content:center;text-align:center"><span>${esc(T('chatAI'))}</span></div></div>`;
   m.innerHTML = h;
-  setTimeout(() => { m.scrollTop = m.scrollHeight; }, 30);
+  setTimeout(() => { const b = $('#msgs'); if (b) b.scrollTop = b.scrollHeight; }, 30);
   m.querySelectorAll('.sugg button').forEach((b) => b.onclick = () => sendChat(b.textContent));
   m.querySelectorAll('[data-r]').forEach((b) => b.onclick = () => report(+b.dataset.r + Math.max(0, S.hist.length - 30)));
   if ($('#cx')) $('#cx').onclick = () => { chatCtx = null; render(); };
@@ -410,7 +410,7 @@ async function sendChat(text) {
   S.hist.push({ role: 'user', content: text }); S.asked++; if (!premium()) S.chat.used++; save();
   render();
   const box = $('#msgs'); const out = document.createElement('div'); out.className = 'm a'; out.innerHTML = '<span class="dots"></span>'; box.appendChild(out);
-  const m = main(); m.scrollTop = m.scrollHeight;
+  const m = box; m.scrollTop = m.scrollHeight;
   const sendMsgs = S.hist.slice(-12).map((x, i, a) => i === a.length - 1 ? { role: 'user', content: q } : x);
   let got = '';
   try {

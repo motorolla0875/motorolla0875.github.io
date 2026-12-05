@@ -121,7 +121,7 @@ svg.i { width: 24px; height: 24px; fill: none; stroke: currentColor; stroke-widt
 /* hoja de acciones */
 .sheet-bg { position: fixed; inset: 0; background: rgba(10, 12, 20, .4); z-index: 40; opacity: 0; transition: opacity .2s; }
 .sheet-bg.on { opacity: 1; }
-.sheet { position: fixed; left: 0; right: 0; bottom: 0; z-index: 41; background: var(--card); border-radius: 22px 22px 0 0; padding: 10px 18px calc(18px + var(--bot)); transform: translateY(105%); transition: transform .25s ease; max-height: 86vh; overflow-y: auto; }
+.sheet { position: fixed; left: 0; right: 0; bottom: var(--ad); z-index: 41; background: var(--card); border-radius: 22px 22px 0 0; padding: 10px 18px calc(18px + var(--bot)); transform: translateY(105%); transition: transform .25s ease; max-height: calc(86vh - var(--ad)); overflow-y: auto; }
 .sheet.on { transform: none; }
 .sheet .grab { width: 40px; height: 4px; border-radius: 2px; background: var(--line); margin: 0 auto 12px; }
 .sheet h3 { margin: 0 0 4px; font-size: 22px; }
@@ -178,7 +178,8 @@ textarea { min-height: 110px; resize: vertical; }
 .readlist button { display: flex; width: 100%; align-items: center; justify-content: space-between; padding: 14px 16px; background: var(--card); border-radius: 12px; margin-bottom: 8px; box-shadow: 0 1px 0 var(--line); font-family: 'Cormorant'; font-weight: 700; font-size: 19px; }
 
 /* chat */
-#main.chatv { display: flex; flex-direction: column; padding-bottom: 0; }
+#main.chatv { display: flex; flex-direction: column; overflow: hidden; padding-bottom: calc(var(--tab) + var(--ad) + var(--bot)); }
+#main.chatv .msgs { overflow-y: auto; min-height: 0; -webkit-overflow-scrolling: touch; }
 .msgs { flex: 1; padding: 8px 0 12px; }
 .m { max-width: 88%; padding: 12px 15px; border-radius: 18px; margin: 0 0 10px; line-height: 1.55; font-size: 15.5px; white-space: pre-wrap; word-wrap: break-word; user-select: text; -webkit-user-select: text; }
 .m.u { margin-left: auto; background: var(--navy); color: #f5ead0; border-bottom-right-radius: 6px; }
@@ -190,7 +191,7 @@ textarea { min-height: 110px; resize: vertical; }
 @keyframes dd { 0%, 100% { opacity: .3 } 50% { opacity: 1 } }
 .sugg { display: flex; flex-wrap: wrap; gap: 8px; margin: 4px 0 12px; }
 .sugg button { padding: 9px 13px; border-radius: 18px; background: var(--card); box-shadow: 0 1px 0 var(--line); font-size: 13.5px; text-align: left; }
-.chatin { position: sticky; bottom: calc(var(--tab) + var(--ad) + var(--bot)); background: var(--parch); padding: 8px 0 10px; }
+.chatin { flex: none; background: var(--parch); padding: 8px 0 10px; box-shadow: 0 -10px 12px -10px rgba(0,0,0,.18); }
 .chatin .cnt { font-size: 12px; color: var(--ink2); margin: 0 4px 6px; display: flex; justify-content: space-between; gap: 8px; }
 .chatin form { display: flex; gap: 8px; align-items: flex-end; }
 .chatin textarea { min-height: 46px; max-height: 120px; padding: 12px 14px; border-radius: 22px; resize: none; background: var(--card); }

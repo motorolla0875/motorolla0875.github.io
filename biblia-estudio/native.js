@@ -29,20 +29,20 @@
   const ID = TEST ? TST : REAL;
   const M = P.AdMob;
   const setAd = (h) => { document.documentElement.style.setProperty('--ad', (h > 0 ? h : 0) + 'px'); };
-  let bannerOn = false;
+  let bannerOn = false, lastH = 0;
   if (M) {
     let ready = null;
     const start = () => ready || (ready = (async () => {
       try { await M.initialize({}); } catch (e) {}
       try { const ci = await M.requestConsentInfo(); if (ci && ci.isConsentFormAvailable && ci.status === 'REQUIRED') await M.showConsentForm(); } catch (e) {}
-      try { M.addListener('bannerAdSizeChanged', (sz) => setAd(bannerOn ? (sz && sz.height) || 0 : 0)); } catch (e) {}
+      try { M.addListener('bannerAdSizeChanged', (sz) => { lastH = (sz && sz.height) || 0; setAd(bannerOn ? lastH : 0); }); } catch (e) {}
       return true;
     })());
     // banner abajo
     const showBanner = async () => {
       if (prem() || bannerOn) return;
       await start();
-      try { await M.showBanner({ adId: ID.ban, adSize: 'ADAPTIVE_BANNER', position: 'BOTTOM_CENTER', margin: 0 }); bannerOn = true; } catch (e) { setTimeout(showBanner, 60000); }
+      try { bannerOn = true; await M.showBanner({ adId: ID.ban, adSize: 'ADAPTIVE_BANNER', position: 'BOTTOM_CENTER', margin: 0 }); if (lastH) setAd(lastH); } catch (e) { bannerOn = false; setAd(0); setTimeout(showBanner, 60000); }
     };
     window.bieHideBanner = async () => { bannerOn = false; setAd(0); try { await M.removeBanner(); } catch (e) {} };
     setTimeout(showBanner, 2500);
