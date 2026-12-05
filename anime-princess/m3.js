@@ -514,7 +514,7 @@ function intro(n) {
 function start(n) {
   L = levelDef(n); ICE = L.ice.slice(); BOX = L.box.slice(); moves = L.moves; boMode = null; sel = -1; busy = true; score = 0; TH = thresholds(L);
   goals = L.goals.map(g => ({ ...g, have: 0, n: g.t === 'c' ? g.n : g.t === 'ice' ? ICE.filter(Boolean).length : BOX.filter(Boolean).length }));
-  $('#m3Mv').textContent = ''; window.__m3mus = n % 2 ? 'board' : 'board2'; A.show('m3'); fxInit(); hud(); layout(); fillStart(); drawStatic(true); startT = Date.now();
+  $('#m3Mv').textContent = ''; A.show('m3'); fxInit(); hud(); layout(); fillStart(); drawStatic(true); startT = Date.now();
   document.querySelectorAll('#m3Bar .mk').forEach(m => m.classList.remove('on'));
   ['.m3hd', '.m3boost'].forEach(q => { const e = $(q); e.style.animation = 'none'; e.offsetWidth; e.style.animation = ''; });
   P.forEach((p, i) => { if (!p) return; const [r, c] = rc(i); place(p, r - R - 1, c, true); p.el.style.opacity = 0; });
@@ -528,6 +528,16 @@ function start(n) {
   }, 2000);
   if (n === 1) setTimeout(() => A.toast(T('hint0'), 3500), 3000);
 }
+/* ---------- música del tablero: juega1 y cada ~10 min suena juega2 dos veces ---------- */
+const MUS = { acc: 0, ph: 'a' };
+window.__m3mus = 'board';
+setInterval(() => {
+  if (A.cur() !== 'm3' || document.hidden) return;
+  MUS.acc++;
+  if (MUS.ph === 'a' && MUS.acc >= 600) { MUS.ph = 'b'; MUS.acc = 0; window.__m3mus = 'board2'; A.playMusic('board2'); }
+  else if (MUS.ph === 'b' && MUS.acc >= 275) { MUS.ph = 'a'; MUS.acc = 0; window.__m3mus = 'board'; A.playMusic('board'); }
+}, 1000);
+
 /* ---------- conexión con el juego ---------- */
 const b0 = bd();
 b0.addEventListener('pointerdown', onDown);
