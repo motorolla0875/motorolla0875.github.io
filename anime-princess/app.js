@@ -17,7 +17,7 @@
   // ── AdMob (dmith.builds, app Anime Princess) ──
   // TEST = true usa los anuncios de prueba de Google. Para producción poner TEST = false.
   const TEST = true;
-  const REAL = { rew: 'REAL_REWARDED', int: 'REAL_INTER' };
+  const REAL = { rew: 'ca-app-pub-2217401957684585/6572523371', int: 'ca-app-pub-2217401957684585/1561091030' };
   const AD_ID = TEST ? 'ca-app-pub-3940256099942544/5224354917' : REAL.rew;
   const INT_ID = TEST ? 'ca-app-pub-3940256099942544/1033173712' : REAL.int;
   const M = P.AdMob;
@@ -70,7 +70,7 @@
   }
 
   // ── Purchases (RevenueCat, project Anime Princess) ──
-  const RC_KEY = IOS ? '' : 'RC_ANDROID_KEY';
+  const RC_KEY = IOS ? '' : 'goog_lvGEntSmIvFFcVrgLfpBkKyMcRY';
   const IDS = ['gems_80', 'gems_500', 'gems_1200'];
   const SID = k => (IOS ? 'animeprincess.' + k : k);
   const match = (pid, k) => { pid = String(pid || ''); return pid === SID(k) || pid.indexOf(SID(k) + ':') === 0; };
