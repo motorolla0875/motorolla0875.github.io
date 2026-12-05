@@ -276,7 +276,7 @@ function playMusic(n) {
   clearInterval(musFade);
   const start = () => { music.src = 'mus/' + n + '.mp3'; music.loop = n !== 'win'; music.volume = 0.45; music.play().catch(() => {}); };
   if (!music.paused && music.src) {
-    musFade = setInterval(() => { music.volume = Math.max(0, music.volume - 0.06); if (music.volume <= 0.01) { clearInterval(musFade); start(); } }, 40);
+    let k = 0; musFade = setInterval(() => { k++; try { music.volume = Math.max(0, 0.45 - k * 0.06); } catch (e) {} if (k >= 8) { clearInterval(musFade); start(); } }, 40);
   } else start();
 }
 function ting(i = 0) {
