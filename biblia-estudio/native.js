@@ -23,7 +23,7 @@
 
   // ── AdMob (cuenta dmith.builds, app Biblia Ilustrada) ──
   // TEST = true usa los anuncios de prueba de Google. Para producción poner TEST = false.
-  const TEST = true;
+  const TEST = false;
   const REAL = { ban: 'ca-app-pub-2217401957684585/7806548143', int: 'ca-app-pub-2217401957684585/7687128643', rew: 'ca-app-pub-2217401957684585/5180384806' };
   const TST = { ban: 'ca-app-pub-3940256099942544/6300978111', int: 'ca-app-pub-3940256099942544/1033173712', rew: 'ca-app-pub-3940256099942544/5224354917' };
   const ID = TEST ? TST : REAL;
@@ -87,7 +87,7 @@
   }
 
   // ── Premium (RevenueCat, producto único "premium", acceso "premium") ──
-  const RC_KEY = '__RC_KEY__';
+  const RC_KEY = 'goog_GNZHMdAzBDsSbBFFWanVkWbAqsS';
   const PID = 'premium';
   const PUR = P.Purchases;
   if (PUR) {
