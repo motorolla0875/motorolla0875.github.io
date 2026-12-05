@@ -833,7 +833,7 @@ function openTasks() {
     ${can ? '' : `<p class="muted">${t('needStars')} (${S.stars}/${tk.cost} ★)</p><div class="row"><button class="btn org" id="goPlay">${t('play')}</button></div>`}
     ${list}`);
   $('#doTask').onclick = () => { if (!can) { snd('pierde', .2); return; } closePop(); doTask(); };
-  const gp = $('#goPlay'); if (gp) gp.onclick = () => { closePop(); show('board'); };
+  const gp = $('#goPlay'); if (gp) gp.onclick = () => { closePop(); if (window.__m3play) window.__m3play(); else show('board'); };
 }
 function doTask() {
   const A = curArea(), tk = curTask();

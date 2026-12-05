@@ -547,6 +547,7 @@ window.addEventListener('pointerup', onUp);
 window.addEventListener('resize', () => { if (A.cur() === 'm3' && P) { layout(); drawStatic(false); } });
 $('#m3Back').onclick = () => { if (busy) return; A.snd('tic1', .35); clearHint(); maybeInter(() => A.show('cafe')); };
 $('#cPlay').onclick = () => { A.snd('tic1', .35); intro(S().m3 || 1); };
+window.__m3play = () => intro(S().m3 || 1);
 A.m3Costs = COSTS;
 window.__m3dbg = { findMove: () => findMove(), cs: () => cs, moves: () => moves, goals: () => goals, score: () => score, th: () => TH, busy: () => busy, swap: (a, b) => trySwap(a, b), lv: () => L && L.n };
 })();
