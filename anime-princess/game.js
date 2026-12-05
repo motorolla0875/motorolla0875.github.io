@@ -1,4 +1,4 @@
-/* Gossip Town: Merge Games — web version
+/* Anime Princess: Model Dress Up — web version
    Native hooks (optional, set by app.js):
    window.gtBuy(id) -> Promise<bool>   real-money gem packs (gems_80, gems_500, gems_1200)
    window.gtPrices = {gems_80:'US$ 0.99', ...}
@@ -61,7 +61,7 @@ const TX = {
     cafe: "Grandma's Café", mansion: 'The Old Mansion', soon: 'Coming soon', mansionTx: 'Finish the café to unlock the mansion and its secrets.', mansionSoon: 'Chapter 2: The Mansion on the Hill. New story coming soon!',
     go: 'Go', helpTx: 'Tap the producers to make items. Drag two identical items together to merge them into a better one. Serve your neighbors\' orders to earn stars, then use stars to renovate the café and unlock the story!',
     tut0: 'Tap the coffee machine to make an item!', tut1: 'Drag one item onto an identical one to merge them!', tut2: 'Order ready! Tap Serve to earn stars ★', tut3: 'Go back to the café and use your stars to renovate!',
-    privacy: 'Privacy policy', rateT: 'Enjoying Gossip Town?', rateTx: 'Your 5 stars help Mia keep the café open and bring you new chapters sooner!', rateBtn: 'Rate us', achBtn: 'Achievements', later: 'Later', version: 'Version', chapter: 'Chapter {n}',
+    privacy: 'Privacy policy', rateT: 'Enjoying Anime Princess?', rateTx: 'Your 5 stars help the princesses shine and bring you new chapters sooner!', rateBtn: 'Rate us', achBtn: 'Achievements', later: 'Later', version: 'Version', chapter: 'Chapter {n}',
     t0: 'Clear out the trash', t0d: 'Boxes, papers and a broken chair everywhere.',
     t1: 'Fix the floor', t1d: 'Patch the broken wooden planks.',
     t2: 'Repaint the walls', t2d: 'Fresh stripes like grandma used to have.',
@@ -91,7 +91,7 @@ const TX = {
     cafe: 'El café de la abuela', mansion: 'La vieja mansión', soon: 'Muy pronto', mansionTx: 'Terminá el café para desbloquear la mansión y sus secretos.', mansionSoon: 'Capítulo 2: La mansión de la colina. ¡Nueva historia muy pronto!',
     go: 'Ir', helpTx: 'Tocá los productores para crear objetos. Arrastrá dos objetos iguales juntos para unirlos en uno mejor. Serví los pedidos de los vecinos para ganar estrellas y usalas para renovar el café y desbloquear la historia.',
     tut0: '¡Tocá la cafetera para crear un objeto!', tut1: '¡Arrastrá un objeto sobre otro igual para unirlos!', tut2: '¡Pedido listo! Tocá Servir para ganar estrellas ★', tut3: '¡Volvé al café y usá tus estrellas para renovarlo!',
-    privacy: 'Política de privacidad', rateT: '¿Te gusta Gossip Town?', rateTx: '¡Tus 5 estrellas ayudan a Mia a mantener el café abierto y a que lleguen nuevos capítulos!', rateBtn: 'Calificar', achBtn: 'Logros', later: 'Más tarde', version: 'Versión', chapter: 'Capítulo {n}',
+    privacy: 'Política de privacidad', rateT: '¿Te gusta Princesas Anime?', rateTx: '¡Tus 5 estrellas ayudan a las princesas a brillar y a que lleguen nuevos capítulos!', rateBtn: 'Calificar', achBtn: 'Logros', later: 'Más tarde', version: 'Versión', chapter: 'Capítulo {n}',
     t0: 'Sacar la basura', t0d: 'Cajas, papeles y una silla rota por todos lados.',
     t1: 'Arreglar el piso', t1d: 'Reparar las tablas de madera rotas.',
     t2: 'Pintar las paredes', t2d: 'Rayas nuevas como las que tenía la abuela.',
@@ -121,7 +121,7 @@ const TX = {
     cafe: 'O café da vovó', mansion: 'A velha mansão', soon: 'Em breve', mansionTx: 'Termine o café para desbloquear a mansão e seus segredos.', mansionSoon: 'Capítulo 2: A mansão da colina. Nova história em breve!',
     go: 'Ir', helpTx: 'Toque nos produtores para criar itens. Arraste dois itens iguais juntos para combiná-los em um melhor. Sirva os pedidos dos vizinhos para ganhar estrelas e use-as para reformar o café e desbloquear a história!',
     tut0: 'Toque na máquina de café para criar um item!', tut1: 'Arraste um item sobre outro igual para combiná-los!', tut2: 'Pedido pronto! Toque em Servir para ganhar estrelas ★', tut3: 'Volte ao café e use suas estrelas para reformar!',
-    privacy: 'Política de privacidade', rateT: 'Está gostando de Gossip Town?', rateTx: 'Suas 5 estrelas ajudam a Mia a manter o café aberto e a trazer novos capítulos mais rápido!', rateBtn: 'Avaliar', achBtn: 'Conquistas', later: 'Depois', version: 'Versão', chapter: 'Capítulo {n}',
+    privacy: 'Política de privacidade', rateT: 'Está gostando de Princesas Anime?', rateTx: 'Suas 5 estrelas ajudam as princesas a brilhar e a trazer novos capítulos mais rápido!', rateBtn: 'Avaliar', achBtn: 'Conquistas', later: 'Depois', version: 'Versão', chapter: 'Capítulo {n}',
     t0: 'Tirar o lixo', t0d: 'Caixas, papéis e uma cadeira quebrada por todo lado.',
     t1: 'Consertar o piso', t1d: 'Reparar as tábuas de madeira quebradas.',
     t2: 'Pintar as paredes', t2d: 'Listras novas como a vovó tinha.',
@@ -231,14 +231,14 @@ function load() {
 let saveT = 0;
 function save() { clearTimeout(saveT); saveT = setTimeout(() => { try { localStorage.setItem(SAVE_KEY, JSON.stringify(S)); } catch (e) {} }, 250); }
 S = load(); LANG = S.lang;
-const TEST_INF = true; // PRUEBA: estrellas infinitas (poner false para volver a bloquear)
+const TEST_INF = false; // PRUEBA: estrellas infinitas (poner false para volver a bloquear)
 if (TEST_INF) S.stars = 9999;
 // ---- Google Play Games achievements (keys map to ids in app.js) ----
 function ach(k) { if (!S.ach) S.ach = {}; if (S.ach[k]) return; S.ach[k] = 1; save(); try { window.gtAch && window.gtAch(k); } catch (e) {} }
 function achCheck() {
-  for (let i = 0; i < S.area && i < 7; i++) ach('area' + i);
-  if (S.lvl >= 5) ach('lvl5'); if (S.lvl >= 10) ach('lvl10'); if (S.lvl >= 20) ach('lvl20');
-  const n = S.ordN || 0; if (n >= 25) ach('ord25'); if (n >= 100) ach('ord100');
+  for (let i = 0; i < S.area && i < 10; i++) ach('area' + i);
+  if (S.area >= AREAS.length - 1 && S.task >= AREAS[AREAS.length - 1].tasks.length) ach('area9');
+  const lv = (S.m3 || 1) - 1; if (lv >= 1) ach('lv1'); if (lv >= 10) ach('lv10'); if (lv >= 25) ach('lv25'); if (lv >= 50) ach('lv50'); if (lv >= 100) ach('lv100');
   if ((S.streak || 0) >= 7) ach('streak7');
 }
 window.gtAchList = () => Object.keys(S.ach || {});
@@ -913,7 +913,7 @@ window.addEventListener('scroll', pin, { passive: true }); document.addEventList
 window.addEventListener('pointerup', bdUp);
 window.addEventListener('pointercancel', e => { if (drag && drag.g) { drag.g.remove(); } drag = null; renderBoard(); });
 
-window.AP = { SHOP, buyItem, gemPrice: id => (window.gtPrices && window.gtPrices[id]) || SHOP.gems.find(g => g.id === id).pr, get S() { return S; }, save, snd, ting, chime, toast, popup, closePop, show, renderPills, burst, floatTxt, adReward, openShop, playMusic,
+window.AP = { ach, achCheck, SHOP, buyItem, gemPrice: id => (window.gtPrices && window.gtPrices[id]) || SHOP.gems.find(g => g.id === id).pr, get S() { return S; }, save, snd, ting, chime, toast, popup, closePop, show, renderPills, burst, floatTxt, adReward, openShop, playMusic,
   lang: () => LANG, cur: () => cur, canUnlock: () => !!(curTask() && S.stars >= curTask().cost) };
 /* ---------------- boot ---------------- */
 B = S.board || newBoard(); S.board = B;

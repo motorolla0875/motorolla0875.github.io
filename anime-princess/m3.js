@@ -262,7 +262,7 @@ async function blast(cells, makes, adj) {
   boxHit.forEach(i => hitBox(i));
   if (n >= 3) { const mid = [...done].filter(i => !BOX[i])[Math.floor(done.size / 2)]; if (mid != null) pts(mid, (60 + 40 * combo) * n, lastK); }
   if (n >= 12) shake();
-  (makes || []).forEach(m => { const p = P[m.at]; if (p) { p.s = m.s; if (m.s === 'x') p.k = -1; p.fired = 0; setSp(p); p.el.classList.add('born'); setTimeout(() => p.el && p.el.classList.remove('born'), 550); ring(m.at, 2); score += m.s === 'x' ? 400 : 200; if (m.s === 'x') setTimeout(() => word(3), 200); } });
+  (makes || []).forEach(m => { const p = P[m.at]; if (p) { p.s = m.s; if (m.s === 'x') p.k = -1; p.fired = 0; setSp(p); p.el.classList.add('born'); setTimeout(() => p.el && p.el.classList.remove('born'), 550); ring(m.at, 2); score += m.s === 'x' ? 400 : 200; if (m.s === 'x') { setTimeout(() => word(3), 200); A.ach('crown'); } } });
   if (n) { A.snd(['tic1', 'tic2', 'tic3'][Math.min(combo, 2)], .45); A.ting(combo); }
   hud(); await wait(260);
 }
@@ -463,7 +463,7 @@ async function win() {
   combo = 0; await cascade(null).catch(() => {}); scoreHud(); await wait(400);
   const st = starsFor(), s = S();
   if (L.n >= s.m3) s.m3 = L.n + 1;
-  const best = (s.m3st = s.m3st || {}); best[L.n] = Math.max(best[L.n] || 0, st);
+  const best = (s.m3st = s.m3st || {}); best[L.n] = Math.max(best[L.n] || 0, st); if (st >= 3) A.ach('star3'); A.achCheck();
   const earn = Math.max(1, st); s.stars += earn; s.coins += 5 * st; A.save(); A.renderPills();
   A.playMusic('win'); A.chime(); confetti(70, true);
   const canU = A.canUnlock(); const L3 = ['es', 'en', 'pt'].includes(A.lang()) ? A.lang() : 'en';
