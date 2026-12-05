@@ -10,11 +10,12 @@ const CHAT_FREE = 5, INTER_GAP = 120000;
 const KEY = 'bie1';
 let S = {};
 try { S = JSON.parse(localStorage.getItem(KEY) || '{}') || {}; } catch (e) { S = {}; }
-const def = { lang: '', rs: 1, night: 0, last: null, hl: {}, notes: {}, fav: [], plans: {}, chat: { d: '', used: 0, bonus: 0 }, premium: 0, bgOpen: [], readCh: {}, interT: 0, hist: [] };
+const def = { lang: '', rs: 1, night: 0, last: null, hl: {}, notes: {}, fav: [], plans: {}, chat: { d: '', used: 0, bonus: 0 }, premium: 0, ach: {}, days: { d: '', n: 0 }, asked: 0, shares: 0, seen: [], bgOpen: [], readCh: {}, interT: 0, hist: [] };
 for (const k in def) if (S[k] == null) S[k] = def[k];
 if (!S.lang) { const n = (navigator.language || 'es').slice(0, 2).toLowerCase(); S.lang = (window.LANGS.includes(n) ? n : (n === 'fi' ? 'tl' : 'en')); }
 let saveT = 0;
-const save = () => { clearTimeout(saveT); saveT = setTimeout(() => { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) {} }, 200); };
+(function streak() { const t = new Date(), d = t.getFullYear() + '-' + (t.getMonth() + 1) + '-' + t.getDate(); if (S.days.d === d) return; const y = new Date(t - 864e5), yd = y.getFullYear() + '-' + (y.getMonth() + 1) + '-' + y.getDate(); S.days = { d, n: S.days.d === yd ? S.days.n + 1 : 1 }; })();
+const save = () => { clearTimeout(saveT); saveT = setTimeout(() => { try { achCheck(); } catch (e) {} try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) {} }, 200); };
 const T = (k, o) => { let s = (window.UI[S.lang] || window.UI.en)[k]; if (s == null) s = window.UI.en[k] || k; if (o && typeof s === 'string') for (const p in o) s = s.replace('{' + p + '}', o[p]); return s; };
 const BN = (b) => (window.BOOKS[S.lang] || window.BOOKS.en)[b];
 const refTxt = (r) => BN(r[0]) + ' ' + r[1] + ':' + r[2];
@@ -101,6 +102,7 @@ function toast(t) { const e = $('#toast'); e.textContent = t; e.classList.add('o
 function greet() { const h = new Date().getHours(); return h < 12 ? T('goodMorning') : h < 19 ? T('goodAfternoon') : T('goodEvening'); }
 async function copyText(t) { try { await navigator.clipboard.writeText(t); } catch (e) { const a = document.createElement('textarea'); a.value = t; document.body.appendChild(a); a.select(); document.execCommand('copy'); a.remove(); } toast(T('copied')); }
 async function shareText(t) {
+  S.shares++; save();
   if (window.nativeShare) return window.nativeShare({ text: t });
   if (navigator.share) { try { await navigator.share({ text: t }); return; } catch (e) { return; } }
   copyText(t);
@@ -264,6 +266,7 @@ VIEWS.study = (m) => {
     <button class="tile" data-go="maps"><img src="img/mapas/exodo.webp" alt=""><div class="tt"><b>${esc(T('maps'))}</b><span>${esc(T('mapsTx'))}</span></div></button>
     <button class="tile" data-go="timeline"><img src="img/libros/b02.webp" alt=""><div class="tt"><b>${esc(T('timeline'))}</b><span>${esc(T('timelineTx'))}</span></div></button>
     <button class="tile" data-go="plans"><img src="img/fondos/f03.webp" alt=""><div class="tt"><b>${esc(T('plans'))}</b><span>${esc(T('plansTx'))}</span></div></button>
+    <button class="tile wide" data-go="ach"><img src="img/fondos/f15.webp" alt=""><div class="tt"><b>${esc(AT('title'))}</b><span>${Object.keys(S.ach).length} / ${ACH.length}</span></div></button>
     <button class="tile wide" data-go="favs"><img src="img/fondos/f19.webp" alt=""><div class="tt"><b>${esc(T('favorites'))} · ${esc(T('notes'))}</b><span>${S.fav.length + Object.keys(S.notes).length}</span></div></button>
   </div>`;
   m.querySelectorAll('[data-go]').forEach((b) => b.onclick = () => go(b.dataset.go));
@@ -299,6 +302,7 @@ VIEWS.people = (m) => {
   m.querySelectorAll('.pp').forEach((b) => b.onclick = () => go('person', +b.dataset.i));
 };
 VIEWS.person = (m, i) => {
+  seen('p' + i);
   const p = window.PEOPLE[i], d = (C().people || [])[i] || ['', '', ''];
   top(d[0], 1); m.classList.add('fade');
   m.innerHTML = `<div class="center"><img class="portrait" src="img/pers/${p[0]}.webp" alt=""><h2 style="margin:0;font-size:32px">${esc(d[0])}</h2><div class="sub2">${esc(d[1])}</div></div>
@@ -314,6 +318,7 @@ VIEWS.maps = (m) => {
   m.querySelectorAll('[data-i]').forEach((b) => b.onclick = () => go('map', +b.dataset.i));
 };
 VIEWS.map = (m, i) => {
+  seen('m' + i);
   const mp = window.MAPS[i], pl = C().places || {};
   top(T(mp.key), 1); m.classList.add('fade');
   m.innerHTML = `<div class="mapbox"><img src="img/mapas/${mp.id}.webp" alt="">${mp.pins.map((p) => `<span class="pin" style="left:${p[0] * 100}%;top:${p[1] * 100}%">${esc(pl[p[2]] || '')}</span>`).join('')}</div><div class="detail"><p>${esc((C().mapsTx || {})[mp.id] || '')}</p></div>`;
@@ -402,7 +407,7 @@ async function sendChat(text) {
   if (!navigator.onLine) { toast(T('offline')); return; }
   chatBusy = true;
   const q = chatCtx ? `${text}\n\n(${chatCtx.ref}: "${chatCtx.text}")` : text;
-  S.hist.push({ role: 'user', content: text }); if (!premium()) S.chat.used++; save();
+  S.hist.push({ role: 'user', content: text }); S.asked++; if (!premium()) S.chat.used++; save();
   render();
   const box = $('#msgs'); const out = document.createElement('div'); out.className = 'm a'; out.innerHTML = '<span class="dots"></span>'; box.appendChild(out);
   const m = main(); m.scrollTop = m.scrollHeight;
@@ -484,6 +489,7 @@ function draw() {
 }
 function wrap(x, t, max) { const w = t.split(' '), out = []; let l = ''; for (const p of w) { const s = l ? l + ' ' + p : p; if (x.measureText(s).width > max && l) { out.push(l); l = p; } else l = s; } if (l) out.push(l); return out; }
 function shareImage() {
+  S.shares++; save();
   const cv = $('#cv'); const url = cv.toDataURL('image/jpeg', .92);
   if (window.nativeShareImage) return window.nativeShareImage(url);
   cv.toBlob(async (b) => {
@@ -520,6 +526,52 @@ function premiumSheet() {
   $('#pb').onclick = () => { if (window.buyPremium) window.buyPremium(); else toast(T('adNotReady')); };
 }
 window.BIE.premiumBought = () => { S.premium = 1; save(); closeSheet(); toast(T('thanks')); render(); };
+
+/* ---------- logros (dentro de la app; también se envían a Google Play Juegos si existe window.bieAch) ---------- */
+const ACH = ['ch1', 'ch10', 'ch100', 'book', 'st7', 'st30', 'plan1', 'plan2', 'ask1', 'hl10', 'share1', 'exp10'];
+const ACH_TX = {
+  es: { title: 'Logros', got: '¡Logro desbloqueado!', ch1: ['Primer capítulo', 'Lee tu primer capítulo'], ch10: ['Lector constante', 'Lee 10 capítulos'], ch100: ['Gran lector', 'Lee 100 capítulos'], book: ['Libro completo', 'Termina un libro entero de la Biblia'], st7: ['Racha de 7 días', 'Abre la Biblia 7 días seguidos'], st30: ['Racha de 30 días', 'Abre la Biblia 30 días seguidos'], plan1: ['Primer plan', 'Empieza un plan de lectura'], plan2: ['Plan terminado', 'Completa un plan de lectura'], ask1: ['Primera pregunta', 'Haz tu primera pregunta al chat de IA'], hl10: ['Subrayador', 'Resalta 10 versículos'], share1: ['Mensajero', 'Comparte un versículo o una imagen'], exp10: ['Explorador', 'Mira 10 personajes o mapas'] },
+  en: { title: 'Achievements', got: 'Achievement unlocked!', ch1: ['First chapter', 'Read your first chapter'], ch10: ['Steady reader', 'Read 10 chapters'], ch100: ['Great reader', 'Read 100 chapters'], book: ['Whole book', 'Finish an entire book of the Bible'], st7: ['7-day streak', 'Open the Bible 7 days in a row'], st30: ['30-day streak', 'Open the Bible 30 days in a row'], plan1: ['First plan', 'Start a reading plan'], plan2: ['Plan completed', 'Finish a reading plan'], ask1: ['First question', 'Ask the AI chat your first question'], hl10: ['Highlighter', 'Highlight 10 verses'], share1: ['Messenger', 'Share a verse or an image'], exp10: ['Explorer', 'View 10 characters or maps'] },
+  pt: { title: 'Conquistas', got: 'Conquista desbloqueada!', ch1: ['Primeiro capítulo', 'Leia seu primeiro capítulo'], ch10: ['Leitor constante', 'Leia 10 capítulos'], ch100: ['Grande leitor', 'Leia 100 capítulos'], book: ['Livro completo', 'Termine um livro inteiro da Bíblia'], st7: ['Sequência de 7 dias', 'Abra a Bíblia 7 dias seguidos'], st30: ['Sequência de 30 dias', 'Abra a Bíblia 30 dias seguidos'], plan1: ['Primeiro plano', 'Comece um plano de leitura'], plan2: ['Plano concluído', 'Complete um plano de leitura'], ask1: ['Primeira pergunta', 'Faça sua primeira pergunta ao chat de IA'], hl10: ['Marcador', 'Destaque 10 versículos'], share1: ['Mensageiro', 'Compartilhe um versículo ou uma imagem'], exp10: ['Explorador', 'Veja 10 personagens ou mapas'] },
+  fr: { title: 'Succès', got: 'Succès débloqué !', ch1: ['Premier chapitre', 'Lisez votre premier chapitre'], ch10: ['Lecteur assidu', 'Lisez 10 chapitres'], ch100: ['Grand lecteur', 'Lisez 100 chapitres'], book: ['Livre complet', 'Terminez un livre entier de la Bible'], st7: ['Série de 7 jours', 'Ouvrez la Bible 7 jours de suite'], st30: ['Série de 30 jours', 'Ouvrez la Bible 30 jours de suite'], plan1: ['Premier plan', 'Commencez un plan de lecture'], plan2: ['Plan terminé', 'Terminez un plan de lecture'], ask1: ['Première question', 'Posez votre première question au chat IA'], hl10: ['Surligneur', 'Surlignez 10 versets'], share1: ['Messager', 'Partagez un verset ou une image'], exp10: ['Explorateur', 'Consultez 10 personnages ou cartes'] },
+  tl: { title: 'Mga Tagumpay', got: 'Na-unlock ang tagumpay!', ch1: ['Unang kabanata', 'Basahin ang iyong unang kabanata'], ch10: ['Masipag na mambabasa', 'Magbasa ng 10 kabanata'], ch100: ['Dakilang mambabasa', 'Magbasa ng 100 kabanata'], book: ['Buong aklat', 'Tapusin ang isang buong aklat ng Biblia'], st7: ['7 araw na sunod', 'Buksan ang Biblia nang 7 araw na sunod-sunod'], st30: ['30 araw na sunod', 'Buksan ang Biblia nang 30 araw na sunod-sunod'], plan1: ['Unang plano', 'Magsimula ng plano sa pagbasa'], plan2: ['Tapos na plano', 'Tapusin ang isang plano sa pagbasa'], ask1: ['Unang tanong', 'Itanong ang una mong tanong sa AI chat'], hl10: ['Tagamarka', 'Markahan ang 10 talata'], share1: ['Mensahero', 'Magbahagi ng talata o larawan'], exp10: ['Manggagalugad', 'Tingnan ang 10 tauhan o mapa'] },
+  de: { title: 'Erfolge', got: 'Erfolg freigeschaltet!', ch1: ['Erstes Kapitel', 'Lies dein erstes Kapitel'], ch10: ['Treuer Leser', 'Lies 10 Kapitel'], ch100: ['Großer Leser', 'Lies 100 Kapitel'], book: ['Ganzes Buch', 'Lies ein ganzes Buch der Bibel'], st7: ['7-Tage-Serie', 'Öffne die Bibel 7 Tage in Folge'], st30: ['30-Tage-Serie', 'Öffne die Bibel 30 Tage in Folge'], plan1: ['Erster Plan', 'Starte einen Leseplan'], plan2: ['Plan geschafft', 'Schließe einen Leseplan ab'], ask1: ['Erste Frage', 'Stelle dem KI-Chat deine erste Frage'], hl10: ['Markierer', 'Markiere 10 Verse'], share1: ['Bote', 'Teile einen Vers oder ein Bild'], exp10: ['Entdecker', 'Sieh dir 10 Personen oder Karten an'] }
+};
+const AT = (k) => (ACH_TX[S.lang] || ACH_TX.en)[k];
+function seen(k) { if (!S.seen.includes(k)) { S.seen.push(k); save(); } }
+function achDone(k) {
+  const rc = Object.keys(S.readCh);
+  switch (k) {
+    case 'ch1': return rc.length >= 1;
+    case 'ch10': return rc.length >= 10;
+    case 'ch100': return rc.length >= 100;
+    case 'book': { const B = BIB[S.lang] || BIB.es || Object.values(BIB)[0]; if (!B) return false; const per = {}; rc.forEach((x) => { const b = x.split(':')[0]; per[b] = (per[b] || 0) + 1; }); return Object.keys(per).some((b) => B[b] && per[b] >= B[b].length); }
+    case 'st7': return S.days.n >= 7;
+    case 'st30': return S.days.n >= 30;
+    case 'plan1': return Object.keys(S.plans).length > 0;
+    case 'plan2': return (window.PLANS || []).some((p) => S.plans[p.id] && S.plans[p.id].done.length >= p.days.length);
+    case 'ask1': return S.asked >= 1;
+    case 'hl10': return Object.keys(S.hl).length >= 10;
+    case 'share1': return S.shares >= 1;
+    case 'exp10': return S.seen.length >= 10;
+  }
+  return false;
+}
+function achCheck() {
+  for (const k of ACH) {
+    if (S.ach[k] || !achDone(k)) continue;
+    S.ach[k] = Date.now();
+    setTimeout(() => toast('🏆 ' + AT('got') + ' ' + AT(k)[0]), 300);
+    if (window.bieAch) try { window.bieAch(k); } catch (e) {}
+  }
+}
+window.BIE.achList = () => Object.keys(S.ach);
+VIEWS.ach = (m) => {
+  top(AT('title'), 1); m.classList.add('fade');
+  m.innerHTML = (window.bieShowAch ? `<button class="btn ghost full" id="gpa" style="margin:4px 0 14px">${I('play')}Google Play</button>` : '') +
+    ACH.map((k) => `<div class="card row" style="width:100%;${S.ach[k] ? '' : 'opacity:.55;filter:grayscale(1)'}"><div style="font-size:30px;width:46px;text-align:center">${S.ach[k] ? '🏆' : '🔒'}</div><div class="t"><b>${esc(AT(k)[0])}</b><span>${esc(AT(k)[1])}</span></div></div>`).join('');
+  if ($('#gpa')) $('#gpa').onclick = () => window.bieShowAch();
+};
 
 /* ---------- arranque ---------- */
 function boot() {

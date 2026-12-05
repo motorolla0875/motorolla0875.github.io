@@ -1,0 +1,152 @@
+'use strict';
+// Solo dentro de la app de Google Play (Capacitor). En la web no hace nada.
+//  window.showInter()        intersticial AdMob (app.js decide cuándo: cada 2 minutos)
+//  window.rewardVideo()      video con premio -> Promise<bool>
+//  banner AdMob abajo (se oculta con Premium)
+//  window.buyPremium() / premiumPrice() / restorePurchases()   RevenueCat, producto "premium"
+//  window.rateApp()          calificar en la tienda
+//  window.nativeShare / nativeShareImage   compartir texto e imágenes
+(() => {
+  const C = window.Capacitor;
+  if (!C || !C.isNativePlatform || !C.isNativePlatform()) return;
+  const P = C.Plugins || {};
+  const B = () => window.BIE;
+  const L = () => (B() ? B().lang() : 'en');
+  const prem = () => !!(B() && B().S.premium);
+  const MSG = {
+    notReady: { es: 'El video no está listo, prueba en un rato', en: 'Video not ready, try again soon', pt: 'O vídeo não está pronto, tente daqui a pouco', fr: "La vidéo n'est pas prête, réessayez bientôt", tl: 'Hindi pa handa ang video, subukan mamaya', de: 'Video noch nicht bereit, versuche es gleich nochmal' },
+    store: { es: 'No se pudo conectar con Google Play', en: "Couldn't connect to Google Play", pt: 'Não foi possível conectar à Google Play', fr: 'Impossible de se connecter à Google Play', tl: 'Hindi makakonekta sa Google Play', de: 'Keine Verbindung zu Google Play' },
+    none: { es: 'No hay compras para restaurar', en: 'No purchases to restore', pt: 'Nenhuma compra para restaurar', fr: 'Aucun achat à restaurer', tl: 'Walang mabibiling maibabalik', de: 'Keine Käufe zum Wiederherstellen' }
+  };
+  const say = (k) => { try { const t = $toast(); if (t) { t.textContent = MSG[k][L()] || MSG[k].en; t.classList.add('on'); setTimeout(() => t.classList.remove('on'), 2400); } } catch (e) {} };
+  const $toast = () => document.getElementById('toast');
+
+  // ── AdMob (cuenta dmith.builds, app Biblia Ilustrada) ──
+  // TEST = true usa los anuncios de prueba de Google. Para producción poner TEST = false.
+  const TEST = true;
+  const REAL = { ban: 'ca-app-pub-2217401957684585/7806548143', int: 'ca-app-pub-2217401957684585/7687128643', rew: 'ca-app-pub-2217401957684585/5180384806' };
+  const TST = { ban: 'ca-app-pub-3940256099942544/6300978111', int: 'ca-app-pub-3940256099942544/1033173712', rew: 'ca-app-pub-3940256099942544/5224354917' };
+  const ID = TEST ? TST : REAL;
+  const M = P.AdMob;
+  const setAd = (h) => { document.documentElement.style.setProperty('--ad', (h > 0 ? h : 0) + 'px'); };
+  let bannerOn = false;
+  if (M) {
+    let ready = null;
+    const start = () => ready || (ready = (async () => {
+      try { await M.initialize({}); } catch (e) {}
+      try { const ci = await M.requestConsentInfo(); if (ci && ci.isConsentFormAvailable && ci.status === 'REQUIRED') await M.showConsentForm(); } catch (e) {}
+      try { M.addListener('bannerAdSizeChanged', (sz) => setAd(bannerOn ? (sz && sz.height) || 0 : 0)); } catch (e) {}
+      return true;
+    })());
+    // banner abajo
+    const showBanner = async () => {
+      if (prem() || bannerOn) return;
+      await start();
+      try { await M.showBanner({ adId: ID.ban, adSize: 'ADAPTIVE_BANNER', position: 'BOTTOM_CENTER', margin: 0 }); bannerOn = true; } catch (e) { setTimeout(showBanner, 60000); }
+    };
+    window.bieHideBanner = async () => { bannerOn = false; setAd(0); try { await M.removeBanner(); } catch (e) {} };
+    setTimeout(showBanner, 2500);
+    // video con premio
+    let rLoaded = false;
+    const rLoad = () => M.prepareRewardVideoAd({ adId: ID.rew }).then(() => { rLoaded = true; }).catch(() => { rLoaded = false; setTimeout(rLoad, 30000); });
+    setTimeout(() => start().then(rLoad), 3500);
+    window.rewardVideo = () => new Promise((res) => {
+      let end = false, got = false; const hs = [];
+      const finish = (r) => { if (end) return; end = true; hs.forEach((h) => { try { h.remove(); } catch (e) {} }); rLoaded = false; rLoad(); res(!!r); };
+      (async () => {
+        const ok = await Promise.race([start(), new Promise((r) => setTimeout(() => r(false), 4000))]);
+        if (!ok) return finish(false);
+        try {
+          if (!rLoaded) await M.prepareRewardVideoAd({ adId: ID.rew });
+          hs.push(await M.addListener('onRewardedVideoAdReward', () => { got = true; }));
+          hs.push(await M.addListener('onRewardedVideoAdDismissed', () => finish(got)));
+          hs.push(await M.addListener('onRewardedVideoAdFailedToShow', () => finish(false)));
+          await M.showRewardVideoAd(); got = true;
+        } catch (e) { finish(false); }
+      })();
+      setTimeout(() => finish(got), 150000);
+    });
+    // intersticial
+    let iReady = false;
+    const iLoad = () => M.prepareInterstitial({ adId: ID.int }).then(() => { iReady = true; }).catch(() => { iReady = false; setTimeout(iLoad, 45000); });
+    setTimeout(() => start().then(iLoad), 1500);
+    window.showInter = () => new Promise((res) => {
+      if (prem()) return res(false);
+      if (!iReady) { iLoad(); return res(false); }
+      let end = false; const hs = [];
+      const finish = (r) => { if (end) return; end = true; hs.forEach((h) => { try { h.remove(); } catch (e) {} }); iReady = false; setTimeout(iLoad, 2000); res(r); };
+      (async () => {
+        try {
+          hs.push(await M.addListener('interstitialAdDismissed', () => finish(true)));
+          hs.push(await M.addListener('interstitialAdFailedToShow', () => finish(false)));
+          await M.showInterstitial();
+        } catch (e) { finish(false); }
+      })();
+      setTimeout(() => finish(false), 90000);
+    });
+  }
+
+  // ── Premium (RevenueCat, producto único "premium", acceso "premium") ──
+  const RC_KEY = '__RC_KEY__';
+  const PID = 'premium';
+  const PUR = P.Purchases;
+  if (PUR) {
+    let ok = false, starting = null, prod = null, price = '';
+    const has = (ci) => {
+      if (!ci) return false;
+      const act = (ci.entitlements && ci.entitlements.active) || {};
+      if (act.premium) return true;
+      return ((ci.nonSubscriptionTransactions || []).some((t) => String(t.productIdentifier || '').split(':')[0] === PID)) || ((ci.allPurchasedProductIdentifiers || []).some((p) => String(p).split(':')[0] === PID));
+    };
+    const apply = (ci) => { if (has(ci) && B() && !B().S.premium) { B().premiumBought(); if (window.bieHideBanner) window.bieHideBanner(); } };
+    const loadProd = async () => {
+      try { const r = await PUR.getProducts({ productIdentifiers: [PID], type: 'NON_SUBSCRIPTION' }); prod = (r.products || [])[0] || null; if (prod && prod.priceString) price = prod.priceString; } catch (e) {}
+    };
+    const start = () => {
+      if (ok) return Promise.resolve(true);
+      if (starting) return starting;
+      return starting = (async () => {
+        try { await PUR.configure({ apiKey: RC_KEY }); ok = true; } catch (e) { console.warn('RevenueCat', e); }
+        if (ok) {
+          await loadProd();
+          try { PUR.addCustomerInfoUpdateListener((ci) => apply(ci)); } catch (e) {}
+          try { const r = await PUR.getCustomerInfo(); apply(r.customerInfo); } catch (e) {}
+        }
+        starting = null; return ok;
+      })();
+    };
+    setTimeout(start, 1200);
+    window.premiumPrice = () => price;
+    window.buyPremium = async () => {
+      if (!(await start())) return say('store');
+      if (!prod) await loadProd();
+      if (!prod) return say('store');
+      try { const r = await PUR.purchaseStoreProduct({ product: prod }); apply(r && r.customerInfo); }
+      catch (e) { if (!(e && (e.userCancelled || /cancel/i.test(String(e.message || ''))))) say('store'); }
+    };
+    window.restorePurchases = async () => {
+      if (!(await start())) return say('store');
+      try { const r = await PUR.restorePurchases(); if (has(r && r.customerInfo)) apply(r.customerInfo); else say('none'); } catch (e) { say('store'); }
+    };
+  }
+
+  // ── Calificar ──
+  const R = P.InAppReview;
+  if (R) window.rateApp = () => { try { R.requestReview(); } catch (e) {} };
+
+  // ── Compartir ──
+  const SH = P.Share, FS = P.Filesystem;
+  if (SH) {
+    window.nativeShare = async (o) => { try { await SH.share({ text: o.text }); } catch (e) {} };
+    if (FS) window.nativeShareImage = async (dataUrl) => {
+      try {
+        const w = await FS.writeFile({ path: 'versiculo.jpg', data: dataUrl.split(',')[1], directory: 'CACHE' });
+        await SH.share({ files: [w.uri] });
+      } catch (e) {}
+    };
+  }
+
+  // ── Botón atrás de Android ──
+  const A = P.App;
+  if (A) A.addListener('backButton', () => { if (!(B() && B().back && B().back())) A.exitApp(); });
+})();
