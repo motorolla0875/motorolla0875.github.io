@@ -1,0 +1,21 @@
+Biblias que descarga la app "La Santa Biblia Reina Valera" (com.dmithbuilds.santabiblia) para los idiomas extra.
+Formato: [libro 0-65][capitulo][versiculo] = texto, numeracion de la Biblia en ingles/espanol.
+Fuentes y licencias:
+fr  Louis Segond 1910 - dominio publico
+de  Lutherbibel 1912 - dominio publico
+it  Riveduta 1927 (Giovanni Luzzi) - dominio publico
+nl  De Heilige Schrift (Statenvertaling, editie 1917) - dominio publico
+pl  Biblia Gdanska (1632) - dominio publico
+ro  Biblia Cornilescu (1924) - dominio publico
+ru  Sinodal (1876) - dominio publico
+uk  Kulish-Puluj (1905) - dominio publico
+fil Ang Biblia (1905) - dominio publico
+ko  Korean Revised Version (1961) - dominio publico
+zh  Chinese Union Version (1919, tradicional) - dominio publico
+vi  Kinh Thanh 1934 - dominio publico
+ar  Smith-Van Dyck (1865) - dominio publico
+sw  Biblica(R) Toleo Wazi Neno: Bibilia Takatifu(TM) - Biblica, Inc., CC BY-SA 4.0
+ml  Indian Revised Version (IRV) Malayalam - Bridge Connectivity Solutions, CC BY-SA 4.0
+ta  Indian Revised Version (IRV) Tamil - Bridge Connectivity Solutions, CC BY-SA 4.0
+te  Indian Revised Version (IRV) Telugu - Bridge Connectivity Solutions, CC BY-SA 4.0
+Los textos CC BY-SA se distribuyen sin cambios, bajo la misma licencia: https://creativecommons.org/licenses/by-sa/4.0/
