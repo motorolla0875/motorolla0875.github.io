@@ -34,36 +34,44 @@ const App = (() => {
   };
   const guardar = (k, v) => { try { localStorage.setItem("jsc_" + k, JSON.stringify(v)); } catch (e) {} };
 
-  // ── sonidos hechos con el navegador (no hace falta internet ni archivos) ──
+  // ── sonidos y música (los mismos de Snake Out) ──
   let sonidoOn = leer("sonido", true);
-  let ac = null;
-  function tono(frec, dur, tipo = "sine", vol = 0.18, desliza = 0, demora = 0) {
-    if (!sonidoOn) return;
-    try {
-      ac = ac || new (window.AudioContext || window.webkitAudioContext)();
-      if (ac.state === "suspended") ac.resume();
-      const t0 = ac.currentTime + demora;
-      const o = ac.createOscillator(), g = ac.createGain();
-      o.type = tipo;
-      o.frequency.setValueAtTime(frec, t0);
-      if (desliza) o.frequency.exponentialRampToValueAtTime(Math.max(40, frec + desliza), t0 + dur);
-      g.gain.setValueAtTime(0.0001, t0);
-      g.gain.exponentialRampToValueAtTime(vol, t0 + 0.01);
-      g.gain.exponentialRampToValueAtTime(0.0001, t0 + dur);
-      o.connect(g).connect(ac.destination);
-      o.start(t0); o.stop(t0 + dur + 0.02);
-    } catch (e) {}
+  let musicaOn = leer("musica", true);
+  const ARCH = ["tap", "bump", "pop", "ding", "win", "lose", "coin", "hole", "combo", "star", "chest"];
+  const SFX = {};
+  ARCH.forEach((n) => { const a = new Audio("snd/" + n + ".mp3"); a.preload = "auto"; SFX[n] = a; });
+  const ultimoSfx = {};
+  function sfx(n, vol = 0.8, pausa = 40) {
+    if (!sonidoOn || !SFX[n]) return;
+    const t = performance.now();
+    if (t - (ultimoSfx[n] || 0) < pausa) return;
+    ultimoSfx[n] = t;
+    try { const c = SFX[n].cloneNode(); c.volume = vol; c.play().catch(() => {}); } catch (e) {}
   }
+  const musica = new Audio("snd/music1.mp3");
+  musica.loop = true;
+  musica.volume = 0.3;
+  musica.preload = "auto";
+  function tocarMusica() {
+    if (musicaOn && !document.hidden) musica.play().catch(() => {});
+    else musica.pause();
+  }
+  // la música arranca con el primer toque (los navegadores no dejan antes)
+  window.addEventListener("pointerdown", tocarMusica, { once: true });
+  document.addEventListener("visibilitychange", tocarMusica);
   const SONIDOS = {
-    toque: () => tono(660, 0.07, "triangle", 0.12),
-    pop: () => tono(520, 0.12, "sine", 0.2, 380),
-    caer: () => tono(300, 0.1, "triangle", 0.16, -120),
-    agua: () => { tono(420, 0.18, "sine", 0.12, 300); tono(560, 0.16, "sine", 0.08, 250, 0.06); },
-    ok: () => { tono(660, 0.1, "triangle", 0.14); tono(880, 0.14, "triangle", 0.14, 0, 0.08); },
-    error: () => tono(180, 0.18, "square", 0.08, -60),
-    limpiar: () => { [523, 659, 784, 1046].forEach((f, i) => tono(f, 0.12, "triangle", 0.12, 0, i * 0.05)); },
-    gana: () => { [523, 659, 784, 1046, 1318].forEach((f, i) => tono(f, 0.2, "triangle", 0.15, 0, i * 0.09)); },
-    pierde: () => { [392, 330, 262].forEach((f, i) => tono(f, 0.25, "triangle", 0.14, 0, i * 0.14)); },
+    toque: () => sfx("tap", 0.6),
+    pop: () => sfx("pop", 0.8),
+    caer: () => sfx("hole", 0.7),
+    agua: () => sfx("hole", 0.8),
+    ok: () => sfx("ding", 0.6),
+    error: () => sfx("bump", 0.8),
+    limpiar: () => sfx("combo", 0.8),
+    gana: () => sfx("win", 0.8),
+    pierde: () => sfx("lose", 0.8),
+    estrella: () => sfx("star", 0.7, 0),
+    moneda: () => sfx("coin", 0.7),
+    premio: () => sfx("chest", 0.8),
   };
   const sonido = (n) => SONIDOS[n] && SONIDOS[n]();
 
@@ -178,6 +186,7 @@ const App = (() => {
         im.src = "img/estrella.png";
         if (i >= estrellas) im.className = "vacia";
         im.style.animationDelay = 0.15 + i * 0.15 + "s";
+        if (i < estrellas) setTimeout(() => sonido("estrella"), 300 + i * 180);
         e.appendChild(im);
       }
     }
@@ -213,6 +222,10 @@ const App = (() => {
     };
     pintarSonido();
     bs.addEventListener("click", () => { sonidoOn = !sonidoOn; guardar("sonido", sonidoOn); pintarSonido(); sonido("toque"); });
+    const bm = $("#btn-musica");
+    const pintarMusica = () => bm.classList.toggle("apagado", !musicaOn);
+    pintarMusica();
+    bm.addEventListener("click", () => { musicaOn = !musicaOn; guardar("musica", musicaOn); pintarMusica(); tocarMusica(); sonido("toque"); });
     $("#btn-atras").addEventListener("click", () => { sonido("toque"); volver(); });
     $("#btn-reiniciar").addEventListener("click", () => { sonido("toque"); if (actual && actual.reiniciar) { cerrarVentana(); actual.reiniciar(); } });
     window.addEventListener("resize", () => alCambiarTam && alCambiarTam());
