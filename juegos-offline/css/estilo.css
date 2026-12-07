@@ -117,3 +117,4 @@ button { font-family: inherit; font-weight: 700; border: 0; cursor: pointer; col
 .boton-icono.corazon.activo { background: radial-gradient(circle at 35% 30%, #ffb3cf, #ff4d8a 60%, #b01a50); border-color: #7a0f38; }
 .boton-icono.corazon.late span { animation: latido .35s; }
 @keyframes latido { 50% { transform: scale(1.35); } }
+#ventana-texto { white-space: pre-line; }
