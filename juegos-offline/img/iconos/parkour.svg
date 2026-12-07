@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200" stroke-linecap="round">
+<defs><clipPath id="c"><rect width="200" height="200" rx="44"/></clipPath></defs>
+<g clip-path="url(#c)">
+<rect width="200" height="200" fill="#e8eef8"/>
+<rect x="0" y="160" width="200" height="40" fill="#2a2a3a"/><rect x="150" y="70" width="50" height="130" fill="#2a2a3a"/>
+<g fill="#2a2a3a"><path d="M60 160l10-18 10 18zM80 160l10-18 10 18z"/></g>
+<g transform="translate(60 60)"><circle r="26" fill="#c0c8d8"/><circle r="9" fill="#6a7388"/>
+<g fill="#c0c8d8"><path d="M0-34l6 10h-12zM0 34l6-10h-12zM-34 0l10 6v-12zM34 0l-10 6v-12zM24-24l-2 12-10-10zM-24 24l2-12 10 10zM24 24l-12-2 10-10zM-24-24l12 2-10 10z"/></g></g>
+<g stroke="#1a1030" stroke-width="7" fill="none" transform="translate(130 104)"><circle cx="0" cy="-30" r="8" fill="#1a1030"/><path d="M0-20L-4 6M-4 6L-20 22M-4 6L10 26M-2-14L16-24M-2-14L-18-4"/></g>
+<path d="M175 40v-30" stroke="#2a2a3a" stroke-width="4"/><path d="M175 10l18 6-18 6z" fill="#3ccf4e"/>
+</g></svg>
