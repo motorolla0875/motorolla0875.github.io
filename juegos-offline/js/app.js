@@ -82,7 +82,8 @@ const App = (() => {
       const b = document.createElement("button");
       b.className = "tarjeta";
       const dato = j.dato ? j.dato(api(j)) : "";
-      b.innerHTML = `<div class="icono"><img src="img/iconos/${j.id}.svg" alt=""></div><div class="nombre">${tx(j.nombre)}</div><div class="dato">${dato}</div>`;
+      const nv = j.insignia ? j.insignia(api(j)) : "";
+      b.innerHTML = `<div class="icono"><img src="img/iconos/${j.id}.svg" alt="">${nv ? `<span class="nivel">${nv}</span>` : ""}</div><div class="nombre">${tx(j.nombre)}</div>`;
       b.addEventListener("click", () => { sonido("toque"); abrir(j); });
       g.appendChild(b);
     });

@@ -382,6 +382,7 @@
       reiniciar() { cancelAnimationFrame(raf); empezar(nivel); },
       salir() { cancelAnimationFrame(raf); L = null; },
       dato: (api) => api.t("nivel") + " " + api.leer("nivel", 1),
+      insignia: (api) => api.leer("nivel", 1),
     };
   }
 

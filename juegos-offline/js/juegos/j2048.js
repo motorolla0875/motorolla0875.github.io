@@ -21,11 +21,11 @@
     const m = medidas();
     caja = document.createElement("div");
     caja.style.cssText = `position:absolute;left:50%;top:calc(50% + 20px);width:${m.lado}px;height:${m.lado}px;transform:translate(-50%,-50%);
-      border-radius:22px;background:#0b1a3e;border:3px solid #2f5bb0;box-shadow:0 6px 0 #0a1530;touch-action:none`;
+      border-radius:22px;background:#2a0a55;border:3px solid #9b6cf0;box-shadow:0 6px 0 #1c0640;touch-action:none`;
     for (let i = 0; i < N * N; i++) {
       const h = document.createElement("div");
       const r = Math.floor(i / N), c = i % N;
-      h.style.cssText = `position:absolute;left:${6 + c * m.s + 4}px;top:${6 + r * m.s + 4}px;width:${m.s - 8}px;height:${m.s - 8}px;border-radius:14px;background:rgba(60,100,180,.22)`;
+      h.style.cssText = `position:absolute;left:${6 + c * m.s + 4}px;top:${6 + r * m.s + 4}px;width:${m.s - 8}px;height:${m.s - 8}px;border-radius:14px;background:rgba(160,120,240,.2)`;
       caja.appendChild(h);
     }
     const pts = document.createElement("div");

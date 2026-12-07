@@ -73,14 +73,14 @@
     ctx.fillText(puntos, L.w / 2, 16);
     // tablero
     Util.redondeado(ctx, m.x0 - 8, m.y0 - 8, m.lado + 16, m.lado + 16, 16);
-    ctx.fillStyle = "#0b1a3e";
+    ctx.fillStyle = "#2a0a55";
     ctx.fill();
-    ctx.strokeStyle = "#2f5bb0";
+    ctx.strokeStyle = "#9b6cf0";
     ctx.lineWidth = 3;
     ctx.stroke();
     for (let f = 0; f < N; f++) for (let c = 0; c < N; c++) {
       Util.redondeado(ctx, m.x0 + c * m.s + 2, m.y0 + f * m.s + 2, m.s - 4, m.s - 4, 6);
-      ctx.fillStyle = "rgba(60,100,180,.22)";
+      ctx.fillStyle = "rgba(160,120,240,.2)";
       ctx.fill();
     }
     // sombra de dónde va a caer
