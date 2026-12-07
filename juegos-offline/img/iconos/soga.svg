@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200">
+<defs><clipPath id="c"><rect width="200" height="200" rx="44"/></clipPath>
+<radialGradient id="d" cx=".35" cy=".3"><stop offset="0" stop-color="#ffb3c0"/><stop offset=".6" stop-color="#ff4d6d"/><stop offset="1" stop-color="#a81a3a"/></radialGradient></defs>
+<g clip-path="url(#c)">
+<rect width="200" height="200" fill="#d8b88a"/>
+<path d="M40 20L94 84M160 20L106 84" stroke="#8a5a2a" stroke-width="7" stroke-linecap="round"/>
+<circle cx="40" cy="20" r="10" fill="#6a7388"/><circle cx="160" cy="20" r="10" fill="#6a7388"/>
+<path d="M76 92l-16-12v24zM124 92l16-12v24z" fill="#ff4d6d"/><circle cx="100" cy="92" r="22" fill="url(#d)"/>
+<path d="M130 50L160 40" stroke="#fff" stroke-width="5" stroke-linecap="round"/>
+<circle cx="100" cy="170" r="34" fill="#3ccf4e"/><circle cx="86" cy="158" r="9" fill="#fff"/><circle cx="114" cy="158" r="9" fill="#fff"/><circle cx="86" cy="156" r="4" fill="#1a1030"/><circle cx="114" cy="156" r="4" fill="#1a1030"/><ellipse cx="100" cy="182" rx="14" ry="9" fill="#7a1030"/>
+<text x="160" y="130" font-size="24" text-anchor="middle">⭐</text>
+</g></svg>
