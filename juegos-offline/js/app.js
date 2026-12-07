@@ -5,6 +5,7 @@
 
 const App = (() => {
   const idioma = (() => {
+    try { const g = localStorage.getItem("idioma"); if (["es", "en", "pt"].includes(g)) return g; } catch (e) {}
     const l = (navigator.language || "es").slice(0, 2).toLowerCase();
     return ["es", "en", "pt"].includes(l) ? l : "en";
   })();
@@ -263,6 +264,33 @@ const App = (() => {
   function enCaptura() { try { const q = new URLSearchParams(location.search).get("captura"); if (q === "1") localStorage.setItem("captura", "1"); if (q === "0") localStorage.removeItem("captura"); return localStorage.getItem("captura") === "1"; } catch (e) { return false; } }
   const FIJOS = { cuatro: "#7a4a2a", nonograma: "#5b3a9e", canos: "#7a4a2a", luces: "#36b39e", girar: "#5b3a9e", jetpack: "#2a2d3a" };
   function colorPlano(id) { if (FIJOS[id]) return FIJOS[id]; let h = 0; for (const c of id) h = (h * 31 + c.charCodeAt(0)) >>> 0; return PLANOS[h % PLANOS.length]; }
+  function claro(c) { if (!c || c[0] !== "#" || c.length < 7) return false; const n = parseInt(c.slice(1, 7), 16); return (0.299 * (n >> 16) + 0.587 * ((n >> 8) & 255) + 0.114 * (n & 255)) > 170; }
+  function ponerFondo(c) { document.body.style.background = c || ""; document.body.classList.toggle("fondo-claro", claro(c)); }
+  function leerAjuste(k) { try { return localStorage.getItem(k) || ""; } catch (e) { return ""; } }
+  function guardarAjuste(k, v) { try { if (v) localStorage.setItem(k, v); else localStorage.removeItem(k); } catch (e) {} }
+  // ── configuración: idioma y colores de fondo ──
+  const COLORES_FONDO = ["", "#5b3a9e", "#2f5d9e", "#1f7a8c", "#36b39e", "#4a8a3a", "#7a4a2a", "#d9773a", "#c4507e", "#b8323e", "#efe2c4", "#2a2d3a", "#111318"];
+  function abrirAjustes() {
+    let v = document.getElementById("ajustes"); if (v) v.remove();
+    v = document.createElement("div"); v.id = "ajustes"; v.className = "ventana";
+    const T = { idioma: { es: "Idioma", en: "Language", pt: "Idioma" }, menu: { es: "Fondo del menú", en: "Menu background", pt: "Fundo do menu" }, juego: { es: "Fondo de los juegos", en: "Game background", pt: "Fundo dos jogos" }, listo: { es: "Listo", en: "Done", pt: "Pronto" }, otro: { es: "Otro color", en: "Other color", pt: "Outra cor" } };
+    const fila = (clave) => {
+      const actual = leerAjuste(clave);
+      return '<div class="aj-titulo">' + tx(T[clave === "fondoMenu" ? "menu" : "juego"]) + '</div><div class="aj-colores">' +
+        COLORES_FONDO.map((c) => '<button class="aj-color' + (c === actual ? " sel" : "") + (c ? "" : " original") + '" data-k="' + clave + '" data-c="' + c + '" style="' + (c ? "background:" + c : "") + '"></button>').join("") +
+        '<label class="aj-color aj-otro" title="' + tx(T.otro) + '">🎨<input type="color" data-k="' + clave + '" value="' + (actual || "#5b3a9e") + '"></label></div>';
+    };
+    v.innerHTML = '<div class="ventana-caja aj-caja"><h3>⚙️</h3><div class="aj-titulo">' + tx(T.idioma) + '</div><div class="aj-idiomas">' +
+      [["es", "Español"], ["en", "English"], ["pt", "Português"]].map(([c, n]) => '<button class="boton ' + (c === idioma ? "verde" : "azul") + '" data-idioma="' + c + '">' + n + "</button>").join("") +
+      "</div>" + fila("fondoMenu") + fila("fondoJuego") + '<div class="ventana-botones"><button class="boton naranja" id="aj-listo">' + tx(T.listo) + "</button></div></div>";
+    document.getElementById("app").appendChild(v);
+    const aplicar = (k, c) => { guardarAjuste(k, c); if (k === "fondoMenu" && !actual) ponerFondo(c); sonido("toque"); v.querySelectorAll('.aj-color[data-k="' + k + '"]').forEach((b) => b.classList.toggle("sel", b.dataset.c === c)); };
+    v.querySelectorAll("button.aj-color").forEach((b) => b.addEventListener("click", () => aplicar(b.dataset.k, b.dataset.c)));
+    v.querySelectorAll("input[type=color]").forEach((inp) => inp.addEventListener("input", () => aplicar(inp.dataset.k, inp.value)));
+    v.querySelectorAll("[data-idioma]").forEach((b) => b.addEventListener("click", () => { if (b.dataset.idioma === idioma) return; guardarAjuste("idioma", b.dataset.idioma); location.reload(); }));
+    v.querySelector("#aj-listo").addEventListener("click", () => { sonido("toque"); v.remove(); });
+    v.addEventListener("click", (e) => { if (e.target === v) v.remove(); });
+  }
   function abrir(j) {
     if (actual && actual.salir) actual.salir();
     actual = j;
@@ -276,7 +304,7 @@ const App = (() => {
     alCambiarTam = null;
     cerrarVentana();
     document.body.classList.toggle("captura", enCaptura());
-    document.body.style.background = enCaptura() ? colorPlano(j.id) : "";
+    ponerFondo(leerAjuste("fondoJuego") || (enCaptura() ? colorPlano(j.id) : ""));
     requestAnimationFrame(() => j.iniciar(api(j)));
   }
 
@@ -287,7 +315,7 @@ const App = (() => {
     cerrarVentana();
     $("#juego").classList.remove("activa");
     $("#inicio").classList.add("activa");
-    document.body.classList.remove("captura"); document.body.style.background = "";
+    document.body.classList.remove("captura"); ponerFondo(leerAjuste("fondoMenu"));
     armarGrilla();
   }
 
@@ -332,6 +360,8 @@ const App = (() => {
 
   function arrancar() {
     enCaptura();
+    ponerFondo(leerAjuste("fondoMenu"));
+    { const b = document.getElementById("btn-ajustes"); if (b) b.addEventListener("click", () => { sonido("toque"); abrirAjustes(); }); }
     // mantener apretado el título "Juegos" prende o apaga el modo captura (sirve en la app instalada, sin link)
     { let tm = null; const h = document.querySelector(".marca h1");
       if (h) { h.addEventListener("pointerdown", () => { tm = setTimeout(() => { try { const on = localStorage.getItem("captura") === "1"; if (on) localStorage.removeItem("captura"); else localStorage.setItem("captura", "1"); aviso("📷 " + (on ? "OFF" : "ON")); } catch (e) {} }, 1500); });

@@ -124,3 +124,21 @@ body.captura .barra { display: none; }
 body.captura #ventana .ventana-caja { }
 #salida-captura { display: none; position: fixed; left: 0; top: 0; width: 56px; height: 56px; z-index: 50; }
 body.captura #salida-captura { display: block; }
+
+/* configuración */
+.boton-icono.ajustes { background: radial-gradient(circle at 35% 30%, #c8d0e8, #7a86a8 60%, #4a5470); border: 3px solid #2e3550; }
+.boton-icono.ajustes span { font-size: 28px; line-height: 1; color: #fff; text-shadow: 0 2px 0 rgba(0,0,0,.3); }
+.aj-caja { max-height: 88vh; overflow-y: auto; touch-action: pan-y; }
+.aj-caja h3 { margin: 0 0 6px; font-size: 30px; }
+.aj-titulo { margin: 14px 0 8px; font-size: 18px; font-weight: 700; }
+.aj-idiomas { display: flex; gap: 8px; justify-content: center; flex-wrap: wrap; }
+.aj-idiomas .boton { padding: 10px 14px; font-size: 16px; }
+.aj-colores { display: grid; grid-template-columns: repeat(7, 1fr); gap: 8px; }
+.aj-color { width: 100%; aspect-ratio: 1; border-radius: 50%; border: 3px solid rgba(255,255,255,.35); padding: 0; position: relative; display: flex; align-items: center; justify-content: center; font-size: 18px; cursor: pointer; }
+.aj-color.original { background: repeating-linear-gradient(45deg, rgba(255,255,255,.12) 0 5px, rgba(0,0,0,0) 5px 10px), radial-gradient(#7a2cc4, #3d0b78); }
+.aj-color.sel { border-color: #ffd84a; box-shadow: 0 0 0 3px #ffd84a; }
+.aj-otro { background: conic-gradient(red, yellow, lime, cyan, blue, magenta, red); }
+.aj-otro input { position: absolute; inset: 0; opacity: 0; width: 100%; height: 100%; cursor: pointer; }
+
+body.fondo-claro .barra h2, body.fondo-claro .marca p { color: #2a1a4e; text-shadow: none; }
+body.fondo-claro #juego-sub { color: #5a4a7e; }
