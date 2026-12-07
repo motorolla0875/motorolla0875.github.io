@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200">
+<defs><clipPath id="c"><rect width="200" height="200" rx="44"/></clipPath>
+<g id="h"><path d="M-30 0L-15-17H15L30 0L15 17H-15z"/></g></defs>
+<g clip-path="url(#c)">
+<rect width="200" height="200" fill="#5a2ab8"/>
+<g transform="translate(64 150)"><use href="#h" fill="#a8183a" y="8"/><use href="#h" fill="#ff4d6d"/><use href="#h" fill="#a8183a" y="-6"/><use href="#h" fill="#ff4d6d" y="-14"/><use href="#h" fill="#123e88" y="-20"/><use href="#h" fill="#3d8bff" y="-28"/><use href="#h" fill="#123e88" y="-34"/><use href="#h" fill="#3d8bff" y="-42"/></g>
+<g transform="translate(136 150)"><use href="#h" fill="#1a7a2a" y="8"/><use href="#h" fill="#3ccf4e"/><use href="#h" fill="#1a7a2a" y="-6"/><use href="#h" fill="#3ccf4e" y="-14"/><use href="#h" fill="#b08800" y="-20"/><use href="#h" fill="#ffc531" y="-28"/></g>
+<g transform="translate(100 82)"><use href="#h" fill="#123e88" y="8"/><use href="#h" fill="#3d8bff"/><use href="#h" fill="#123e88" y="-6"/><use href="#h" fill="#3d8bff" y="-14"/><use href="#h" fill="#123e88" y="-20"/><use href="#h" fill="#3d8bff" y="-28"/><use href="#h" fill="#123e88" y="-34"/><use href="#h" fill="#3d8bff" y="-42"/></g>
+<text x="100" y="56" font-family="Fredoka, Arial, sans-serif" font-weight="800" font-size="22" fill="#fff" text-anchor="middle">10</text>
+</g></svg>
