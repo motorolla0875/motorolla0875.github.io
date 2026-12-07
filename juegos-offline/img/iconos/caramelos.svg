@@ -1,0 +1,25 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200">
+<defs><clipPath id="c"><rect width="200" height="200" rx="44"/></clipPath>
+<radialGradient id="r" cx=".35" cy=".3"><stop offset="0" stop-color="#ffb3c0"/><stop offset=".55" stop-color="#ff3b5c"/><stop offset="1" stop-color="#a8182f"/></radialGradient>
+<radialGradient id="o" cx=".35" cy=".3"><stop offset="0" stop-color="#ffd9a0"/><stop offset=".55" stop-color="#ff9f1a"/><stop offset="1" stop-color="#b06200"/></radialGradient>
+<radialGradient id="y" cx=".35" cy=".3"><stop offset="0" stop-color="#fff3b0"/><stop offset=".55" stop-color="#ffd43b"/><stop offset="1" stop-color="#b08800"/></radialGradient>
+<radialGradient id="g" cx=".35" cy=".3"><stop offset="0" stop-color="#c0f5c8"/><stop offset=".55" stop-color="#3ccf4e"/><stop offset="1" stop-color="#1a7a2a"/></radialGradient>
+<radialGradient id="b" cx=".35" cy=".3"><stop offset="0" stop-color="#bcd8ff"/><stop offset=".55" stop-color="#3d8bff"/><stop offset="1" stop-color="#1a4fa8"/></radialGradient>
+<radialGradient id="v" cx=".35" cy=".3"><stop offset="0" stop-color="#e2c8ff"/><stop offset=".55" stop-color="#a45bff"/><stop offset="1" stop-color="#5a24a8"/></radialGradient></defs>
+<g clip-path="url(#c)">
+<rect width="200" height="200" fill="#ff8ac0"/>
+<rect x="14" y="14" width="172" height="172" rx="20" fill="#5a1a7a" opacity=".45"/>
+<g stroke-width="4" stroke-linejoin="round">
+<ellipse cx="50" cy="50" rx="24" ry="19" fill="url(#r)" stroke="#8a1028"/>
+<rect x="78" y="28" width="44" height="44" rx="12" fill="url(#o)" stroke="#8a4a00"/>
+<path d="M150 26l7 15 16 2-12 11 3 16-14-8-14 8 3-16-12-11 16-2z" fill="url(#y)" stroke="#8a6a00"/>
+<path d="M50 78q26 22 0 46q-26-24 0-46z" fill="url(#g)" stroke="#125a1e"/>
+<path d="M100 78l24 22-24 22-24-22z" fill="url(#b)" stroke="#123e88"/>
+<path d="M150 78l21 12v24l-21 12-21-12v-24z" fill="url(#v)" stroke="#40188a"/>
+<ellipse cx="50" cy="150" rx="24" ry="19" fill="url(#r)" stroke="#8a1028"/>
+<rect x="78" y="128" width="44" height="44" rx="12" fill="url(#b)" stroke="#123e88"/>
+<rect x="128" y="128" width="44" height="44" rx="12" fill="url(#b)" stroke="#123e88"/>
+</g>
+<g fill="#fff" opacity=".8"><rect x="84" y="138" width="32" height="5"/><rect x="84" y="148" width="32" height="5"/><rect x="84" y="158" width="32" height="5"/></g>
+<g fill="#fff" opacity=".65"><ellipse cx="42" cy="42" rx="7" ry="4"/><ellipse cx="88" cy="38" rx="8" ry="4"/><ellipse cx="42" cy="142" rx="7" ry="4"/></g>
+</g></svg>

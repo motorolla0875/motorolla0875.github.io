@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200">
+<defs><clipPath id="c"><rect width="200" height="200" rx="44"/></clipPath>
+<linearGradient id="f" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffc0e0"/><stop offset="1" stop-color="#8a5ad6"/></linearGradient></defs>
+<g clip-path="url(#c)">
+<rect width="200" height="200" fill="url(#f)"/>
+<g id="b">
+</g>
+<path d="M60 200V150l40 20 40-20v50z" fill="#4a3a7a"/>
+<g>
+<path d="M60 140l40-20 40 20-40 20z" fill="hsl(300,70%,70%)"/><path d="M60 140v14l40 20v-14z" fill="hsl(300,60%,55%)"/><path d="M140 140v14l-40 20v-14z" fill="hsl(300,55%,45%)"/>
+<path d="M60 120l40-20 40 20-40 20z" fill="hsl(320,70%,70%)"/><path d="M60 120v14l40 20v-14z" fill="hsl(320,60%,55%)"/><path d="M140 120v14l-40 20v-14z" fill="hsl(320,55%,45%)"/>
+<path d="M60 100l40-20 40 20-40 20z" fill="hsl(340,70%,70%)"/><path d="M60 100v14l40 20v-14z" fill="hsl(340,60%,55%)"/><path d="M140 100v14l-40 20v-14z" fill="hsl(340,55%,45%)"/>
+<path d="M70 85l34-17 36 18-34 17z" fill="hsl(0,70%,70%)"/><path d="M70 85v14l36 18v-14z" fill="hsl(0,60%,55%)"/><path d="M140 86v14l-34 17v-14z" fill="hsl(0,55%,45%)"/>
+<path d="M98 44l34-17 36 18-34 17z" fill="hsl(20,75%,68%)"/><path d="M98 44v14l36 18v-14z" fill="hsl(20,65%,55%)"/><path d="M168 45v14l-34 17v-14z" fill="hsl(20,55%,45%)"/>
+</g>
+<path d="M148 160l14 30" stroke="#fff" stroke-opacity=".5" stroke-width="3"/>
+</g></svg>
