@@ -5,13 +5,17 @@
 
 (() => {
   const PAL = ["#ff4d5e", "#3d8bff", "#38c75a", "#ffc531", "#a45bff", "#29d4d0"];
-  let A, L, camino, largo, bolas, R, nivel, colores, porSalir, actual, sig, tiro, apunta, terminado, raf, tAnt, vel, efectos, puntos, combo;
+  let A, L, tam, camino, largo, bolas, R, nivel, colores, porSalir, actual, sig, tiro, apunta, terminado, raf, tAnt, vel, efectos, puntos, combo;
 
   // camino en espiral rectangular con curvas suaves
   function armarCamino(n) {
-    const w = L.w, h = L.h - 10, m = 26;
-    const vueltas = n % 2 ? [[-40, m], [w - m, m], [w - m, h - m], [m, h - m], [m, m + 2.2 * m], [w - 2.6 * m, m + 2.2 * m], [w - 2.6 * m, h - 3.2 * m], [w * 0.38, h - 3.2 * m]]
-                          : [[w + 40, m], [m, m], [m, h - m], [w - m, h - m], [w - m, m + 2.2 * m], [2.6 * m, m + 2.2 * m], [2.6 * m, h - 3.2 * m], [w * 0.62, h - 3.2 * m]];
+    // zona de juego con forma de celular, centrada (en pantallas anchas no se estira)
+    const h = L.h - 10, w = Math.min(L.w, h * 0.62), ox = (L.w - w) / 2, m = 26;
+    tam = L.w + "x" + L.h;
+    R = Math.max(9, Math.min(15, w / 30));
+    const v0 = n % 2 ? [[-40 - ox, m], [w - m, m], [w - m, h - m], [m, h - m], [m, m + 2.2 * m], [w - 2.6 * m, m + 2.2 * m], [w - 2.6 * m, h - 3.2 * m], [w * 0.38, h - 3.2 * m]]
+                     : [[w + 40 + ox, m], [m, m], [m, h - m], [w - m, h - m], [w - m, m + 2.2 * m], [2.6 * m, m + 2.2 * m], [2.6 * m, h - 3.2 * m], [w * 0.62, h - 3.2 * m]];
+    const vueltas = v0.map(([x, y]) => [x + ox, y]);
     // redondear esquinas
     const pts = [];
     for (let i = 0; i < vueltas.length - 1; i++) {
@@ -49,6 +53,14 @@
     if (!L) return;
     const dt = Math.min(0.04, (t - (tAnt || t)) / 1000);
     tAnt = t;
+    // si cambió el tamaño de la pantalla (girar, barra del navegador), rehacer el camino
+    if (L.w > 0 && L.h > 0 && tam !== L.w + "x" + L.h) {
+      const viejo = largo;
+      armarCamino(nivel);
+      const k = largo / (viejo || largo);
+      bolas.forEach((b) => (b.s *= k));
+      if (tiro) tiro.x = tiro.y = -999;
+    }
     if (!terminado) {
       // entran bolitas nuevas por atrás
       const ultima = bolas[bolas.length - 1];
@@ -198,7 +210,6 @@
 
   function empezar(n) {
     nivel = n;
-    R = Math.max(9, Math.min(15, L.w / 30));
     armarCamino(n);
     colores = Math.min(3 + Math.floor((n + 1) / 3), PAL.length);
     porSalir = 30 + n * 6;
