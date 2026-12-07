@@ -258,6 +258,11 @@ const App = (() => {
     };
   }
 
+  // ── modo captura (para grabar videos limpios): ?captura=1 lo prende, ?captura=0 lo apaga ──
+  const PLANOS = ["#5b3a9e", "#7a4a2a", "#efe2c4", "#36b39e", "#2f5d9e", "#c4507e", "#2a2d3a", "#4a8a3a", "#d9773a", "#1f7a8c"];
+  function enCaptura() { try { const q = new URLSearchParams(location.search).get("captura"); if (q === "1") localStorage.setItem("captura", "1"); if (q === "0") localStorage.removeItem("captura"); return localStorage.getItem("captura") === "1"; } catch (e) { return false; } }
+  const FIJOS = { cuatro: "#7a4a2a", nonograma: "#5b3a9e", canos: "#7a4a2a", luces: "#36b39e", girar: "#5b3a9e", jetpack: "#2a2d3a" };
+  function colorPlano(id) { if (FIJOS[id]) return FIJOS[id]; let h = 0; for (const c of id) h = (h * 31 + c.charCodeAt(0)) >>> 0; return PLANOS[h % PLANOS.length]; }
   function abrir(j) {
     if (actual && actual.salir) actual.salir();
     actual = j;
@@ -270,6 +275,8 @@ const App = (() => {
     $("#acciones").innerHTML = "";
     alCambiarTam = null;
     cerrarVentana();
+    document.body.classList.toggle("captura", enCaptura());
+    document.body.style.background = enCaptura() ? colorPlano(j.id) : "";
     requestAnimationFrame(() => j.iniciar(api(j)));
   }
 
@@ -280,6 +287,7 @@ const App = (() => {
     cerrarVentana();
     $("#juego").classList.remove("activa");
     $("#inicio").classList.add("activa");
+    document.body.classList.remove("captura"); document.body.style.background = "";
     armarGrilla();
   }
 
@@ -323,6 +331,7 @@ const App = (() => {
   }
 
   function arrancar() {
+    enCaptura();
     document.documentElement.lang = idioma;
     document.title = t("titulo1") + " " + t("titulo2");
     document.querySelectorAll("[data-t]").forEach((n) => (n.textContent = t(n.dataset.t)));
@@ -346,6 +355,9 @@ const App = (() => {
     $("#btn-reiniciar").addEventListener("click", () => { sonido("toque"); if (actual && actual.reiniciar) { cerrarVentana(); actual.reiniciar(); } });
     window.addEventListener("resize", () => alCambiarTam && alCambiarTam());
     armarGrilla();
+    { let tm = null; const z = document.createElement("div"); z.id = "salida-captura"; document.body.appendChild(z);
+      z.addEventListener("pointerdown", () => { tm = setTimeout(() => volver(), 700); });
+      for (const ev of ["pointerup", "pointercancel", "pointerleave"]) z.addEventListener(ev, () => clearTimeout(tm)); }
     // en la web: ?juego=agua abre directo ese juego (para probar)
     const q = new URLSearchParams(location.search).get("juego");
     if (q) { const j = juegos.find((x) => x.id === q); if (j) abrir(j); }

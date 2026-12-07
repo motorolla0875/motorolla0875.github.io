@@ -118,3 +118,9 @@ button { font-family: inherit; font-weight: 700; border: 0; cursor: pointer; col
 .boton-icono.corazon.late span { animation: latido .35s; }
 @keyframes latido { 50% { transform: scale(1.35); } }
 #ventana-texto { white-space: pre-line; }
+
+/* modo captura: sin barra, fondo de un solo color */
+body.captura .barra { display: none; }
+body.captura #ventana .ventana-caja { }
+#salida-captura { display: none; position: fixed; left: 0; top: 0; width: 56px; height: 56px; z-index: 50; }
+body.captura #salida-captura { display: block; }
