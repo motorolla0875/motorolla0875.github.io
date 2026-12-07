@@ -8,7 +8,7 @@
 (() => {
   const DIRS = [[-1, 0], [0, 1], [1, 0], [0, -1]];
   const TINTA = "#1a1f3d", ROJO = "#ff4d5e";
-  let A, L, F, C, flechas, vidas, nivel, raf, mov, ocupado;
+  let A, L, F, C, flechas, vidas, nivel, raf, mov, ocupado, combo = 0, ultimaSalida = 0;
 
   // Arma el tablero casi lleno de líneas largas con curvas (como Amaze GO) y después
   // lo "juega" solo: saca una por una las que tienen la salida libre. Si se traba, da vuelta
@@ -233,7 +233,15 @@
         }
         sigue = true;
         if (k >= 1) {
-          if (mov.sale) f.fuera = true;
+          if (mov.sale) {
+            f.fuera = true;
+            // el mismo sonido de Snake Out cuando sale la víbora, y combo si salen seguidas
+            A.sonido("caer");
+            const t = performance.now();
+            combo = t - ultimaSalida < 1000 ? combo + 1 : 1;
+            ultimaSalida = t;
+            if (combo >= 2) { A.sonido("limpiar"); A.aviso("COMBO x" + combo); }
+          }
           mov = null;
           ocupado = false;
           revisar();
@@ -281,7 +289,7 @@
     ocupado = true;
     if (p === Infinity) {
       mov = { i: mejor, sale: true, t0: performance.now(), dur: 520 };
-      A.sonido("pop");
+      A.sonido("toque");
     } else {
       mov = { i: mejor, sale: false, pasos: p, t0: performance.now(), dur: 420 };
       vidas--;
