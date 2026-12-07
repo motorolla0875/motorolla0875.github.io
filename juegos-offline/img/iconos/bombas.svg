@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200">
+<defs><clipPath id="c"><rect width="200" height="200" rx="44"/></clipPath>
+<radialGradient id="b" cx=".35" cy=".3"><stop offset="0" stop-color="#6a6a7a"/><stop offset="1" stop-color="#1a1a24"/></radialGradient></defs>
+<g clip-path="url(#c)">
+<rect width="200" height="200" fill="#5ab84a"/>
+<g fill="#5a6a8a"><rect x="0" y="0" width="200" height="30"/><rect x="0" y="0" width="30" height="200"/><rect x="170" y="0" width="30" height="200"/><rect x="70" y="70" width="40" height="40"/></g>
+<rect x="120" y="120" width="40" height="40" rx="5" fill="#c27a3a"/><path d="M126 126L154 154" stroke="#8a4a1e" stroke-width="4"/>
+<g fill="#ffb020" opacity=".9"><rect x="40" y="130" width="70" height="30" rx="14"/><rect x="60" y="110" width="30" height="70" rx="14"/></g>
+<circle cx="140" cy="70" r="30" fill="url(#b)"/><path d="M156 46q12-12 20-6" stroke="#c08040" stroke-width="5" fill="none"/><circle cx="178" cy="40" r="6" fill="#ffd43b"/>
+<g transform="translate(75 146)"><rect x="-14" y="-4" width="28" height="22" rx="8" fill="#3d8bff"/><circle cy="-12" r="15" fill="#fff"/><rect x="-8" y="-16" width="4" height="9" fill="#1a1030"/><rect x="4" y="-16" width="4" height="9" fill="#1a1030"/></g>
+</g></svg>

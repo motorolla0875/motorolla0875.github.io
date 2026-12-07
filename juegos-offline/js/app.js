@@ -141,6 +141,12 @@ const App = (() => {
     aro: { toque: S("aire", 0.8), caer: S("golpe", 0.9) },
     soga: { pop: S("corte", 0.8) },
     caminos: {},
+    bombas: { explosion: S("explosion", 0.6, 80) },
+    helado: { toque: S("metal", 0.5) },
+    toro: { toque: S("aire", 0.7), error: S("patada", 1) },
+    gladiador: { pop: S("patada", 1), toque: S("metal", 0.9) },
+    pizzeria: { caer: S("blando", 0.6) },
+    parkour: { toque: S("salto", 0.5) },
   };
   const sonido = (n) => { const m = actual && POR_JUEGO[actual.id]; if (m && m[n]) return m[n](); if (SONIDOS[n]) SONIDOS[n](); };
 
