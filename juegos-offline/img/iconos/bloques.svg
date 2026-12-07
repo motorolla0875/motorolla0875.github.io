@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200">
+<defs><clipPath id="c"><rect width="200" height="200" rx="44"/></clipPath>
+<symbol id="b" viewBox="0 0 50 50"><rect x="1.5" y="1.5" width="47" height="47" rx="7" stroke="#1b1330" stroke-width="3"/><rect x="8" y="6" width="34" height="11" rx="5" fill="#fff" opacity=".4"/><rect x="5" y="40" width="40" height="5" rx="2.5" fill="#000" opacity=".18"/></symbol></defs>
+<g clip-path="url(#c)">
+<rect width="200" height="200" fill="#2a2350"/>
+<g opacity=".35" fill="#4b3f86"><rect x="0" y="100" width="48" height="48" rx="6"/><rect x="152" y="150" width="48" height="48" rx="6"/><rect x="102" y="0" width="48" height="48" rx="6"/></g>
+<use href="#b" x="0" y="150" width="50" height="50" fill="#a45bff"/><use href="#b" x="0" y="100" width="50" height="50" fill="#a45bff"/><use href="#b" x="0" y="50" width="50" height="50" fill="#a45bff"/>
+<use href="#b" x="50" y="150" width="50" height="50" fill="#38c75a"/><use href="#b" x="100" y="150" width="50" height="50" fill="#38c75a"/><use href="#b" x="50" y="100" width="50" height="50" fill="#38c75a"/>
+<use href="#b" x="150" y="100" width="50" height="50" fill="#ff4d5e"/><use href="#b" x="150" y="50" width="50" height="50" fill="#ff4d5e"/>
+<g transform="translate(14 -6) rotate(-6 100 60)">
+<use href="#b" x="54" y="10" width="54" height="54" fill="#ffc531"/><use href="#b" x="108" y="10" width="54" height="54" fill="#ffc531"/><use href="#b" x="108" y="64" width="54" height="54" fill="#ffc531"/>
+</g>
+</g></svg>

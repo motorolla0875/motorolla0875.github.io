@@ -81,11 +81,8 @@ const App = (() => {
     juegos.forEach((j) => {
       const b = document.createElement("button");
       b.className = "tarjeta";
-      b.style.setProperty("--c1", j.colores[0]);
-      b.style.setProperty("--c2", j.colores[1]);
-      b.style.setProperty("--c3", j.colores[2]);
       const dato = j.dato ? j.dato(api(j)) : "";
-      b.innerHTML = `<div class="dibujo">${j.dibujo}</div><div class="nombre">${tx(j.nombre)}</div><div class="dato">${dato}</div>`;
+      b.innerHTML = `<div class="icono"><img src="img/iconos/${j.id}.svg" alt=""></div><div class="nombre">${tx(j.nombre)}</div><div class="dato">${dato}</div>`;
       b.addEventListener("click", () => { sonido("toque"); abrir(j); });
       g.appendChild(b);
     });

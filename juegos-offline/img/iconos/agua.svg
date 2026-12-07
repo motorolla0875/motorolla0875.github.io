@@ -1,0 +1,31 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200">
+<defs><clipPath id="c"><rect width="200" height="200" rx="44"/></clipPath>
+<linearGradient id="v" x1="0" x2="1"><stop offset="0" stop-color="#fff" stop-opacity=".1"/><stop offset=".3" stop-color="#fff" stop-opacity=".35"/><stop offset=".5" stop-color="#fff" stop-opacity="0"/></linearGradient></defs>
+<g clip-path="url(#c)">
+<rect width="200" height="200" fill="#6a3fb5"/>
+<circle cx="40" cy="40" r="90" fill="#7b4fc9"/>
+<!-- tubo volcando -->
+<g transform="translate(8 92) rotate(-52)">
+<path d="M0 0h40v96a20 20 0 0 1-40 0z" fill="#3a1f6e" opacity=".35"/>
+<clipPath id="t1"><path d="M0 0h40v96a20 20 0 0 1-40 0z"/></clipPath>
+<g clip-path="url(#t1)"><rect y="76" width="40" height="44" fill="#ff4d5e"/><rect y="44" width="40" height="32" fill="#ffc531"/><rect y="20" width="40" height="24" fill="#38c75a"/></g>
+<path d="M0 0h40v96a20 20 0 0 1-40 0z" fill="url(#v)" stroke="#f3ecff" stroke-width="6"/>
+<rect x="-6" y="-8" width="52" height="12" rx="6" fill="#f3ecff"/>
+</g>
+<!-- chorro -->
+<path d="M96 60 Q104 70 104 92" stroke="#38c75a" stroke-width="10" stroke-linecap="round" fill="none"/>
+<circle cx="120" cy="38" r="8" fill="#ffc531"/><circle cx="136" cy="56" r="5" fill="#ffc531"/><circle cx="128" cy="20" r="4" fill="#ffc531"/>
+<!-- tubos parados -->
+<g transform="translate(84 88)">
+<clipPath id="t2"><path d="M0 0h40v108a20 20 0 0 1-40 0z"/></clipPath>
+<g clip-path="url(#t2)"><rect y="96" width="40" height="40" fill="#3d8bff"/><rect y="64" width="40" height="32" fill="#ff4d5e"/><rect y="36" width="40" height="28" fill="#ffc531"/><rect y="10" width="40" height="26" fill="#38c75a"/></g>
+<path d="M0 0h40v108a20 20 0 0 1-40 0z" fill="url(#v)" stroke="#f3ecff" stroke-width="6"/>
+<rect x="-6" y="-8" width="52" height="12" rx="6" fill="#f3ecff"/>
+</g>
+<g transform="translate(144 88)">
+<clipPath id="t3"><path d="M0 0h40v108a20 20 0 0 1-40 0z"/></clipPath>
+<g clip-path="url(#t3)"><rect y="96" width="40" height="40" fill="#ffc531"/><rect y="64" width="40" height="32" fill="#ff4d5e"/><rect y="36" width="40" height="28" fill="#9be15d"/></g>
+<path d="M0 0h40v108a20 20 0 0 1-40 0z" fill="url(#v)" stroke="#f3ecff" stroke-width="6"/>
+<rect x="-6" y="-8" width="52" height="12" rx="6" fill="#f3ecff"/>
+</g>
+</g></svg>

@@ -1,0 +1,25 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200">
+<defs><clipPath id="c"><rect width="200" height="200" rx="44"/></clipPath>
+<linearGradient id="rod" x1="0" x2="1"><stop offset="0" stop-color="#8a96b3"/><stop offset=".5" stop-color="#f1f5fc"/><stop offset="1" stop-color="#8a96b3"/></linearGradient>
+<symbol id="n" viewBox="0 0 60 26"><path d="M8 0h44l8 13-8 13H8L0 13z" stroke="#1b1330" stroke-width="3"/><rect x="18" y="4" width="24" height="5" rx="2.5" fill="#fff" opacity=".45"/></symbol></defs>
+<g clip-path="url(#c)">
+<rect width="200" height="200" fill="#ff9b3d"/>
+<circle cx="170" cy="20" r="80" fill="#ffad55"/>
+<g transform="rotate(-8 100 100)">
+<rect x="20" y="182" width="170" height="30" rx="12" fill="#c25d14"/>
+<rect x="47" y="40" width="14" height="150" rx="7" fill="url(#rod)"/>
+<rect x="107" y="70" width="14" height="120" rx="7" fill="url(#rod)"/>
+<rect x="167" y="40" width="14" height="150" rx="7" fill="url(#rod)"/>
+<use href="#n" x="22" y="156" width="64" height="28" fill="#3d8bff"/>
+<use href="#n" x="22" y="128" width="64" height="28" fill="#ff4d5e"/>
+<use href="#n" x="22" y="100" width="64" height="28" fill="#3d8bff"/>
+<use href="#n" x="22" y="72" width="64" height="28" fill="#38c75a"/>
+<use href="#n" x="82" y="156" width="64" height="28" fill="#38c75a"/>
+<use href="#n" x="82" y="128" width="64" height="28" fill="#38c75a"/>
+<use href="#n" x="142" y="156" width="64" height="28" fill="#ff4d5e"/>
+<use href="#n" x="142" y="128" width="64" height="28" fill="#ff4d5e"/>
+<use href="#n" x="142" y="100" width="64" height="28" fill="#ff4d5e"/>
+</g>
+<g transform="translate(88 26) rotate(14)"><use href="#n" width="64" height="28" fill="#38c75a"/></g>
+<path d="M70 50q14-26 34-28" stroke="#fff" stroke-width="5" stroke-linecap="round" fill="none" stroke-dasharray="2 10" opacity=".8"/>
+</g></svg>
