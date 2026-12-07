@@ -24,6 +24,12 @@ const App = (() => {
     nuevo_record: { es: "¡Nuevo récord!", en: "New record!", pt: "Novo recorde!" },
     sin_lugar: { es: "No hay más lugar", en: "No more room", pt: "Não há mais espaço" },
     jugar: { es: "JUGAR", en: "PLAY", pt: "JOGAR" },
+    buscar: { es: "Buscar juego…", en: "Search game…", pt: "Buscar jogo…" },
+    favoritos: { es: "★ Favoritos", en: "★ Favorites", pt: "★ Favoritos" },
+    todos: { es: "Todos los juegos", en: "All games", pt: "Todos os jogos" },
+    nada: { es: "No encontré ese juego", en: "No game found", pt: "Nenhum jogo encontrado" },
+    agregado: { es: "♥ Agregado a favoritos", en: "♥ Added to favorites", pt: "♥ Adicionado aos favoritos" },
+    quitado: { es: "Quitado de favoritos", en: "Removed from favorites", pt: "Removido dos favoritos" },
   };
   const t = (k) => (TEXTOS[k] ? TEXTOS[k][idioma] || TEXTOS[k].es : k);
   const tx = (obj) => (typeof obj === "string" ? obj : obj[idioma] || obj.es);
@@ -37,16 +43,47 @@ const App = (() => {
   // ── sonidos y música (los mismos de Snake Out) ──
   let sonidoOn = leer("sonido", true);
   let musicaOn = leer("musica", true);
+  // sonidos con Web Audio (suenan al instante y se pueden superponer, también en iPhone)
+  const VARIANTES = { madera: 3, maderaf: 2, bola: 3, blando: 2, plato: 2, golpe: 2, patada: 2, metal: 2, paso: 2, carta: 3, dados: 2, ficha: 1, fichas: 2, cuchillo: 1, corte: 2, aire: 2, hacha: 1, salto: 2, explosion: 1 };
   const ARCH = ["tap", "bump", "pop", "ding", "win", "lose", "coin", "combo", "star", "chest"];
-  const SFX = {};
-  ARCH.forEach((n) => { const a = new Audio("snd/" + n + ".mp3"); a.preload = "auto"; SFX[n] = a; });
+  const AC = window.AudioContext || window.webkitAudioContext;
+  let actx = null;
+  const buffers = {}, cargando = {}, SFX = {};
+  function audio() {
+    if (!actx && AC) { try { actx = new AC(); } catch (e) { actx = null; } }
+    if (actx && actx.state === "suspended") actx.resume().catch(() => {});
+    return actx;
+  }
+  function cargar(n) {
+    if (buffers[n] || cargando[n]) return;
+    const c = audio();
+    if (!c) return;
+    cargando[n] = fetch("snd/" + n + ".mp3").then((r) => r.arrayBuffer())
+      .then((b) => new Promise((ok, no) => c.decodeAudioData(b, ok, no)))
+      .then((buf) => { buffers[n] = buf; }).catch(() => { cargando[n] = null; });
+  }
+  function todosLosArchivos() { const l = ARCH.slice(); for (const [k, n] of Object.entries(VARIANTES)) for (let i = 1; i <= n; i++) l.push(k + i); return l; }
+  // el primer toque destraba el audio y carga todo
+  window.addEventListener("pointerdown", () => { audio(); todosLosArchivos().forEach(cargar); }, { once: true });
   const ultimoSfx = {};
   function sfx(n, vol = 0.8, pausa = 40) {
-    if (!sonidoOn || !SFX[n]) return;
+    if (!sonidoOn) return;
     const t = performance.now();
     if (t - (ultimoSfx[n] || 0) < pausa) return;
     ultimoSfx[n] = t;
-    try { const c = SFX[n].cloneNode(); c.volume = vol; c.play().catch(() => {}); } catch (e) {}
+    const arch = VARIANTES[n] ? n + (1 + Math.floor(Math.random() * VARIANTES[n])) : n;
+    const c = audio();
+    if (c && buffers[arch]) {
+      try {
+        const s = c.createBufferSource(), g = c.createGain();
+        s.buffer = buffers[arch]; g.gain.value = vol;
+        if (VARIANTES[n]) s.playbackRate.value = 0.94 + Math.random() * 0.12;
+        s.connect(g); g.connect(c.destination); s.start();
+      } catch (e) {}
+      return;
+    }
+    cargar(arch);
+    try { if (!SFX[arch]) { SFX[arch] = new Audio("snd/" + arch + ".mp3"); } const a = SFX[arch].cloneNode(); a.volume = vol; a.play().catch(() => {}); } catch (e) {}
   }
   const musica = new Audio("snd/music1.mp3");
   musica.loop = true;
@@ -73,7 +110,40 @@ const App = (() => {
     moneda: () => sfx("coin", 0.7),
     premio: () => sfx("chest", 0.8),
   };
-  const sonido = (n) => SONIDOS[n] && SONIDOS[n]();
+  // cada juego puede tener sus propios sonidos para cada evento
+  const S = (n, v = 0.8, p = 40) => () => sfx(n, v, p);
+  const madera = { toque: S("madera", 0.9), caer: S("madera", 0.8, 30), pop: S("maderaf", 1) };
+  const POR_JUEGO = {
+    ajedrez: madera, damas: madera, desbloquear: { caer: S("madera", 0.9) },
+    parchis: { toque: S("dados", 0.9), caer: S("madera", 0.7, 30), pop: S("maderaf", 1) },
+    domino: { caer: S("plato", 0.9), toque: S("carta", 0.8) },
+    solitario: { toque: S("carta", 0.9, 30) },
+    pool: { caer: S("bola", 0.9, 25), toque: S("madera", 0.8), pop: S("blando", 1) },
+    cuchillos: { toque: S("cuchillo", 1), caer: S("maderaf", 1), error: S("metal", 1) },
+    cortar: { pop: S("corte", 0.9, 30) },
+    aventura: { toque: S("salto", 0.6), caer: S("aire", 0.9), pop: S("patada", 0.9) },
+    calle: { toque: S("paso", 0.9), error: S("patada", 1) },
+    cabezones: { toque: S("salto", 0.5), caer: S("blando", 0.8, 60), pop: S("patada", 1) },
+    hockey: { toque: S("plato", 0.9, 30), caer: S("golpe", 0.8, 30) },
+    ladrillos: { toque: S("golpe", 0.9), caer: S("golpe", 0.6, 30), pop: S("plato", 0.9, 30) },
+    golf: { toque: S("golpe", 1), caer: S("madera", 0.8) },
+    helix: { caer: S("blando", 0.9) },
+    dino: { toque: S("salto", 0.6) },
+    cubo: { toque: S("salto", 0.5) },
+    colorswitch: { toque: S("salto", 0.5, 80) },
+    pajaro: { toque: S("aire", 0.9, 60) },
+    mahjong: { toque: S("ficha", 0.9), pop: S("fichas", 0.9) },
+    hexa: { toque: S("fichas", 0.9), caer: S("ficha", 0.9) },
+    tuercas: { toque: S("metal", 0.7), pop: S("metal", 0.9) },
+    buscaminas: { pierde: () => { sfx("explosion", 1); setTimeout(() => sfx("lose", 0.8), 500); } },
+    pines: { toque: S("metal", 0.8), pierde: () => { sfx("explosion", 1); setTimeout(() => sfx("lose", 0.8), 400); } },
+    perrito: {},
+    aro: { toque: S("aire", 0.8), caer: S("golpe", 0.9) },
+    soga: { pop: S("corte", 0.8) },
+    caminos: {},
+  };
+  const sonido = (n) => { const m = actual && POR_JUEGO[actual.id]; if (m && m[n]) return m[n](); if (SONIDOS[n]) SONIDOS[n](); };
+
 
   // ── juegos registrados ──
   const juegos = [];
@@ -83,19 +153,42 @@ const App = (() => {
 
   const $ = (s) => document.querySelector(s);
 
+  let favoritos = leer("favoritos", []);
+  const sinAcentos = (x) => x.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "");
+  function tarjeta(j, conNombre) {
+    const b = document.createElement("button");
+    b.className = "tarjeta";
+    const nv = j.insignia ? j.insignia(api(j)) : "";
+    const fav = favoritos.includes(j.id);
+    b.innerHTML = `<div class="icono"><img src="img/iconos/${j.id}.svg" alt="">${nv ? `<span class="nivel">${nv}</span>` : ""}${fav ? `<span class="fav">♥</span>` : ""}</div>` + (conNombre ? `<div class="nombre-busca">${tx(j.nombre)}</div>` : "");
+    b.setAttribute("aria-label", tx(j.nombre));
+    b.addEventListener("click", () => { sonido("toque"); abrir(j); });
+    return b;
+  }
+  function seccion(g, texto) { const d = document.createElement("div"); d.className = "seccion"; d.textContent = texto; g.appendChild(d); }
   function armarGrilla() {
     const g = $("#grilla");
     g.innerHTML = "";
-    juegos.forEach((j) => {
-      const b = document.createElement("button");
-      b.className = "tarjeta";
-      const dato = j.dato ? j.dato(api(j)) : "";
-      const nv = j.insignia ? j.insignia(api(j)) : "";
-      b.innerHTML = `<div class="icono"><img src="img/iconos/${j.id}.svg" alt="">${nv ? `<span class="nivel">${nv}</span>` : ""}</div>`;
-      b.setAttribute("aria-label", tx(j.nombre));
-      b.addEventListener("click", () => { sonido("toque"); abrir(j); });
-      g.appendChild(b);
-    });
+    const q = sinAcentos(($("#buscar") && $("#buscar").value) || "").trim();
+    if (q) {
+      const hallados = juegos.filter((j) => Object.values(j.nombre).some((n) => sinAcentos(n).includes(q)) || j.id.includes(q));
+      hallados.forEach((j) => g.appendChild(tarjeta(j, true)));
+      if (!hallados.length) { const d = document.createElement("div"); d.className = "vacio"; d.textContent = t("nada"); g.appendChild(d); }
+      return;
+    }
+    const favs = favoritos.map((id) => juegos.find((j) => j.id === id)).filter(Boolean);
+    if (favs.length) { seccion(g, t("favoritos")); favs.forEach((j) => g.appendChild(tarjeta(j))); seccion(g, t("todos")); }
+    juegos.forEach((j) => g.appendChild(tarjeta(j)));
+  }
+  function pintarFav() { const b = $("#btn-fav"); if (b && actual) b.classList.toggle("activo", favoritos.includes(actual.id)); }
+  function alternarFav() {
+    if (!actual) return;
+    const i = favoritos.indexOf(actual.id);
+    if (i >= 0) { favoritos.splice(i, 1); aviso(t("quitado")); }
+    else { favoritos.unshift(actual.id); aviso(t("agregado")); sfx("star", 0.7, 0); }
+    guardar("favoritos", favoritos);
+    const b = $("#btn-fav"); b.classList.remove("late"); void b.offsetWidth; b.classList.add("late");
+    pintarFav();
   }
 
   // lo que cada juego puede usar
@@ -165,6 +258,7 @@ const App = (() => {
     $("#inicio").classList.remove("activa");
     $("#juego").classList.add("activa");
     $("#juego-titulo").textContent = tx(j.nombre);
+    pintarFav();
     $("#juego-sub").textContent = "";
     $("#area").innerHTML = "";
     $("#acciones").innerHTML = "";
@@ -237,6 +331,12 @@ const App = (() => {
     pintarMusica();
     bm.addEventListener("click", () => { musicaOn = !musicaOn; guardar("musica", musicaOn); pintarMusica(); tocarMusica(); sonido("toque"); });
     $("#btn-atras").addEventListener("click", () => { sonido("toque"); volver(); });
+    $("#btn-fav").addEventListener("click", alternarFav);
+    const bq = $("#buscar"), caja = bq.parentElement;
+    bq.placeholder = t("buscar");
+    bq.addEventListener("input", () => { caja.classList.toggle("con-texto", !!bq.value); armarGrilla(); $("#grilla").scrollTop = 0; });
+    bq.addEventListener("keydown", (e) => { if (e.key === "Enter") bq.blur(); });
+    $("#buscar-x").addEventListener("click", () => { bq.value = ""; caja.classList.remove("con-texto"); armarGrilla(); });
     $("#btn-reiniciar").addEventListener("click", () => { sonido("toque"); if (actual && actual.reiniciar) { cerrarVentana(); actual.reiniciar(); } });
     window.addEventListener("resize", () => alCambiarTam && alCambiarTam());
     armarGrilla();
