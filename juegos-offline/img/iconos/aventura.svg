@@ -1,0 +1,19 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200">
+<defs><clipPath id="c"><rect width="200" height="200" rx="44"/></clipPath>
+<linearGradient id="s" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#5ec8ff"/><stop offset="1" stop-color="#d8f4ff"/></linearGradient></defs>
+<g clip-path="url(#c)">
+<rect width="200" height="200" fill="url(#s)"/>
+<path d="M0 130Q50 90 100 120T200 110V200H0z" fill="#8fd06a"/>
+<rect y="150" width="200" height="50" fill="#b97a3e"/><rect y="150" width="200" height="10" fill="#5ec94a"/>
+<rect x="120" y="96" width="60" height="14" rx="6" fill="#7a4a1e"/><rect x="120" y="96" width="60" height="6" rx="3" fill="#5ec94a"/>
+<text x="150" y="86" font-size="26" text-anchor="middle">🍎</text>
+<g transform="translate(70 150)">
+<path d="M-6 -30L-12 -4M6 -30L14 -6" stroke="#3d5aa8" stroke-width="9" stroke-linecap="round"/>
+<rect x="-17" y="-62" width="34" height="34" rx="8" fill="#ff4d5e"/>
+<path d="M2 -52L22 -66" stroke="#ffd0a8" stroke-width="8" stroke-linecap="round"/>
+<circle cy="-80" r="20" fill="#ffd0a8"/><path d="M-22 -86a21 21 0 0 1 42 0z" fill="#ffc531"/><rect x="0" y="-90" width="28" height="6" fill="#ffc531"/>
+<circle cx="9" cy="-80" r="3.5" fill="#1a1030"/>
+</g>
+<g transform="translate(150 140) rotate(-30)"><rect x="-2" y="-12" width="4" height="24" fill="#8a5a2a"/><path d="M2-12L14-14V0L2-2z" fill="#c0c8d8"/></g>
+<g transform="translate(172 146)"><rect x="-14" y="-6" width="28" height="7" rx="3" fill="#ffc58a"/><circle cx="2" cy="-12" r="9" fill="#a45bff"/></g>
+</g></svg>
