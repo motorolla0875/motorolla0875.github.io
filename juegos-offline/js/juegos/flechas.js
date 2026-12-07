@@ -235,8 +235,8 @@
         if (k >= 1) {
           if (mov.sale) {
             f.fuera = true;
-            // el mismo sonido de Snake Out cuando sale la víbora, y combo si salen seguidas
-            A.sonido("caer");
+            // sonido al salir, y combo si salen seguidas
+            A.sonido("pop");
             const t = performance.now();
             combo = t - ultimaSalida < 1000 ? combo + 1 : 1;
             ultimaSalida = t;

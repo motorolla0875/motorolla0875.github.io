@@ -37,7 +37,7 @@ const App = (() => {
   // ── sonidos y música (los mismos de Snake Out) ──
   let sonidoOn = leer("sonido", true);
   let musicaOn = leer("musica", true);
-  const ARCH = ["tap", "bump", "pop", "ding", "win", "lose", "coin", "hole", "combo", "star", "chest"];
+  const ARCH = ["tap", "bump", "pop", "ding", "win", "lose", "coin", "combo", "star", "chest"];
   const SFX = {};
   ARCH.forEach((n) => { const a = new Audio("snd/" + n + ".mp3"); a.preload = "auto"; SFX[n] = a; });
   const ultimoSfx = {};
@@ -62,8 +62,8 @@ const App = (() => {
   const SONIDOS = {
     toque: () => sfx("tap", 0.6),
     pop: () => sfx("pop", 0.8),
-    caer: () => sfx("hole", 0.7),
-    agua: () => sfx("hole", 0.8),
+    caer: () => sfx("tap", 0.5),
+    agua: () => sfx("pop", 0.6),
     ok: () => sfx("ding", 0.6),
     error: () => sfx("bump", 0.8),
     limpiar: () => sfx("combo", 0.8),
