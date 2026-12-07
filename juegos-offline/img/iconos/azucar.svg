@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200" font-family="Fredoka, Arial Rounded MT Bold, Arial, sans-serif" font-weight="700" text-anchor="middle">
+<defs><clipPath id="c"><rect width="200" height="200" rx="44"/></clipPath>
+<pattern id="p" width="20" height="20" patternUnits="userSpaceOnUse"><path d="M20 0H0V20" fill="none" stroke="#9ab3e8" stroke-opacity=".35" stroke-width="1.5"/></pattern></defs>
+<g clip-path="url(#c)">
+<rect width="200" height="200" fill="#fdf6e3"/><rect width="200" height="200" fill="url(#p)"/>
+<rect x="44" y="0" width="30" height="26" rx="5" fill="#3a2a6a"/>
+<path d="M30 92Q80 120 150 112" stroke="#2a2a3a" stroke-width="7" fill="none" stroke-linecap="round"/>
+<g fill="#5a4a3a"><rect x="56" y="30" width="5" height="5"/><rect x="60" y="40" width="5" height="5"/><rect x="55" y="50" width="5" height="5"/><rect x="61" y="60" width="5" height="5"/><rect x="57" y="72" width="5" height="5"/><rect x="62" y="84" width="5" height="5"/><rect x="80" y="96" width="5" height="5"/><rect x="92" y="100" width="5" height="5"/><rect x="104" y="100" width="5" height="5"/><rect x="118" y="100" width="5" height="5"/><rect x="132" y="99" width="5" height="5"/><rect x="146" y="104" width="5" height="5"/><rect x="152" y="118" width="5" height="5"/><rect x="150" y="132" width="5" height="5"/></g>
+<path d="M118 140l6 50h52l6-50z" fill="#fff" stroke="#3a2a6a" stroke-width="5" stroke-linejoin="round"/>
+<path d="M182 154a16 16 0 0 1 0 26" stroke="#3a2a6a" stroke-width="5" fill="none"/>
+<g fill="#5a4a3a"><rect x="130" y="172" width="5" height="5"/><rect x="140" y="176" width="5" height="5"/><rect x="152" y="174" width="5" height="5"/><rect x="162" y="177" width="5" height="5"/><rect x="146" y="166" width="5" height="5"/></g>
+<text x="150" y="168" font-size="24" fill="#3a2a6a">12</text>
+</g></svg>

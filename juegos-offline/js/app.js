@@ -267,6 +267,24 @@ const Util = {
     const f = (c) => Math.max(0, Math.min(255, Math.round(k >= 0 ? c + (255 - c) * k : c * (1 + k))));
     return "#" + ((1 << 24) | (f(r) << 16) | (f(g) << 8) | f(b)).toString(16).slice(1);
   },
+  // bolita brillante (burbujas, bolitas en cadena)
+  bola(ctx, x, y, r, color) {
+    const g = ctx.createRadialGradient(x - r * 0.35, y - r * 0.4, r * 0.1, x, y, r);
+    g.addColorStop(0, Util.tono(color, 0.55));
+    g.addColorStop(0.55, color);
+    g.addColorStop(1, Util.tono(color, -0.35));
+    ctx.beginPath();
+    ctx.arc(x, y, r, 0, Math.PI * 2);
+    ctx.fillStyle = g;
+    ctx.fill();
+    ctx.lineWidth = Math.max(1, r * 0.08);
+    ctx.strokeStyle = Util.tono(color, -0.5);
+    ctx.stroke();
+    ctx.beginPath();
+    ctx.ellipse(x - r * 0.35, y - r * 0.42, r * 0.28, r * 0.17, -0.6, 0, Math.PI * 2);
+    ctx.fillStyle = "rgba(255,255,255,.7)";
+    ctx.fill();
+  },
   // bloque cuadrado con biselado (como el Block Blast original)
   bloque(ctx, x, y, w, h, color) {
     const b = Math.max(2, w * 0.13);

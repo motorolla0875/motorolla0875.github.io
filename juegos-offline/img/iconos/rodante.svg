@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200">
+<defs><clipPath id="c"><rect width="200" height="200" rx="44"/></clipPath>
+<symbol id="t" viewBox="0 0 60 40"><path d="M30 0l30 15-30 15L0 15z" fill="#c9b8f7" stroke="#00000040" stroke-width="1.5"/><path d="M0 15v6l30 15v-6z" fill="#8a76c4"/><path d="M60 15v6L30 36v-6z" fill="#6d5aa8"/></symbol></defs>
+<g clip-path="url(#c)">
+<rect width="200" height="200" fill="#3d3a8a"/>
+<use href="#t" x="10" y="110" width="60" height="40"/><use href="#t" x="40" y="125" width="60" height="40"/><use href="#t" x="70" y="140" width="60" height="40"/>
+<use href="#t" x="40" y="95" width="60" height="40"/><use href="#t" x="70" y="110" width="60" height="40"/><use href="#t" x="100" y="125" width="60" height="40"/><use href="#t" x="130" y="140" width="60" height="40"/>
+<use href="#t" x="70" y="80" width="60" height="40"/><use href="#t" x="100" y="95" width="60" height="40"/><use href="#t" x="130" y="110" width="60" height="40"/>
+<path d="M160 125l14 7-14 7-14-7z" fill="#14082e" stroke="#ffd84a" stroke-width="2.5"/>
+<g stroke="#00000055" stroke-width="2">
+<path d="M100 45l30 15v54l-30-15z" fill="#d95a0a"/><path d="M100 45l-30 15v54l30-15z" fill="#ff8a2b"/>
+<path d="M100 45l30 15-30 15-30-15z" fill="#ffb067"/></g>
+<path d="M70 114l30 15 30-15" fill="none" stroke="#00000055" stroke-width="2"/>
+</g></svg>
