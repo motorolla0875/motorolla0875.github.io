@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200">
+<defs><clipPath id="c"><rect width="200" height="200" rx="44"/></clipPath></defs>
+<g clip-path="url(#c)">
+<rect width="200" height="200" fill="#1a5a8a"/>
+<g transform="rotate(-14 70 110)"><rect x="34" y="40" width="72" height="140" rx="12" fill="#fffdf6" stroke="#b8a888" stroke-width="4"/><path d="M42 110h56" stroke="#b8a888" stroke-width="4"/>
+<g fill="#1a1030"><circle cx="54" cy="58" r="7"/><circle cx="86" cy="58" r="7"/><circle cx="54" cy="76" r="7"/><circle cx="86" cy="76" r="7"/><circle cx="54" cy="94" r="7"/><circle cx="86" cy="94" r="7"/>
+<circle cx="54" cy="128" r="7"/><circle cx="86" cy="128" r="7"/><circle cx="70" cy="145" r="7"/><circle cx="54" cy="162" r="7"/><circle cx="86" cy="162" r="7"/></g></g>
+<g transform="rotate(10 140 100)"><rect x="104" y="30" width="72" height="140" rx="12" fill="#fffdf6" stroke="#b8a888" stroke-width="4"/><path d="M112 100h56" stroke="#b8a888" stroke-width="4"/>
+<g fill="#a81a2a"><circle cx="124" cy="48" r="7"/><circle cx="156" cy="48" r="7"/><circle cx="140" cy="65" r="7"/><circle cx="124" cy="82" r="7"/><circle cx="156" cy="82" r="7"/></g>
+<g fill="#1a1030"><circle cx="140" cy="135" r="7"/></g></g>
+</g></svg>
