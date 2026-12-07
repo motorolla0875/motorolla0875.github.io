@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200" font-family="Fredoka, Arial Rounded MT Bold, Arial, sans-serif" font-weight="700" text-anchor="middle">
+<defs><clipPath id="c"><rect width="200" height="200" rx="44"/></clipPath></defs>
+<g clip-path="url(#c)">
+<rect width="200" height="200" fill="#2d6fd6"/>
+<g transform="rotate(-12 100 100)">
+<g fill="#ffffff"><rect x="-20" y="60" width="62" height="62"/><rect x="44" y="60" width="62" height="62"/><rect x="108" y="124" width="62" height="62"/><rect x="44" y="124" width="62" height="62"/></g>
+<g fill="#e8eefc"><rect x="-20" y="124" width="62" height="62"/><rect x="108" y="60" width="62" height="62"/></g>
+<g fill="#8fb5f5" stroke="#5a86d6" stroke-width="3"><rect x="44" y="-4" width="62" height="62" rx="4"/><rect x="108" y="-4" width="62" height="62" rx="4"/><rect x="172" y="60" width="62" height="62" rx="4"/><rect x="172" y="124" width="62" height="62" rx="4"/><rect x="-20" y="-4" width="62" height="62" rx="4"/></g>
+<text x="11" y="105" font-size="40" fill="#2f7bff">1</text><text x="75" y="105" font-size="40" fill="#21a83f">2</text><text x="139" y="105" font-size="40" fill="#ff3b3b">3</text><text x="75" y="169" font-size="40" fill="#2f7bff">1</text>
+<g transform="translate(139 27)"><g stroke="#1a1030" stroke-width="5"><path d="M-22 0h44M0-22v44M-16-16l32 32M16-16l-32 32"/></g><circle r="15" fill="#1a1030"/><circle cx="-5" cy="-5" r="4" fill="#fff" opacity=".7"/></g>
+<g transform="translate(203 155)"><rect x="-2" y="-22" width="5" height="40" fill="#3a2a1a"/><path d="M3-22l24 10-24 10z" fill="#ff3b3b"/></g>
+</g>
+</g></svg>

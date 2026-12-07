@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200" font-family="Fredoka, Arial Rounded MT Bold, Arial, sans-serif" font-weight="700">
+<defs><clipPath id="c"><rect width="200" height="200" rx="44"/></clipPath></defs>
+<g clip-path="url(#c)">
+<rect width="200" height="200" fill="#2b9a4a"/>
+<g transform="translate(30 40) rotate(-16)"><rect width="88" height="124" rx="10" fill="#fff" stroke="#9aa" stroke-width="3"/><text x="10" y="32" font-size="28" fill="#1a1f3d">K</text><text x="44" y="96" font-size="54" fill="#1a1f3d" text-anchor="middle">♠</text></g>
+<g transform="translate(66 34) rotate(-4)"><rect width="88" height="124" rx="10" fill="#fff" stroke="#9aa" stroke-width="3"/><text x="10" y="32" font-size="28" fill="#e0283c">Q</text><text x="44" y="96" font-size="54" fill="#e0283c" text-anchor="middle">♦</text></g>
+<g transform="translate(104 44) rotate(10)"><rect width="88" height="124" rx="10" fill="#fff" stroke="#9aa" stroke-width="3"/><text x="10" y="32" font-size="28" fill="#e0283c">A</text><text x="44" y="100" font-size="64" fill="#e0283c" text-anchor="middle">♥</text></g>
+</g></svg>
