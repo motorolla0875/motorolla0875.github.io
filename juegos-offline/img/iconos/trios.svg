@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200" font-family="Fredoka, Arial Rounded MT Bold, Arial, sans-serif" font-weight="800" text-anchor="middle">
+<defs><clipPath id="c"><rect width="200" height="200" rx="44"/></clipPath></defs>
+<g clip-path="url(#c)">
+<rect width="200" height="200" fill="#d8eef0"/>
+<rect x="18" y="30" width="74" height="70" rx="12" fill="#3a9ad0"/><rect x="18" y="24" width="74" height="70" rx="12" fill="#66ccff"/><text x="55" y="74" font-size="40" fill="#fff">1</text>
+<rect x="108" y="30" width="74" height="70" rx="12" fill="#d03a58"/><rect x="108" y="24" width="74" height="70" rx="12" fill="#ff6680"/><text x="145" y="74" font-size="40" fill="#fff">2</text>
+<rect x="62" y="114" width="76" height="72" rx="12" fill="#ffcc66"/><rect x="62" y="108" width="76" height="72" rx="12" fill="#fff"/><text x="100" y="160" font-size="42" fill="#3a3a50">3</text>
+<path d="M100 98v8" stroke="#3a3a50" stroke-width="4"/>
+</g></svg>

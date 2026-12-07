@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200" font-family="Fredoka, Arial Rounded MT Bold, Arial, sans-serif" font-weight="800" text-anchor="middle">
+<defs><clipPath id="c"><rect width="200" height="200" rx="44"/></clipPath></defs>
+<g clip-path="url(#c)">
+<rect width="200" height="200" fill="#d4d4d4"/>
+<text x="100" y="128" font-size="84" fill="#fff" opacity=".8">100</text>
+<circle cx="62" cy="62" r="34" fill="#1a1a1a"/><text x="62" y="72" font-size="28" fill="#fff">38</text>
+<circle cx="140" cy="140" r="44" fill="#e8384f"/><text x="140" y="152" font-size="32" fill="#fff">52</text>
+<circle cx="150" cy="52" r="18" fill="#1a1a1a"/><text x="150" y="59" font-size="18" fill="#fff">10</text>
+</g></svg>
