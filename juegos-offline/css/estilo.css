@@ -65,6 +65,7 @@ button { font-family: inherit; font-weight: 700; border: 0; cursor: pointer; col
 .boton:active { transform: translateY(4px); box-shadow: 0 2px 0 var(--b3, #1d7a26); }
 .boton.azul { --b1: #5cc2ff; --b2: #2a7fe6; --b3: #1a54a8; }
 .boton.naranja { --b1: #ffb45a; --b2: #f2771f; --b3: #b04d0c; }
+.boton.verde { --b1: #7be86a; --b2: #36b53a; --b3: #1d7a24; }
 .boton.chico { min-width: 0; padding: 10px 16px; font-size: 17px; border-radius: 18px; }
 
 /* ── juego ── */

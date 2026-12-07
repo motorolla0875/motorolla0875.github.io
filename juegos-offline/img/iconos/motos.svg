@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200" stroke-linecap="round" stroke-linejoin="round">
+<defs><clipPath id="c"><rect width="200" height="200" rx="44"/></clipPath>
+<linearGradient id="s" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#5ec8ff"/><stop offset="1" stop-color="#d8f4ff"/></linearGradient></defs>
+<g clip-path="url(#c)">
+<rect width="200" height="200" fill="url(#s)"/>
+<path d="M0 150Q60 110 110 140T200 120V200H0z" fill="#b97a3e"/>
+<path d="M0 150Q60 110 110 140T200 120" fill="none" stroke="#5ec94a" stroke-width="10"/>
+<g transform="translate(100 104) rotate(-14)">
+<circle cx="-38" cy="20" r="20" fill="#1a1a24"/><circle cx="-38" cy="20" r="9" fill="#9aa3b5"/>
+<circle cx="40" cy="20" r="20" fill="#1a1a24"/><circle cx="40" cy="20" r="9" fill="#9aa3b5"/>
+<path d="M-38 20L-8 -4M40 20L28 -14" stroke="#555" stroke-width="7"/>
+<path d="M-30 -2L26 -6L36 -20L10 -24L-24 -18z" fill="#ff4d5e" stroke="#a81a2a" stroke-width="3"/>
+<path d="M-14 -22L-4 -40M-14 -22L6 -10L12 0M-4 -38L24 -26" stroke="#3d8bff" stroke-width="9" fill="none"/>
+<circle cx="-6" cy="-48" r="12" fill="#ffd43b" stroke="#b08000" stroke-width="3"/>
+</g>
+</g></svg>
