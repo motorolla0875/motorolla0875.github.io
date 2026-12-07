@@ -254,6 +254,22 @@ const Util = {
     const f = (c) => Math.max(0, Math.min(255, Math.round(k >= 0 ? c + (255 - c) * k : c * (1 + k))));
     return "#" + ((1 << 24) | (f(r) << 16) | (f(g) << 8) | f(b)).toString(16).slice(1);
   },
+  // bloque cuadrado con biselado (como el Block Blast original)
+  bloque(ctx, x, y, w, h, color) {
+    const b = Math.max(2, w * 0.13);
+    ctx.fillStyle = color;
+    ctx.fillRect(x, y, w, h);
+    const lado = (pts, col) => { ctx.beginPath(); ctx.moveTo(pts[0], pts[1]); for (let i = 2; i < pts.length; i += 2) ctx.lineTo(pts[i], pts[i + 1]); ctx.closePath(); ctx.fillStyle = col; ctx.fill(); };
+    lado([x, y, x + w, y, x + w - b, y + b, x + b, y + b], Util.tono(color, 0.42));
+    lado([x, y, x + b, y + b, x + b, y + h - b, x, y + h], Util.tono(color, 0.2));
+    lado([x + w, y, x + w, y + h, x + w - b, y + h - b, x + w - b, y + b], Util.tono(color, -0.22));
+    lado([x, y + h, x + b, y + h - b, x + w - b, y + h - b, x + w, y + h], Util.tono(color, -0.38));
+    const g = ctx.createLinearGradient(0, y + b, 0, y + h - b);
+    g.addColorStop(0, Util.tono(color, 0.1));
+    g.addColorStop(1, Util.tono(color, -0.06));
+    ctx.fillStyle = g;
+    ctx.fillRect(x + b, y + b, w - 2 * b, h - 2 * b);
+  },
   // bloque tipo caramelo (los juegos de bloques y fichas lo usan)
   caramelo(ctx, x, y, w, h, r, color) {
     Util.redondeado(ctx, x, y, w, h, r);

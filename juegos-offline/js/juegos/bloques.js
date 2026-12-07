@@ -79,18 +79,16 @@
     ctx.lineWidth = 3;
     ctx.stroke();
     for (let f = 0; f < N; f++) for (let c = 0; c < N; c++) {
-      Util.redondeado(ctx, m.x0 + c * m.s + 2, m.y0 + f * m.s + 2, m.s - 4, m.s - 4, 6);
-      ctx.fillStyle = "rgba(160,120,240,.2)";
-      ctx.fill();
+      ctx.fillStyle = (f + c) % 2 ? "rgba(160,120,240,.16)" : "rgba(160,120,240,.24)";
+      ctx.fillRect(m.x0 + c * m.s + 1, m.y0 + f * m.s + 1, m.s - 2, m.s - 2);
     }
     // sombra de dónde va a caer
     const ca = celdaArrastre(m);
     let filasVan = new Set(), colsVan = new Set();
     if (ca && cabe(ca.p.forma, ca.f, ca.c)) {
       ca.p.forma.forEach(([a, b]) => {
-        Util.redondeado(ctx, m.x0 + (ca.c + b) * m.s + 2, m.y0 + (ca.f + a) * m.s + 2, m.s - 4, m.s - 4, 6);
-        ctx.fillStyle = "rgba(255,255,255,.22)";
-        ctx.fill();
+        ctx.fillStyle = "rgba(255,255,255,.25)";
+        ctx.fillRect(m.x0 + (ca.c + b) * m.s + 1, m.y0 + (ca.f + a) * m.s + 1, m.s - 2, m.s - 2);
       });
       // filas y columnas que se van a borrar: se marcan
       const prueba = tablero.map((r) => r.slice());
@@ -101,7 +99,7 @@
     for (let f = 0; f < N; f++) for (let c = 0; c < N; c++) {
       if (!tablero[f][c]) continue;
       const col = filasVan.has(f) || colsVan.has(c) ? (ca ? ca.p.color : tablero[f][c]) : tablero[f][c];
-      Util.caramelo(ctx, m.x0 + c * m.s + 1.5, m.y0 + f * m.s + 1.5, m.s - 3, m.s - 3, 7, col);
+      Util.bloque(ctx, m.x0 + c * m.s + 1, m.y0 + f * m.s + 1, m.s - 2, m.s - 2, col);
     }
     // destellos de lo que se borró
     const ahora = performance.now();
@@ -110,7 +108,7 @@
       const k = (ahora - b.t) / 450;
       const sz = (m.s - 3) * (1 - k * 0.6);
       ctx.globalAlpha = 1 - k;
-      Util.caramelo(ctx, m.x0 + b.c * m.s + m.s / 2 - sz / 2, m.y0 + b.f * m.s + m.s / 2 - sz / 2, sz, sz, 7, b.color);
+      Util.bloque(ctx, m.x0 + b.c * m.s + m.s / 2 - sz / 2, m.y0 + b.f * m.s + m.s / 2 - sz / 2, sz, sz, b.color);
       ctx.globalAlpha = 1;
     });
     // bandeja
@@ -119,11 +117,11 @@
       const r = lugarBandeja(i, m);
       const puede = entraEnAlgunLado(p.forma);
       ctx.globalAlpha = puede ? 1 : 0.35;
-      p.forma.forEach(([a, b]) => Util.caramelo(ctx, r.x + b * m.sb + 1, r.y + a * m.sb + 1, m.sb - 2, m.sb - 2, 5, p.color));
+      p.forma.forEach(([a, b]) => Util.bloque(ctx, r.x + b * m.sb + 1, r.y + a * m.sb + 1, m.sb - 2, m.sb - 2, p.color));
       ctx.globalAlpha = 1;
     });
     // pieza que se arrastra
-    if (ca) ca.p.forma.forEach(([a, b]) => Util.caramelo(ctx, ca.x + b * m.s + 1.5 - m.s / 2, ca.y + a * m.s + 1.5 - m.s / 2, m.s - 3, m.s - 3, 7, ca.p.color));
+    if (ca) ca.p.forma.forEach(([a, b]) => Util.bloque(ctx, ca.x + b * m.s + 1 - m.s / 2, ca.y + a * m.s + 1 - m.s / 2, m.s - 2, m.s - 2, ca.p.color));
     if (brillos.length) raf = requestAnimationFrame(dibujar);
   }
 
