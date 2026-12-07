@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200" font-family="Fredoka, Arial Rounded MT Bold, Arial, sans-serif" font-weight="800" font-size="24" text-anchor="middle" fill="#fff">
+<defs><clipPath id="c"><rect width="200" height="200" rx="44"/></clipPath></defs>
+<g clip-path="url(#c)">
+<rect width="200" height="200" fill="#1a0a3a"/>
+<rect x="12" y="18" width="52" height="52" rx="8" fill="hsl(20,85%,55%)"/><text x="38" y="53">12</text>
+<rect x="74" y="18" width="52" height="52" rx="8" fill="hsl(330,85%,55%)"/><text x="100" y="53">27</text>
+<rect x="136" y="80" width="52" height="52" rx="8" fill="hsl(200,85%,55%)"/><text x="162" y="115">3</text>
+<rect x="12" y="80" width="52" height="52" rx="8" fill="hsl(120,70%,45%)"/><text x="38" y="115">8</text>
+<circle cx="112" cy="104" r="12" fill="none" stroke="#3ccf4e" stroke-width="4"/><circle cx="112" cy="104" r="5" fill="#3ccf4e"/>
+<g fill="#fff"><circle cx="100" cy="182" r="7"/><circle cx="110" cy="164" r="5.5"/><circle cx="120" cy="146" r="4.5"/><circle cx="130" cy="128" r="3.5"/><circle cx="140" cy="110" r="3"/></g>
+</g></svg>
