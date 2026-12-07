@@ -1,0 +1,5 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200"><defs><clipPath id="c"><rect width="200" height="200" rx="44"/></clipPath></defs><g clip-path="url(#c)"><rect width="200" height="200" fill="#9fdcff"/><rect y="160" width="200" height="40" fill="#6ac04a"/>
+<path d="M50 160V120L34 96M50 120L66 96" stroke="#6b3e14" stroke-width="10" stroke-linecap="round" fill="none"/>
+<rect x="120" y="100" width="10" height="60" fill="#c27a3a" stroke="#7a4a1e" stroke-width="2"/><rect x="170" y="100" width="10" height="60" fill="#c27a3a" stroke="#7a4a1e" stroke-width="2"/><rect x="112" y="90" width="76" height="12" fill="#8a8f9e" stroke="#4b4f5c" stroke-width="2"/>
+<circle cx="150" cy="146" r="14" fill="#5ec94a"/><circle cx="145" cy="143" r="3" fill="#1a1030"/><circle cx="155" cy="143" r="3" fill="#1a1030"/>
+<g transform="translate(86 60)"><circle r="24" fill="#ff3b4e"/><circle cx="8" cy="-5" r="7" fill="#fff"/><circle cx="10" cy="-5" r="3.5" fill="#1a1030"/><path d="M17 0l13 4l-13 6z" fill="#ffc531"/><path d="M0-13l14 4" stroke="#1a1030" stroke-width="4"/></g></g></svg>

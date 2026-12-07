@@ -200,7 +200,7 @@ const App = (() => {
   // lo que cada juego puede usar
   function api(j) {
     return {
-      t, tx, idioma, sonido,
+      t, tx, idioma, sonido, sonidoActivo: () => sonidoOn,
       area: $("#area"),
       leer: (k, d) => leer(j.id + "_" + k, d),
       guardar: (k, v) => guardar(j.id + "_" + k, v),

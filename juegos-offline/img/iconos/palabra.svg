@@ -1,0 +1,5 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200"><defs><clipPath id="c"><rect width="200" height="200" rx="44"/></clipPath></defs><g clip-path="url(#c)"><rect width="200" height="200" fill="#f0f1f6"/>
+<g font-family="Arial Black,Arial" font-weight="900" font-size="30" fill="#fff" text-anchor="middle">
+<rect x="14" y="40" width="32" height="32" rx="5" fill="#787c8e"/><rect x="50" y="40" width="32" height="32" rx="5" fill="#e7b726"/><rect x="86" y="40" width="32" height="32" rx="5" fill="#787c8e"/><rect x="122" y="40" width="32" height="32" rx="5" fill="#3fae5a"/><rect x="158" y="40" width="32" height="32" rx="5" fill="#787c8e"/>
+<g font-size="28"><rect x="14" y="100" width="32" height="32" rx="5" fill="#3fae5a"/><text x="30" y="127">J</text><rect x="50" y="100" width="32" height="32" rx="5" fill="#3fae5a"/><text x="66" y="127">U</text><rect x="86" y="100" width="32" height="32" rx="5" fill="#3fae5a"/><text x="102" y="127">E</text><rect x="122" y="100" width="32" height="32" rx="5" fill="#3fae5a"/><text x="138" y="127">G</text><rect x="158" y="100" width="32" height="32" rx="5" fill="#3fae5a"/><text x="174" y="127">O</text></g>
+</g></g></svg>
