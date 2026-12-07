@@ -159,14 +159,57 @@
   function medidas() { const s = Math.floor(Math.min(L.w - 16, L.h - 40, 560) / 8); return { s, x: Math.floor((L.w - s * 8) / 2), y: Math.floor((L.h - s * 8) / 2) }; }
   const vista = (r, c) => (girar && modo === 2 && pos.turno === "b" ? [7 - r, 7 - c] : [r, c]);
 
+  // piezas dibujadas a mano (así se ven iguales en todos los celulares)
   function pieza(ctx, p, x, y, s) {
     const t = p.toLowerCase(), b = blanca(p);
-    ctx.font = `${Math.round(s * 0.82)}px "Segoe UI Symbol","Apple Symbols","Noto Sans Symbols2",serif`;
-    ctx.textAlign = "center"; ctx.textBaseline = "middle";
-    ctx.lineWidth = s * 0.06; ctx.strokeStyle = b ? "#3a2a1a" : "#f4ecdc";
-    ctx.fillStyle = "rgba(0,0,0,.25)"; ctx.fillText(SIMB[t], x + 2, y + s * 0.06 + 3);
-    ctx.strokeText(SIMB[t], x, y + s * 0.06);
-    ctx.fillStyle = b ? "#fffaf0" : "#2a1a3a"; ctx.fillText(SIMB[t], x, y + s * 0.06);
+    const relleno = b ? "#fffaf0" : "#2e2140", borde = b ? "#3a2a1a" : "#0e0818", luz = b ? "#ffffff" : "#5a4a78";
+    ctx.save();
+    ctx.translate(x - s / 2, y - s / 2); ctx.scale(s / 100, s / 100);
+    ctx.lineJoin = "round"; ctx.lineCap = "round"; ctx.lineWidth = 4.5; ctx.strokeStyle = borde; ctx.fillStyle = relleno;
+    const forma = (f) => { ctx.beginPath(); f(); ctx.fill(); ctx.stroke(); };
+    // sombra
+    ctx.fillStyle = "rgba(0,0,0,.22)"; ctx.beginPath(); ctx.ellipse(50, 88, 30, 6, 0, 0, 7); ctx.fill(); ctx.fillStyle = relleno;
+    // base común
+    const base = (w) => forma(() => { ctx.moveTo(50 - w, 86); ctx.lineTo(50 + w, 86); ctx.lineTo(50 + w - 4, 76); ctx.lineTo(50 - w + 4, 76); ctx.closePath(); });
+    if (t === "p") {
+      base(22);
+      forma(() => { ctx.moveTo(36, 76); ctx.quadraticCurveTo(40, 56, 46, 50); ctx.lineTo(54, 50); ctx.quadraticCurveTo(60, 56, 64, 76); ctx.closePath(); });
+      forma(() => { ctx.ellipse(50, 48, 13, 4, 0, 0, 7); });
+      forma(() => { ctx.arc(50, 34, 12, 0, 7); });
+    } else if (t === "r") {
+      base(26);
+      forma(() => { ctx.rect(32, 40, 36, 36); });
+      forma(() => { ctx.moveTo(26, 40); ctx.lineTo(74, 40); ctx.lineTo(74, 18); ctx.lineTo(65, 18); ctx.lineTo(65, 26); ctx.lineTo(55, 26); ctx.lineTo(55, 18); ctx.lineTo(45, 18); ctx.lineTo(45, 26); ctx.lineTo(35, 26); ctx.lineTo(35, 18); ctx.lineTo(26, 18); ctx.closePath(); });
+    } else if (t === "b") {
+      base(24);
+      forma(() => { ctx.moveTo(38, 76); ctx.quadraticCurveTo(42, 64, 44, 58); ctx.lineTo(56, 58); ctx.quadraticCurveTo(58, 64, 62, 76); ctx.closePath(); });
+      forma(() => { ctx.moveTo(50, 16); ctx.bezierCurveTo(68, 30, 66, 52, 58, 58); ctx.lineTo(42, 58); ctx.bezierCurveTo(34, 52, 32, 30, 50, 16); });
+      forma(() => { ctx.arc(50, 13, 5, 0, 7); });
+      ctx.beginPath(); ctx.moveTo(46, 36); ctx.lineTo(56, 28); ctx.stroke();
+    } else if (t === "n") {
+      base(26);
+      forma(() => {
+        ctx.moveTo(30, 76); ctx.lineTo(70, 76); ctx.bezierCurveTo(72, 52, 66, 28, 48, 18); ctx.lineTo(44, 10); ctx.lineTo(40, 20);
+        ctx.bezierCurveTo(30, 26, 22, 40, 22, 50); ctx.lineTo(30, 56); ctx.lineTo(40, 48); ctx.bezierCurveTo(44, 50, 46, 46, 48, 44);
+        ctx.bezierCurveTo(46, 56, 34, 62, 30, 76); ctx.closePath();
+      });
+      ctx.fillStyle = borde; ctx.beginPath(); ctx.arc(40, 30, 3, 0, 7); ctx.fill();
+    } else if (t === "q") {
+      base(28);
+      forma(() => { ctx.moveTo(32, 76); ctx.lineTo(24, 30); ctx.lineTo(37, 48); ctx.lineTo(42, 24); ctx.lineTo(50, 46); ctx.lineTo(58, 24); ctx.lineTo(63, 48); ctx.lineTo(76, 30); ctx.lineTo(68, 76); ctx.closePath(); });
+      for (const [cx, cy] of [[24, 28], [42, 22], [58, 22], [76, 28]]) forma(() => ctx.arc(cx, cy, 5, 0, 7));
+      forma(() => { ctx.ellipse(50, 66, 18, 4, 0, 0, 7); });
+    } else if (t === "k") {
+      base(28);
+      forma(() => { ctx.moveTo(32, 76); ctx.bezierCurveTo(22, 56, 26, 40, 38, 40); ctx.bezierCurveTo(44, 40, 48, 44, 50, 50); ctx.bezierCurveTo(52, 44, 56, 40, 62, 40); ctx.bezierCurveTo(74, 40, 78, 56, 68, 76); ctx.closePath(); });
+      forma(() => { ctx.moveTo(50, 50); ctx.bezierCurveTo(42, 40, 44, 32, 50, 30); ctx.bezierCurveTo(56, 32, 58, 40, 50, 50); });
+      ctx.lineWidth = 5; ctx.beginPath(); ctx.moveTo(50, 8); ctx.lineTo(50, 28); ctx.moveTo(42, 16); ctx.lineTo(58, 16); ctx.stroke();
+      forma(() => { ctx.ellipse(50, 66, 18, 4, 0, 0, 7); });
+    }
+    // brillo
+    ctx.strokeStyle = luz; ctx.globalAlpha = 0.5; ctx.lineWidth = 3;
+    ctx.beginPath(); ctx.moveTo(40, 70); ctx.lineTo(42, 60); ctx.stroke();
+    ctx.restore();
   }
 
   function dibujar() {
