@@ -10,52 +10,104 @@
   const TINTA = "#1a1f3d", ROJO = "#ff4d5e";
   let A, L, F, C, flechas, vidas, nivel, raf, mov, ocupado;
 
+  // Arma el tablero casi lleno de líneas largas con curvas (como Amaze GO) y después
+  // lo "juega" solo: saca una por una las que tienen la salida libre. Si se traba, da vuelta
+  // alguna flecha (la punta pasa al otro extremo) o, si no hay forma, quita una.
+  // Así cada nivel siempre tiene solución, aunque al principio casi todas estén tapadas.
+  // prueba varias veces y se queda con el tablero más lleno
   function armar(n) {
-    const rnd = Util.semilla(n * 131 + 7);
-    C = Math.min(6 + Math.floor((n - 1) / 3), 10);
-    F = Math.min(C + 3 + Math.floor((n - 1) / 5), 14);
-    const ocup = Array.from({ length: F }, () => Array(C).fill(-1));
-    const lista = [];
-    const maxLargo = Math.min(4 + n, 16);
-    const meta = Math.floor(F * C * Math.min(0.72 + n * 0.01, 0.9));
-    let celdas = 0;
-    const dentro = (r, c) => r >= 0 && c >= 0 && r < F && c < C;
-    for (let intento = 0; intento < 30000 && celdas < meta; intento++) {
-      const r0 = Math.floor(rnd() * F), c0 = Math.floor(rnd() * C);
-      if (ocup[r0][c0] >= 0) continue;
-      const largo = 2 + Math.floor(rnd() * (maxLargo - 1));
-      const cuerpo = [[r0, c0]];
-      const usado = new Set([r0 * 100 + c0]);
-      let d = Math.floor(rnd() * 4);
-      for (let k = 1; k < largo; k++) {
-        // casi siempre sigue derecho; a veces dobla
-        const opciones = rnd() < 0.55 ? [d, (d + 1) % 4, (d + 3) % 4] : Util.mezclar([d, (d + 1) % 4, (d + 3) % 4], rnd);
-        let puso = false;
-        for (const nd of opciones) {
-          const [r, c] = cuerpo[cuerpo.length - 1];
-          const nr = r + DIRS[nd][0], nc = c + DIRS[nd][1];
-          if (dentro(nr, nc) && ocup[nr][nc] < 0 && !usado.has(nr * 100 + nc)) {
-            cuerpo.push([nr, nc]); usado.add(nr * 100 + nc); d = nd; puso = true; break;
-          }
-        }
-        if (!puso) break;
-      }
-      if (cuerpo.length < 2) continue;
-      // la punta mira hacia el último paso; el camino al borde tiene que estar libre
-      const [pr, pc] = cuerpo[cuerpo.length - 1], [ar, ac] = cuerpo[cuerpo.length - 2];
-      const dir = DIRS.findIndex(([a, b]) => a === pr - ar && b === pc - ac);
-      let r = pr + DIRS[dir][0], c = pc + DIRS[dir][1], libre = true;
-      while (dentro(r, c)) {
-        if (ocup[r][c] >= 0 || usado.has(r * 100 + c)) { libre = false; break; }
-        r += DIRS[dir][0]; c += DIRS[dir][1];
-      }
-      if (!libre) continue;
-      const id = lista.length;
-      cuerpo.forEach(([a, b]) => (ocup[a][b] = id));
-      lista.push({ cuerpo, d: dir, fuera: false });
-      celdas += cuerpo.length;
+    let mejor = null, lleno = -1;
+    for (let k = 0; k < 8; k++) {
+      const t = armarUno(n, k);
+      const c = t.reduce((a, f) => a + f.cuerpo.length, 0);
+      if (c > lleno) { lleno = c; mejor = t; }
     }
-    return lista;
+    return mejor;
+  }
+  function armarUno(n, k) {
+    const rnd = Util.semilla(n * 131 + 7 + k * 7717);
+    C = Math.min(5 + Math.floor(n / 3), 10);
+    F = Math.min(C + 3 + Math.floor(n / 6), 15);
+    const maxLargo = Math.min(5 + n, 20);
+    const dentro = (r, c) => r >= 0 && c >= 0 && r < F && c < C;
+    const libre = Array.from({ length: F }, () => Array(C).fill(true));
+    const caminos = [];
+    const celdas = [];
+    for (let r = 0; r < F; r++) for (let c = 0; c < C; c++) celdas.push([r, c]);
+    Util.mezclar(celdas, rnd);
+    const vecinos = (r, c) => DIRS.map(([a, b]) => [r + a, c + b]).filter(([x, y]) => dentro(x, y) && libre[x][y]);
+    for (const [r0, c0] of celdas) {
+      if (!libre[r0][c0]) continue;
+      const p = [[r0, c0]];
+      libre[r0][c0] = false;
+      const meta = 2 + Math.floor(rnd() * (maxLargo - 1));
+      let d = -1;
+      for (let lado = 0; lado < 2 && p.length < meta; lado++) {
+        while (p.length < meta) {
+          const [r, c] = lado === 0 ? p[p.length - 1] : p[0];
+          const vs = vecinos(r, c);
+          if (!vs.length) break;
+          let elegido = null;
+          if (d >= 0 && rnd() < 0.45) {
+            const [a, b] = DIRS[d];
+            elegido = vs.find(([x, y]) => x === r + a && y === c + b) || null;
+          }
+          if (!elegido) {
+            // preferir celdas con pocos vecinos libres (así no quedan huecos sueltos)
+            vs.sort((u, v) => vecinos(u[0], u[1]).length - vecinos(v[0], v[1]).length + (rnd() - 0.5) * 1.2);
+            elegido = vs[0];
+          }
+          d = DIRS.findIndex(([a, b]) => a === elegido[0] - r && b === elegido[1] - c);
+          libre[elegido[0]][elegido[1]] = false;
+          if (lado === 0) p.push(elegido); else p.unshift(elegido);
+        }
+        d = -1;
+      }
+      if (p.length === 1) {
+        // una celda sola: se pega al final de una línea vecina si puede
+        const pegado = caminos.find((q) => {
+          const [er, ec] = q[q.length - 1];
+          return Math.abs(er - r0) + Math.abs(ec - c0) === 1 && q.length < maxLargo + 3;
+        });
+        if (pegado) pegado.push([r0, c0]); else libre[r0][c0] = true;
+        continue;
+      }
+      if (rnd() < 0.5) p.reverse();
+      caminos.push(p);
+    }
+    // jugarlo solo para asegurar que tiene solución
+    const dirDe = (p) => {
+      const [hr, hc] = p[p.length - 1], [ar, ac] = p[p.length - 2];
+      return DIRS.findIndex(([a, b]) => a === hr - ar && b === hc - ac);
+    };
+    const quedan = new Set(caminos.map((_, i) => i));
+    const ocup = Array.from({ length: F }, () => Array(C).fill(-1));
+    caminos.forEach((p, i) => p.forEach(([r, c]) => (ocup[r][c] = i)));
+    const sale = (i) => {
+      const p = caminos[i], dd = DIRS[dirDe(p)];
+      let [r, c] = p[p.length - 1];
+      r += dd[0]; c += dd[1];
+      while (dentro(r, c)) { if (ocup[r][c] >= 0) return false; r += dd[0]; c += dd[1]; }
+      return true;
+    };
+    const sacar = (i) => { caminos[i].forEach(([r, c]) => (ocup[r][c] = -1)); quedan.delete(i); };
+    const borrados = new Set();
+    while (quedan.size) {
+      let avanzo = false;
+      for (const i of Util.mezclar([...quedan], rnd)) if (sale(i)) { sacar(i); avanzo = true; }
+      if (avanzo) continue;
+      // trabado: dar vuelta alguna
+      for (const i of Util.mezclar([...quedan], rnd)) {
+        caminos[i].reverse();
+        if (sale(i)) { sacar(i); avanzo = true; break; }
+        caminos[i].reverse();
+      }
+      if (avanzo) continue;
+      const i = [...quedan][Math.floor(rnd() * quedan.size)];
+      sacar(i);
+      borrados.add(i);
+    }
+    return caminos.filter((_, i) => !borrados.has(i)).map((cuerpo) => ({ cuerpo, d: dirDe(cuerpo), fuera: false }));
   }
 
   function ocupacion() {
