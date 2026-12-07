@@ -144,6 +144,16 @@ const App = (() => {
         };
         alCambiarTam = ajustar;
         ajustar();
+        // si el área cambia de tamaño (por ejemplo al aparecer los botones de abajo), reajustar
+        if (window.ResizeObserver) {
+          let ultimo = area.clientWidth + "x" + area.clientHeight;
+          const ro = new ResizeObserver(() => {
+            if (!cv.isConnected) { ro.disconnect(); return; }
+            const k = area.clientWidth + "x" + area.clientHeight;
+            if (k !== ultimo) { ultimo = k; ajustar(); }
+          });
+          ro.observe(area);
+        }
         return l;
       },
     };

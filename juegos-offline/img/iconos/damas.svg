@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200">
+<defs><clipPath id="c"><rect width="200" height="200" rx="44"/></clipPath>
+<pattern id="t" width="50" height="50" patternUnits="userSpaceOnUse"><rect width="50" height="50" fill="#f2d9a8"/><rect x="25" width="25" height="25" fill="#8a5a34"/><rect y="25" width="25" height="25" fill="#8a5a34"/></pattern>
+<radialGradient id="r" cx=".35" cy=".3"><stop offset="0" stop-color="#ff8a9a"/><stop offset="1" stop-color="#e8384f"/></radialGradient>
+<radialGradient id="w" cx=".35" cy=".3"><stop offset="0" stop-color="#fff"/><stop offset="1" stop-color="#f4ecdc"/></radialGradient>
+<g id="R"><circle r="17" cy="4" fill="#8a1028"/><circle r="17" fill="url(#r)"/><circle r="11" fill="none" stroke="#8a1028" stroke-width="2.5"/></g>
+<g id="W"><circle r="17" cy="4" fill="#b8a888"/><circle r="17" fill="url(#w)"/><circle r="11" fill="none" stroke="#b8a888" stroke-width="2.5"/></g></defs>
+<g clip-path="url(#c)">
+<rect width="200" height="200" fill="url(#t)"/>
+<use href="#R" x="37" y="12"/><use href="#R" x="87" y="12"/><use href="#R" x="137" y="12"/><use href="#R" x="12" y="37"/><use href="#R" x="62" y="37"/>
+<use href="#W" x="12" y="137"/><use href="#W" x="62" y="137"/><use href="#W" x="162" y="137"/><use href="#W" x="37" y="162"/><use href="#W" x="137" y="162"/>
+<use href="#W" x="112" y="87"/>
+<path d="M98 87v-10l8 6 6-9 6 9 8-6v10z" transform="translate(0 6)" fill="#ffc531" stroke="#8a5a00" stroke-width="2"/>
+</g></svg>

@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200">
+<defs><clipPath id="c"><rect width="200" height="200" rx="44"/></clipPath>
+<radialGradient id="t" cx=".35" cy=".3"><stop offset="0" stop-color="#e0a868"/><stop offset="1" stop-color="#9a5a24"/></radialGradient>
+<g id="k"><path d="M0 0l7 12v26h-14v-30z" fill="#e8edf5" stroke="#7a8399" stroke-width="2"/><rect x="-11" y="38" width="22" height="5" fill="#4b4f5c"/><rect x="-6" y="43" width="12" height="28" rx="5" fill="#3a2a6a"/></g></defs>
+<g clip-path="url(#c)">
+<rect width="200" height="200" fill="#3a1f7a"/>
+<circle cx="100" cy="80" r="80" fill="#fff" opacity=".08"/>
+<use href="#k" transform="translate(100 108) rotate(0)"/>
+<use href="#k" transform="translate(70 70) rotate(120 0 0) translate(0 -28)"/>
+<use href="#k" transform="translate(130 70) rotate(-120) translate(0 -28)"/>
+<circle cx="100" cy="80" r="46" fill="url(#t)" stroke="#6b3e14" stroke-width="5"/>
+<g fill="none" stroke="#6b3e14" stroke-opacity=".45" stroke-width="2.5"><circle cx="100" cy="80" r="14"/><circle cx="100" cy="80" r="26"/><circle cx="100" cy="80" r="36"/></g>
+<circle cx="100" cy="30" r="10" fill="#ff3b4e"/><ellipse cx="105" cy="20" rx="6" ry="3" fill="#3ccf4e"/>
+<use href="#k" transform="translate(100 140)"/>
+</g></svg>
