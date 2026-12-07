@@ -332,6 +332,10 @@ const App = (() => {
 
   function arrancar() {
     enCaptura();
+    // mantener apretado el título "Juegos" prende o apaga el modo captura (sirve en la app instalada, sin link)
+    { let tm = null; const h = document.querySelector(".marca h1");
+      if (h) { h.addEventListener("pointerdown", () => { tm = setTimeout(() => { try { const on = localStorage.getItem("captura") === "1"; if (on) localStorage.removeItem("captura"); else localStorage.setItem("captura", "1"); aviso("📷 " + (on ? "OFF" : "ON")); } catch (e) {} }, 1500); });
+        for (const ev of ["pointerup", "pointercancel", "pointerleave"]) h.addEventListener(ev, () => clearTimeout(tm)); } }
     document.documentElement.lang = idioma;
     document.title = t("titulo1") + " " + t("titulo2");
     document.querySelectorAll("[data-t]").forEach((n) => (n.textContent = t(n.dataset.t)));
