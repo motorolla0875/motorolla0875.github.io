@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200" font-family="Fredoka, Arial Rounded MT Bold, Arial, sans-serif" font-weight="700" text-anchor="middle">
+<defs><clipPath id="c"><rect width="200" height="200" rx="44"/></clipPath><linearGradient id="h" x1="0" x2="0" y1="0" y2="1"><stop offset="0" stop-color="#fff" stop-opacity=".0"/><stop offset="1" stop-color="#b88cff" stop-opacity=".55"/></linearGradient></defs>
+<g clip-path="url(#c)">
+<rect width="200" height="200" fill="#241048"/>
+<rect x="70" y="0" width="60" height="120" fill="url(#h)"/>
+<g stroke="rgba(0,0,0,.25)" stroke-width="4">
+<rect x="72" y="30" width="56" height="56" rx="12" fill="#8b5bff"/>
+<rect x="72" y="92" width="56" height="56" rx="12" fill="#ff7a1a"/>
+<rect x="10" y="150" width="56" height="56" rx="12" fill="#2fa8ff"/><rect x="72" y="150" width="56" height="56" rx="12" fill="#ff5a8c"/><rect x="134" y="150" width="56" height="56" rx="12" fill="#ffb020"/>
+<rect x="134" y="92" width="56" height="56" rx="12" fill="#3dcc6a"/>
+</g>
+<g fill="#fff" font-size="26"><text x="100" y="67">4</text><text x="100" y="129">64</text><text x="38" y="187">32</text><text x="100" y="187">2</text><text x="162" y="187">8</text><text x="162" y="129">16</text></g>
+</g></svg>
