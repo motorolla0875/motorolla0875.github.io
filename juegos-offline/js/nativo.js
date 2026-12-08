@@ -76,7 +76,7 @@
   };
 
   // ── Compra única "quitar anuncios" (RevenueCat) ──
-  const RC_KEY = IOS ? "appl_PENDIENTE" : "goog_PENDIENTE";
+  const RC_KEY = IOS ? "appl_PENDIENTE" : "goog_xOQUEFrxmqgHaiBZCwCjDtabVNC";
   const PROD = IOS ? "nowifigames.remove_ads" : "remove_ads";
   const ENT = "no_ads";
   const PUR = P.Purchases;
