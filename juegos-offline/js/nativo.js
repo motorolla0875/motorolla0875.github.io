@@ -13,8 +13,8 @@
 
   // ── AdMob (cuenta dmith.builds) ──
   const IDS = IOS
-    ? { inter: "ca-app-pub-3940256099942544/4411468910", banner: "ca-app-pub-3940256099942544/2934735716", premio: "ca-app-pub-3940256099942544/1712485313" }
-    : { inter: "ca-app-pub-3940256099942544/1033173712", banner: "ca-app-pub-3940256099942544/6300978111", premio: "ca-app-pub-3940256099942544/5224354917" };
+    ? { inter: "ca-app-pub-2217401957684585/3901075659", banner: "ca-app-pub-2217401957684585/1274912318", premio: "ca-app-pub-2217401957684585/6673870811" }
+    : { inter: "ca-app-pub-2217401957684585/9491605845", banner: "ca-app-pub-2217401957684585/7715489746", premio: "ca-app-pub-2217401957684585/7580145419" };
   const M = P.AdMob;
   let listo = null, interOk = false, premioOk = false, bannerVisible = false, bannerQuiere = false;
   const cargarInter = () => M.prepareInterstitial({ adId: IDS.inter }).then(() => { interOk = true; }).catch(() => { interOk = false; setTimeout(cargarInter, 40000); });
