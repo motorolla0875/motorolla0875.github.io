@@ -162,13 +162,15 @@ const App = (() => {
 
   let favoritos = leer("favoritos", []);
   const sinAcentos = (x) => x.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "");
+  // el nombre de cada juego va siempre en inglés, en cualquier idioma
+  const nomEn = (j) => j.nombre.en || tx(j.nombre);
   function tarjeta(j, conNombre) {
     const b = document.createElement("button");
     b.className = "tarjeta";
     const nv = j.insignia ? j.insignia(api(j)) : "";
     const fav = favoritos.includes(j.id);
-    b.innerHTML = `<div class="icono"><img src="img/iconos/${j.id}.svg" alt="">${nv ? `<span class="nivel">${nv}</span>` : ""}${fav ? `<span class="fav">♥</span>` : ""}</div>` + (conNombre ? `<div class="nombre-busca">${tx(j.nombre)}</div>` : "");
-    b.setAttribute("aria-label", tx(j.nombre));
+    b.innerHTML = `<div class="icono"><img src="img/iconos/${j.id}.svg" alt="">${nv ? `<span class="nivel">${nv}</span>` : ""}${fav ? `<span class="fav">♥</span>` : ""}</div>` + `<div class="nombre-busca">${nomEn(j)}</div>`;
+    b.setAttribute("aria-label", nomEn(j));
     b.addEventListener("click", () => { sonido("toque"); abrir(j); });
     return b;
   }
@@ -296,7 +298,7 @@ const App = (() => {
     actual = j;
     $("#inicio").classList.remove("activa");
     $("#juego").classList.add("activa");
-    $("#juego-titulo").textContent = tx(j.nombre);
+    $("#juego-titulo").textContent = nomEn(j);
     pintarFav();
     $("#juego-sub").textContent = "";
     $("#area").innerHTML = "";

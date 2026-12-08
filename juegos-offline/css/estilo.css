@@ -110,7 +110,7 @@ button { font-family: inherit; font-weight: 700; border: 0; cursor: pointer; col
 .vacio { grid-column: 1 / -1; text-align: center; padding: 30px 10px; color: var(--suave); font-size: 17px; }
 .tarjeta .fav { position: absolute; left: -5px; top: -7px; width: 26px; height: 26px; border-radius: 50%; display: flex; align-items: center; justify-content: center;
   background: linear-gradient(180deg, #ff7ab0, #e0306e); color: #fff; font-size: 15px; border: 2px solid #fff; box-shadow: 0 3px 0 #a01a4a; z-index: 2; }
-.tarjeta .nombre-busca { margin-top: 8px; font-size: 13px; line-height: 1.1; text-shadow: 0 2px 0 rgba(0,0,0,.35); }
+.tarjeta .nombre-busca { margin-top: 5px; font-size: 11.5px; line-height: 1.08; font-weight: 700; text-shadow: 0 1px 0 rgba(0,0,0,.4); overflow: hidden; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; }
 .boton-icono.corazon { background: radial-gradient(circle at 35% 30%, #ffd0e4, #c9b8e8 60%, #8a74b8); border: 3px solid #5a3a8a;
   box-shadow: inset 0 4px 0 rgba(255,255,255,.35), 0 4px 6px rgba(0,0,0,.35); display: flex; align-items: center; justify-content: center; margin-right: 8px; }
 .boton-icono.corazon span { font-size: 30px; line-height: 1; color: #fff; text-shadow: 0 2px 0 rgba(0,0,0,.25); transition: transform .15s; }
