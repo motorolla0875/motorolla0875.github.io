@@ -181,3 +181,10 @@ body.con-banner #juego { bottom: calc(env(safe-area-inset-bottom) + var(--banner
 .botones-cab .boton-icono.sinads span { color: #2a1a4e !important; text-shadow: none !important; font-size: 16px !important; }
 .boton-icono.sinads::before { content: ""; position: absolute; inset: 4px; border-radius: 50%; border: 3.5px solid #e8283a; z-index: 2; }
 .boton-icono.sinads::after { background: #e8283a !important; box-shadow: none !important; left: 7px !important; right: 7px !important; height: 3.5px !important; }
+
+.boton-icono.logros { background: radial-gradient(circle at 35% 30%, #fff0a8, #f2b41c 60%, #a86a00); border: 3px solid #7a4a00; }
+.boton-icono.logros span { font-size: 22px; line-height: 1; filter: drop-shadow(0 1px 0 rgba(0,0,0,.3)); }
+.botones-cab.cinco { gap: 4px !important; }
+.botones-cab.cinco .boton-icono { width: 41px; height: 41px; }
+.botones-cab.cinco .boton-icono span { font-size: 19px; }
+.botones-cab.cinco .boton-icono.sinads span { font-size: 13px; }

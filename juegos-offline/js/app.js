@@ -303,7 +303,11 @@ const App = (() => {
     pintarSinAds();
   };
   window.nwAudio = (on) => { if (on) tocarMusica(); else musica.pause(); };
-  function pintarSinAds() { const b = $("#btn-sinads"); if (b) b.style.display = NW() && !premium() ? "" : "none"; }
+  function pintarSinAds() {
+    const b = $("#btn-sinads"); if (b) b.style.display = NW() && !premium() ? "" : "none";
+    const l = $("#btn-logros"); if (l) l.style.display = NW() ? "" : "none";
+    const c = document.querySelector(".botones-cab"); if (c) c.classList.toggle("cinco", !!NW());
+  }
   function ventanaSinAds() {
     const n = NW(); if (!n) return;
     let v = document.getElementById("sinads"); if (v) v.remove();
@@ -450,7 +454,7 @@ const App = (() => {
       const b = document.createElement("button");
       b.className = "boton " + (x.clase || "");
       b.textContent = x.texto;
-      b.addEventListener("click", () => { sonido("toque"); cerrarVentana(); x.accion(); });
+      b.addEventListener("click", () => { sonido("toque"); cerrarVentana(); x.accion(); if (actual) anuncioAlEntrar(); });
       bb.appendChild(b);
     });
     v.querySelectorAll(".promo-sinads").forEach((x) => x.remove());
@@ -474,6 +478,7 @@ const App = (() => {
     ponerFondo(leerAjuste("fondoMenu"));
     { const b = document.getElementById("btn-ajustes"); if (b) b.addEventListener("click", () => { sonido("toque"); abrirAjustes(); }); }
     { const b = document.getElementById("btn-sinads"); if (b) b.addEventListener("click", () => { sonido("toque"); ventanaSinAds(); }); }
+    { const b = document.getElementById("btn-logros"); if (b) b.addEventListener("click", () => { sonido("toque"); const n = NW(); if (n) n.verLogros(); }); }
     pintarSinAds(); setTimeout(pintarSinAds, 1500);
     { const c = document.getElementById("carga"); if (c) { const tx2 = c.querySelector("[data-t]"); if (tx2) tx2.textContent = t("cargando"); setTimeout(() => { c.classList.add("fuera"); setTimeout(() => c.remove(), 500); }, 1800); } }
     // mantener apretado el título "Juegos" prende o apaga el modo captura (sirve en la app instalada, sin link)
