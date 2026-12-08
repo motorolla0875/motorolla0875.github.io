@@ -115,7 +115,7 @@
   };
 
   // ── Logros: Google Play Juegos (Android) / Game Center (iPhone) ──
-  const PLAY = {}; // id de cada logro en Play Console (se completa al crearlos)
+  const PLAY = { primer_juego: "CgkI85_q898FEAIQCQ", juegos_10: "CgkI85_q898FEAIQCg", juegos_25: "CgkI85_q898FEAIQAw", juegos_50: "CgkI85_q898FEAIQBQ", juegos_101: "CgkI85_q898FEAIQAQ", victoria_1: "CgkI85_q898FEAIQCA", victorias_10: "CgkI85_q898FEAIQCw", victorias_50: "CgkI85_q898FEAIQBg", victorias_100: "CgkI85_q898FEAIQBA", victorias_500: "CgkI85_q898FEAIQAg", favorito: "CgkI85_q898FEAIQBw" }; // ids de los logros en Play Console
   const PG = IOS ? P.GameCenter : P.PlayGames;
   let dentro = false;
   const aid = (k) => (IOS ? "nowifigames." + k : PLAY[k] || null);
