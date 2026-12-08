@@ -1,0 +1,5 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200"><defs><clipPath id="c"><rect width="200" height="200" rx="44"/></clipPath></defs><g clip-path="url(#c)"><rect width="200" height="200" fill="#6a3fe0"/>
+<g font-family="Arial Black,Arial" font-weight="900" text-anchor="middle" font-size="22" fill="#fff"><rect x="40" y="20" width="30" height="30" rx="6" fill="#ffb92e"/><text x="55" y="43">S</text><rect x="72" y="20" width="30" height="30" rx="6" fill="#ffb92e"/><text x="87" y="43">O</text><rect x="104" y="20" width="30" height="30" rx="6" fill="#ffb92e"/><text x="119" y="43">L</text>
+<rect x="72" y="52" width="30" height="30" rx="6" fill="#fff"/></g>
+<circle cx="100" cy="140" r="52" fill="#fff"/><path d="M100 104L64 152L136 152" stroke="#ff8a3d" stroke-width="10" fill="none" stroke-linejoin="round" stroke-linecap="round"/>
+<g font-family="Arial Black,Arial" font-weight="900" text-anchor="middle" font-size="28" fill="#4a2a8a"><text x="100" y="116">S</text><text x="64" y="162">O</text><text x="136" y="162">L</text></g></g></svg>

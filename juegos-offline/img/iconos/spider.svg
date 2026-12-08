@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200"><defs><clipPath id="c"><rect width="200" height="200" rx="44"/></clipPath></defs><g clip-path="url(#c)"><rect width="200" height="200" fill="#1f6a3a"/>
+<rect x="24" y="30" width="80" height="112" rx="10" fill="#fff" stroke="#b9b0d6" stroke-width="2"/><text x="34" y="56" font-family="Arial Black" font-size="22" fill="#1a1f3d">K</text>
+<rect x="44" y="58" width="80" height="112" rx="10" fill="#fff" stroke="#b9b0d6" stroke-width="2"/><text x="54" y="84" font-family="Arial Black" font-size="22" fill="#1a1f3d">Q</text>
+<rect x="64" y="86" width="80" height="112" rx="10" fill="#fff" stroke="#b9b0d6" stroke-width="2"/><text x="74" y="112" font-family="Arial Black" font-size="22" fill="#1a1f3d">J</text>
+<rect x="84" y="114" width="80" height="112" rx="10" fill="#fff" stroke="#b9b0d6" stroke-width="2"/><text x="94" y="140" font-family="Arial Black" font-size="22" fill="#1a1f3d">1</text>
+<text x="132" y="160" font-size="40" text-anchor="middle">♠</text><text x="160" y="60" font-size="44" text-anchor="middle">🕷️</text></g></svg>

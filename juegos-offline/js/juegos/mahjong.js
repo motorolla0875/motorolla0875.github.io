@@ -82,7 +82,7 @@
     if (!L) return;
     const { ctx } = L, M = medidas(), ahora = performance.now();
     ctx.clearRect(0, 0, L.w, L.h);
-    const orden = fichas.filter((t) => !t.fuera).sort((a, b) => a.z - b.z || a.y - b.y || b.x - a.x);
+    const orden = fichas.filter((t) => !t.fuera).sort((a, b) => a.z - b.z || a.y - b.y || a.x - b.x);
     for (const t of orden) {
       let [x, y] = lugar(t, M);
       if (sacudir && sacudir.t === t && ahora - sacudir.at < 300) x += Math.sin((ahora - sacudir.at) / 25) * 4;
@@ -114,7 +114,7 @@
   function tocar(e) {
     if (fin) return;
     const rc = L.cv.getBoundingClientRect(), M = medidas(), px = e.clientX - rc.left, py = e.clientY - rc.top;
-    const orden = fichas.filter((t) => !t.fuera).sort((a, b) => b.z - a.z || b.y - a.y || a.x - b.x);
+    const orden = fichas.filter((t) => !t.fuera).sort((a, b) => b.z - a.z || b.y - a.y || b.x - a.x);
     const t = orden.find((t) => { const [x, y] = lugar(t, M); return px >= x && px <= x + M.tw && py >= y && py <= y + M.th; });
     if (!t) { sel = null; return; }
     if (!libre(t, fichas)) { sacudir = { t, at: performance.now() }; A.sonido("error"); return; }
