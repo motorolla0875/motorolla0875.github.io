@@ -8,7 +8,7 @@
   const IOS = C.getPlatform && C.getPlatform() === "ios";
   const STORE = IOS ? "App Store" : "Google Play";
   const L = () => (typeof App !== "undefined" && App.idioma) || "en";
-  const msg = (m) => { try { const a = document.getElementById("aviso"); a.textContent = m[L()] || m.en; a.classList.add("ver"); setTimeout(() => a.classList.remove("ver"), 2600); } catch (e) {} };
+  const msg = (m) => { try { const a = document.getElementById("aviso"); a.textContent = (typeof App !== "undefined" && App.tx) ? App.tx(m) : (m[L()] || m.en); a.classList.add("ver"); setTimeout(() => a.classList.remove("ver"), 2600); } catch (e) {} };
   const premium = () => { try { return JSON.parse(localStorage.getItem("jsc_sin_anuncios") || "false"); } catch (e) { return false; } };
 
   // ── AdMob (cuenta dmith.builds) ──

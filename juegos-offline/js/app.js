@@ -4,11 +4,23 @@
 // Cada juego se registra con App.registrar({...}) desde su propio archivo en js/juegos/.
 
 const App = (() => {
-  const idioma = (() => {
-    try { const g = localStorage.getItem("idioma"); if (["es", "en", "pt"].includes(g)) return g; } catch (e) {}
-    const l = (navigator.language || "es").slice(0, 2).toLowerCase();
-    return ["es", "en", "pt"].includes(l) ? l : "en";
+  // idioma de la pantalla: el del teléfono (o el elegido en Configuración), cualquiera de los de js/i18n.js
+  // idioma de contenido (palabras de los juegos de palabras, etc.): español, inglés o portugués; si no, inglés
+  const I18N = window.I18N || {};
+  const codigo = (l) => {
+    l = String(l || "").toLowerCase().replace("_", "-");
+    if (/^zh-(tw|hk|mo|hant)/.test(l)) return "zh-Hant";
+    if (l.startsWith("zh")) return "zh-Hans";
+    const b = l.split("-")[0];
+    return { iw: "he", tl: "fil", nb: "no", nn: "no", in: "id" }[b] || b;
+  };
+  const existe = (c) => ["es", "en", "pt"].includes(c) || !!I18N[c];
+  const ui = (() => {
+    try { const g = localStorage.getItem("idioma"); if (g && existe(g)) return g; } catch (e) {}
+    for (const l of navigator.languages || [navigator.language]) { const c = codigo(l); if (existe(c)) return c; }
+    return "en";
   })();
+  const idioma = ["es", "en", "pt"].includes(ui) ? ui : "en";
 
   const TEXTOS = {
     titulo1: { es: "Juegos", en: "Games", pt: "Jogos" },
@@ -43,8 +55,13 @@ const App = (() => {
     logros: { es: "🏆 Logros", en: "🏆 Achievements", pt: "🏆 Conquistas" },
     calificar: { es: "⭐ Calificar la app", en: "⭐ Rate the app", pt: "⭐ Avaliar o app" },
   };
-  const t = (k) => (TEXTOS[k] ? TEXTOS[k][idioma] || TEXTOS[k].es : k);
-  const tx = (obj) => (typeof obj === "string" ? obj : obj[idioma] || obj.es);
+  const tx = (obj) => {
+    if (typeof obj === "string") return obj;
+    if (obj[ui]) return obj[ui];
+    const tr = I18N[ui] && obj.en && I18N[ui][obj.en];
+    return tr || obj.en || obj.es;
+  };
+  const t = (k) => (TEXTOS[k] ? tx(TEXTOS[k]) : k);
 
   // ── guardar ──
   const leer = (k, def) => {
@@ -379,7 +396,7 @@ const App = (() => {
         '<label class="aj-color aj-otro" title="' + tx(T.otro) + '">🎨<input type="color" data-k="' + clave + '" value="' + (actual || "#5b3a9e") + '"></label></div>';
     };
     v.innerHTML = '<div class="ventana-caja aj-caja"><h3>⚙️</h3><div class="aj-titulo">' + tx(T.idioma) + '</div><div class="aj-idiomas">' +
-      [["es", "Español"], ["en", "English"], ["pt", "Português"]].map(([c, n]) => '<button class="boton ' + (c === idioma ? "verde" : "azul") + '" data-idioma="' + c + '">' + n + "</button>").join("") +
+      ['<select id="aj-idioma" class="aj-select">'].concat(Object.entries(Object.assign({ es: "Español", en: "English", pt: "Português" }, window.I18N_NOMBRES || {})).filter(([c]) => existe(c)).sort((a, b) => a[1].localeCompare(b[1])).map(([c, n]) => '<option value="' + c + '"' + (c === ui ? " selected" : "") + ">" + n + "</option>"), ["</select>"]).join("") +
       "</div>" + fila("fondoMenu") + fila("fondoJuego") +
       '<div class="aj-links">' + (NW() ? '<button class="aj-link" id="aj-logros">' + t("logros") + '</button><button class="aj-link" id="aj-calif">' + t("calificar") + '</button>' + (premium() ? "" : '<button class="aj-link" id="aj-sinads">🚫 ' + t("sin_anuncios") + '</button>') + '<button class="aj-link" id="aj-rest">' + t("restaurar") + '</button>' : "") +
       '<a class="aj-link" href="https://motorolla0875.github.io/juegos-offline/privacidad.html?l=' + idioma + '" target="_blank" rel="noopener">' + t("privacidad") + '</a>' +
@@ -389,7 +406,7 @@ const App = (() => {
     const aplicar = (k, c) => { guardarAjuste(k, c); if (k === "fondoMenu" && !actual) ponerFondo(c); sonido("toque"); v.querySelectorAll('.aj-color[data-k="' + k + '"]').forEach((b) => b.classList.toggle("sel", b.dataset.c === c)); };
     v.querySelectorAll("button.aj-color").forEach((b) => b.addEventListener("click", () => aplicar(b.dataset.k, b.dataset.c)));
     v.querySelectorAll("input[type=color]").forEach((inp) => inp.addEventListener("input", () => aplicar(inp.dataset.k, inp.value)));
-    v.querySelectorAll("[data-idioma]").forEach((b) => b.addEventListener("click", () => { if (b.dataset.idioma === idioma) return; guardarAjuste("idioma", b.dataset.idioma); location.reload(); }));
+    { const sel = v.querySelector("#aj-idioma"); if (sel) sel.addEventListener("change", () => { if (sel.value === ui) return; guardarAjuste("idioma", sel.value); location.reload(); }); }
     v.querySelector("#aj-listo").addEventListener("click", () => { sonido("toque"); v.remove(); });
     const on = (id, f) => { const b = v.querySelector(id); if (b) b.addEventListener("click", () => { sonido("toque"); f(); }); };
     on("#aj-logros", () => NW().verLogros());
@@ -485,7 +502,7 @@ const App = (() => {
     { let tm = null; const h = document.querySelector(".marca h1");
       if (h) { h.addEventListener("pointerdown", () => { tm = setTimeout(() => { try { const on = localStorage.getItem("captura") === "1"; if (on) localStorage.removeItem("captura"); else localStorage.setItem("captura", "1"); aviso("📷 " + (on ? "OFF" : "ON")); } catch (e) {} }, 1500); });
         for (const ev of ["pointerup", "pointercancel", "pointerleave"]) h.addEventListener(ev, () => clearTimeout(tm)); } }
-    document.documentElement.lang = idioma;
+    document.documentElement.lang = ui;
     document.title = t("titulo1") + " " + t("titulo2");
     document.querySelectorAll("[data-t]").forEach((n) => (n.textContent = t(n.dataset.t)));
     const bs = $("#btn-sonido");
@@ -516,7 +533,7 @@ const App = (() => {
     if (q) { const j = juegos.find((x) => x.id === q); if (j) abrir(j); }
   }
 
-  return { registrar, arrancar, t, tx, sonido, volver, idioma };
+  return { registrar, arrancar, t, tx, sonido, volver, idioma, ui };
 })();
 
 // ── herramientas que usan varios juegos ──
