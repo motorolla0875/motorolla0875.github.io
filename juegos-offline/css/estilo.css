@@ -142,3 +142,42 @@ body.captura #salida-captura { display: block; }
 
 body.fondo-claro .barra h2, body.fondo-claro .marca p { color: #2a1a4e; text-shadow: none; }
 body.fondo-claro #juego-sub { color: #5a4a7e; }
+
+/* pantalla de carga */
+#carga { position: fixed; inset: 0; z-index: 100; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 26px;
+  background: repeating-linear-gradient(45deg, rgba(255,255,255,.035) 0 14px, rgba(0,0,0,0) 14px 28px), radial-gradient(120% 90% at 50% 0%, var(--fondo-1), var(--fondo-2)); transition: opacity .45s; }
+#carga.fuera { opacity: 0; pointer-events: none; }
+.carga-caja { display: grid; grid-template-columns: 76px 76px; gap: 12px; animation: latido 1.1s ease-in-out infinite; }
+.carga-caja img { width: 76px; height: 76px; border-radius: 22%; box-shadow: 0 0 0 5px #240a46, 0 8px 18px rgba(0,0,0,.35); }
+.carga-barra { width: 64%; max-width: 280px; height: 14px; border-radius: 8px; background: rgba(0,0,0,.3); overflow: hidden; }
+.carga-barra i { display: block; height: 100%; width: 0; border-radius: 8px; background: linear-gradient(90deg, #ffd23d, #ff8a3d); animation: cargabarra 1.7s ease-out forwards; }
+@keyframes cargabarra { to { width: 100%; } }
+#carga p { margin: 0; font-size: 19px; font-weight: 700; text-shadow: 0 2px 0 rgba(0,0,0,.35); text-align: center; padding: 0 20px; }
+/* botón quitar anuncios */
+.boton-icono.sinads { background: radial-gradient(circle at 35% 30%, #ff9aa6, #e8283a 60%, #8a0f20); border: 3px solid #6a0a18; position: relative; }
+.boton-icono.sinads span { font-size: 17px; font-weight: 800; color: #fff; letter-spacing: .5px; }
+.boton-icono.sinads::after { content: ""; position: absolute; left: 8px; right: 8px; top: 50%; height: 4px; margin-top: -2px; background: #fff; border-radius: 2px; transform: rotate(-40deg); box-shadow: 0 0 0 2px #8a0f20; }
+#sinads .ventana-caja { position: relative; }
+.sa-icono { font-size: 52px; }
+.sa-link { background: none; color: var(--suave, #cbbdf0); text-decoration: underline; margin-top: 12px; font-size: 15px; }
+.sa-cerrar { position: absolute; top: 10px; right: 12px; background: rgba(255,255,255,.15); width: 34px; height: 34px; border-radius: 50%; font-size: 16px; }
+.promo-sinads { display: block; width: 100%; margin-top: 14px; padding: 10px 12px; border-radius: 14px; background: rgba(232,40,58,.18); border: 2px dashed rgba(255,120,130,.7); font-size: 15px; line-height: 1.3; }
+.promo-sinads small { display: block; font-size: 12.5px; opacity: .85; font-weight: 600; }
+.boton.video { width: 100%; }
+.aj-links { display: flex; flex-direction: column; gap: 6px; margin-top: 16px; }
+.aj-link { display: block; background: rgba(255,255,255,.1); border-radius: 12px; padding: 10px; font-size: 15px; color: inherit; text-decoration: none; font-weight: 700; text-align: center; }
+/* espacio para el banner de abajo (lo mide js/nativo.js) */
+body.con-banner #juego { bottom: calc(env(safe-area-inset-bottom) + var(--banner, 60px)); }
+/* con 4 botones arriba: más chicos y juntos */
+.botones-cab { gap: 6px !important; flex: none; }
+.botones-cab .boton-icono { width: 46px; height: 46px; }
+.botones-cab .boton-icono span { font-size: 22px; }
+.botones-cab .boton-icono.sinads span { font-size: 14px; }
+.botones-cab .boton-icono img { width: 100%; height: 100%; }
+.botones-cab .boton-icono.sinads { display: flex; align-items: center; justify-content: center; }
+.botones-cab .boton-icono.sinads span { font-size: 15px !important; font-weight: 800; color: #fff; line-height: 1; text-shadow: 0 1px 0 rgba(0,0,0,.4); position: relative; z-index: 1; }
+.boton-icono.sinads::after { z-index: 2; left: 6px; right: 6px; height: 3px; }
+.boton-icono.sinads { background: radial-gradient(circle at 35% 30%, #ffffff, #e9e4f5 65%, #c9c0e0) !important; border: 3px solid #6a0a18 !important; }
+.botones-cab .boton-icono.sinads span { color: #2a1a4e !important; text-shadow: none !important; font-size: 16px !important; }
+.boton-icono.sinads::before { content: ""; position: absolute; inset: 4px; border-radius: 50%; border: 3.5px solid #e8283a; z-index: 2; }
+.boton-icono.sinads::after { background: #e8283a !important; box-shadow: none !important; left: 7px !important; right: 7px !important; height: 3.5px !important; }

@@ -31,6 +31,17 @@ const App = (() => {
     nada: { es: "No encontré ese juego", en: "No game found", pt: "Nenhum jogo encontrado" },
     agregado: { es: "♥ Agregado a favoritos", en: "♥ Added to favorites", pt: "♥ Adicionado aos favoritos" },
     quitado: { es: "Quitado de favoritos", en: "Removed from favorites", pt: "Removido dos favoritos" },
+    cargando: { es: "Cargando más de 10001 niveles…", en: "Loading over 10001 levels…", pt: "Carregando mais de 10001 níveis…" },
+    sin_anuncios: { es: "Quitar anuncios", en: "Remove ads", pt: "Remover anúncios" },
+    sin_anuncios_txt: { es: "Juega sin publicidad, para siempre. Un solo pago.", en: "Play with no ads, forever. One-time payment.", pt: "Jogue sem anúncios, para sempre. Pagamento único." },
+    comprar: { es: "COMPRAR", en: "BUY", pt: "COMPRAR" },
+    restaurar: { es: "Restaurar compra", en: "Restore purchase", pt: "Restaurar compra" },
+    ya_sin_anuncios: { es: "✓ Ya no tienes anuncios. ¡Gracias!", en: "✓ Ads removed. Thank you!", pt: "✓ Anúncios removidos. Obrigado!" },
+    saltar: { es: "▶ VER VIDEO Y PASAR NIVEL", en: "▶ WATCH VIDEO & SKIP LEVEL", pt: "▶ VER VÍDEO E PULAR NÍVEL" },
+    privacidad: { es: "Política de privacidad", en: "Privacy policy", pt: "Política de privacidade" },
+    terminos: { es: "Términos del servicio", en: "Terms of service", pt: "Termos de serviço" },
+    logros: { es: "🏆 Logros", en: "🏆 Achievements", pt: "🏆 Conquistas" },
+    calificar: { es: "⭐ Calificar la app", en: "⭐ Rate the app", pt: "⭐ Avaliar o app" },
   };
   const t = (k) => (TEXTOS[k] ? TEXTOS[k][idioma] || TEXTOS[k].es : k);
   const tx = (obj) => (typeof obj === "string" ? obj : obj[idioma] || obj.es);
@@ -194,7 +205,7 @@ const App = (() => {
     if (!actual) return;
     const i = favoritos.indexOf(actual.id);
     if (i >= 0) { favoritos.splice(i, 1); aviso(t("quitado")); }
-    else { favoritos.unshift(actual.id); aviso(t("agregado")); sfx("star", 0.7, 0); }
+    else { favoritos.unshift(actual.id); aviso(t("agregado")); sfx("star", 0.7, 0); logro("favorito"); }
     guardar("favoritos", favoritos);
     const b = $("#btn-fav"); b.classList.remove("late"); void b.offsetWidth; b.classList.add("late");
     pintarFav();
@@ -272,6 +283,87 @@ const App = (() => {
   function guardarAjuste(k, v) { try { if (v) localStorage.setItem(k, v); else localStorage.removeItem(k); } catch (e) {} }
   // ── configuración: idioma y colores de fondo ──
   const COLORES_FONDO = ["", "#5b3a9e", "#2f5d9e", "#1f7a8c", "#36b39e", "#4a8a3a", "#7a4a2a", "#d9773a", "#c4507e", "#b8323e", "#efe2c4", "#2a2d3a", "#111318"];
+
+  // ── anuncios, compra "quitar anuncios", logros y calificación ──
+  // window.NW existe solo en la app instalada (js/nativo.js). En la web no hay anuncios.
+  const NW = () => window.NW || null;
+  const premium = () => !!leer("sin_anuncios", false);
+  const ESPERA_ANUNCIO = 4 * 60 * 1000;
+  let ultimoAnuncio = 0, ultimaPromo = 0;
+  function anuncioAlEntrar() {
+    const n = NW(); if (!n || premium()) return;
+    const ahora = Date.now();
+    if (ultimoAnuncio && ahora - ultimoAnuncio < ESPERA_ANUNCIO) return;
+    n.inter().then((ok) => { if (ok) ultimoAnuncio = Date.now(); });
+  }
+  function bannerJuego(on) { const n = NW(); if (n) n.banner(on && !premium()); }
+  window.nwPremium = (v) => {
+    guardar("sin_anuncios", !!v);
+    if (v) { bannerJuego(false); document.body.classList.remove("con-banner"); }
+    pintarSinAds();
+  };
+  window.nwAudio = (on) => { if (on) tocarMusica(); else musica.pause(); };
+  function pintarSinAds() { const b = $("#btn-sinads"); if (b) b.style.display = NW() && !premium() ? "" : "none"; }
+  function ventanaSinAds() {
+    const n = NW(); if (!n) return;
+    let v = document.getElementById("sinads"); if (v) v.remove();
+    v = document.createElement("div"); v.id = "sinads"; v.className = "ventana";
+    v.innerHTML = '<div class="ventana-caja"><div class="sa-icono">🚫</div><h3>' + t("sin_anuncios") + '</h3><p>' + t("sin_anuncios_txt") + '</p>' +
+      '<div class="ventana-botones"><button class="boton verde" id="sa-comprar">' + t("comprar") + (n.precio() ? " · " + n.precio() : "") + '</button></div>' +
+      '<button class="sa-link" id="sa-restaurar">' + t("restaurar") + '</button><button class="sa-cerrar" id="sa-x">✕</button></div>';
+    document.getElementById("app").appendChild(v);
+    v.querySelector("#sa-comprar").addEventListener("click", async () => { sonido("toque"); const ok = await n.comprar(); if (ok) { window.nwPremium(true); v.remove(); aviso(t("ya_sin_anuncios")); } });
+    v.querySelector("#sa-restaurar").addEventListener("click", async () => { sonido("toque"); const ok = await n.restaurar(); if (ok) { window.nwPremium(true); v.remove(); aviso(t("ya_sin_anuncios")); } });
+    v.querySelector("#sa-x").addEventListener("click", () => v.remove());
+    v.addEventListener("click", (e) => { if (e.target === v) v.remove(); });
+  }
+  // estadísticas para los logros
+  const LOGROS_JUEGOS = [[1, "primer_juego"], [10, "juegos_10"], [25, "juegos_25"], [50, "juegos_50"], [101, "juegos_101"]];
+  const LOGROS_VICT = [[1, "victoria_1"], [10, "victorias_10"], [50, "victorias_50"], [100, "victorias_100"], [500, "victorias_500"]];
+  function logro(k) { const n = NW(); if (n) n.logro(k); }
+  function logrosLista() {
+    const l = []; const jug = leer("st_jugados", []).length, vic = leer("st_victorias", 0);
+    for (const [m, k] of LOGROS_JUEGOS) if (jug >= m) l.push(k);
+    for (const [m, k] of LOGROS_VICT) if (vic >= m) l.push(k);
+    if (leer("favoritos", []).length) l.push("favorito");
+    return l;
+  }
+  window.nwLogros = logrosLista;
+  function contarJugado(id) {
+    const jug = leer("st_jugados", []); if (jug.includes(id)) return;
+    jug.push(id); guardar("st_jugados", jug);
+    for (const [m, k] of LOGROS_JUEGOS) if (jug.length === m) logro(k);
+  }
+  function alTerminar(tipo, j, v) {
+    if (tipo === "gana") {
+      const n = leer("st_victorias", 0) + 1; guardar("st_victorias", n);
+      for (const [m, k] of LOGROS_VICT) if (n === m) logro(k);
+      // pedir calificación (el cartel oficial de la tienda; si no califica se vuelve a ofrecer más adelante)
+      if ([5, 15, 40, 80, 150, 300].includes(n) && NW()) setTimeout(() => NW().calificar(), 900);
+    }
+    const nw = NW(); if (!nw || premium() || !j) return;
+    // video con recompensa: pasar el nivel (solo en juegos con niveles)
+    const nivel = leer(j.id + "_nivel", null);
+    if (tipo === "pierde" && typeof nivel === "number") {
+      const b = document.createElement("button"); b.className = "boton verde video"; b.textContent = t("saltar");
+      b.addEventListener("click", async () => {
+        sonido("toque"); b.disabled = true;
+        const ok = await nw.recompensa(); b.disabled = false;
+        if (!ok) return;
+        cerrarVentana(); guardar(j.id + "_nivel", nivel + 1); ultimoAnuncio = Date.now(); abrir(j, true);
+      });
+      v.querySelector("#ventana-botones").prepend(b);
+    }
+    // cartel "quitar anuncios" (como mucho cada 3 minutos y nunca justo después de un anuncio)
+    const ahora = Date.now();
+    if ((tipo === "gana" || tipo === "pierde") && ahora - ultimaPromo > 3 * 60 * 1000 && ahora - ultimoAnuncio > 30 * 1000) {
+      ultimaPromo = ahora;
+      const p = document.createElement("button"); p.className = "promo-sinads";
+      p.innerHTML = "🚫 <b>" + t("sin_anuncios") + "</b>" + (nw.precio() ? " · " + nw.precio() : "") + "<small>" + t("sin_anuncios_txt") + "</small>";
+      p.addEventListener("click", () => { sonido("toque"); ventanaSinAds(); });
+      v.querySelector(".ventana-caja").appendChild(p);
+    }
+  }
   function abrirAjustes() {
     let v = document.getElementById("ajustes"); if (v) v.remove();
     v = document.createElement("div"); v.id = "ajustes"; v.className = "ventana";
@@ -284,18 +376,31 @@ const App = (() => {
     };
     v.innerHTML = '<div class="ventana-caja aj-caja"><h3>⚙️</h3><div class="aj-titulo">' + tx(T.idioma) + '</div><div class="aj-idiomas">' +
       [["es", "Español"], ["en", "English"], ["pt", "Português"]].map(([c, n]) => '<button class="boton ' + (c === idioma ? "verde" : "azul") + '" data-idioma="' + c + '">' + n + "</button>").join("") +
-      "</div>" + fila("fondoMenu") + fila("fondoJuego") + '<div class="ventana-botones"><button class="boton naranja" id="aj-listo">' + tx(T.listo) + "</button></div></div>";
+      "</div>" + fila("fondoMenu") + fila("fondoJuego") +
+      '<div class="aj-links">' + (NW() ? '<button class="aj-link" id="aj-logros">' + t("logros") + '</button><button class="aj-link" id="aj-calif">' + t("calificar") + '</button>' + (premium() ? "" : '<button class="aj-link" id="aj-sinads">🚫 ' + t("sin_anuncios") + '</button>') + '<button class="aj-link" id="aj-rest">' + t("restaurar") + '</button>' : "") +
+      '<a class="aj-link" href="https://motorolla0875.github.io/juegos-offline/privacidad.html?l=' + idioma + '" target="_blank" rel="noopener">' + t("privacidad") + '</a>' +
+      '<a class="aj-link" href="https://dmith.app/terminos/" target="_blank" rel="noopener">' + t("terminos") + '</a></div>' +
+      '<div class="ventana-botones"><button class="boton naranja" id="aj-listo">' + tx(T.listo) + "</button></div></div>";
     document.getElementById("app").appendChild(v);
     const aplicar = (k, c) => { guardarAjuste(k, c); if (k === "fondoMenu" && !actual) ponerFondo(c); sonido("toque"); v.querySelectorAll('.aj-color[data-k="' + k + '"]').forEach((b) => b.classList.toggle("sel", b.dataset.c === c)); };
     v.querySelectorAll("button.aj-color").forEach((b) => b.addEventListener("click", () => aplicar(b.dataset.k, b.dataset.c)));
     v.querySelectorAll("input[type=color]").forEach((inp) => inp.addEventListener("input", () => aplicar(inp.dataset.k, inp.value)));
     v.querySelectorAll("[data-idioma]").forEach((b) => b.addEventListener("click", () => { if (b.dataset.idioma === idioma) return; guardarAjuste("idioma", b.dataset.idioma); location.reload(); }));
     v.querySelector("#aj-listo").addEventListener("click", () => { sonido("toque"); v.remove(); });
+    const on = (id, f) => { const b = v.querySelector(id); if (b) b.addEventListener("click", () => { sonido("toque"); f(); }); };
+    on("#aj-logros", () => NW().verLogros());
+    on("#aj-calif", () => NW().abrirTienda());
+    on("#aj-sinads", () => { v.remove(); ventanaSinAds(); });
+    on("#aj-rest", async () => { const ok = await NW().restaurar(); if (ok) { window.nwPremium(true); aviso(t("ya_sin_anuncios")); v.remove(); } });
     v.addEventListener("click", (e) => { if (e.target === v) v.remove(); });
   }
-  function abrir(j) {
+  function abrir(j, sinAnuncio) {
     if (actual && actual.salir) actual.salir();
     actual = j;
+    contarJugado(j.id);
+    document.body.classList.toggle("con-banner", !!NW() && !premium());
+    bannerJuego(true);
+    if (!sinAnuncio) anuncioAlEntrar();
     $("#inicio").classList.remove("activa");
     $("#juego").classList.add("activa");
     $("#juego-titulo").textContent = nomEn(j);
@@ -311,6 +416,7 @@ const App = (() => {
   }
 
   function volver() {
+    bannerJuego(false); document.body.classList.remove("con-banner");
     if (actual && actual.salir) actual.salir();
     actual = null;
     alCambiarTam = null;
@@ -347,7 +453,10 @@ const App = (() => {
       b.addEventListener("click", () => { sonido("toque"); cerrarVentana(); x.accion(); });
       bb.appendChild(b);
     });
+    v.querySelectorAll(".promo-sinads").forEach((x) => x.remove());
     v.classList.remove("oculta");
+    const tipo = titulo === t("ganaste") ? "gana" : titulo === t("perdiste") ? "pierde" : "fin";
+    try { alTerminar(tipo, actual, v); } catch (e) {}
   }
   const cerrarVentana = () => $("#ventana").classList.add("oculta");
 
@@ -364,6 +473,9 @@ const App = (() => {
     enCaptura();
     ponerFondo(leerAjuste("fondoMenu"));
     { const b = document.getElementById("btn-ajustes"); if (b) b.addEventListener("click", () => { sonido("toque"); abrirAjustes(); }); }
+    { const b = document.getElementById("btn-sinads"); if (b) b.addEventListener("click", () => { sonido("toque"); ventanaSinAds(); }); }
+    pintarSinAds(); setTimeout(pintarSinAds, 1500);
+    { const c = document.getElementById("carga"); if (c) { const tx2 = c.querySelector("[data-t]"); if (tx2) tx2.textContent = t("cargando"); setTimeout(() => { c.classList.add("fuera"); setTimeout(() => c.remove(), 500); }, 1800); } }
     // mantener apretado el título "Juegos" prende o apaga el modo captura (sirve en la app instalada, sin link)
     { let tm = null; const h = document.querySelector(".marca h1");
       if (h) { h.addEventListener("pointerdown", () => { tm = setTimeout(() => { try { const on = localStorage.getItem("captura") === "1"; if (on) localStorage.removeItem("captura"); else localStorage.setItem("captura", "1"); aviso("📷 " + (on ? "OFF" : "ON")); } catch (e) {} }, 1500); });
@@ -388,7 +500,7 @@ const App = (() => {
     bq.addEventListener("input", () => { caja.classList.toggle("con-texto", !!bq.value); armarGrilla(); $("#grilla").scrollTop = 0; });
     bq.addEventListener("keydown", (e) => { if (e.key === "Enter") bq.blur(); });
     $("#buscar-x").addEventListener("click", () => { bq.value = ""; caja.classList.remove("con-texto"); armarGrilla(); });
-    $("#btn-reiniciar").addEventListener("click", () => { sonido("toque"); if (actual && actual.reiniciar) { cerrarVentana(); actual.reiniciar(); } });
+    $("#btn-reiniciar").addEventListener("click", () => { sonido("toque"); if (actual && actual.reiniciar) { cerrarVentana(); actual.reiniciar(); anuncioAlEntrar(); } });
     window.addEventListener("resize", () => alCambiarTam && alCambiarTam());
     armarGrilla();
     { let tm = null; const z = document.createElement("div"); z.id = "salida-captura"; document.body.appendChild(z);
