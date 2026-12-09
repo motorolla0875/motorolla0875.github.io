@@ -12,7 +12,7 @@ html, body { margin: 0; height: 100%; overflow: hidden; touch-action: none; over
 body { font-family: "Fredoka", system-ui, sans-serif; font-weight: 700; color: #fff; background: var(--fondo); }
 button { font-family: inherit; font-weight: 700; border: 0; cursor: pointer; color: inherit; background: none; padding: 0; }
 .pantalla { position: fixed; inset: 0; display: none; flex-direction: column; align-items: center; overflow: hidden;
-  background: var(--fondo) url("arte/fondo.jpg") center / cover no-repeat; }
+  background: var(--fondo) url("arte/ui/fondo_menu.jpg") center / cover no-repeat; }
 .pantalla.activa { display: flex; }
 .esq { position: absolute; width: 34vmin; height: 34vmin; border-radius: 50%; border: 5px solid #fff; pointer-events: none; }
 .esq::after { content: ""; position: absolute; inset: 0; border-radius: 50%; background: repeating-conic-gradient(rgba(255,255,255,.16) 0 6deg, transparent 6deg 16deg); }
@@ -38,13 +38,24 @@ button { font-family: inherit; font-weight: 700; border: 0; cursor: pointer; col
 .bt .txt { flex: 1; height: 100%; display: flex; flex-direction: column; justify-content: center; padding-left: 12px; background: #34a4ff; font-size: 21px; text-align: left; color: #fff; -webkit-text-stroke: 5px #1b0b4d; paint-order: stroke fill; }
 .bt .txt small { font-size: 15px; -webkit-text-stroke: 4px #1b0b4d; color: #ffe35a; }
 .ajustes { position: absolute; top: calc(14px + env(safe-area-inset-top)); left: calc(50% - 29px); width: 58px; height: 58px; border-radius: 16px; background: #34a4ff; border: 4px solid #1b0b4d; box-shadow: 0 5px 0 #1b0b4d; font-size: 28px; display: flex; align-items: center; justify-content: center; }
+.barra { position: absolute; top: calc(10px + env(safe-area-inset-top)); left: 50%; transform: translateX(-50%); display: flex; gap: 10px; z-index: 2; }
+.ico { width: 54px; height: 54px; background: center / contain no-repeat; transition: transform .08s; }
+.ico:active { transform: scale(.9); }
+.volver { position: absolute; top: calc(10px + env(safe-area-inset-top)); left: calc(12px + env(safe-area-inset-left)); width: 78px; height: 66px; background: url("arte/ui/btn_volver.png") center / contain no-repeat; z-index: 2; }
+.volver:active { transform: scale(.92); }
+.cant .jb { flex: 1; aspect-ratio: 588 / 286; background: center / contain no-repeat; transition: transform .08s; }
+.cant .jb:active { transform: scale(.94); }
+#aviso { position: fixed; left: 50%; bottom: 14%; transform: translateX(-50%); background: #1b0b4d; color: #ffe35a; padding: 10px 22px; border-radius: 14px; font-size: 20px; z-index: 60; display: none; }
+.marco { position: relative; margin-top: 12vh; width: min(70vw, 105vh, 560px); aspect-ratio: 800 / 427; background: url("arte/ui/panel_marco.png") center / contain no-repeat; display: flex; align-items: center; justify-content: center; gap: 4%; }
+.marco h2 { position: absolute; top: -34%; left: 0; right: 0; margin: 0; text-align: center; font-size: 40px; color: #fff; -webkit-text-stroke: 7px #1b0b4d; paint-order: stroke fill; }
+.marco .mb { width: 37%; aspect-ratio: 1; background: center / contain no-repeat; transition: transform .08s; }
+.marco .mb:active { transform: scale(.92); }
 .titulo2 { margin-top: calc(20vh + env(safe-area-inset-top)); font-size: 34px; color: #fff; -webkit-text-stroke: 7px #1b0b4d; paint-order: stroke fill; text-align: center; padding: 0 20px; }
 .cant { display: flex; flex-direction: row; gap: 22px; margin-top: 9vh; width: min(84vw, 760px); }
 .cant .bt { flex: 1; }
 .cant .bt { height: 92px; }
 .cant .bt .franja { width: 100%; }
 .cant .bt .franja i { font-size: 30px; }
-.volver { position: absolute; top: calc(14px + env(safe-area-inset-top)); left: calc(50% - 29px); width: 58px; height: 58px; border-radius: 16px; background: #fff; color: #1b0b4d; border: 4px solid #1b0b4d; box-shadow: 0 5px 0 #1b0b4d; font-size: 30px; }
 .grilla { margin-top: calc(108px + env(safe-area-inset-top)); width: 100%; flex: 1; overflow-y: auto; touch-action: pan-y; padding: 6px 10vw 40px; display: grid; grid-template-columns: repeat(auto-fill, minmax(118px, 1fr)); gap: 16px; align-content: start; }
 .card { position: relative; aspect-ratio: 1; border-radius: 14px; border: 5px solid #fff; overflow: hidden; box-shadow: 0 6px 0 rgba(20,0,80,.5); transition: transform .08s; }
 .card:active { transform: scale(.94); }
@@ -58,6 +69,8 @@ button { font-family: inherit; font-weight: 700; border: 0; cursor: pointer; col
 #pausa { position: absolute; top: 50%; left: 50%; width: 46px; height: 46px; margin: -23px 0 0 -23px; border-radius: 50%; background: rgba(255,255,255,.22); font-size: 22px; z-index: 3; display: none; }
 #capa { position: absolute; inset: 0; display: none; align-items: center; justify-content: center; background: rgba(15,5,45,.62); z-index: 5; }
 #capa.ver { display: flex; }
+#capa.sinCaja .caja { display: none; }
+#capa:not(.sinCaja) .marco { display: none; }
 .caja { background: #fff; color: #1b0b4d; border-radius: 26px; border: 5px solid #1b0b4d; padding: 22px 20px; width: min(84vw, 330px); text-align: center; box-shadow: 0 9px 0 #1b0b4d; }
 .caja h2 { margin: 0 0 6px; font-size: 30px; }
 .caja .marcador { display: flex; justify-content: center; gap: 8px; margin: 12px 0 16px; flex-wrap: wrap; }
@@ -73,11 +86,18 @@ button { font-family: inherit; font-weight: 700; border: 0; cursor: pointer; col
 </head>
 <body>
 
+<div id="aviso"></div>
 <div id="girar"><div class="tel"></div><div data-t="girar"></div></div>
 
 <section id="inicio" class="pantalla activa">
   <div class="esq tl"></div><div class="esq tr"></div><div class="esq bl"></div><div class="esq br"></div>
-  <button class="ajustes" id="b-sonido">🔊</button>
+  <div class="barra">
+    <button class="ico" id="b-ajustes" style="background-image:url(arte/ui/btn_ajustes.png)"></button>
+    <button class="ico" id="b-logros" style="background-image:url(arte/ui/btn_logros.png)"></button>
+    <button class="ico" id="b-musica"></button>
+    <button class="ico" id="b-sonido"></button>
+    <button class="ico" id="b-tienda" style="background-image:url(arte/ui/btn_tienda.png)"></button>
+  </div>
   <div class="logo"><div class="l1" data-t="logo1"></div><div class="l2"><span>2</span><span data-t="logoA"></span><span>4</span></div><div class="l3" data-t="logo3"></div></div>
   <div class="botones">
     <button class="bt" id="b-1">
@@ -97,17 +117,18 @@ button { font-family: inherit; font-weight: 700; border: 0; cursor: pointer; col
 
 <section id="jugadores" class="pantalla">
   <div class="esq tl"></div><div class="esq tr"></div><div class="esq bl"></div><div class="esq br"></div>
-  <button class="volver" data-volver="inicio">‹</button>
+  <button class="volver" data-volver="inicio"></button>
   <div class="titulo2" data-t="cuantos"></div>
   <div class="cant">
-    <button class="bt" data-n="2"><span class="franja"><i style="background:var(--rojo)">1</i><i style="background:var(--azul)">2</i></span></button>
-    <button class="bt" data-n="3"><span class="franja"><i style="background:var(--rojo)">1</i><i style="background:var(--azul)">2</i><i style="background:var(--amar)">3</i></span></button>
-    <button class="bt" data-n="4"><span class="franja"><i style="background:var(--rojo)">1</i><i style="background:var(--azul)">2</i><i style="background:var(--amar)">3</i><i style="background:var(--verde)">4</i></span></button>
+    <button class="jb" data-n="1"></button>
+    <button class="jb" data-n="2"></button>
+    <button class="jb" data-n="3"></button>
+    <button class="jb" data-n="4"></button>
   </div>
 </section>
 
 <section id="juegos" class="pantalla">
-  <button class="volver" id="b-volver-juegos">‹</button>
+  <button class="volver" id="b-volver-juegos"></button>
   <div class="modo" id="modo"></div>
   <div class="grilla" id="grilla"></div>
 </section>
@@ -115,7 +136,7 @@ button { font-family: inherit; font-weight: 700; border: 0; cursor: pointer; col
 <section id="juego" class="pantalla">
   <canvas id="cv"></canvas>
   <button id="pausa">⏸</button>
-  <div id="capa"><div class="caja" id="caja"></div></div>
+  <div id="capa"><div class="caja" id="caja"></div><div class="marco"><h2 data-t="pausa"></h2><button class="mb" id="b-sal" style="background-image:url(arte/ui/btn_salir.png)"></button><button class="mb" id="b-seg" style="background-image:url(arte/ui/btn_jugar.png)"></button></div></div>
 </section>
 
 <script>
@@ -138,23 +159,35 @@ const TX = {
 const T = TX[(navigator.language || "es").slice(0, 2)] || TX.en;
 document.querySelectorAll("[data-t]").forEach((e) => (e.textContent = T[e.dataset.t]));
 
-let sonido = true;
-try { sonido = localStorage.getItem("j24_son") !== "0"; } catch (e) {}
+let sonido = true, musOn = true;
+try { sonido = localStorage.getItem("j24_son") !== "0"; musOn = localStorage.getItem("j24_mus") !== "0"; } catch (e) {}
 const SFX = {};
 function snd(n, v = 0.7) { if (!sonido) return; try { if (!SFX[n]) SFX[n] = new Audio("snd/" + n + ".mp3"); const a = SFX[n].cloneNode(); a.volume = v; a.play().catch(() => {}); } catch (e) {} }
 const MUSICA = new Audio("snd/musica_juego.mp3"); MUSICA.loop = true; MUSICA.volume = 0.45;
-function musica(on) { try { if (on && sonido) { MUSICA.play().catch(() => {}); } else MUSICA.pause(); } catch (e) {} }
+let musPedida = false;
+function musica(on) { musPedida = on; try { if (on && musOn) { MUSICA.play().catch(() => {}); } else MUSICA.pause(); } catch (e) {} }
 function vib(ms) { try { navigator.vibrate && navigator.vibrate(ms); } catch (e) {} }
-const bSon = document.getElementById("b-sonido");
-bSon.textContent = sonido ? "🔊" : "🔈";
-bSon.onclick = () => { sonido = !sonido; if (!sonido) musica(false); bSon.textContent = sonido ? "🔊" : "🔈"; try { localStorage.setItem("j24_son", sonido ? "1" : "0"); } catch (e) {} snd("tap"); };
+const bSon = document.getElementById("b-sonido"), bMus = document.getElementById("b-musica");
+function pintarIconos() {
+  bSon.style.backgroundImage = `url(arte/ui/btn_sonido${sonido ? "" : "_off"}.png)`;
+  bMus.style.backgroundImage = `url(arte/ui/btn_musica${musOn ? "" : "_off"}.png)`;
+}
+pintarIconos();
+bSon.onclick = () => { sonido = !sonido; pintarIconos(); try { localStorage.setItem("j24_son", sonido ? "1" : "0"); } catch (e) {} snd("tap"); };
+bMus.onclick = () => { musOn = !musOn; pintarIconos(); try { localStorage.setItem("j24_mus", musOn ? "1" : "0"); } catch (e) {} snd("tap"); };
+let tAviso = 0;
+function aviso(t) { const a = document.getElementById("aviso"); a.textContent = t; a.style.display = "block"; clearTimeout(tAviso); tAviso = setTimeout(() => (a.style.display = "none"), 1400); }
+["b-ajustes", "b-logros", "b-tienda"].forEach((id) => (document.getElementById(id).onclick = () => { snd("tap"); aviso(T.pronto); }));
 
 function mostrar(id) { document.querySelectorAll(".pantalla").forEach((s) => s.classList.toggle("activa", s.id === id)); }
 const MODO = { humanos: 2, equipos: false };
 document.getElementById("b-1").onclick = () => { snd("tap"); MODO.humanos = 1; MODO.equipos = false; abrirJuegos(); };
 document.getElementById("b-234").onclick = () => { snd("tap"); mostrar("jugadores"); };
 document.getElementById("b-eq").onclick = () => { snd("tap"); MODO.humanos = 4; MODO.equipos = true; abrirJuegos(); };
-document.querySelectorAll("[data-n]").forEach((b) => (b.onclick = () => { snd("tap"); MODO.humanos = +b.dataset.n; MODO.equipos = false; abrirJuegos(); }));
+const JB = [...document.querySelectorAll(".jb")];
+function pintarJug(n) { JB.forEach((b) => (b.style.backgroundImage = `url(arte/ui/jug${b.dataset.n}${+b.dataset.n === n ? "" : "_off"}.png)`)); }
+pintarJug(0);
+JB.forEach((b) => (b.onclick = () => { snd("tap"); pintarJug(+b.dataset.n); MODO.humanos = +b.dataset.n; MODO.equipos = false; setTimeout(() => { abrirJuegos(); pintarJug(0); }, 220); }));
 document.querySelectorAll("[data-volver]").forEach((b) => (b.onclick = () => { snd("tap"); mostrar(b.dataset.volver); }));
 document.getElementById("b-volver-juegos").onclick = () => { snd("tap"); mostrar(MODO.humanos >= 2 && !MODO.equipos ? "jugadores" : "inicio"); };
 function abrirJuegos() {
@@ -401,13 +434,12 @@ function finPartida() {
   document.getElementById("b-menu").onclick = () => { snd("tap"); salirJuego(); };
   document.getElementById("capa").classList.add("ver"); musica(false); snd("win");
 }
-function ocultarCapa() { document.getElementById("capa").classList.remove("ver"); }
+function ocultarCapa() { document.getElementById("capa").classList.remove("ver", "sinCaja"); }
 function salirJuego() { musica(false); M.fase = ""; J = null; ocultarCapa(); document.getElementById("pausa").style.display = "none"; mostrar("juegos"); }
 document.getElementById("pausa").onclick = () => {
   if (!["juego", "cuenta", "fin"].includes(M.fase)) return;
   const prev = M.fase; M.fase = "pausa"; limpiarToques(); musica(false);
-  document.getElementById("caja").innerHTML = `<h2>${T.pausa}</h2><button id="b-seg">${T.seguir}</button><button class="rojo" id="b-sal">${T.salir}</button>`;
-  document.getElementById("capa").classList.add("ver");
+  document.getElementById("capa").classList.add("ver", "sinCaja");
   document.getElementById("b-seg").onclick = () => { ocultarCapa(); M.fase = prev; musica(true); };
   document.getElementById("b-sal").onclick = () => { snd("tap"); salirJuego(); };
 };
