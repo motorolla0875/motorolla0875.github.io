@@ -46,9 +46,9 @@ button { font-family: inherit; font-weight: 700; border: 0; cursor: pointer; col
 .cant .jb { flex: 1; aspect-ratio: 588 / 286; background: center / contain no-repeat; transition: transform .08s; }
 .cant .jb:active { transform: scale(.94); }
 #aviso { position: fixed; left: 50%; bottom: 14%; transform: translateX(-50%); background: #1b0b4d; color: #ffe35a; padding: 10px 22px; border-radius: 14px; font-size: 20px; z-index: 60; display: none; }
-.marco { position: relative; margin-top: 12vh; width: min(70vw, 105vh, 560px); aspect-ratio: 800 / 427; background: url("arte/ui/panel_marco.png") center / contain no-repeat; display: flex; align-items: center; justify-content: center; gap: 4%; }
-.marco h2 { position: absolute; top: -34%; left: 0; right: 0; margin: 0; text-align: center; font-size: 40px; color: #fff; -webkit-text-stroke: 7px #1b0b4d; paint-order: stroke fill; }
-.marco .mb { width: 37%; aspect-ratio: 1; background: center / contain no-repeat; transition: transform .08s; }
+.marco { position: relative; display: flex; align-items: center; justify-content: center; gap: 18px; }
+.marco h2 { position: absolute; top: -62px; left: 0; right: 0; margin: 0; text-align: center; font-size: 40px; color: #fff; -webkit-text-stroke: 7px #1b0b4d; paint-order: stroke fill; }
+.marco .mb { width: min(90px, 22vh); aspect-ratio: 1; background: center / contain no-repeat; transition: transform .08s; }
 .marco .mb:active { transform: scale(.92); }
 .titulo2 { margin-top: calc(20vh + env(safe-area-inset-top)); font-size: 34px; color: #fff; -webkit-text-stroke: 7px #1b0b4d; paint-order: stroke fill; text-align: center; padding: 0 20px; }
 .cant { display: flex; flex-direction: row; gap: 3vw; margin-top: 8vh; width: min(88vw, 820px); }
@@ -65,8 +65,12 @@ button { font-family: inherit; font-weight: 700; border: 0; cursor: pointer; col
 .card .badge { position: absolute; top: 6px; right: -26px; transform: rotate(35deg); background: #ffe35a; color: #1b0b4d; font-size: 11px; padding: 2px 28px; }
 .modo { position: absolute; top: calc(84px + env(safe-area-inset-top)); font-size: 16px; color: #ffe35a; -webkit-text-stroke: 4px #1b0b4d; paint-order: stroke fill; }
 #juego { background: #20263a; }
+#solo { background: #5a1a9a; }
+#solo iframe { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; }
+body.solo #girar { display: none !important; }
 #cv { position: absolute; inset: 0; width: 100%; height: 100%; touch-action: none; }
-#pausa { position: absolute; top: 50%; left: 50%; width: 46px; height: 46px; margin: -23px 0 0 -23px; border-radius: 50%; background: rgba(255,255,255,.22); font-size: 22px; z-index: 3; display: none; }
+#pausa, .home { position: absolute; bottom: calc(4px + env(safe-area-inset-bottom)); left: 50%; width: 34px; height: 34px; margin-left: -17px; background: url("arte/ui/btn_home.png") center / contain no-repeat; opacity: .85; z-index: 3; display: none; }
+#pausa:active, .home:active { transform: scale(.9); }
 #capa { position: absolute; inset: 0; display: none; align-items: center; justify-content: center; background: rgba(15,5,45,.62); z-index: 5; }
 #capa.ver { display: flex; }
 #capa.sinCaja .caja { display: none; }
@@ -113,9 +117,14 @@ button { font-family: inherit; font-weight: 700; border: 0; cursor: pointer; col
   <div class="grilla" id="grilla"></div>
 </section>
 
+<section id="solo" class="pantalla">
+  <iframe id="solo-if" title="1"></iframe>
+  <button class="home" id="b-solo-home" style="display:block"></button>
+</section>
+
 <section id="juego" class="pantalla">
   <canvas id="cv"></canvas>
-  <button id="pausa">⏸</button>
+  <button id="pausa"></button>
   <div id="capa"><div class="caja" id="caja"></div><div class="marco"><h2 data-t="pausa"></h2><button class="mb" id="b-sal" style="background-image:url(arte/ui/btn_salir.png)"></button><button class="mb" id="b-seg" style="background-image:url(arte/ui/btn_jugar.png)"></button></div></div>
 </section>
 
@@ -171,11 +180,18 @@ function apretable(b, img) {
 }
 document.querySelectorAll(".jb").forEach((b) => {
   apretable(b, "arte/ui/jug" + b.dataset.n);
-  b.onclick = () => { snd("tap"); MODO.humanos = +b.dataset.n; MODO.equipos = false; abrirJuegos(); };
+  b.onclick = () => { snd("tap"); MODO.humanos = +b.dataset.n; MODO.equipos = false; if (MODO.humanos === 1) abrirSolo(); else abrirJuegos(); };
 });
 ["ajustes", "logros", "tienda"].forEach((n) => apretable(document.getElementById("b-" + n), "arte/ui/btn_" + n));
 document.querySelectorAll("[data-volver]").forEach((b) => (b.onclick = () => { snd("tap"); mostrar(b.dataset.volver); }));
 document.getElementById("b-volver-juegos").onclick = () => { snd("tap"); mostrar("inicio"); };
+// 1 jugador: todos los juegos de "Juegos sin internet"
+function abrirSolo() {
+  const f = document.getElementById("solo-if");
+  if (!f.src) f.src = "../juegos-offline/";
+  document.body.classList.add("solo"); mostrar("solo");
+}
+document.getElementById("b-solo-home").onclick = () => { snd("tap"); document.body.classList.remove("solo"); mostrar("inicio"); };
 function abrirJuegos() {
   document.getElementById("modo").textContent = MODO.equipos ? T.mEq : MODO.humanos === 1 ? T.m1 : T.mN.replace("{n}", MODO.humanos);
   mostrar("juegos");
