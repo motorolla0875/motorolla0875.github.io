@@ -142,10 +142,12 @@ let sonido = true;
 try { sonido = localStorage.getItem("j24_son") !== "0"; } catch (e) {}
 const SFX = {};
 function snd(n, v = 0.7) { if (!sonido) return; try { if (!SFX[n]) SFX[n] = new Audio("snd/" + n + ".mp3"); const a = SFX[n].cloneNode(); a.volume = v; a.play().catch(() => {}); } catch (e) {} }
+const MUSICA = new Audio("snd/musica_juego.mp3"); MUSICA.loop = true; MUSICA.volume = 0.45;
+function musica(on) { try { if (on && sonido) { MUSICA.play().catch(() => {}); } else MUSICA.pause(); } catch (e) {} }
 function vib(ms) { try { navigator.vibrate && navigator.vibrate(ms); } catch (e) {} }
 const bSon = document.getElementById("b-sonido");
 bSon.textContent = sonido ? "🔊" : "🔈";
-bSon.onclick = () => { sonido = !sonido; bSon.textContent = sonido ? "🔊" : "🔈"; try { localStorage.setItem("j24_son", sonido ? "1" : "0"); } catch (e) {} snd("tap"); };
+bSon.onclick = () => { sonido = !sonido; if (!sonido) musica(false); bSon.textContent = sonido ? "🔊" : "🔈"; try { localStorage.setItem("j24_son", sonido ? "1" : "0"); } catch (e) {} snd("tap"); };
 
 function mostrar(id) { document.querySelectorAll(".pantalla").forEach((s) => s.classList.toggle("activa", s.id === id)); }
 const MODO = { humanos: 2, equipos: false };
@@ -323,7 +325,7 @@ const SNAKES = {
         if (o.segs.some((g, k) => Math.hypot(g.x - sn.x, g.y - sn.y) < r * (k === 0 ? 1.8 : 1.7))) { muertos.push(sn); break; }
       }
     }
-    muertos.forEach((sn) => { sn.vivo = false; snd("bump", 0.8); vib(90); sn.segs.forEach((g) => this.chispas.push({ x: g.x, y: g.y, vx: rnd(-80, 80), vy: rnd(-80, 80), t: 0, c: COL[sn.p.c] })); });
+    muertos.forEach((sn) => { sn.vivo = false; snd("star", 0.8); vib(90); sn.segs.forEach((g) => this.chispas.push({ x: g.x, y: g.y, vx: rnd(-80, 80), vy: rnd(-80, 80), t: 0, c: COL[sn.p.c] })); });
     this.chispas = this.chispas.filter((c) => (c.t += dt) < 0.6);
     this.chispas.forEach((c) => { c.x += c.vx * dt; c.y += c.vy * dt; });
     const vivos = this.s.filter((s) => s.vivo);
@@ -376,13 +378,13 @@ const M = { fase: "", t: 0, puntos: [], ganadores: [], id: "" };
 function empezar(id) {
   const g = JUEGOS.find((x) => x.id === id); if (!g || !g.obj) return;
   J = g.obj; M.id = id; crearJugadores(); medir(); M.puntos = P.map(() => 0);
-  mostrar("juego"); ocultarCapa(); document.getElementById("pausa").style.display = "block"; ronda();
+  mostrar("juego"); ocultarCapa(); document.getElementById("pausa").style.display = "block"; try { MUSICA.currentTime = 0; } catch (e) {} musica(true); ronda();
 }
-function ronda() { limpiarToques(); J.reset(); M.fase = "cuenta"; M.t = 3; M.ganadores = []; snd("tap", 0.4); }
+function ronda() { limpiarToques(); J.reset(); M.fase = "cuenta"; M.t = 3; M.ganadores = []; snd("coin", 0.6); }
 function ganarRonda(g) {
   if (M.fase !== "juego") return;
   M.ganadores = g; g.forEach((p) => M.puntos[p.i]++);
-  M.fase = "fin"; M.t = 2; snd(g.length ? "win" : "lose", 0.6);
+  M.fase = "fin"; M.t = 2; snd(g.length ? "ding" : "lose", 0.6);
 }
 function finPartida() {
   M.fase = "final"; limpiarToques();
@@ -397,16 +399,16 @@ function finPartida() {
      <button id="b-rev">${T.revancha}</button><button class="sec" id="b-menu">${T.juegos}</button>`;
   document.getElementById("b-rev").onclick = () => { snd("tap"); empezar(M.id); };
   document.getElementById("b-menu").onclick = () => { snd("tap"); salirJuego(); };
-  document.getElementById("capa").classList.add("ver"); snd("star");
+  document.getElementById("capa").classList.add("ver"); musica(false); snd("win");
 }
 function ocultarCapa() { document.getElementById("capa").classList.remove("ver"); }
-function salirJuego() { M.fase = ""; J = null; ocultarCapa(); document.getElementById("pausa").style.display = "none"; mostrar("juegos"); }
+function salirJuego() { musica(false); M.fase = ""; J = null; ocultarCapa(); document.getElementById("pausa").style.display = "none"; mostrar("juegos"); }
 document.getElementById("pausa").onclick = () => {
   if (!["juego", "cuenta", "fin"].includes(M.fase)) return;
-  const prev = M.fase; M.fase = "pausa"; limpiarToques();
+  const prev = M.fase; M.fase = "pausa"; limpiarToques(); musica(false);
   document.getElementById("caja").innerHTML = `<h2>${T.pausa}</h2><button id="b-seg">${T.seguir}</button><button class="rojo" id="b-sal">${T.salir}</button>`;
   document.getElementById("capa").classList.add("ver");
-  document.getElementById("b-seg").onclick = () => { ocultarCapa(); M.fase = prev; };
+  document.getElementById("b-seg").onclick = () => { ocultarCapa(); M.fase = prev; musica(true); };
   document.getElementById("b-sal").onclick = () => { snd("tap"); salirJuego(); };
 };
 
@@ -414,7 +416,7 @@ let ult = performance.now();
 function bucle(ahora) {
   const dt = Math.min(0.04, (ahora - ult) / 1000); ult = ahora;
   if (J && M.fase && M.fase !== "pausa" && M.fase !== "final") {
-    if (M.fase === "cuenta") { const a = Math.ceil(M.t); M.t -= dt; if (Math.ceil(M.t) !== a && M.t > 0) snd("tap", 0.4); if (M.t <= 0) { M.fase = "juego"; M.flash = 0.7; snd("pop"); } }
+    if (M.fase === "cuenta") { const a = Math.ceil(M.t); M.t -= dt; if (Math.ceil(M.t) !== a && M.t > 0) snd("coin", 0.6); if (M.t <= 0) { M.fase = "juego"; M.flash = 0.7; snd("pop"); } }
     else if (M.fase === "juego") { J.update(dt); if (M.flash > 0) M.flash -= dt; }
     else if (M.fase === "fin") { M.t -= dt; if (M.t <= 0) { if (Math.max(...M.puntos) >= J.meta) finPartida(); else ronda(); } }
   }
