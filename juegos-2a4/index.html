@@ -51,7 +51,7 @@ button { font-family: inherit; font-weight: 700; border: 0; cursor: pointer; col
 .marco .mb { width: 37%; aspect-ratio: 1; background: center / contain no-repeat; transition: transform .08s; }
 .marco .mb:active { transform: scale(.92); }
 .titulo2 { margin-top: calc(20vh + env(safe-area-inset-top)); font-size: 34px; color: #fff; -webkit-text-stroke: 7px #1b0b4d; paint-order: stroke fill; text-align: center; padding: 0 20px; }
-.cant { display: flex; flex-direction: row; gap: 22px; margin-top: 9vh; width: min(84vw, 760px); }
+.cant { display: flex; flex-direction: row; gap: 3vw; margin-top: 8vh; width: min(88vw, 820px); }
 .cant .bt { flex: 1; }
 .cant .bt { height: 92px; }
 .cant .bt .franja { width: 100%; }
@@ -99,27 +99,7 @@ button { font-family: inherit; font-weight: 700; border: 0; cursor: pointer; col
     <button class="ico" id="b-tienda" style="background-image:url(arte/ui/btn_tienda.png)"></button>
   </div>
   <div class="logo"><div class="l1" data-t="logo1"></div><div class="l2"><span>2</span><span data-t="logoA"></span><span>4</span></div><div class="l3" data-t="logo3"></div></div>
-  <div class="botones">
-    <button class="bt" id="b-1">
-      <span class="franja"><i style="background:var(--rojo)">1</i></span>
-      <span class="txt" data-t="b1"></span>
-    </button>
-    <button class="bt" id="b-234">
-      <span class="franja"><i style="background:var(--azul)">2</i><i style="background:var(--verde)">3</i><i style="background:var(--amar)">4</i></span>
-      <span class="txt" data-t="b234"></span>
-    </button>
-    <button class="bt" id="b-eq">
-      <span class="franja"><i style="background:var(--rojo)">2</i><i style="background:var(--azul)">2</i></span>
-      <span class="txt"><span data-t="b4"></span><small data-t="eq"></small></span>
-    </button>
-  </div>
-</section>
-
-<section id="jugadores" class="pantalla">
-  <div class="esq tl"></div><div class="esq tr"></div><div class="esq bl"></div><div class="esq br"></div>
-  <button class="volver" data-volver="inicio"></button>
-  <div class="titulo2" data-t="cuantos"></div>
-  <div class="cant">
+  <div class="botones cant">
     <button class="jb" data-n="1"></button>
     <button class="jb" data-n="2"></button>
     <button class="jb" data-n="3"></button>
@@ -181,15 +161,21 @@ function aviso(t) { const a = document.getElementById("aviso"); a.textContent = 
 
 function mostrar(id) { document.querySelectorAll(".pantalla").forEach((s) => s.classList.toggle("activa", s.id === id)); }
 const MODO = { humanos: 2, equipos: false };
-document.getElementById("b-1").onclick = () => { snd("tap"); MODO.humanos = 1; MODO.equipos = false; abrirJuegos(); };
-document.getElementById("b-234").onclick = () => { snd("tap"); mostrar("jugadores"); };
-document.getElementById("b-eq").onclick = () => { snd("tap"); MODO.humanos = 4; MODO.equipos = true; abrirJuegos(); };
-const JB = [...document.querySelectorAll(".jb")];
-function pintarJug(n) { JB.forEach((b) => (b.style.backgroundImage = `url(arte/ui/jug${b.dataset.n}${+b.dataset.n === n ? "" : "_off"}.png)`)); }
-pintarJug(0);
-JB.forEach((b) => (b.onclick = () => { snd("tap"); pintarJug(+b.dataset.n); MODO.humanos = +b.dataset.n; MODO.equipos = false; setTimeout(() => { abrirJuegos(); pintarJug(0); }, 220); }));
+// botones con imagen: en color normal, en gris mientras se aprietan
+function apretable(b, img) {
+  const pre = new Image(); pre.src = img + "_off.png";
+  const poner = (off) => (b.style.backgroundImage = `url(${img}${off ? "_off" : ""}.png)`);
+  poner(false);
+  b.addEventListener("pointerdown", () => poner(true));
+  ["pointerup", "pointerleave", "pointercancel"].forEach((ev) => b.addEventListener(ev, () => poner(false)));
+}
+document.querySelectorAll(".jb").forEach((b) => {
+  apretable(b, "arte/ui/jug" + b.dataset.n);
+  b.onclick = () => { snd("tap"); MODO.humanos = +b.dataset.n; MODO.equipos = false; abrirJuegos(); };
+});
+["ajustes", "logros", "tienda"].forEach((n) => apretable(document.getElementById("b-" + n), "arte/ui/btn_" + n));
 document.querySelectorAll("[data-volver]").forEach((b) => (b.onclick = () => { snd("tap"); mostrar(b.dataset.volver); }));
-document.getElementById("b-volver-juegos").onclick = () => { snd("tap"); mostrar(MODO.humanos >= 2 && !MODO.equipos ? "jugadores" : "inicio"); };
+document.getElementById("b-volver-juegos").onclick = () => { snd("tap"); mostrar("inicio"); };
 function abrirJuegos() {
   document.getElementById("modo").textContent = MODO.equipos ? T.mEq : MODO.humanos === 1 ? T.m1 : T.mN.replace("{n}", MODO.humanos);
   mostrar("juegos");
