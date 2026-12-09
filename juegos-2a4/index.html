@@ -135,15 +135,15 @@ const TX = {
   es: { girar: "Girá el teléfono", logo1: "JUEGOS DE", logoA: "a", logo3: "JUGADORES", b1: "1 JUGADOR", b234: "JUGADORES", b4: "4 JUGADORES", eq: "EQUIPO VS EQUIPO",
         cuantos: "¿Cuántos juegan?", m1: "1 jugador vs CPU", mN: "{n} jugadores", mEq: "Equipo vs equipo", pronto: "PRONTO",
         ganaJ: "¡Ganó el jugador {n}!", ganaCPU: "¡Ganó la CPU!", ganaE: "¡Ganó el equipo {c}!", rojo: "rojo", azul: "azul", empate: "¡Empate!",
-        revancha: "Revancha", juegos: "Juegos", pausa: "Pausa", seguir: "Seguir", salir: "Salir", ya: "¡YA!", ronda: "¡Punto!", mantener: "Mantené para girar" },
+        revancha: "Revancha", juegos: "Juegos", pausa: "Pausa", seguir: "Seguir", salir: "Salir", ya: "¡YA!", ronda: "¡Punto!", mantener: "Mantené para girar", mantenerT: "Mantené: avanza · Soltá: dispara" },
   en: { girar: "Rotate your phone", logo1: "GAMES FOR", logoA: "to", logo3: "PLAYERS", b1: "1 PLAYER", b234: "PLAYERS", b4: "4 PLAYERS", eq: "TEAM VS TEAM",
         cuantos: "How many players?", m1: "1 player vs CPU", mN: "{n} players", mEq: "Team vs team", pronto: "SOON",
         ganaJ: "Player {n} wins!", ganaCPU: "CPU wins!", ganaE: "{c} team wins!", rojo: "Red", azul: "Blue", empate: "Draw!",
-        revancha: "Rematch", juegos: "Games", pausa: "Paused", seguir: "Resume", salir: "Quit", ya: "GO!", ronda: "Point!", mantener: "Hold to turn" },
+        revancha: "Rematch", juegos: "Games", pausa: "Paused", seguir: "Resume", salir: "Quit", ya: "GO!", ronda: "Point!", mantener: "Hold to turn", mantenerT: "Hold: drive · Release: shoot" },
   pt: { girar: "Gire o telefone", logo1: "JOGOS DE", logoA: "a", logo3: "JOGADORES", b1: "1 JOGADOR", b234: "JOGADORES", b4: "4 JOGADORES", eq: "TIME CONTRA TIME",
         cuantos: "Quantos vão jogar?", m1: "1 jogador vs CPU", mN: "{n} jogadores", mEq: "Time contra time", pronto: "EM BREVE",
         ganaJ: "O jogador {n} ganhou!", ganaCPU: "A CPU ganhou!", ganaE: "O time {c} ganhou!", rojo: "vermelho", azul: "azul", empate: "Empate!",
-        revancha: "Revanche", juegos: "Jogos", pausa: "Pausa", seguir: "Continuar", salir: "Sair", ya: "JÁ!", ronda: "Ponto!", mantener: "Segure para girar" }
+        revancha: "Revanche", juegos: "Jogos", pausa: "Pausa", seguir: "Continuar", salir: "Sair", ya: "JÁ!", ronda: "Ponto!", mantener: "Segure para girar", mantenerT: "Segure: anda · Solte: atira" }
 };
 const T = TX[(navigator.language || "es").slice(0, 2)] || TX.en;
 document.querySelectorAll("[data-t]").forEach((e) => (e.textContent = T[e.dataset.t]));
@@ -230,7 +230,7 @@ function txt(s, x, y, size, color = "#fff", rot = 0, borde = 7) {
 }
 const rnd = (a, b) => a + Math.random() * (b - a);
 const IMG = {};
-["fondo.jpg", "piso.jpg", "mano_t.png", "mesa.jpg", "bumper.png", "bola.png"].forEach((n) => { const i = new Image(); i.src = "arte/" + n; IMG[n.split(/[._]/)[0]] = i; });
+["fondo.jpg", "piso.jpg", "mano_t.png", "mesa.jpg", "bumper.png", "bola.png", "arena.jpg", "ladrillo.png", "bloque.png", "arbusto.png", "tanque_rojo.png", "tanque_azul.png", "tanque_amarillo.png", "tanque_verde.png"].forEach((n) => { const i = new Image(); i.src = "arte/" + n; IMG[n.startsWith("tanque") ? n.split(".")[0] : n.split(/[._]/)[0]] = i; });
 function cubrir(img, x, y, w, h) { if (!img.complete || !img.naturalWidth) return false; const e = Math.max(w / img.naturalWidth, h / img.naturalHeight), iw = img.naturalWidth * e, ih = img.naturalHeight * e; ctx.drawImage(img, x + (w - iw) / 2, y + (h - ih) / 2, iw, ih); return true; }
 const ang = (a) => { while (a > Math.PI) a -= Math.PI * 2; while (a <= -Math.PI) a += Math.PI * 2; return a; };
 
@@ -570,9 +570,145 @@ const PINBALL = {
   }
 };
 
+// ───────── TANKS ─────────
+// Sin tocar: el tanque gira. Mantener: avanza. Soltar: dispara.
+// Los ladrillos se rompen con un tiro, los bloques azules no. El último tanque vivo gana la ronda.
+const TANKS = {
+  meta: 3,
+  medir() {
+    this.rt = H * 0.038; this.s = H * 0.055; this.bb = H * 0.1; this.rbala = H * 0.012;
+  },
+  reset() {
+    this.medir();
+    const s = this.s, bases = { tl: [0.24, 0.3], tr: [0.76, 0.3], bl: [0.24, 0.7], br: [0.76, 0.7] };
+    this.lad = []; // ladrillos (se rompen)
+    Object.values(bases).forEach(([fx, fy]) => {
+      const cx = W * fx, cy = H * fy, m = s * 2.2;   // medio lado de la base
+      for (let k = -1; k <= 1; k++) {
+        this.lad.push({ x: cx + k * s, y: cy - m }, { x: cx + k * s, y: cy + m }, { x: cx - m, y: cy + k * s }, { x: cx + m, y: cy + k * s });
+      }
+    });
+    this.lad.forEach((l) => (l.v = true));
+    const b = this.bb, cx = W / 2, cy = H / 2;
+    this.bloq = [[0, 0], [1, 0], [-1, 0], [0, 1], [0, -1]].map(([i, j]) => ({ x: cx + i * b, y: cy + j * b }));
+    this.arb = [[0.4, 0.16], [0.6, 0.84], [0.1, 0.5], [0.9, 0.5], [0.36, 0.62], [0.64, 0.38]].map(([fx, fy]) => ({ x: W * fx, y: H * fy, r: rnd(0, 6) }));
+    const ini = { tl: 0.6, tr: Math.PI - 0.6, bl: -0.6, br: Math.PI + 0.6 };
+    this.tk = P.map((p) => { const [fx, fy] = bases[p.esq]; return { p, x: W * fx, y: H * fy, a: ini[p.esq], vivo: true, muerte: 0, enfr: 0, antes: false, ia: 0, iaMover: 0 }; });
+    this.balas = []; this.chispas = []; this.humo = []; this.t = 0;
+  },
+  esquinas() { return P.map((p) => { const b = botonDe(p); return { x: p.esq[1] === "l" ? 0 : W, y: p.esq[0] === "t" ? 0 : H, r: b.R * 1.55 }; }); },
+  cajas() {
+    const s = this.s / 2, b = this.bb / 2;
+    return [...this.lad.filter((l) => l.v).map((l) => ({ x: l.x, y: l.y, h: s, l })), ...this.bloq.map((q) => ({ x: q.x, y: q.y, h: b }))];
+  },
+  // empuja un círculo fuera de una caja; devuelve la normal si chocó
+  fueraCaja(o, r, c) {
+    const px = Math.max(c.x - c.h, Math.min(o.x, c.x + c.h)), py = Math.max(c.y - c.h, Math.min(o.y, c.y + c.h));
+    const dx = o.x - px, dy = o.y - py, d = Math.hypot(dx, dy);
+    if (d >= r) return null;
+    if (d > 0) { o.x = px + dx / d * r; o.y = py + dy / d * r; return [dx / d, dy / d]; }
+    const ix = Math.abs(o.x - c.x) - c.h, iy = Math.abs(o.y - c.y) - c.h;
+    if (ix > iy) { const n = Math.sign(o.x - c.x) || 1; o.x = c.x + n * (c.h + r); return [n, 0]; }
+    const n = Math.sign(o.y - c.y) || 1; o.y = c.y + n * (c.h + r); return [0, n];
+  },
+  pensarCPU(tk, dt) {
+    let obj = null, d = 1e9;
+    this.tk.forEach((o) => { if (o === tk || !o.vivo || (MODO.equipos && o.p.team === tk.p.team)) return; const dd = Math.hypot(o.x - tk.x, o.y - tk.y); if (dd < d) { d = dd; obj = o; } });
+    tk.ia -= dt; tk.iaMover -= dt;
+    if (!obj) return false;
+    const dif = Math.abs(ang(Math.atan2(obj.y - tk.y, obj.x - tk.x) - tk.a));
+    if (tk.iaMover > 0) return true;
+    if (dif < 0.12 && tk.ia <= 0) { tk.ia = rnd(0.5, 1.1); if (Math.random() < 0.35) tk.iaMover = rnd(0.3, 0.7); return true; }
+    return false;
+  },
+  disparar(tk) {
+    if (tk.enfr > 0) return; tk.enfr = 0.35;
+    const r = this.rt * 1.15, v = U * 1.25;
+    this.balas.push({ x: tk.x + Math.cos(tk.a) * r, y: tk.y + Math.sin(tk.a) * r, vx: Math.cos(tk.a) * v, vy: Math.sin(tk.a) * v, due: tk, rebotes: 1, t: 0 });
+    snd("k/phaserDown2", 0.55); this.humo.push({ x: tk.x + Math.cos(tk.a) * r, y: tk.y + Math.sin(tk.a) * r, t: 0 });
+  },
+  update(dt) {
+    this.t += dt;
+    const rt = this.rt, giro = 2.6, vel = U * 0.34, cajas = this.cajas(), esq = this.esquinas();
+    for (const tk of this.tk) {
+      if (!tk.vivo) { tk.muerte += dt; continue; }
+      tk.enfr -= dt;
+      const ap = tk.p.cpu ? this.pensarCPU(tk, dt) : tk.p.apretado > 0;
+      if (ap) { tk.x += Math.cos(tk.a) * vel * dt; tk.y += Math.sin(tk.a) * vel * dt; }
+      else tk.a += giro * dt;
+      if (tk.antes && !ap) this.disparar(tk);
+      tk.antes = ap;
+      // choques del tanque
+      cajas.forEach((c) => this.fueraCaja(tk, rt, c));
+      tk.x = Math.max(rt, Math.min(W - rt, tk.x)); tk.y = Math.max(rt, Math.min(H - rt, tk.y));
+      esq.forEach((e) => { const dx = tk.x - e.x, dy = tk.y - e.y, d = Math.hypot(dx, dy), m = e.r + rt; if (d < m && d > 0) { tk.x = e.x + dx / d * m; tk.y = e.y + dy / d * m; } });
+    }
+    for (let i = 0; i < this.tk.length; i++) for (let j = i + 1; j < this.tk.length; j++) {
+      const a = this.tk[i], b = this.tk[j]; if (!a.vivo || !b.vivo) continue;
+      const dx = b.x - a.x, dy = b.y - a.y, d = Math.hypot(dx, dy), m = rt * 2; if (d < m && d > 0) { const e = (m - d) / 2; a.x -= dx / d * e; a.y -= dy / d * e; b.x += dx / d * e; b.y += dy / d * e; }
+    }
+    // balas
+    const rb = this.rbala;
+    for (const bl of this.balas) {
+      bl.t += dt; const N = 3;
+      for (let k = 0; k < N && !bl.fin; k++) {
+        bl.x += bl.vx * dt / N; bl.y += bl.vy * dt / N;
+        // ladrillos: se rompen
+        for (const l of this.lad) { if (!l.v) continue; if (Math.abs(bl.x - l.x) < this.s / 2 + rb && Math.abs(bl.y - l.y) < this.s / 2 + rb) { l.v = false; bl.fin = true; snd("k/impactPlank_medium_000", 0.7); for (let q = 0; q < 8; q++) this.chispas.push({ x: l.x, y: l.y, vx: rnd(-120, 120), vy: rnd(-120, 120), t: 0, c: "#c98a3a" }); break; } }
+        if (bl.fin) break;
+        // bloques azules y bordes: rebota una vez
+        let n = null;
+        for (const q of this.bloq) { n = this.fueraCaja(bl, rb, { x: q.x, y: q.y, h: this.bb / 2 }) || n; }
+        if (bl.x < rb || bl.x > W - rb) { n = [Math.sign(W / 2 - bl.x), 0]; bl.x = Math.max(rb, Math.min(W - rb, bl.x)); }
+        if (bl.y < rb || bl.y > H - rb) { n = [0, Math.sign(H / 2 - bl.y)]; bl.y = Math.max(rb, Math.min(H - rb, bl.y)); }
+        esq.forEach((e) => { const dx = bl.x - e.x, dy = bl.y - e.y, d = Math.hypot(dx, dy); if (d < e.r + rb) { n = [dx / d, dy / d]; bl.x = e.x + n[0] * (e.r + rb); bl.y = e.y + n[1] * (e.r + rb); } });
+        if (n) {
+          if (bl.rebotes-- <= 0) { bl.fin = true; this.humo.push({ x: bl.x, y: bl.y, t: 0 }); break; }
+          const vn = bl.vx * n[0] + bl.vy * n[1]; if (vn < 0) { bl.vx -= 2 * vn * n[0]; bl.vy -= 2 * vn * n[1]; }
+          snd("k/impactMetal_light_001", 0.4);
+        }
+        // tanques
+        for (const tk of this.tk) {
+          if (!tk.vivo || (tk === bl.due && bl.t < 0.25)) continue;
+          if (MODO.equipos && tk !== bl.due && tk.p.team === bl.due.p.team) continue;
+          if (Math.hypot(tk.x - bl.x, tk.y - bl.y) < rt + rb) { tk.vivo = false; bl.fin = true; snd("explosion1", 0.8); vib(120); for (let q = 0; q < 22; q++) this.chispas.push({ x: tk.x, y: tk.y, vx: rnd(-200, 200), vy: rnd(-200, 200), t: 0, c: q % 2 ? COL[tk.p.c] : "#ffb02e" }); break; }
+        }
+      }
+    }
+    this.balas = this.balas.filter((b) => !b.fin && b.t < 4);
+    this.chispas = this.chispas.filter((c) => (c.t += dt) < 0.6); this.chispas.forEach((c) => { c.x += c.vx * dt; c.y += c.vy * dt; });
+    this.humo = this.humo.filter((c) => (c.t += dt) < 0.4);
+    const vivos = this.tk.filter((t) => t.vivo);
+    if (MODO.equipos) { const eq = new Set(vivos.map((t) => t.p.team)); if (eq.size <= 1) ganarRonda(eq.size ? P.filter((p) => p.team === [...eq][0]) : []); }
+    else if (vivos.length <= 1) ganarRonda(vivos.map((t) => t.p));
+  },
+  dibujar() {
+    if (!cubrir(IMG.arena, 0, 0, W, H)) { ctx.fillStyle = "#efe6d2"; ctx.fillRect(0, 0, W, H); }
+    const im = (n) => { const i = IMG[n]; return i && i.complete && i.naturalWidth ? i : null; };
+    this.arb.forEach((a) => { const i = im("arbusto"), r = H * 0.045; if (i) { ctx.save(); ctx.translate(a.x, a.y); ctx.rotate(a.r); ctx.drawImage(i, -r, -r, r * 2, r * 2); ctx.restore(); } else circ(a.x, a.y, r * 0.7, "#3fc25a"); });
+    const s = this.s;
+    this.lad.forEach((l) => { if (!l.v) return; const i = im("ladrillo"); if (i) ctx.drawImage(i, l.x - s / 2, l.y - s / 2, s, s); else { ctx.fillStyle = "#c98a3a"; ctx.fillRect(l.x - s / 2 + 1, l.y - s / 2 + 1, s - 2, s - 2); } });
+    const b = this.bb;
+    this.bloq.forEach((q) => { const i = im("bloque"); if (i) ctx.drawImage(i, q.x - b / 2, q.y - b / 2, b, b); else { ctx.fillStyle = "#3d7cae"; ctx.fillRect(q.x - b / 2, q.y - b / 2, b, b); ctx.fillStyle = "#9dd0f2"; ctx.fillRect(q.x - b / 2 + 4, q.y - b / 2 + 4, b - 8, b - 8); } });
+    const nom = ["tanque_rojo", "tanque_azul", "tanque_amarillo", "tanque_verde"];
+    for (const tk of this.tk) {
+      let alfa = 1; if (!tk.vivo) { alfa = Math.max(0, 1 - tk.muerte / 0.5); if (!alfa) continue; }
+      ctx.globalAlpha = alfa; ctx.save(); ctx.translate(tk.x, tk.y); ctx.rotate(tk.a);
+      const i = im(nom[tk.p.c]), r = this.rt * 1.45;
+      if (i) { const w = r * 2, h = w * i.naturalHeight / i.naturalWidth; ctx.drawImage(i, -w / 2, -h / 2, w, h); }
+      else { ctx.fillStyle = "#1b1b2a"; ctx.fillRect(-r * 0.8, -r * 0.8, r * 1.6, r * 1.6); ctx.fillStyle = COL[tk.p.c]; ctx.fillRect(-r * 0.6, -r * 0.55, r * 1.2, r * 1.1); ctx.fillRect(0, -r * 0.15, r * 1.1, r * 0.3); }
+      ctx.restore(); ctx.globalAlpha = 1;
+    }
+    this.balas.forEach((bl) => { circ(bl.x, bl.y, this.rbala + 2, "#1b1b2a"); circ(bl.x, bl.y, this.rbala, COL[bl.due.p.c]); });
+    this.humo.forEach((h) => { ctx.globalAlpha = 1 - h.t / 0.4; circ(h.x, h.y, this.rt * (0.4 + h.t * 2), "rgba(255,255,255,.8)"); ctx.globalAlpha = 1; });
+    this.chispas.forEach((c) => { ctx.globalAlpha = 1 - c.t / 0.6; circ(c.x, c.y, this.rt * 0.22, c.c); ctx.globalAlpha = 1; });
+    if (M.fase === "cuenta" || (M.fase === "juego" && this.t < 3)) P.filter((p) => !p.cpu).forEach((p) => { const t = p.esq[0] === "t"; txt(T.mantenerT, W * (p.esq[1] === "l" ? 0.3 : 0.7), t ? H * 0.08 : H * 0.92, 13, "#fff", t ? Math.PI : 0, 5); });
+  }
+};
+
 const JUEGOS = [
   { id: "snakes", nombre: "Snakes", obj: SNAKES, fondo: "#e83d2f" },
-  { id: "tanks", nombre: "Tanks", fondo: "#f4c51c" },
+  { id: "tanks", nombre: "Tanks", obj: TANKS, fondo: "#f4c51c" },
   { id: "pinball", nombre: "Pinball", obj: PINBALL, fondo: "#7a1fd1" }
 ];
 
