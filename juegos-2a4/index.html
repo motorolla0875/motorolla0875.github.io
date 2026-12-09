@@ -45,7 +45,7 @@ button { font-family: inherit; font-weight: 700; border: 0; cursor: pointer; col
 .grilla { margin-top: calc(118px + env(safe-area-inset-top)); width: 100%; flex: 1; overflow-y: auto; touch-action: pan-y; padding: 6px 7vw 40px; display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; align-content: start; }
 .card { position: relative; aspect-ratio: 1; border-radius: 14px; border: 5px solid #fff; overflow: hidden; box-shadow: 0 6px 0 rgba(20,0,80,.5); transition: transform .08s; }
 .card:active { transform: scale(.94); }
-.card canvas { width: 100%; height: 100%; display: block; }
+.card img { width: 100%; height: 100%; display: block; object-fit: cover; pointer-events: none; }
 .card .nom { position: absolute; left: 0; right: 0; bottom: 0; padding: 3px 0 4px; font-size: 14px; background: rgba(27,11,77,.72); }
 .card.pronto { filter: grayscale(.75) brightness(.8); }
 .card .badge { position: absolute; top: 6px; right: -26px; transform: rotate(35deg); background: #ffe35a; color: #1b0b4d; font-size: 11px; padding: 2px 28px; }
@@ -451,7 +451,7 @@ const fuentes = document.fonts ? document.fonts.load("700 20px Fredoka").catch((
 fuentes.then(() => {
   JUEGOS.forEach((g) => {
     const b = document.createElement("button"); b.className = "card" + (g.obj ? "" : " pronto");
-    const c = document.createElement("canvas"); icono(g.id, c); b.appendChild(c);
+    const c = document.createElement("img"); c.src = "arte/" + g.id + ".jpg"; c.alt = g.nombre; c.draggable = false; b.appendChild(c);
     const n = document.createElement("div"); n.className = "nom"; n.textContent = g.nombre; b.appendChild(n);
     if (!g.obj) { const k = document.createElement("div"); k.className = "badge"; k.textContent = T.pronto; b.appendChild(k); }
     b.onclick = () => { if (!g.obj) { snd("bump", 0.4); return; } snd("tap"); empezar(g.id); };
