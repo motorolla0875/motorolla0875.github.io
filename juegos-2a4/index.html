@@ -214,6 +214,7 @@ function crearJugadores() {
   P = [...Array(k).keys()].map((i) => ({ i, cpu: i >= MODO.humanos, esq: ESQ[i], apretado: 0, team: 0 }));
   if (MODO.equipos) P.forEach((p) => { p.team = p.esq[0] === "t" ? 0 : 1; p.c = p.team === 0 ? 0 : 1; });
   else P.forEach((p) => (p.c = p.i));
+  if (J && J.equipos) J.equipos();
 }
 function botonDe(p) {
   const R = H * 0.17, o = R * 0.72;
@@ -229,7 +230,7 @@ function txt(s, x, y, size, color = "#fff", rot = 0, borde = 7) {
 }
 const rnd = (a, b) => a + Math.random() * (b - a);
 const IMG = {};
-["fondo.jpg", "piso.jpg", "mano_t.png"].forEach((n) => { const i = new Image(); i.src = "arte/" + n; IMG[n.split(/[._]/)[0]] = i; });
+["fondo.jpg", "piso.jpg", "mano_t.png", "mesa.jpg", "bumper.png", "bola.png"].forEach((n) => { const i = new Image(); i.src = "arte/" + n; IMG[n.split(/[._]/)[0]] = i; });
 function cubrir(img, x, y, w, h) { if (!img.complete || !img.naturalWidth) return false; const e = Math.max(w / img.naturalWidth, h / img.naturalHeight), iw = img.naturalWidth * e, ih = img.naturalHeight * e; ctx.drawImage(img, x + (w - iw) / 2, y + (h - ih) / 2, iw, ih); return true; }
 const ang = (a) => { while (a > Math.PI) a -= Math.PI * 2; while (a <= -Math.PI) a += Math.PI * 2; return a; };
 
@@ -403,10 +404,174 @@ const SNAKES = {
   }
 };
 
+// ───────── PINBALL ─────────
+// Cada lado (izquierda / derecha) tiene 2 paletas y un arco. Si la bola entra en tu arco, el otro lado suma.
+const PINBALL = {
+  meta: 5,
+  porLado: true,
+  equipos() {
+    P.forEach((p) => { p.team = p.esq[1] === "l" ? 0 : 1; p.c = p.team === 0 ? 0 : 1; });
+  },
+  medir() {
+    const y0 = H * 0.07, y1 = H * 0.93, px = W * 0.095, D = H * 0.245;
+    this.y0 = y0; this.y1 = y1; this.px = px; this.D = D;
+    this.rb = H * 0.026;                       // radio de la bola
+    this.Lf = H * 0.2; this.r0 = H * 0.032; this.r1 = H * 0.017;   // paleta
+    const xs = W * 0.21;
+    const lado = (s) => { // s = 1 izquierda, -1 derecha (espejo)
+      const X = (x) => (s === 1 ? x : W - x);
+      return [
+        [X(xs), y0, X(px), H / 2 - D],          // diagonal de arriba hacia la paleta
+        [X(xs), y1, X(px), H / 2 + D],          // diagonal de abajo
+        [X(px), H / 2 - D, X(0), H / 2 - D],    // tapa detrás de la paleta
+        [X(px), H / 2 + D, X(0), H / 2 + D]
+      ];
+    };
+    this.paredes = [[W * 0.21, y0, W * 0.79, y0], [W * 0.21, y1, W * 0.79, y1], ...lado(1), ...lado(-1)];
+    this.bumpers = [{ x: W * 0.32, y: H / 2, r: H * 0.07, g: 0 }, { x: W * 0.68, y: H / 2, r: H * 0.07, g: 0 }];
+    const R = 122 * Math.PI / 180, A = 62 * Math.PI / 180;
+    // paletas: lado 0 izq, 1 der; arriba/abajo
+    const mk = (s, arriba) => {
+      const x = s === 0 ? px : W - px, y = H / 2 + (arriba ? -D : D);
+      let reposo = arriba ? R : -R, activo = arriba ? A : -A;
+      if (s === 1) { reposo = Math.PI - reposo; activo = Math.PI - activo; }
+      return { x, y, reposo, activo, a: reposo, w: 0, lado: s, arriba, dueno: null };
+    };
+    this.flips = [mk(0, true), mk(0, false), mk(1, true), mk(1, false)];
+    this.flips.forEach((f) => {
+      const esq = (f.arriba ? "t" : "b") + (f.lado === 0 ? "l" : "r");
+      f.dueno = P.find((p) => p.esq === esq) || P.find((p) => p.team === f.lado);
+    });
+  },
+  reset() {
+    this.equipos(); this.medir();
+    this.t = 0; this.chispas = []; this.saque = 0.6; this.ult = null; this.chk = 0;
+    this.b = { x: W / 2, y: H / 2, vx: 0, vy: 0 };
+    this.flips.forEach((f) => { f.a = f.reposo; f.w = 0; });
+  },
+  sacar() {
+    const dir = Math.random() < 0.5 ? -1 : 1, a = rnd(-0.5, 0.5), v = U * 0.75;
+    this.b.vx = Math.cos(a) * v * dir; this.b.vy = Math.sin(a) * v;
+  },
+  apretada(f) {
+    const p = f.dueno; if (!p) return false;
+    if (!p.cpu) return p.apretado > 0;
+    const b = this.b, haciaMi = f.lado === 0 ? b.vx < 0 : b.vx > 0;
+    return haciaMi && Math.hypot(b.x - f.x, b.y - f.y) < this.Lf * 1.15;
+  },
+  choqueSeg(b, ax, ay, bx, by, r, sx = 0, sy = 0, e = 0.85) {
+    const dx = bx - ax, dy = by - ay, L2 = dx * dx + dy * dy;
+    let t = L2 ? ((b.x - ax) * dx + (b.y - ay) * dy) / L2 : 0; t = Math.max(0, Math.min(1, t));
+    const cx = ax + dx * t, cy = ay + dy * t, ex = b.x - cx, ey = b.y - cy, d = Math.hypot(ex, ey);
+    const rr = this.rb + (typeof r === "function" ? r(t) : r);
+    if (d >= rr || d === 0) return false;
+    const nx = ex / d, ny = ey / d; b.x = cx + nx * rr; b.y = cy + ny * rr;
+    let vx = b.vx - sx, vy = b.vy - sy; const vn = vx * nx + vy * ny;
+    if (vn < 0) { vx -= (1 + e) * vn * nx; vy -= (1 + e) * vn * ny; }
+    b.vx = vx + sx; b.vy = vy + sy; return true;
+  },
+  update(dt) {
+    this.t += dt;
+    if (this.saque > 0) { this.saque -= dt; if (this.saque <= 0) this.sacar(); }
+    const N = 8, h = dt / N, b = this.b, vel = 16;
+    for (let k = 0; k < N; k++) {
+      for (const f of this.flips) {
+        const obj = this.apretada(f) ? f.activo : f.reposo, prev = f.a, d = ang(obj - f.a), paso = vel * h;
+        f.a = Math.abs(d) <= paso ? obj : f.a + Math.sign(d) * paso; f.w = ang(f.a - prev) / h;
+      }
+      b.x += b.vx * h; b.y += b.vy * h;
+      for (const w of this.paredes) if (this.choqueSeg(b, w[0], w[1], w[2], w[3], 3, 0, 0, 0.8)) { /* pared */ }
+      for (const u of this.bumpers) {
+        const dx = b.x - u.x, dy = b.y - u.y, d = Math.hypot(dx, dy), rr = u.r + this.rb;
+        if (d < rr && d > 0) {
+          const nx = dx / d, ny = dy / d; b.x = u.x + nx * rr; b.y = u.y + ny * rr;
+          const vn = b.vx * nx + b.vy * ny; if (vn < 0) { b.vx -= 2 * vn * nx; b.vy -= 2 * vn * ny; }
+          b.vx += nx * U * 0.25; b.vy += ny * U * 0.25; u.g = 0.25; snd("bump", 0.5); vib(15);
+        }
+      }
+      for (const f of this.flips) {
+        const tx = f.x + Math.cos(f.a) * this.Lf, ty = f.y + Math.sin(f.a) * this.Lf;
+        // velocidad de la superficie en el punto más cercano a la bola
+        const ddx = tx - f.x, ddy = ty - f.y, L2 = ddx * ddx + ddy * ddy;
+        const t = Math.max(0, Math.min(1, ((b.x - f.x) * ddx + (b.y - f.y) * ddy) / L2));
+        const cx = f.x + ddx * t, cy = f.y + ddy * t, sx = -f.w * (cy - f.y), sy = f.w * (cx - f.x);
+        if (this.choqueSeg(b, f.x, f.y, tx, ty, (q) => this.r0 + (this.r1 - this.r0) * q, sx, sy, 0.55) && Math.abs(f.w) > 2) snd("tap", 0.35);
+      }
+      // bordes de arriba/abajo (por si se escapa)
+      if (b.y < this.y0 + this.rb) { b.y = this.y0 + this.rb; b.vy = Math.abs(b.vy); }
+      if (b.y > this.y1 - this.rb) { b.y = this.y1 - this.rb; b.vy = -Math.abs(b.vy); }
+    }
+    // velocidad: nunca muy lenta ni muy rápida, y sube con el tiempo
+    if (this.saque <= 0) {
+      const s = Math.hypot(b.vx, b.vy), mn = U * (0.55 + Math.min(this.t, 40) * 0.008), mx = U * 2.2;
+      if (s < mn && s > 0) { b.vx *= mn / s; b.vy *= mn / s; }
+      if (s > mx) { b.vx *= mx / s; b.vy *= mx / s; }
+      // que no quede yendo casi vertical para siempre
+      if (Math.abs(b.vx) < U * 0.12) b.vx += (b.x < W / 2 ? -1 : 1) * U * 0.6 * dt;
+    }
+    // si la bola queda trabada en un rincón, empujarla hacia el centro
+    this.chk = (this.chk || 0) + dt;
+    if (this.chk > 0.7) {
+      if (this.ult && Math.hypot(b.x - this.ult.x, b.y - this.ult.y) < this.rb * 3 && this.saque <= 0) {
+        const dx = W / 2 - b.x, dy = H / 2 - b.y, d = Math.hypot(dx, dy) || 1, v = U * 0.8;
+        b.vx = dx / d * v + rnd(-0.2, 0.2) * v; b.vy = dy / d * v;
+      }
+      this.ult = { x: b.x, y: b.y }; this.chk = 0;
+    }
+    this.bumpers.forEach((u) => (u.g = Math.max(0, u.g - dt)));
+    this.chispas = this.chispas.filter((c) => (c.t += dt) < 0.6);
+    this.chispas.forEach((c) => { c.x += c.vx * dt; c.y += c.vy * dt; });
+    // gol
+    const gol = b.x < -this.rb ? 0 : b.x > W + this.rb ? 1 : -1;
+    if (gol >= 0) {
+      for (let k = 0; k < 24; k++) this.chispas.push({ x: gol ? W - 10 : 10, y: b.y, vx: (gol ? -1 : 1) * rnd(40, 220), vy: rnd(-160, 160), t: 0, c: COL[gol ? 1 : 0] });
+      snd("star", 0.8); vib(90);
+      ganarRonda(P.filter((p) => p.team !== gol));
+    }
+  },
+  dibujar() {
+    ctx.fillStyle = "#2b2d3a"; ctx.fillRect(0, 0, W, H);
+    // piso violeta dentro de la mesa
+    const pol = [[W * 0.21, this.y0], [W * 0.79, this.y0], [W - this.px, H / 2 - this.D], [W, H / 2 - this.D], [W, H / 2 + this.D], [W - this.px, H / 2 + this.D], [W * 0.79, this.y1], [W * 0.21, this.y1], [this.px, H / 2 + this.D], [0, H / 2 + this.D], [0, H / 2 - this.D], [this.px, H / 2 - this.D]];
+    ctx.save(); ctx.beginPath(); pol.forEach(([x, y], i) => (i ? ctx.lineTo(x, y) : ctx.moveTo(x, y))); ctx.closePath();
+    ctx.fillStyle = "#9b16d8"; ctx.fill(); ctx.save(); ctx.clip();
+    cubrir(IMG.mesa, 0, 0, W, H);
+    ctx.restore();
+    ctx.lineJoin = "round"; ctx.lineWidth = 12; ctx.strokeStyle = "#1b0b4d"; ctx.stroke();
+    ctx.lineWidth = 5; ctx.strokeStyle = "#fff"; ctx.stroke(); ctx.restore();
+    // arcos (franja de color del lado)
+    [[0, 0], [1, W]].forEach(([s, x]) => { ctx.fillStyle = COL[s]; ctx.globalAlpha = 0.55; ctx.fillRect(s ? W - 7 : 0, H / 2 - this.D, 7, this.D * 2); ctx.globalAlpha = 1; });
+    // bumpers
+    this.bumpers.forEach((u) => {
+      const e = 1 + u.g * 0.6, r = u.r * e, bi = IMG.bumper;
+      if (bi && bi.complete && bi.naturalWidth) ctx.drawImage(bi, u.x - r * 1.12, u.y - r * 1.12, r * 2.24, r * 2.24);
+      else { circ(u.x, u.y, r + 4, "#1b0b4d"); circ(u.x, u.y, r, "#fff"); circ(u.x, u.y, r * 0.8, "#e84fd8"); circ(u.x, u.y, r * 0.4, "#ffd1f6"); }
+    });
+    // paletas
+    this.flips.forEach((f) => {
+      const c = f.dueno ? f.dueno.c : f.lado;
+      ctx.save(); ctx.translate(f.x, f.y); ctx.rotate(f.a);
+      const L = this.Lf, a = this.r0, z = this.r1;
+      const forma = (g) => { ctx.beginPath(); ctx.arc(0, 0, a + g, Math.PI / 2, -Math.PI / 2); ctx.lineTo(L, -(z + g)); ctx.arc(L, 0, z + g, -Math.PI / 2, Math.PI / 2); ctx.closePath(); };
+      forma(3); ctx.fillStyle = "#1b0b4d"; ctx.fill();
+      forma(0); ctx.fillStyle = COL[c]; ctx.fill();
+      forma(-a * 0.3); ctx.fillStyle = "#fff"; ctx.fill();
+      circ(0, 0, a * 0.55, COL[c]); circ(0, 0, a * 0.3, COLD[c]);
+      ctx.restore();
+    });
+    // bola
+    const b = this.b, r = this.rb, bo = IMG.bola;
+    if (bo && bo.complete && bo.naturalWidth) ctx.drawImage(bo, b.x - r * 1.1, b.y - r * 1.1, r * 2.2, r * 2.2);
+    else { circ(b.x, b.y, r + 2.5, "#1b0b4d"); circ(b.x, b.y, r, "#f2f2f7"); circ(b.x - r * 0.3, b.y - r * 0.3, r * 0.35, "#fff"); }
+    if (this.saque > 0) { ctx.globalAlpha = 0.6; circ(b.x, b.y, r * (1.6 + Math.sin(this.t * 12) * 0.3), "rgba(255,255,255,.35)"); ctx.globalAlpha = 1; }
+    this.chispas.forEach((c) => { ctx.globalAlpha = 1 - c.t / 0.6; circ(c.x, c.y, r * 0.45, c.c); ctx.globalAlpha = 1; });
+  }
+};
+
 const JUEGOS = [
   { id: "snakes", nombre: "Snakes", obj: SNAKES, fondo: "#e83d2f" },
   { id: "tanks", nombre: "Tanks", fondo: "#f4c51c" },
-  { id: "pinball", nombre: "Pinball", fondo: "#7a1fd1" }
+  { id: "pinball", nombre: "Pinball", obj: PINBALL, fondo: "#7a1fd1" }
 ];
 
 const M = { fase: "", t: 0, puntos: [], ganadores: [], id: "" };
@@ -425,7 +590,7 @@ function finPartida() {
   M.fase = "final"; limpiarToques();
   const mx = Math.max(...M.puntos), g = P.filter((p) => M.puntos[p.i] === mx);
   let titulo, color;
-  if (MODO.equipos) { titulo = T.ganaE.replace("{c}", g[0].team === 0 ? T.rojo : T.azul); color = COL[g[0].c]; }
+  if (MODO.equipos || J.porLado) { titulo = T.ganaE.replace("{c}", g[0].team === 0 ? T.rojo : T.azul); color = COL[g[0].c]; }
   else if (g.length > 1) { titulo = T.empate; color = "#7a2cc4"; }
   else { titulo = g[0].cpu ? T.ganaCPU : T.ganaJ.replace("{n}", g[0].i + 1); color = COL[g[0].c]; }
   document.getElementById("caja").innerHTML =
