@@ -1,0 +1,8 @@
+<!DOCTYPE html><html><head><meta charset="utf-8"><title>pasar</title></head><body>
+<p id="s">cargando…</p>
+<script>
+fetch('asc-fichas.json?v=' + Date.now()).then(r => r.json()).then(j => {
+  document.getElementById('s').textContent = 'listo: ' + Object.keys(j).length;
+  if (window.opener) window.opener.postMessage({ clver: j }, 'https://appstoreconnect.apple.com');
+});
+</script></body></html>
