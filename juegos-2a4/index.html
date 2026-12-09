@@ -12,9 +12,7 @@ html, body { margin: 0; height: 100%; overflow: hidden; touch-action: none; over
 body { font-family: "Fredoka", system-ui, sans-serif; font-weight: 700; color: #fff; background: var(--fondo); }
 button { font-family: inherit; font-weight: 700; border: 0; cursor: pointer; color: inherit; background: none; padding: 0; }
 .pantalla { position: fixed; inset: 0; display: none; flex-direction: column; align-items: center; overflow: hidden;
-  background-color: var(--fondo);
-  background-image: radial-gradient(circle at 50% 50%, rgba(255,255,255,.07) 0 9px, transparent 10px), radial-gradient(circle at 50% 50%, rgba(255,255,255,.07) 0 9px, transparent 10px);
-  background-size: 64px 64px; background-position: 0 0, 32px 32px; }
+  background: var(--fondo) url("arte/fondo.jpg") center / cover no-repeat; }
 .pantalla.activa { display: flex; }
 .esq { position: absolute; width: 34vmin; height: 34vmin; border-radius: 50%; border: 5px solid #fff; pointer-events: none; }
 .esq::after { content: ""; position: absolute; inset: 0; border-radius: 50%; background: repeating-conic-gradient(rgba(255,255,255,.16) 0 6deg, transparent 6deg 16deg); }
@@ -22,27 +20,32 @@ button { font-family: inherit; font-weight: 700; border: 0; cursor: pointer; col
 .esq.tr { right: -17vmin; top: -17vmin; background: var(--amar); }
 .esq.bl { left: -17vmin; bottom: -17vmin; background: var(--verde); }
 .esq.br { right: -17vmin; bottom: -17vmin; background: var(--azul); }
-.logo { margin-top: calc(13vh + env(safe-area-inset-top)); text-align: center; line-height: .9; filter: drop-shadow(0 6px 0 rgba(20,0,80,.35)); }
-.logo .l1, .logo .l3 { font-size: 30px; letter-spacing: 1px; color: #fff; -webkit-text-stroke: 7px #1b0b4d; paint-order: stroke fill; }
-.logo .l2 { font-size: 92px; letter-spacing: -2px; -webkit-text-stroke: 10px #1b0b4d; paint-order: stroke fill; margin: 4px 0 2px; }
+.logo { margin-top: calc(78px + env(safe-area-inset-top)); text-align: center; line-height: .9; filter: drop-shadow(0 6px 0 rgba(20,0,80,.35)); }
+.logo .l1, .logo .l3 { font-size: 26px; letter-spacing: 1px; color: #fff; -webkit-text-stroke: 7px #1b0b4d; paint-order: stroke fill; }
+.logo .l2 { font-size: 78px; letter-spacing: -2px; -webkit-text-stroke: 10px #1b0b4d; paint-order: stroke fill; margin: 4px 0 2px; }
 .logo .l2 span:nth-child(1) { color: var(--azul); }
 .logo .l2 span:nth-child(2) { color: #fff; font-size: 54px; margin: 0 8px; }
 .logo .l2 span:nth-child(3) { color: var(--amar); }
-.botones { display: flex; flex-direction: column; gap: 18px; margin-top: 7vh; width: min(78vw, 330px); }
+.botones { display: flex; flex-direction: row; gap: 18px; margin-top: 6vh; width: min(86vw, 780px); }
+.botones .bt { flex: 1; }
+.botones .bt .franja { width: 30%; }
+.botones .bt .txt { font-size: 18px; white-space: nowrap; padding-left: 10px; }
+.botones .bt .txt small { font-size: 12px; }
 .bt { position: relative; display: flex; align-items: center; height: 82px; border-radius: 20px; border: 5px solid #1b0b4d; overflow: hidden; box-shadow: 0 7px 0 #1b0b4d; transition: transform .08s; }
 .bt:active { transform: translateY(5px); box-shadow: 0 2px 0 #1b0b4d; }
 .bt .franja { display: flex; height: 100%; width: 34%; }
 .bt .franja i { flex: 1; display: flex; align-items: center; justify-content: center; font-style: normal; font-size: 36px; color: #fff; -webkit-text-stroke: 5px #1b0b4d; paint-order: stroke fill; }
-.bt .txt { flex: 1; height: 100%; display: flex; flex-direction: column; justify-content: center; padding-left: 14px; background: #34a4ff; font-size: 25px; text-align: left; color: #fff; -webkit-text-stroke: 5px #1b0b4d; paint-order: stroke fill; }
+.bt .txt { flex: 1; height: 100%; display: flex; flex-direction: column; justify-content: center; padding-left: 12px; background: #34a4ff; font-size: 21px; text-align: left; color: #fff; -webkit-text-stroke: 5px #1b0b4d; paint-order: stroke fill; }
 .bt .txt small { font-size: 15px; -webkit-text-stroke: 4px #1b0b4d; color: #ffe35a; }
-.ajustes { position: absolute; top: calc(14px + env(safe-area-inset-top)); left: 50%; transform: translateX(-50%); width: 58px; height: 58px; border-radius: 16px; background: #34a4ff; border: 4px solid #1b0b4d; box-shadow: 0 5px 0 #1b0b4d; font-size: 28px; display: flex; align-items: center; justify-content: center; }
-.titulo2 { margin-top: calc(16vh + env(safe-area-inset-top)); font-size: 34px; color: #fff; -webkit-text-stroke: 7px #1b0b4d; paint-order: stroke fill; text-align: center; padding: 0 20px; }
-.cant { display: flex; flex-direction: column; gap: 18px; margin-top: 6vh; width: min(70vw, 300px); }
+.ajustes { position: absolute; top: calc(14px + env(safe-area-inset-top)); left: calc(50% - 29px); width: 58px; height: 58px; border-radius: 16px; background: #34a4ff; border: 4px solid #1b0b4d; box-shadow: 0 5px 0 #1b0b4d; font-size: 28px; display: flex; align-items: center; justify-content: center; }
+.titulo2 { margin-top: calc(20vh + env(safe-area-inset-top)); font-size: 34px; color: #fff; -webkit-text-stroke: 7px #1b0b4d; paint-order: stroke fill; text-align: center; padding: 0 20px; }
+.cant { display: flex; flex-direction: row; gap: 22px; margin-top: 9vh; width: min(84vw, 760px); }
+.cant .bt { flex: 1; }
 .cant .bt { height: 92px; }
 .cant .bt .franja { width: 100%; }
 .cant .bt .franja i { font-size: 30px; }
-.volver { position: absolute; top: calc(14px + env(safe-area-inset-top)); left: 50%; transform: translateX(-50%); width: 58px; height: 58px; border-radius: 16px; background: #fff; color: #1b0b4d; border: 4px solid #1b0b4d; box-shadow: 0 5px 0 #1b0b4d; font-size: 30px; }
-.grilla { margin-top: calc(118px + env(safe-area-inset-top)); width: 100%; flex: 1; overflow-y: auto; touch-action: pan-y; padding: 6px 7vw 40px; display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; align-content: start; }
+.volver { position: absolute; top: calc(14px + env(safe-area-inset-top)); left: calc(50% - 29px); width: 58px; height: 58px; border-radius: 16px; background: #fff; color: #1b0b4d; border: 4px solid #1b0b4d; box-shadow: 0 5px 0 #1b0b4d; font-size: 30px; }
+.grilla { margin-top: calc(108px + env(safe-area-inset-top)); width: 100%; flex: 1; overflow-y: auto; touch-action: pan-y; padding: 6px 10vw 40px; display: grid; grid-template-columns: repeat(auto-fill, minmax(118px, 1fr)); gap: 16px; align-content: start; }
 .card { position: relative; aspect-ratio: 1; border-radius: 14px; border: 5px solid #fff; overflow: hidden; box-shadow: 0 6px 0 rgba(20,0,80,.5); transition: transform .08s; }
 .card:active { transform: scale(.94); }
 .card img { width: 100%; height: 100%; display: block; object-fit: cover; pointer-events: none; }
@@ -62,9 +65,15 @@ button { font-family: inherit; font-weight: 700; border: 0; cursor: pointer; col
 .caja button { display: block; width: 100%; padding: 13px; border-radius: 16px; font-size: 21px; margin-top: 10px; color: #fff; background: #20b15a; border: 4px solid #1b0b4d; box-shadow: 0 5px 0 #1b0b4d; }
 .caja button.sec { background: #7a2cc4; }
 .caja button.rojo { background: #e5484d; }
+#girar { position: fixed; inset: 0; z-index: 50; display: none; flex-direction: column; align-items: center; justify-content: center; gap: 18px; background: var(--fondo); font-size: 26px; text-align: center; padding: 30px; -webkit-text-stroke: 6px #1b0b4d; paint-order: stroke fill; }
+#girar .tel { width: 70px; height: 120px; border: 8px solid #fff; border-radius: 16px; animation: gira 1.6s ease-in-out infinite; }
+@keyframes gira { 0%,30% { transform: rotate(0); } 60%,100% { transform: rotate(-90deg); } }
+@media (orientation: portrait) { #girar { display: flex; } }
 </style>
 </head>
 <body>
+
+<div id="girar"><div class="tel"></div><div data-t="girar"></div></div>
 
 <section id="inicio" class="pantalla activa">
   <div class="esq tl"></div><div class="esq tr"></div><div class="esq bl"></div><div class="esq br"></div>
@@ -113,15 +122,15 @@ button { font-family: inherit; font-weight: 700; border: 0; cursor: pointer; col
 (() => {
 "use strict";
 const TX = {
-  es: { logo1: "JUEGOS DE", logoA: "a", logo3: "JUGADORES", b1: "1 JUGADOR", b234: "JUGADORES", b4: "4 JUGADORES", eq: "EQUIPO VS EQUIPO",
+  es: { girar: "Girá el teléfono", logo1: "JUEGOS DE", logoA: "a", logo3: "JUGADORES", b1: "1 JUGADOR", b234: "JUGADORES", b4: "4 JUGADORES", eq: "EQUIPO VS EQUIPO",
         cuantos: "¿Cuántos juegan?", m1: "1 jugador vs CPU", mN: "{n} jugadores", mEq: "Equipo vs equipo", pronto: "PRONTO",
         ganaJ: "¡Ganó el jugador {n}!", ganaCPU: "¡Ganó la CPU!", ganaE: "¡Ganó el equipo {c}!", rojo: "rojo", azul: "azul", empate: "¡Empate!",
         revancha: "Revancha", juegos: "Juegos", pausa: "Pausa", seguir: "Seguir", salir: "Salir", ya: "¡YA!", ronda: "¡Punto!", mantener: "Mantené para girar" },
-  en: { logo1: "GAMES FOR", logoA: "to", logo3: "PLAYERS", b1: "1 PLAYER", b234: "PLAYERS", b4: "4 PLAYERS", eq: "TEAM VS TEAM",
+  en: { girar: "Rotate your phone", logo1: "GAMES FOR", logoA: "to", logo3: "PLAYERS", b1: "1 PLAYER", b234: "PLAYERS", b4: "4 PLAYERS", eq: "TEAM VS TEAM",
         cuantos: "How many players?", m1: "1 player vs CPU", mN: "{n} players", mEq: "Team vs team", pronto: "SOON",
         ganaJ: "Player {n} wins!", ganaCPU: "CPU wins!", ganaE: "{c} team wins!", rojo: "Red", azul: "Blue", empate: "Draw!",
         revancha: "Rematch", juegos: "Games", pausa: "Paused", seguir: "Resume", salir: "Quit", ya: "GO!", ronda: "Point!", mantener: "Hold to turn" },
-  pt: { logo1: "JOGOS DE", logoA: "a", logo3: "JOGADORES", b1: "1 JOGADOR", b234: "JOGADORES", b4: "4 JOGADORES", eq: "TIME CONTRA TIME",
+  pt: { girar: "Gire o telefone", logo1: "JOGOS DE", logoA: "a", logo3: "JOGADORES", b1: "1 JOGADOR", b234: "JOGADORES", b4: "4 JOGADORES", eq: "TIME CONTRA TIME",
         cuantos: "Quantos vão jogar?", m1: "1 jogador vs CPU", mN: "{n} jogadores", mEq: "Time contra time", pronto: "EM BREVE",
         ganaJ: "O jogador {n} ganhou!", ganaCPU: "A CPU ganhou!", ganaE: "O time {c} ganhou!", rojo: "vermelho", azul: "azul", empate: "Empate!",
         revancha: "Revanche", juegos: "Jogos", pausa: "Pausa", seguir: "Continuar", salir: "Sair", ya: "JÁ!", ronda: "Ponto!", mantener: "Segure para girar" }
@@ -159,7 +168,7 @@ const COLL = ["#ff8a80", "#8fb3ff", "#fff07a", "#9be27e"];
 
 const cv = document.getElementById("cv"), ctx = cv.getContext("2d");
 let W = 0, H = 0, U = 0, DPR = 1, J = null;
-function medir() { DPR = Math.min(window.devicePixelRatio || 1, 2); W = innerWidth; H = innerHeight; U = Math.min(W, H * 0.62); cv.width = W * DPR; cv.height = H * DPR; ctx.setTransform(DPR, 0, 0, DPR, 0, 0); if (J && J.medir) J.medir(); }
+function medir() { DPR = Math.min(window.devicePixelRatio || 1, 2); W = innerWidth; H = innerHeight; U = Math.min(H, W * 0.62); cv.width = W * DPR; cv.height = H * DPR; ctx.setTransform(DPR, 0, 0, DPR, 0, 0); if (J && J.medir) J.medir(); }
 addEventListener("resize", medir);
 
 let P = [];
@@ -170,7 +179,7 @@ function crearJugadores() {
   else P.forEach((p) => (p.c = p.i));
 }
 function botonDe(p) {
-  const R = U * 0.15, o = R * 0.7;
+  const R = H * 0.17, o = R * 0.72;
   return { x: p.esq[1] === "l" ? o : W - o, y: p.esq[0] === "t" ? o : H - o, r: R * 0.55, R };
 }
 
@@ -182,6 +191,9 @@ function txt(s, x, y, size, color = "#fff", rot = 0, borde = 7) {
   ctx.fillStyle = color; ctx.fillText(s, 0, 0); ctx.restore();
 }
 const rnd = (a, b) => a + Math.random() * (b - a);
+const IMG = {};
+["fondo.jpg", "piso.jpg", "mano_t.png"].forEach((n) => { const i = new Image(); i.src = "arte/" + n; IMG[n.split(/[._]/)[0]] = i; });
+function cubrir(img, x, y, w, h) { if (!img.complete || !img.naturalWidth) return false; const e = Math.max(w / img.naturalWidth, h / img.naturalHeight), iw = img.naturalWidth * e, ih = img.naturalHeight * e; ctx.drawImage(img, x + (w - iw) / 2, y + (h - ih) / 2, iw, ih); return true; }
 const ang = (a) => { while (a > Math.PI) a -= Math.PI * 2; while (a <= -Math.PI) a += Math.PI * 2; return a; };
 
 function dibujarEsquinas() {
@@ -196,10 +208,9 @@ function dibujarEsquinas() {
     circ(b.x, b.y, rr + 6, "#fff");
     circ(b.x, b.y, rr, ap ? COLL[p.c] : COL[p.c]);
     circ(b.x, b.y, rr * 0.62, ap ? COL[p.c] : COLD[p.c]);
-    ctx.save(); ctx.translate(b.x, b.y); ctx.rotate(p.esq[0] === "t" ? Math.PI : 0); ctx.fillStyle = "rgba(255,255,255,.8)";
-    const s = rr * 0.24;
-    ctx.beginPath(); ctx.roundRect(-s * 0.35, -s * 1.5, s * 0.7, s * 1.6, s * 0.35); ctx.fill();
-    ctx.beginPath(); ctx.roundRect(-s * 0.9, -s * 0.2, s * 1.8, s * 1.4, s * 0.5); ctx.fill();
+    ctx.save(); ctx.translate(b.x, b.y); ctx.rotate(p.esq[0] === "t" ? Math.PI : 0);
+    const mn = IMG.mano;
+    if (mn.complete && mn.naturalWidth) { const mh = rr * 1.05, mw = mh * mn.naturalWidth / mn.naturalHeight; ctx.globalAlpha = ap ? 1 : 0.85; ctx.drawImage(mn, -mw / 2, -mh * 0.52, mw, mh); ctx.globalAlpha = 1; }
     ctx.restore();
     if (p.cpu) txt("CPU", b.x, b.y + (p.esq[0] === "t" ? -1 : 1) * (b.r + 18), 15, "#fff", p.esq[0] === "t" ? Math.PI : 0, 5);
   });
@@ -207,11 +218,11 @@ function dibujarEsquinas() {
 function dibujarMarcadores() {
   P.forEach((p) => {
     const b = botonDe(p), t = p.esq[0] === "t";
-    const x = b.x + (p.esq[1] === "l" ? 1 : -1) * b.R * 1.55, y = b.y + (t ? 1 : -1) * b.R * 0.75, w = 34, h = 46;
+    const cx = p.esq[1] === "l" ? 0 : W, cy = t ? 0 : H, x = cx + (p.esq[1] === "l" ? 1 : -1) * b.R * 1.62, y = cy + (t ? 1 : -1) * 22, w = 30, h = 34;
     ctx.save(); ctx.translate(x, y); ctx.rotate(p.esq[0] === "t" ? Math.PI : 0);
     ctx.fillStyle = "#11131f"; ctx.strokeStyle = "#fff"; ctx.lineWidth = 3;
     ctx.beginPath(); ctx.roundRect(-w / 2, -h / 2, w, h, 6); ctx.fill(); ctx.stroke();
-    ctx.font = "700 24px Fredoka"; ctx.textAlign = "center"; ctx.textBaseline = "middle"; ctx.fillStyle = COL[p.c];
+    ctx.font = "700 21px Fredoka"; ctx.textAlign = "center"; ctx.textBaseline = "middle"; ctx.fillStyle = COL[p.c];
     ctx.fillText(String(M.puntos[p.i]), 0, 2);
     ctx.restore();
   });
@@ -239,8 +250,8 @@ function limpiarToques() { toques.clear(); P.forEach((p) => (p.apretado = 0)); }
 const SNAKES = {
   meta: 3,
   medir() {
-    const mx = W * 0.07, top = H * 0.2, bot = H * 0.8, l = mx, r = W - mx;
-    const c = Math.min(r - l, bot - top) * 0.2;
+    const top = H * 0.05, bot = H * 0.95, l = W * 0.035, r = W - W * 0.035;
+    const c = H * 0.36;
     this.poly = [[l + c, top], [r - c, top], [r, top + c], [r, bot - c], [r - c, bot], [l + c, bot], [l, bot - c], [l, top + c]];
     this.bordes = this.poly.map((a, i) => { const b = this.poly[(i + 1) % this.poly.length], dx = b[0] - a[0], dy = b[1] - a[1], L = Math.hypot(dx, dy); return { a, nx: -dy / L, ny: dx / L }; });
     this.rad = U * 0.027;
@@ -248,8 +259,8 @@ const SNAKES = {
   distPared(x, y) { let m = 1e9; for (const e of this.bordes) { const d = (x - e.a[0]) * e.nx + (y - e.a[1]) * e.ny; if (d < m) m = d; } return m; },
   reset() {
     this.medir(); this.s = null;
-    const r = this.rad, v = U * 0.32;
-    const pos = { tl: [0.3, 0.33, 0], tr: [0.7, 0.33, Math.PI / 2], br: [0.7, 0.67, Math.PI], bl: [0.3, 0.67, -Math.PI / 2] };
+    const r = this.rad, v = U * 0.36;
+    const pos = { tl: [0.3, 0.3, 0], tr: [0.7, 0.3, Math.PI / 2], br: [0.7, 0.7, Math.PI], bl: [0.3, 0.7, -Math.PI / 2] };
     this.s = P.map((p) => {
       const [fx, fy, a] = pos[p.esq], x = W * fx, y = H * fy, segs = [];
       for (let k = 0; k < 6; k++) segs.push({ x: x - Math.cos(a) * k * r * 1.15, y: y - Math.sin(a) * k * r * 1.15 });
@@ -260,7 +271,7 @@ const SNAKES = {
   },
   nuevaComida() {
     for (let k = 0; k < 40; k++) {
-      const x = rnd(W * 0.1, W * 0.9), y = rnd(H * 0.22, H * 0.78);
+      const x = rnd(W * 0.05, W * 0.95), y = rnd(H * 0.07, H * 0.93);
       if (this.distPared(x, y) < this.rad * 2.5) continue;
       if (this.s && this.s.some((s) => s.segs.some((g) => Math.hypot(g.x - x, g.y - y) < this.rad * 3))) continue;
       this.comida.push({ x, y, f: rnd(0, 6) }); return;
@@ -320,20 +331,18 @@ const SNAKES = {
     else if (vivos.length <= 1) ganarRonda(vivos.map((s) => s.p));
   },
   dibujar() {
-    ctx.fillStyle = "#20263a"; ctx.fillRect(0, 0, W, H);
-    ctx.fillStyle = "rgba(255,255,255,.55)";
-    for (let k = 0; k < 18; k++) { const x = (k * 137.5) % W, y = (k * 251.3) % H, s = 1.2 + (k % 3); ctx.fillRect(x, y, s, s); }
+    if (!cubrir(IMG.fondo, 0, 0, W, H)) { ctx.fillStyle = "#2a1470"; ctx.fillRect(0, 0, W, H); }
     const pol = this.poly;
     ctx.save(); ctx.beginPath(); pol.forEach(([x, y], i) => (i ? ctx.lineTo(x, y) : ctx.moveTo(x, y))); ctx.closePath();
-    ctx.shadowColor = "rgba(255,120,40,.8)"; ctx.shadowBlur = 18; ctx.lineWidth = 14; ctx.strokeStyle = "#ff7a2a"; ctx.stroke();
-    ctx.shadowBlur = 0; ctx.fillStyle = "#d9e3ee"; ctx.fill(); ctx.lineWidth = 5; ctx.strokeStyle = "#fff"; ctx.stroke();
-    ctx.clip();
-    ctx.fillStyle = "rgba(160,180,205,.22)";
-    for (let x = -H; x < W + H; x += 46) { ctx.beginPath(); ctx.moveTo(x, 0); ctx.lineTo(x + 22, 0); ctx.lineTo(x + 22 + H, H); ctx.lineTo(x + H, H); ctx.fill(); }
-    ctx.fillStyle = "rgba(120,140,170,.35)";
-    for (let x = W * 0.06; x < W; x += 18) for (let y = H * 0.2; y < H * 0.8; y += 18) ctx.fillRect(x, y, 2, 2);
+    ctx.shadowColor = "rgba(0,0,0,.45)"; ctx.shadowBlur = 22; ctx.shadowOffsetY = 8; ctx.fillStyle = "#7ecb4a"; ctx.fill();
+    ctx.shadowColor = "transparent"; ctx.shadowBlur = 0; ctx.shadowOffsetY = 0;
+    ctx.save(); ctx.clip(); cubrir(IMG.piso, 0, 0, W, H);
+    const vg = ctx.createRadialGradient(W / 2, H / 2, H * 0.2, W / 2, H / 2, W * 0.6); vg.addColorStop(0, "rgba(255,255,255,0)"); vg.addColorStop(1, "rgba(20,60,10,.28)");
+    ctx.fillStyle = vg; ctx.fillRect(0, 0, W, H); ctx.restore();
+    ctx.lineJoin = "round"; ctx.lineWidth = 16; ctx.strokeStyle = "#1b0b4d"; ctx.stroke();
+    ctx.lineWidth = 9; ctx.strokeStyle = "#fff"; ctx.stroke();
+    ctx.lineWidth = 3; ctx.strokeStyle = "rgba(255,216,74,.9)"; ctx.setLineDash([18, 14]); ctx.stroke(); ctx.setLineDash([]);
     ctx.restore();
-    pol.forEach(([x, y]) => { ctx.save(); ctx.translate(x, y); ctx.rotate(Math.PI / 4); ctx.fillStyle = "#b9c3cf"; ctx.strokeStyle = "#7d8794"; ctx.lineWidth = 2; ctx.fillRect(-10, -10, 20, 20); ctx.strokeRect(-10, -10, 20, 20); ctx.restore(); });
     const r = this.rad;
     this.comida.forEach((c) => { const b = 1 + Math.sin(this.t * 5 + c.f) * 0.12; circ(c.x, c.y, r * 0.75 * b, "#ff5d8f"); circ(c.x - r * 0.2, c.y - r * 0.2, r * 0.22, "rgba(255,255,255,.8)"); });
     for (const sn of this.s) {
@@ -353,7 +362,7 @@ const SNAKES = {
       ctx.globalAlpha = 1;
     }
     this.chispas.forEach((c) => { ctx.globalAlpha = 1 - c.t / 0.6; circ(c.x, c.y, r * 0.45, c.c); ctx.globalAlpha = 1; });
-    if (M.fase === "cuenta" || (M.fase === "juego" && this.t < 2.5)) P.filter((p) => !p.cpu).forEach((p) => { const b = botonDe(p), t = p.esq[0] === "t"; txt(T.mantener, W * (p.esq[1] === "l" ? 0.3 : 0.7), t ? H * 0.235 : H * 0.765, 13, "#fff", t ? Math.PI : 0, 5); });
+    if (M.fase === "cuenta" || (M.fase === "juego" && this.t < 2.5)) P.filter((p) => !p.cpu).forEach((p) => { const b = botonDe(p), t = p.esq[0] === "t"; txt(T.mantener, W * (p.esq[1] === "l" ? 0.33 : 0.67), t ? H * 0.13 : H * 0.87, 13, "#fff", t ? Math.PI : 0, 5); });
   }
 };
 
