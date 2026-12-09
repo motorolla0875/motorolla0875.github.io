@@ -1,0 +1,388 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<title>Juegos de 2 a 4 jugadores</title>
+<style>
+@font-face { font-family: "Fredoka"; src: url("fonts/fredoka-latin-700-normal.woff2") format("woff2"); font-weight: 700; }
+* { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+html, body { margin: 0; height: 100%; overflow: hidden; touch-action: none; overscroll-behavior: none; -webkit-user-select: none; user-select: none; }
+body { font-family: "Fredoka", system-ui, sans-serif; font-weight: 700; color: #fff;
+  background: repeating-linear-gradient(45deg, rgba(255,255,255,.035) 0 14px, transparent 14px 28px), radial-gradient(120% 90% at 50% 0%, #7a2cc4, #3d0b78); }
+button { font-family: inherit; font-weight: 700; border: 0; cursor: pointer; color: inherit; }
+.pantalla { position: fixed; inset: 0; display: none; flex-direction: column; padding: env(safe-area-inset-top) 0 env(safe-area-inset-bottom); }
+.pantalla.activa { display: flex; }
+#inicio h1 { margin: 22px 16px 4px; text-align: center; font-size: 34px; line-height: 1.05; color: #ffd84a; text-shadow: 0 3px 0 #c9781a, 0 6px 12px rgba(0,0,0,.35); }
+#inicio .sub { text-align: center; color: #dcc8ff; font-size: 17px; margin: 14px 0 8px; }
+.jugadores { display: flex; justify-content: center; gap: 10px; padding: 0 12px; }
+.jug { width: 74px; height: 86px; border-radius: 20px; background: rgba(255,255,255,.12); display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; box-shadow: 0 5px 0 rgba(0,0,0,.25); transition: transform .1s; }
+.jug:active { transform: scale(.94); }
+.jug .num { font-size: 32px; line-height: 1; }
+.jug .pts { display: flex; gap: 3px; }
+.jug .pts i { width: 11px; height: 11px; border-radius: 50%; display: block; }
+.jug .lbl { font-size: 12px; opacity: .85; }
+.jug.sel { background: #ffd84a; color: #4a1a00; box-shadow: 0 5px 0 #c9781a; }
+.grilla { flex: 1; overflow-y: auto; touch-action: pan-y; padding: 14px 16px 30px; display: grid; grid-template-columns: repeat(auto-fill, minmax(140px, 1fr)); gap: 16px; align-content: start; }
+.card { border-radius: 24px; padding: 0 0 12px; background: #fff; color: #2a0a55; box-shadow: 0 6px 0 #2a0652, 0 12px 18px rgba(0,0,0,.4); overflow: hidden; transition: transform .1s; text-align: center; }
+.card:active { transform: scale(.95); }
+.card canvas { width: 100%; aspect-ratio: 1.25; display: block; }
+.card b { display: block; font-size: 19px; margin-top: 8px; }
+#juego canvas { position: absolute; inset: 0; width: 100%; height: 100%; touch-action: none; }
+#salir { position: absolute; left: 10px; top: 50%; transform: translateY(-50%); width: 42px; height: 42px; border-radius: 50%; background: rgba(0,0,0,.45); font-size: 20px; z-index: 3; }
+#capa { position: absolute; inset: 0; display: none; align-items: center; justify-content: center; background: rgba(20,0,45,.6); z-index: 5; }
+#capa.ver { display: flex; }
+.caja { background: #fff; color: #2a0a55; border-radius: 28px; padding: 22px 20px; width: min(86vw, 340px); text-align: center; box-shadow: 0 10px 0 #2a0652; }
+.caja h2 { margin: 0 0 6px; font-size: 30px; }
+.caja .marcador { display: flex; justify-content: center; gap: 8px; margin: 12px 0 18px; flex-wrap: wrap; }
+.caja .marcador span { padding: 6px 12px; border-radius: 14px; color: #fff; font-size: 18px; }
+.caja button { display: block; width: 100%; padding: 14px; border-radius: 18px; font-size: 21px; margin-top: 10px; color: #fff; background: #20b15a; box-shadow: 0 5px 0 #127a3b; }
+.caja button.sec { background: #7a2cc4; box-shadow: 0 5px 0 #3d0b78; }
+</style>
+</head>
+<body>
+<section id="inicio" class="pantalla activa">
+  <h1 id="titulo"></h1>
+  <div class="sub" id="cuantos"></div>
+  <div class="jugadores" id="jugadores"></div>
+  <div class="grilla" id="grilla"></div>
+</section>
+<section id="juego" class="pantalla">
+  <canvas id="cv"></canvas>
+  <button id="salir">✕</button>
+  <div id="capa"><div class="caja" id="caja"></div></div>
+</section>
+<script>
+(() => {
+"use strict";
+// ── idiomas ──
+const TX = {
+  es: { titulo: "Juegos de 2 a 4 jugadores", cuantos: "¿Cuántos juegan?", jug: "jugador", jugs: "jugadores", cpu: "vs CPU",
+        tap: "¡Tocá rápido!", espera: "Esperá el verde...", toca: "¡TOCÁ!", pronto: "¡Muy pronto!", ya: "¡YA!", gana: "¡Ganó!",
+        ganaJ: "¡Ganó el jugador {n}!", ganaE: "¡Ganó el equipo {c}!", empate: "¡Empate!", revancha: "Revancha", menu: "Juegos",
+        salir: "¿Salir del juego?", si: "Sí, salir", no: "Seguir jugando", ronda: "Ronda", golpea: "¡Golpeá los topos!",
+        rojo: "rojo", azul: "azul", punto: "¡Punto!" },
+  en: { titulo: "2 to 4 Player Games", cuantos: "How many players?", jug: "player", jugs: "players", cpu: "vs CPU",
+        tap: "Tap fast!", espera: "Wait for green...", toca: "TAP!", pronto: "Too soon!", ya: "GO!", gana: "Winner!",
+        ganaJ: "Player {n} wins!", ganaE: "{c} team wins!", empate: "Draw!", revancha: "Rematch", menu: "Games",
+        salir: "Quit the game?", si: "Yes, quit", no: "Keep playing", ronda: "Round", golpea: "Whack the moles!",
+        rojo: "Red", azul: "Blue", punto: "Point!" },
+  pt: { titulo: "Jogos de 2 a 4 jogadores", cuantos: "Quantos vão jogar?", jug: "jogador", jugs: "jogadores", cpu: "vs CPU",
+        tap: "Toque rápido!", espera: "Espere o verde...", toca: "TOQUE!", pronto: "Cedo demais!", ya: "JÁ!", gana: "Ganhou!",
+        ganaJ: "O jogador {n} ganhou!", ganaE: "O time {c} ganhou!", empate: "Empate!", revancha: "Revanche", menu: "Jogos",
+        salir: "Sair do jogo?", si: "Sim, sair", no: "Continuar", ronda: "Rodada", golpea: "Acerte as toupeiras!",
+        rojo: "vermelho", azul: "azul", punto: "Ponto!" }
+};
+const L = (navigator.language || "es").slice(0, 2);
+const T = TX[L] || TX.en;
+
+const COL = ["#ff4d5e", "#3d8bff", "#2ecc71", "#ffc83d"];
+const COLD = ["#b3202f", "#1d55b8", "#178a48", "#c98d0a"];
+
+// ── sonido ──
+const SFX = {};
+function snd(n, v = 0.7) { try { if (!SFX[n]) SFX[n] = new Audio("snd/" + n + ".mp3"); const a = SFX[n].cloneNode(); a.volume = v; a.play().catch(() => {}); } catch (e) {} }
+function vib(ms) { try { navigator.vibrate && navigator.vibrate(ms); } catch (e) {} }
+
+// ── estado general ──
+let humanos = 2;
+try { humanos = +localStorage.getItem("j24_n") || 2; } catch (e) {}
+const cv = document.getElementById("cv"), ctx = cv.getContext("2d");
+let W = 0, H = 0, DPR = 1;
+function medir() { DPR = Math.min(window.devicePixelRatio || 1, 2); W = innerWidth; H = innerHeight; cv.width = W * DPR; cv.height = H * DPR; ctx.setTransform(DPR, 0, 0, DPR, 0, 0); if (P.length) armarZonas(); }
+addEventListener("resize", medir);
+
+// jugadores de la partida
+let P = []; // {i, col, cpu, z:{x,y,w,h,rot}, team}
+function armarZonas() {
+  const k = P.length, h2 = H / 2, w2 = W / 2;
+  let Z;
+  if (k === 2) Z = [{ x: 0, y: h2, w: W, h: h2, rot: false }, { x: 0, y: 0, w: W, h: h2, rot: true }];
+  else if (k === 3) Z = [{ x: 0, y: h2, w: W, h: h2, rot: false }, { x: 0, y: 0, w: w2, h: h2, rot: true }, { x: w2, y: 0, w: w2, h: h2, rot: true }];
+  else Z = [{ x: 0, y: h2, w: w2, h: h2, rot: false }, { x: w2, y: h2, w: w2, h: h2, rot: false }, { x: 0, y: 0, w: w2, h: h2, rot: true }, { x: w2, y: 0, w: w2, h: h2, rot: true }];
+  P.forEach((p, i) => { p.z = Z[i]; p.team = Z[i].rot ? 1 : 0; });
+}
+function enZona(z, fn) { ctx.save(); ctx.translate(z.x, z.y); if (z.rot) { ctx.translate(z.w, z.h); ctx.rotate(Math.PI); } ctx.beginPath(); ctx.rect(0, 0, z.w, z.h); ctx.clip(); fn(z.w, z.h); ctx.restore(); }
+function local(z, x, y) { return z.rot ? { x: z.x + z.w - x, y: z.y + z.h - y } : { x: x - z.x, y: y - z.y }; }
+function quien(x, y) { return P.find((p) => x >= p.z.x && x < p.z.x + p.z.w && y >= p.z.y && y < p.z.y + p.z.h); }
+function txt(s, x, y, size, color = "#fff", sombra = true) {
+  ctx.font = `700 ${size}px Fredoka, system-ui, sans-serif`; ctx.textAlign = "center"; ctx.textBaseline = "middle";
+  if (sombra) { ctx.fillStyle = "rgba(0,0,0,.35)"; ctx.fillText(s, x, y + size * 0.08); }
+  ctx.fillStyle = color; ctx.fillText(s, x, y);
+}
+function circ(x, y, r, c) { ctx.beginPath(); ctx.arc(x, y, r, 0, Math.PI * 2); ctx.fillStyle = c; ctx.fill(); }
+const rnd = (a, b) => a + Math.random() * (b - a);
+
+// ── juegos ──
+const JUEGOS = {};
+
+// 1) Tug of War
+JUEGOS.tug = {
+  nombre: "Tug of War", meta: 2,
+  reset() { this.pos = 0; this.ond = []; this.cpuT = P.map(() => rnd(0.3, 0.6)); this.tira = [0, 0]; },
+  equipo(t) { return P.filter((p) => p.team === t).length; },
+  tap(p, x, y) {
+    const n = this.equipo(p.team);
+    this.pos += (p.team === 0 ? 1 : -1) * 0.032 / n;
+    this.tira[p.team] = 0.12;
+    this.ond.push({ x, y, t: 0, c: p.col });
+    snd("tap", 0.35);
+    if (this.pos >= 1) ganarRonda(P.filter((q) => q.team === 0));
+    else if (this.pos <= -1) ganarRonda(P.filter((q) => q.team === 1));
+  },
+  update(dt) {
+    this.ond = this.ond.filter((o) => (o.t += dt) < 0.4);
+    this.tira = this.tira.map((v) => Math.max(0, v - dt));
+    P.forEach((p, i) => { if (!p.cpu) return; this.cpuT[i] -= dt; if (this.cpuT[i] <= 0) { this.cpuT[i] = rnd(0.11, 0.2); const c = p.z; this.tap(p, c.x + rnd(.2, .8) * c.w, c.y + rnd(.2, .8) * c.h); } });
+  },
+  draw() {
+    const cx = W / 2, cy = H / 2 + this.pos * H * 0.3, lim = H * 0.3;
+    // líneas de victoria
+    ctx.setLineDash([14, 12]); ctx.lineWidth = 5;
+    ctx.strokeStyle = "rgba(255,255,255,.55)";
+    ctx.beginPath(); ctx.moveTo(0, H / 2 - lim); ctx.lineTo(W, H / 2 - lim); ctx.moveTo(0, H / 2 + lim); ctx.lineTo(W, H / 2 + lim); ctx.stroke();
+    ctx.setLineDash([]);
+    // soga
+    ctx.lineWidth = 16; ctx.strokeStyle = "#8a5a2b"; ctx.beginPath(); ctx.moveTo(cx, 0); ctx.lineTo(cx, H); ctx.stroke();
+    ctx.lineWidth = 4; ctx.strokeStyle = "#c48a4a";
+    for (let y = -40 + (cy % 40); y < H + 40; y += 40) { ctx.beginPath(); ctx.moveTo(cx - 8, y); ctx.lineTo(cx + 8, y + 20); ctx.stroke(); }
+    // tiradores
+    [0, 1].forEach((t) => {
+      const miembros = P.filter((p) => p.team === t), dir = t === 0 ? 1 : -1;
+      miembros.forEach((p, j) => {
+        const yy = cy + dir * (H * 0.13 + j * 58) + dir * (this.tira[t] ? 6 : 0);
+        circ(cx, yy, 26, COLD[p.i]); circ(cx, yy - 3, 23, p.col);
+        circ(cx - 8, yy - 6 * dir, 5, "#fff"); circ(cx + 8, yy - 6 * dir, 5, "#fff");
+        circ(cx - 8, yy - 5 * dir, 2.5, "#222"); circ(cx + 8, yy - 5 * dir, 2.5, "#222");
+        circ(cx - 26, yy, 8, "#ffd1a8"); circ(cx + 26, yy, 8, "#ffd1a8");
+      });
+    });
+    // nudo / banderín
+    circ(cx, cy, 15, "#fff"); circ(cx, cy, 10, "#ff3b3b");
+    this.ond.forEach((o) => { ctx.globalAlpha = 1 - o.t / 0.4; ctx.lineWidth = 6; ctx.strokeStyle = "#fff"; ctx.beginPath(); ctx.arc(o.x, o.y, 20 + o.t * 120, 0, 7); ctx.stroke(); ctx.globalAlpha = 1; });
+    if (M.fase === "juego") P.filter((p) => !p.cpu).forEach((p) => enZona(p.z, (w, h) => txt(T.tap, w * 0.5 + (P.length === 2 ? w * 0.25 : 0), h * 0.82, Math.min(26, w / 8), "rgba(255,255,255,.8)")));
+  }
+};
+
+// 2) Quick Tap (reflejos)
+JUEGOS.quick = {
+  nombre: "Quick Tap", meta: 3,
+  reset() { this.est = "esp"; this.t = rnd(1.6, 3.8); this.fuera = new Set(); this.cpuR = {}; },
+  tap(p) {
+    if (this.fuera.has(p.i) || M.fase !== "juego") return;
+    if (this.est === "esp") {
+      this.fuera.add(p.i); snd("bump"); vib(60);
+      if (this.fuera.size >= P.length) this.reset();
+    } else { snd("ding"); ganarRonda([p]); }
+  },
+  update(dt) {
+    if (this.est === "esp") {
+      this.t -= dt;
+      if (this.t <= 0) { this.est = "ya"; this.tg = 0; snd("pop", 0.9); P.forEach((p) => { if (p.cpu) this.cpuR[p.i] = rnd(0.27, 0.52); }); }
+    } else {
+      this.tg += dt;
+      for (const i in this.cpuR) if (this.tg >= this.cpuR[i] && !this.fuera.has(+i)) { this.tap(P[+i]); break; }
+    }
+  },
+  draw() {
+    P.forEach((p) => enZona(p.z, (w, h) => {
+      const fuera = this.fuera.has(p.i), s = Math.min(w, h);
+      if (fuera) { ctx.fillStyle = "rgba(30,30,40,.75)"; ctx.fillRect(0, 0, w, h); txt(T.pronto, w / 2, h / 2, s / 8); return; }
+      if (this.est === "esp") { ctx.fillStyle = "rgba(0,0,0,.35)"; ctx.fillRect(0, 0, w, h); circ(w / 2, h / 2, s * 0.26, "rgba(255,255,255,.12)"); txt(T.espera, w / 2, h / 2, s / 11, "#dcd0ff"); }
+      else { ctx.fillStyle = "#29d46a"; ctx.fillRect(0, 0, w, h); const r = s * (0.27 + Math.sin(this.tg * 20) * 0.015); circ(w / 2, h / 2, r, "#fff"); txt(T.toca, w / 2, h / 2, s / 7, "#16934a", false); }
+    }));
+  }
+};
+
+// 3) Whack a Mole
+JUEGOS.mole = {
+  nombre: "Whack a Mole", meta: 1, dur: 25,
+  reset() { this.t = this.dur; this.sig = 0.5; this.topos = []; this.pts = P.map(() => 0); this.fx = []; },
+  hoyos(w, h) {
+    const top = h * 0.24, ah = h - top - h * 0.04, cols = 3, rows = 3;
+    const r = Math.min(w / cols, ah / rows) * 0.3, a = [];
+    for (let f = 0; f < rows; f++) for (let c = 0; c < cols; c++) a.push({ x: w * (c + 0.5) / cols, y: top + ah * (f + 0.55) / rows, r });
+    return a;
+  },
+  altura(m) { const e = M.tiempoJ - m.t0, v = m.vida; if (e < 0.12) return e / 0.12; if (e > v - 0.12) return Math.max(0, (v - e) / 0.12); return 1; },
+  tap(p, x, y) {
+    if (M.fase !== "juego") return;
+    const l = local(p.z, x, y), H0 = this.hoyos(p.z.w, p.z.h);
+    for (const m of this.topos) {
+      if (m.gol.has(p.i)) continue;
+      const o = H0[m.h];
+      if (Math.hypot(l.x - o.x, l.y - (o.y - o.r * 0.5)) < o.r * 1.45 && this.altura(m) > 0.3) { this.golpe(p, m, o); return; }
+    }
+  },
+  golpe(p, m, o) { m.gol.add(p.i); this.pts[p.i]++; this.fx.push({ i: p.i, x: o.x, y: o.y - o.r, t: 0 }); snd("golpe1", 0.5); },
+  update(dt) {
+    this.t -= dt;
+    this.fx = this.fx.filter((f) => (f.t += dt) < 0.5);
+    this.sig -= dt;
+    if (this.sig <= 0) {
+      this.sig = rnd(0.45, 0.8);
+      const libres = [...Array(9).keys()].filter((h) => !this.topos.some((m) => m.h === h));
+      const h = libres[Math.floor(Math.random() * libres.length)];
+      const m = { h, t0: M.tiempoJ, vida: rnd(0.75, 1.05), gol: new Set(), cpu: {} };
+      P.forEach((p) => { if (p.cpu && Math.random() < 0.68) m.cpu[p.i] = rnd(0.3, 0.62); });
+      this.topos.push(m);
+    }
+    this.topos.forEach((m) => { for (const i in m.cpu) if (M.tiempoJ - m.t0 >= m.cpu[i] && !m.gol.has(+i)) { const p = P[+i]; const o = this.hoyos(p.z.w, p.z.h)[m.h]; this.golpe(p, m, o); } });
+    this.topos = this.topos.filter((m) => M.tiempoJ - m.t0 < m.vida);
+    if (this.t <= 0) { const mx = Math.max(...this.pts); ganarRonda(P.filter((p) => this.pts[p.i] === mx)); }
+  },
+  draw() {
+    P.forEach((p) => enZona(p.z, (w, h) => {
+      ctx.fillStyle = "rgba(60,160,70,.3)"; ctx.fillRect(0, 0, w, h);
+      const H0 = this.hoyos(w, h), s = Math.min(w, h);
+      txt(String(this.pts[p.i]), w * 0.5, h * 0.12, s / 7, "#fff");
+      txt(Math.max(0, Math.ceil(this.t)) + "s", w * 0.12, h * 0.12, s / 16, "rgba(255,255,255,.85)");
+      H0.forEach((o, k) => {
+        ctx.fillStyle = "#3b2414"; ctx.beginPath(); ctx.ellipse(o.x, o.y, o.r * 1.15, o.r * 0.45, 0, 0, 7); ctx.fill();
+        const m = this.topos.find((q) => q.h === k);
+        if (m && !m.gol.has(p.i)) {
+          const a = this.altura(m), yy = o.y - o.r * 0.9 * a;
+          ctx.save(); ctx.beginPath(); ctx.rect(o.x - o.r * 2, o.y - o.r * 3, o.r * 4, o.r * 3); ctx.clip();
+          circ(o.x, yy + o.r * 0.4, o.r * 0.95, "#8b5a34"); circ(o.x, yy + o.r * 0.6, o.r * 0.55, "#c99468");
+          circ(o.x - o.r * 0.35, yy, o.r * 0.18, "#fff"); circ(o.x + o.r * 0.35, yy, o.r * 0.18, "#fff");
+          circ(o.x - o.r * 0.35, yy + 1, o.r * 0.09, "#111"); circ(o.x + o.r * 0.35, yy + 1, o.r * 0.09, "#111");
+          circ(o.x, yy + o.r * 0.32, o.r * 0.14, "#e2577a");
+          ctx.restore();
+        }
+        ctx.fillStyle = "#5a3a1e"; ctx.beginPath(); ctx.ellipse(o.x, o.y + o.r * 0.12, o.r * 1.15, o.r * 0.22, 0, 0, Math.PI); ctx.fill();
+      });
+      this.fx.filter((f) => f.i === p.i).forEach((f) => { ctx.globalAlpha = 1 - f.t / 0.5; txt("+1", f.x, f.y - f.t * 60, s / 10, "#ffd84a"); ctx.globalAlpha = 1; });
+    }));
+  }
+};
+
+// ── partida (rondas) ──
+const M = { fase: "", t: 0, tiempoJ: 0, puntos: [], juego: null, ganadores: [] };
+function ganarRonda(g) {
+  if (M.fase !== "juego") return;
+  M.ganadores = g; g.forEach((p) => M.puntos[p.i]++);
+  M.fase = "fin"; M.t = 1.8; snd(g.some((p) => !p.cpu) ? "win" : "lose", 0.6); vib(120);
+}
+function empezar(clave) {
+  const k = Math.max(2, humanos);
+  P = [...Array(k).keys()].map((i) => ({ i, col: COL[i], cpu: i >= humanos }));
+  medir(); armarZonas();
+  M.juego = JUEGOS[clave]; M.clave = clave; M.puntos = P.map(() => 0);
+  mostrar("juego"); ocultarCapa(); ronda();
+}
+function ronda() { M.juego.reset(); M.fase = "cuenta"; M.t = 3; M.tiempoJ = 0; snd("tap", 0.4); }
+function finPartida() {
+  M.fase = "final";
+  const mx = Math.max(...M.puntos), g = P.filter((p) => M.puntos[p.i] === mx);
+  let titulo;
+  if (g.length > 1 && M.clave !== "tug") titulo = T.empate;
+  else if (M.clave === "tug" && P.length > 2) titulo = T.ganaE.replace("{c}", g[0].team === 0 ? "▼" : "▲");
+  else titulo = T.ganaJ.replace("{n}", g[0].i + 1);
+  const color = g.length === 1 || M.clave === "tug" ? g[0].col : "#7a2cc4";
+  document.getElementById("caja").innerHTML =
+    `<h2 style="color:${color}">${titulo}</h2>
+     <div class="marcador">${P.map((p) => `<span style="background:${p.col}">${p.cpu ? "CPU" : "J" + (p.i + 1)}: ${M.puntos[p.i]}</span>`).join("")}</div>
+     <button id="b-rev">${T.revancha}</button><button class="sec" id="b-menu">${T.menu}</button>`;
+  document.getElementById("b-rev").onclick = () => { snd("tap"); empezar(M.clave); };
+  document.getElementById("b-menu").onclick = () => { snd("tap"); salir(); };
+  document.getElementById("capa").classList.add("ver"); snd("star");
+}
+function ocultarCapa() { document.getElementById("capa").classList.remove("ver"); }
+function salir() { M.fase = ""; ocultarCapa(); mostrar("inicio"); }
+
+document.getElementById("salir").onclick = () => {
+  if (M.fase === "final") return;
+  const prev = M.fase; M.fase = "pausa";
+  document.getElementById("caja").innerHTML = `<h2>${T.salir}</h2><button class="sec" id="b-no">${T.no}</button><button id="b-si" style="background:#e5484d;box-shadow:0 5px 0 #9b1d22">${T.si}</button>`;
+  document.getElementById("capa").classList.add("ver");
+  document.getElementById("b-no").onclick = () => { ocultarCapa(); M.fase = prev; };
+  document.getElementById("b-si").onclick = salir;
+};
+
+cv.addEventListener("pointerdown", (e) => {
+  e.preventDefault();
+  if (M.fase !== "juego") return;
+  const p = quien(e.clientX, e.clientY);
+  if (p && !p.cpu) M.juego.tap(p, e.clientX, e.clientY);
+}, { passive: false });
+
+// ── bucle ──
+let ult = performance.now();
+function bucle(ahora) {
+  const dt = Math.min(0.05, (ahora - ult) / 1000); ult = ahora;
+  if (M.fase && M.fase !== "inicio") {
+    if (M.fase === "cuenta") { const a = Math.ceil(M.t); M.t -= dt; if (Math.ceil(M.t) !== a && M.t > 0) snd("tap", 0.4); if (M.t <= 0) { M.fase = "juego"; snd("pop"); M.flash = 0.6; } }
+    else if (M.fase === "juego") { M.tiempoJ += dt; M.juego.update(dt); if (M.flash > 0) M.flash -= dt; }
+    else if (M.fase === "fin") { M.t -= dt; if (M.t <= 0) { if (Math.max(...M.puntos) >= M.juego.meta) finPartida(); else ronda(); } }
+    dibujar();
+  }
+  requestAnimationFrame(bucle);
+}
+function dibujar() {
+  ctx.clearRect(0, 0, W, H);
+  // fondo de cada zona
+  P.forEach((p) => enZona(p.z, (w, h) => {
+    const g = ctx.createLinearGradient(0, 0, 0, h); g.addColorStop(0, COLD[p.i]); g.addColorStop(1, p.col);
+    ctx.fillStyle = g; ctx.fillRect(0, 0, w, h);
+    ctx.fillStyle = "rgba(255,255,255,.05)"; for (let x = -h; x < w; x += 28) { ctx.beginPath(); ctx.moveTo(x, h); ctx.lineTo(x + 14, h); ctx.lineTo(x + 14 + h, 0); ctx.lineTo(x + h, 0); ctx.fill(); }
+  }));
+  M.juego.draw();
+  // separadores
+  ctx.fillStyle = "rgba(255,255,255,.9)";
+  ctx.fillRect(0, H / 2 - 2, W, 4);
+  if (M.clave !== "tug") { if (P.length >= 4) ctx.fillRect(W / 2 - 2, 0, 4, H); if (P.length === 3) ctx.fillRect(W / 2 - 2, 0, 4, H / 2); }
+  // etiqueta, puntos y textos de fase por zona
+  P.forEach((p) => enZona(p.z, (w, h) => {
+    const s = Math.min(w, h);
+    ctx.font = `700 ${Math.max(13, s / 22)}px Fredoka`; ctx.textAlign = "left"; ctx.fillStyle = "rgba(0,0,0,.35)";
+    const et = p.cpu ? "CPU" : "J" + (p.i + 1);
+    ctx.fillRect(10, h - 34, 20 + ctx.measureText(et).width, 26); ctx.fillStyle = "#fff"; ctx.textBaseline = "middle"; ctx.fillText(et, 20, h - 21);
+    if (M.juego.meta > 1) for (let k = 0; k < M.juego.meta; k++) circ(w - 22 - k * 24, h - 21, 9, k < M.puntos[p.i] ? "#ffd84a" : "rgba(255,255,255,.3)");
+    if (M.fase === "cuenta") { const n = Math.ceil(M.t); ctx.fillStyle = "rgba(0,0,0,.25)"; ctx.fillRect(0, 0, w, h); txt(String(n), w / 2, h / 2, s / 3); }
+    if (M.fase === "juego" && M.flash > 0) { ctx.globalAlpha = Math.min(1, M.flash * 2); txt(T.ya, w / 2, h / 2, s / 4, "#ffd84a"); ctx.globalAlpha = 1; }
+    if (M.fase === "fin") {
+      const gano = M.ganadores.includes(p);
+      ctx.fillStyle = gano ? "rgba(255,216,74,.35)" : "rgba(0,0,0,.45)"; ctx.fillRect(0, 0, w, h);
+      if (gano) txt(T.punto, w / 2, h / 2, s / 6, "#fff");
+    }
+  }));
+}
+requestAnimationFrame(bucle);
+
+// ── pantalla de inicio ──
+function mostrar(id) { document.querySelectorAll(".pantalla").forEach((s) => s.classList.toggle("activa", s.id === id)); }
+document.getElementById("titulo").textContent = T.titulo;
+document.getElementById("cuantos").textContent = T.cuantos;
+function pintarJug() {
+  const c = document.getElementById("jugadores"); c.innerHTML = "";
+  [1, 2, 3, 4].forEach((n) => {
+    const b = document.createElement("button"); b.className = "jug" + (n === humanos ? " sel" : "");
+    b.innerHTML = `<span class="num">${n}</span><span class="pts">${COL.slice(0, n).map((c) => `<i style="background:${c}"></i>`).join("")}</span><span class="lbl">${n === 1 ? T.cpu : T.jugs}</span>`;
+    b.onclick = () => { humanos = n; try { localStorage.setItem("j24_n", n); } catch (e) {} snd("tap"); pintarJug(); };
+    c.appendChild(b);
+  });
+}
+pintarJug();
+// iconos dibujados de cada juego
+function icono(clave, c) {
+  const x = c.getContext("2d"), w = c.width = 250, h = c.height = 200;
+  x.fillStyle = "#ff4d5e"; x.fillRect(0, h / 2, w, h / 2); x.fillStyle = "#3d8bff"; x.fillRect(0, 0, w, h / 2);
+  const C = (a, b, r, col) => { x.beginPath(); x.arc(a, b, r, 0, 7); x.fillStyle = col; x.fill(); };
+  if (clave === "tug") { x.fillStyle = "#8a5a2b"; x.fillRect(w / 2 - 6, 0, 12, h); C(w / 2, h * 0.27, 22, "#1d55b8"); C(w / 2, h * 0.73, 22, "#b3202f"); C(w / 2, h / 2, 12, "#fff"); C(w / 2, h / 2, 8, "#ff3b3b"); }
+  if (clave === "quick") { x.fillStyle = "#29d46a"; x.fillRect(0, h / 2, w, h / 2); C(w / 2, h * 0.75, 34, "#fff"); C(w / 2, h * 0.25, 34, "rgba(255,255,255,.25)"); x.fillStyle = "#16934a"; x.font = "700 22px Fredoka"; x.textAlign = "center"; x.textBaseline = "middle"; x.fillText("TAP", w / 2, h * 0.75); }
+  if (clave === "mole") { x.fillStyle = "#4caf50"; x.fillRect(0, 0, w, h); [[.25, .35], [.5, .35], [.75, .35], [.25, .75], [.5, .75], [.75, .75]].forEach(([a, b], k) => { x.fillStyle = "#3b2414"; x.beginPath(); x.ellipse(w * a, h * b, 30, 11, 0, 0, 7); x.fill(); if (k === 1 || k === 5) { C(w * a, h * b - 14, 22, "#8b5a34"); C(w * a - 8, h * b - 20, 5, "#fff"); C(w * a + 8, h * b - 20, 5, "#fff"); C(w * a - 8, h * b - 19, 2.5, "#111"); C(w * a + 8, h * b - 19, 2.5, "#111"); } }); }
+  x.fillStyle = "#fff"; x.fillRect(0, h / 2 - 2, w, 4);
+}
+const gr = document.getElementById("grilla");
+const listos = document.fonts ? document.fonts.load("700 20px Fredoka").catch(() => {}) : Promise.resolve();
+listos.then(() => Object.keys(JUEGOS).forEach((k) => {
+  const b = document.createElement("button"); b.className = "card";
+  const c = document.createElement("canvas"); icono(k, c); b.appendChild(c);
+  const t = document.createElement("b"); t.textContent = JUEGOS[k].nombre; b.appendChild(t);
+  b.onclick = () => { snd("tap"); empezar(k); };
+  gr.appendChild(b);
+}));
+})();
+</script>
+</body>
+</html>
