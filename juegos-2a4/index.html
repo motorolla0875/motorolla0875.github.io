@@ -408,6 +408,7 @@ const SNAKES = {
 // Cada lado (izquierda / derecha) tiene 2 paletas y un arco. Si la bola entra en tu arco, el otro lado suma.
 const PINBALL = {
   meta: 5,
+  musica: "musica_pinball",
   porLado: true,
   equipos() {
     P.forEach((p) => { p.team = p.esq[1] === "l" ? 0 : 1; p.c = p.team === 0 ? 0 : 1; });
@@ -486,7 +487,7 @@ const PINBALL = {
         if (d < rr && d > 0) {
           const nx = dx / d, ny = dy / d; b.x = u.x + nx * rr; b.y = u.y + ny * rr;
           const vn = b.vx * nx + b.vy * ny; if (vn < 0) { b.vx -= 2 * vn * nx; b.vy -= 2 * vn * ny; }
-          b.vx += nx * U * 0.25; b.vy += ny * U * 0.25; u.g = 0.25; snd("bump", 0.5); vib(15);
+          b.vx += nx * U * 0.25; b.vy += ny * U * 0.25; u.g = 0.25; snd("pop", 0.6); vib(15);
         }
       }
       for (const f of this.flips) {
@@ -495,7 +496,8 @@ const PINBALL = {
         const ddx = tx - f.x, ddy = ty - f.y, L2 = ddx * ddx + ddy * ddy;
         const t = Math.max(0, Math.min(1, ((b.x - f.x) * ddx + (b.y - f.y) * ddy) / L2));
         const cx = f.x + ddx * t, cy = f.y + ddy * t, sx = -f.w * (cy - f.y), sy = f.w * (cx - f.x);
-        if (this.choqueSeg(b, f.x, f.y, tx, ty, (q) => this.r0 + (this.r1 - this.r0) * q, sx, sy, 0.55) && Math.abs(f.w) > 2) snd("tap", 0.35);
+        if (this.choqueSeg(b, f.x, f.y, tx, ty, (q) => this.r0 + (this.r1 - this.r0) * q, sx, sy, 0.55) && Math.abs(f.w) > 2 && !f.sonó) { snd("tap", 0.7); f.sonó = true; }
+        if (this.apretada(f) === false) f.sonó = false;
       }
       // bordes de arriba/abajo (por si se escapa)
       if (b.y < this.y0 + this.rb) { b.y = this.y0 + this.rb; b.vy = Math.abs(b.vy); }
@@ -525,7 +527,7 @@ const PINBALL = {
     const gol = b.x < -this.rb ? 0 : b.x > W + this.rb ? 1 : -1;
     if (gol >= 0) {
       for (let k = 0; k < 24; k++) this.chispas.push({ x: gol ? W - 10 : 10, y: b.y, vx: (gol ? -1 : 1) * rnd(40, 220), vy: rnd(-160, 160), t: 0, c: COL[gol ? 1 : 0] });
-      snd("star", 0.8); vib(90);
+      snd("combo", 0.8); vib(90);
       ganarRonda(P.filter((p) => p.team !== gol));
     }
   },
@@ -578,7 +580,8 @@ const M = { fase: "", t: 0, puntos: [], ganadores: [], id: "" };
 function empezar(id) {
   const g = JUEGOS.find((x) => x.id === id); if (!g || !g.obj) return;
   J = g.obj; M.id = id; crearJugadores(); medir(); M.puntos = P.map(() => 0);
-  mostrar("juego"); ocultarCapa(); document.getElementById("pausa").style.display = "block"; try { MUSICA.currentTime = 0; } catch (e) {} musica(true); ronda();
+  mostrar("juego"); ocultarCapa(); document.getElementById("pausa").style.display = "block";
+  try { const m = "snd/" + (J.musica || "musica_juego") + ".mp3"; if (!MUSICA.src.endsWith(m)) MUSICA.src = m; MUSICA.currentTime = 0; } catch (e) {} musica(true); ronda();
 }
 function ronda() { limpiarToques(); J.reset(); M.fase = "cuenta"; M.t = 3; M.ganadores = []; snd("coin", 0.6); }
 function ganarRonda(g) {
