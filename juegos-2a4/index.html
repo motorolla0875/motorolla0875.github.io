@@ -725,6 +725,7 @@ const TANKS = {
 // ───────── FÚTBOL ─────────
 // Por lados: izquierda (rojo) contra derecha (azul). Sin tocar: el jugador gira. Mantener: corre.
 const FUTBOL = {
+  sonidoYa: "silbato",
   meta: 5, porLado: true, sinTextoRonda: true,
   equipos() { P.forEach((p) => { p.team = p.esq[1] === "l" ? 0 : 1; p.c = p.team; }); },
   medir() {
@@ -1612,7 +1613,7 @@ let ult = performance.now();
 function bucle(ahora) {
   const dt = Math.min(0.04, (ahora - ult) / 1000); ult = ahora;
   if (J && M.fase && M.fase !== "pausa" && M.fase !== "final") {
-    if (M.fase === "cuenta") { const a = Math.ceil(M.t); M.t -= dt; if (Math.ceil(M.t) !== a && M.t > 0) snd("coin", 0.6); if (M.t <= 0) { M.fase = "juego"; M.flash = 0.7; snd("pop"); } }
+    if (M.fase === "cuenta") { const a = Math.ceil(M.t); M.t -= dt; if (Math.ceil(M.t) !== a && M.t > 0) snd("coin", 0.6); if (M.t <= 0) { M.fase = "juego"; M.flash = 0.7; snd(J.sonidoYa || "pop", J.sonidoYa ? 0.8 : 1); } }
     else if (M.fase === "juego") { J.update(dt); if (M.flash > 0) M.flash -= dt; }
     else if (M.fase === "fin") { M.t -= dt; if (M.t <= 0) { if (Math.max(...M.puntos) >= J.meta) finPartida(); else ronda(); } }
   }
