@@ -1076,7 +1076,7 @@ const GARRA = {
         M.puntos[g.p.i]++;
       } else { M.puntos[g.p.i]--; snd("lose", 0.7); vib(150); this.msg.push({ g, t: 0, txt: "-1", col: "#ff4d4d" }); g.bloq = 0.8; }
       this.cosa = null; this.espera = rnd(0.6, 1.6);
-    } else { M.puntos[g.p.i]--; snd("lose", 0.5); this.msg.push({ g, t: 0, txt: "-1", col: "#ff4d4d" }); g.bloq = 0.6; }
+    } else { g.bloq = 0.35; }   // si falla no resta: solo una pausa cortita para que no se pueda tocar sin parar
   },
   update(dt) {
     this.t += dt;
