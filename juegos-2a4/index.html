@@ -1316,11 +1316,18 @@ const CARRERA = (() => {
   };
   const base = hacerCarrera(cfg);
   return Object.assign(base, {
-    meta: 1, sinBotones: true, sinMarcador: true, vueltas: 5, musica: "musica_tanks",
+    meta: 1, sinBotones: true, sinMarcador: true, vueltas: 5, musica: "musica_racing",
     volante(p) { const l = p.esq[1] === "l", t = p.esq[0] === "t", r = H * 0.2; return { x: l ? r * 1.15 : W - r * 1.15, y: t ? r * 1.15 : H - r * 1.15, r }; },
     puntoJugador(p) { return this.volante(p); },
+    // sonido de motores: suena desde la cuenta y mientras se juega
+    motorSonido() {
+      if (!this.motor) { try { this.motor = new Audio("snd/motor_auto.mp3"); this.motor.loop = true; this.motor.volume = 0.45; } catch (e) { return; } }
+      const debe = sonido && J === this && (M.fase === "cuenta" || M.fase === "juego") && !document.hidden && document.getElementById("juego").classList.contains("activa");
+      try { if (debe && this.motor.paused) this.motor.play().catch(() => {}); else if (!debe && !this.motor.paused) this.motor.pause(); } catch (e) {}
+    },
     reset() {
       this.t = 0; this.humo = [];
+      try { if (this.motor) this.motor.currentTime = 0; } catch (e) {}
       this.construir(cfg.pistas[this.pistaN % cfg.pistas.length]); this.pistaN++;
       this.ancho = H * cfg.ancho;
       const e = this.en(0), n = P.length;
@@ -1371,6 +1378,7 @@ const CARRERA = (() => {
       this.humo = this.humo.filter((h) => (h.t += dt) < 0.5);
     },
     dibujar() {
+      this.motorSonido();
       fondoImg(cfg.fondo, cfg.colorFondo);
       const pts = this.pts, w = this.ancho;
       const camino = () => { ctx.beginPath(); pts.forEach((p, i) => (i ? ctx.lineTo(p[0], p[1]) : ctx.moveTo(p[0], p[1]))); ctx.closePath(); };
