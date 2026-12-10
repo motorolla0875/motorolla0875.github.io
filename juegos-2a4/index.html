@@ -1120,14 +1120,14 @@ const GARRA = {
 cargarArte(["garra/madera.jpg", "garra/pata_blanca.png", "garra/pata_marron.png", "garra/pata_naranja.png", "garra/pata_gris.png", "garra/pez.png", "garra/pez2.png", "garra/raton.png", "garra/ovillo.png", "garra/gato.png"]);
 
 // ───────── CUCHILLOS ─────────
-// Tocá para tirar un cuchillo a la diana que gira. Si pegás en otro cuchillo, quedás afuera. Gana el que clava 5 primero.
+// Tocá para tirar un cuchillo a la diana que gira. Si pegás en otro cuchillo, quedás afuera. Gana el que clava sus 7 primero.
 const CUCHILLOS = {
   meta: 3,
   reset() {
     this.t = 0; this.rot = 0; this.vel = 2.2; this.cambio = rnd(2, 4); this.chispas = []; this.vuelan = []; this.caen = [];
     this.R = H * 0.17;
     this.clavados = [rnd(0, 6), rnd(0, 6)].map((a) => ({ a, c: -1 }));   // dos cuchillos grises de entrada
-    this.ps = P.map((p) => { const b = botonDe(p); const ox = p.esq[1] === "l" ? b.R * 1.9 : W - b.R * 1.9, oy = p.esq[0] === "t" ? b.R * 1.2 : H - b.R * 1.2; return { p, ox, oy, quedan: 5, fuera: false, enfr: 0 }; });
+    this.ps = P.map((p) => { const b = botonDe(p); const ox = p.esq[1] === "l" ? b.R * 1.9 : W - b.R * 1.9, oy = p.esq[0] === "t" ? b.R * 1.2 : H - b.R * 1.2; return { p, ox, oy, quedan: 7, fuera: false, enfr: 0 }; });
   },
   toque(p) {
     const s = this.ps.find((q) => q.p === p); if (!s || s.fuera || s.enfr > 0 || s.quedan <= 0) return;
@@ -1165,7 +1165,11 @@ const CUCHILLOS = {
     moverChispas(this.chispas, dt, 0.4);
   },
   cuchillo(x, y, a, c) {
-    const L = H * 0.17;
+    const L = H * 0.17, ku = im("cuchillos/kunai");
+    if (ku) {   // kunai: la imagen apunta a la derecha, la punta queda en (x,y)
+      const h = L * ku.naturalHeight / ku.naturalWidth;
+      ctx.save(); ctx.translate(x, y); ctx.rotate(a); ctx.drawImage(ku, -L * 0.97, -h / 2, L, h); ctx.restore(); return;
+    }
     ctx.save(); ctx.translate(x, y); ctx.rotate(a + Math.PI / 2);   // la imagen apunta para arriba
     const i = im("cuchillos/cuchillo");
     if (i) { const w = L * i.naturalWidth / i.naturalHeight; ctx.drawImage(i, -w / 2, -L * 0.05, w, L); }
@@ -1184,14 +1188,23 @@ const CUCHILLOS = {
     // cuchillos que le quedan a cada uno
     for (const s of this.ps) {
       const t = s.p.esq[0] === "t", l = s.p.esq[1] === "l";
-      for (let q = 0; q < s.quedan; q++) { const x = (l ? W * 0.16 : W * 0.84) + (l ? 1 : -1) * q * H * 0.03, y = t ? H * 0.06 : H * 0.94; ctx.fillStyle = s.fuera ? "#666" : COL[s.p.c]; ctx.fillRect(x - 3, y - H * 0.03, 6, H * 0.06); }
+      // 7 cuchillos en columna al lado del botón: los que ya tiraste quedan oscuros
+      const b = botonDe(s.p), kx = b.x + (l ? 1 : -1) * b.R * 1.45, paso = H * 0.045, kw = H * 0.1;
+      for (let q = 0; q < 7; q++) {
+        const y = b.y + (t ? 1 : -1) * (b.R * 0.2 + (6 - q) * paso) * (t ? 1 : 1) * 1, usado = q >= s.quedan;
+        const yy = t ? b.y + b.R * 0.1 + q * paso : b.y - b.R * 0.1 - q * paso;
+        const osc = usado || s.fuera;
+        if (osc) { ctx.filter = "brightness(0.2)"; ctx.globalAlpha = 0.6; }
+        if (!dimg("cuchillos/kunai", kx, yy, kw, 0, l ? 0 : Math.PI, osc ? 0.6 : 1)) { ctx.fillStyle = COL[s.p.c]; ctx.fillRect(kx - kw / 2, yy - 3, kw, 6); }
+        ctx.filter = "none"; ctx.globalAlpha = 1; void y;
+      }
       if (s.fuera) txt("✖", s.ox, s.oy, 40, "#ff4d4d", 0, 6);
     }
     dibChispas(this.chispas, H * 0.008, 0.4);
     ayuda(T.ayCuch, this);
   }
 };
-cargarArte(["cuchillos/bambu.jpg", "cuchillos/diana.png", "cuchillos/cuchillo.png"]);
+cargarArte(["cuchillos/bambu.jpg", "cuchillos/diana.png", "cuchillos/cuchillo.png", "cuchillos/kunai.png"]);
 
 // ───────── CARRERAS (Carrera y Fórmula) ─────────
 // El auto dobla solo siguiendo la pista. Mantené para acelerar, soltá para frenar.
