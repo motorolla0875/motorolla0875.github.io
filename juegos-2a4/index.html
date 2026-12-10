@@ -1692,10 +1692,41 @@ const CIEN = {
     this.cs.forEach((c, k) => {
       txt(String(k + 1), W * 0.06, c.y, this.alto * 0.4, "#fff", -Math.PI / 2, 4);
       const sal = Math.abs(Math.sin(c.paso * 6)) * this.alto * 0.08;
-      if (!dimg("cien/" + NCOL[c.p.c], c.x, c.y - sal, this.alto * 0.9)) circ(c.x, c.y - sal, this.alto * 0.3, COL[c.p.c]);
+      this.corredor(c, c.x, c.y - sal);
     });
     dibChispas(this.chispas, H * 0.012);
     ayuda(T.ayRapido, this);
+  },
+  // corredor: cuerpo del dibujo (cintura para arriba) + piernas animadas con rodillas
+  corredor(c, x, y) {
+    const i = im("cien/" + NCOL[c.p.c]);
+    if (!i) { circ(x, y, this.alto * 0.3, COL[c.p.c]); return; }
+    const w = this.alto * 0.9, h = w * i.naturalHeight / i.naturalWidth, x0 = x - w / 2, y0 = y - h / 2;
+    const hx = x0 + w * 0.5, hy = y0 + h * 0.66, L1 = h * 0.16, L2 = h * 0.16, gros = h * 0.07;
+    const f = c.paso * 6;
+    const linea = (pts, col, an) => { ctx.strokeStyle = col; ctx.lineWidth = an; ctx.beginPath(); pts.forEach((q, k) => (k ? ctx.lineTo(q[0], q[1]) : ctx.moveTo(q[0], q[1]))); ctx.stroke(); };
+    const pierna = (fase, piel) => {
+      const muslo = Math.sin(fase) * 0.8, dobla = Math.max(0, -Math.cos(fase)) * 1.6 + 0.15;
+      const kx = hx + Math.sin(muslo) * L1, ky = hy + Math.cos(muslo) * L1;
+      const canilla = muslo - dobla, ax = kx + Math.sin(canilla) * L2, ay = ky + Math.cos(canilla) * L2;
+      ctx.lineCap = "round"; ctx.lineJoin = "round";
+      linea([[hx, hy], [kx, ky], [ax, ay]], "#3a2a22", gros + 4);
+      linea([[hx, hy], [kx, ky], [ax, ay]], piel, gros);
+      // pierna del short
+      const sx = hx + Math.sin(muslo) * L1 * 0.5, sy = hy + Math.cos(muslo) * L1 * 0.5;
+      linea([[hx, hy], [sx, sy]], "#22222a", gros * 2.1 + 4); linea([[hx, hy], [sx, sy]], "#46465a", gros * 2.1);
+      // zapatilla
+      const pie = Math.max(-0.5, Math.min(0.6, -canilla * 0.5));
+      ctx.save(); ctx.translate(ax, ay); ctx.rotate(pie);
+      ctx.fillStyle = "#fff"; ctx.fillRect(-gros * 0.5, -gros * 0.45, gros, gros * 0.5);
+      ctx.fillStyle = "#2b2b33"; ctx.strokeStyle = "#111"; ctx.lineWidth = 2; ctx.beginPath(); ctx.roundRect(-gros * 0.65, -gros * 0.05, gros * 2, gros * 0.8, gros * 0.35); ctx.fill(); ctx.stroke();
+      ctx.fillStyle = "#e9e9e9"; ctx.fillRect(-gros * 0.55, gros * 0.55, gros * 1.8, gros * 0.18);
+      ctx.restore();
+    };
+    pierna(f + Math.PI, "#d98864");   // pierna de atrás, un poco más oscura
+    pierna(f, "#fbbf95");             // pierna de adelante
+    // cuerpo del dibujo, cortado en la cintura (tapa el arranque de las piernas)
+    ctx.save(); ctx.beginPath(); ctx.rect(x0 - 2, y0 - 2, w + 4, h * 0.68 + 2); ctx.clip(); ctx.drawImage(i, x0, y0, w, h); ctx.restore();
   }
 };
 cargarArte(["cien/rojo.png", "cien/azul.png", "cien/amarillo.png", "cien/verde.png"]);
