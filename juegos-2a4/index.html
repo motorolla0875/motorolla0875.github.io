@@ -1304,19 +1304,11 @@ function hacerCarrera(cfg) {
   };
 }
 // RACING con volante: el auto avanza solo; mantené tu volante para doblar. 5 vueltas, gana el primero.
-const CARRERA = (() => {
-  const cfg = {
-    carpeta: "autos", fondo: "arena", colorFondo: "#efe6d2", colorPista: "#b87a45", ancho: 0.2, largo: 0.45,
-    x0: 0.32, x1: 0.68, y0: 0.2, y1: 0.8,
-    pistas: [
-      [[0.15, 0], [0.85, 0], [1, 0.25], [1, 0.75], [0.85, 1], [0.15, 1], [0, 0.75], [0, 0.25]],     // cuadrado redondeado
-      [[0.5, 0], [0.9, 0.08], [1, 0.5], [0.9, 0.92], [0.5, 1], [0.1, 0.92], [0, 0.5], [0.1, 0.08]],    // óvalo
-      [[0.3, 0], [0.7, 0], [1, 0.3], [1, 0.7], [0.7, 1], [0.3, 1], [0, 0.7], [0, 0.3]]                 // octógono suave
-    ]
-  };
+// Base con volante (Racing y Formula): el auto avanza solo, se dobla girando el volante.
+function conVolante(cfg, extra) {
   const base = hacerCarrera(cfg);
   return Object.assign(base, {
-    meta: 1, sinBotones: true, sinMarcador: true, vueltas: 5, musica: "musica_racing",
+    meta: 1, sinBotones: true, sinMarcador: true, vueltas: cfg.vueltas || 5, musica: cfg.musica,
     volante(p) { const l = p.esq[1] === "l", t = p.esq[0] === "t", r = H * 0.2; return { x: l ? r * 1.15 : W - r * 1.15, y: t ? r * 1.15 : H - r * 1.15, r }; },
     puntoJugador(p) { return this.volante(p); },
     // sonido de motores: suena desde la cuenta y mientras se juega
@@ -1351,7 +1343,7 @@ const CARRERA = (() => {
     },
     update(dt) {
       this.t += dt;
-      const N = this.pts.length, vel = U * 0.5, r = this.ancho * 0.18, lim = this.ancho * 0.5 - r;
+      const N = this.pts.length, vel = U * (cfg.vel || 0.5), r = this.ancho * 0.18, lim = this.ancho * 0.5 - r;
       for (const a of this.as) {
         if (a.p.cpu) { const q = this.pts[(a.idx + 8) % N]; const d = ang(Math.atan2(q[1] - a.y, q[0] - a.x) - a.a); a.a += clamp(d, -2.5 * dt, 2.5 * dt); a.rueda += clamp(d, -2.5 * dt, 2.5 * dt); }
         a.roce -= dt;
@@ -1390,7 +1382,7 @@ const CARRERA = (() => {
       const e0 = this.en(0); ctx.save(); ctx.translate(e0.x, e0.y); ctx.rotate(e0.a);
       const c = w / 8; for (let i = 0; i < 8; i++) for (let j = 0; j < 2; j++) { ctx.fillStyle = (i + j) % 2 ? "#111" : "#fff"; ctx.fillRect(j * c - c, -w / 2 + i * c, c, c); }
       ctx.restore();
-      this.humo.forEach((h) => { ctx.globalAlpha = 0.6 * (1 - h.t / 0.5); circ(h.x, h.y, w * (0.08 + h.t * 0.3), "#c9a27a"); }); ctx.globalAlpha = 1;
+      this.humo.forEach((h) => { ctx.globalAlpha = 0.6 * (1 - h.t / 0.5); circ(h.x, h.y, w * (0.08 + h.t * 0.3), cfg.colorHumo || "#c9a27a"); }); ctx.globalAlpha = 1;
       for (const a of this.as) {
         const L = w * cfg.largo;
         ctx.globalAlpha = 0.25; ctx.fillStyle = "#000"; ctx.save(); ctx.translate(a.x + 3, a.y + 4); ctx.rotate(a.a); ctx.fillRect(-L / 2, -L * 0.22, L, L * 0.44); ctx.restore(); ctx.globalAlpha = 1;
@@ -1414,11 +1406,23 @@ const CARRERA = (() => {
       }
       ayuda(T.ayVolante, this);
     }
-  });
-})();
-const FORMULA = hacerCarrera({
-  carpeta: "formula", fondo: "formula/pasto", colorFondo: "#58c24f", colorPista: "#8e9aa6", ancho: 0.13, largo: 0.62, vmax: 0.95, agarre: 0.6,
-  x0: 0.15, x1: 0.85, y0: 0.12, y1: 0.88,
+  }, extra || {});
+}
+// RACING con volante: 5 vueltas, gana el primero.
+const CARRERA = conVolante({
+    carpeta: "autos", fondo: "arena", colorFondo: "#efe6d2", colorPista: "#b87a45", ancho: 0.2, largo: 0.45,
+    x0: 0.32, x1: 0.68, y0: 0.2, y1: 0.8,
+    pistas: [
+      [[0.15, 0], [0.85, 0], [1, 0.25], [1, 0.75], [0.85, 1], [0.15, 1], [0, 0.75], [0, 0.25]],     // cuadrado redondeado
+      [[0.5, 0], [0.9, 0.08], [1, 0.5], [0.9, 0.92], [0.5, 1], [0.1, 0.92], [0, 0.5], [0.1, 0.08]],    // óvalo
+      [[0.3, 0], [0.7, 0], [1, 0.3], [1, 0.7], [0.7, 1], [0.3, 1], [0, 0.7], [0, 0.3]]                 // octógono suave
+    ],
+  musica: "musica_racing", vueltas: 5
+});
+// FORMULA: misma pista y autos de siempre, con la dinámica de volantes de Racing.
+const FORMULA = conVolante({
+  carpeta: "formula", fondo: "formula/pasto", colorFondo: "#58c24f", colorPista: "#8e9aa6", colorHumo: "#d9d2c3", ancho: 0.13, largo: 0.62,
+  x0: 0.25, x1: 0.75, y0: 0.08, y1: 0.92, vel: 0.55, vueltas: 3,
   pistas: [
     [[0, 0.2], [0.35, 0], [0.55, 0.3], [0.8, 0], [1, 0.3], [0.9, 0.7], [1, 1], [0.5, 0.85], [0.15, 1], [0, 0.7]],
     [[0.05, 0.05], [0.95, 0.05], [0.95, 0.45], [0.55, 0.45], [0.55, 0.95], [0.05, 0.95]],
