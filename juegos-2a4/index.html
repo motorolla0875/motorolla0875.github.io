@@ -232,8 +232,10 @@ const rnd = (a, b) => a + Math.random() * (b - a);
 const IMG = {};
 ["fondo.jpg", "piso.jpg", "mano_t.png", "mesa.jpg", "bumper.png", "bola.png", "arena.jpg", "ladrillo.png", "bloque.png", "arbusto.png", "tanque_rojo.png", "tanque_azul.png", "tanque_amarillo.png", "tanque_verde.png"].forEach((n) => { const i = new Image(); i.src = "arte/" + n; IMG[n.startsWith("tanque") ? n.split(".")[0] : n.split(/[._]/)[0]] = i; });
 // cargar más imágenes: cargarArte(["arte/x/a.png", ...]) → IMG["x/a"]
-function cargarArte(lista) { lista.forEach((r) => { const i = new Image(); i.src = "arte/" + r; IMG[r.replace(/\.(png|jpg)$/, "")] = i; }); }
-const im = (n) => { const i = IMG[n]; return i && i.complete && i.naturalWidth ? i : null; };
+// las imágenes de cada juego se cargan recién cuando se usan (así el celular no se llena de memoria al abrir)
+const ARTE = {};
+function cargarArte(lista) { lista.forEach((r) => { ARTE[r.replace(/\.(png|jpg)$/, "")] = "arte/" + r; }); }
+const im = (n) => { let i = IMG[n]; if (!i && ARTE[n]) { i = IMG[n] = new Image(); i.decoding = "async"; i.src = ARTE[n]; } return i && i.complete && i.naturalWidth ? i : null; };
 // dibuja una imagen centrada en (x,y) con ancho w (alto proporcional o h) y rotación
 function dimg(n, x, y, w, h, rot = 0, alfa = 1) { const i = im(n); if (!i) return false; if (!h) h = w * i.naturalHeight / i.naturalWidth; ctx.save(); ctx.globalAlpha = alfa; ctx.translate(x, y); ctx.rotate(rot); ctx.drawImage(i, -w / 2, -h / 2, w, h); ctx.restore(); return true; }
 function fondoImg(n, color) { const i = im(n); if (!i || !cubrir(i, 0, 0, W, H)) { ctx.fillStyle = color || "#333"; ctx.fillRect(0, 0, W, H); } }
