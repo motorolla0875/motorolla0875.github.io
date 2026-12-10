@@ -1753,7 +1753,7 @@ cargarArte(["cien/rojo.png", "cien/azul.png", "cien/amarillo.png", "cien/verde.p
 // Con 4 jugadores: dos naves por lado en columnas distintas (adelante y atrás).
 // Si la pelota pasa tu nave, punto para el otro lado.
 const NAVES = {
-  meta: 5, porLado: true, sinTextoRonda: true,
+  meta: 5, porLado: true, sinTextoRonda: true, musica: "musica_racing",
   equipos() { P.forEach((p) => { p.team = p.esq[1] === "l" ? 0 : 1; p.c = p.team; }); },
   reset() {
     this.equipos(); this.t = 0; this.chispas = []; this.estela = []; this.punto = -1;
