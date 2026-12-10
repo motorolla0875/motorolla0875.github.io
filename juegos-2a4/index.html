@@ -590,6 +590,7 @@ const PINBALL = {
 // Los ladrillos se rompen con un tiro, los bloques azules no. El último tanque vivo gana la ronda.
 const TANKS = {
   meta: 3,
+  musica: "musica_tanks",
   medir() {
     this.rt = H * 0.038; this.s = H * 0.055; this.bb = H * 0.1; this.rbala = H * 0.012;
   },
@@ -640,7 +641,7 @@ const TANKS = {
     if (tk.enfr > 0) return; tk.enfr = 0.35;
     const r = this.rt * 1.15, v = U * 1.25;
     this.balas.push({ x: tk.x + Math.cos(tk.a) * r, y: tk.y + Math.sin(tk.a) * r, vx: Math.cos(tk.a) * v, vy: Math.sin(tk.a) * v, due: tk, rebotes: 1, t: 0 });
-    snd("k/phaserDown2", 0.55); this.humo.push({ x: tk.x + Math.cos(tk.a) * r, y: tk.y + Math.sin(tk.a) * r, t: 0 });
+    snd("k2/cannon_03", 0.7); this.humo.push({ x: tk.x + Math.cos(tk.a) * r, y: tk.y + Math.sin(tk.a) * r, t: 0 });
   },
   update(dt) {
     this.t += dt;
