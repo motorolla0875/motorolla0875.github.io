@@ -250,6 +250,7 @@ function cubrir(img, x, y, w, h) { if (!img.complete || !img.naturalWidth) retur
 const ang = (a) => { while (a > Math.PI) a -= Math.PI * 2; while (a <= -Math.PI) a += Math.PI * 2; return a; };
 
 function dibujarEsquinas() {
+  if (J && J.sinBotones) return;
   P.forEach((p) => {
     const b = botonDe(p), cx = p.esq[1] === "l" ? 0 : W, cy = p.esq[0] === "t" ? 0 : H;
     ctx.save(); ctx.beginPath(); ctx.arc(cx, cy, b.R * 1.5, 0, Math.PI * 2); ctx.fillStyle = COL[p.c]; ctx.fill(); ctx.clip();
@@ -271,7 +272,7 @@ function dibujarEsquinas() {
 function dibujarMarcadores() {
   P.forEach((p) => {
     const b = botonDe(p), t = p.esq[0] === "t";
-    const cx = p.esq[1] === "l" ? 0 : W, cy = t ? 0 : H, x = cx + (p.esq[1] === "l" ? 1 : -1) * b.R * 1.62, y = cy + (t ? 1 : -1) * 22, w = 30, h = 34;
+    const cx = p.esq[1] === "l" ? 0 : W, cy = t ? 0 : H, sb = J && J.sinBotones, x = cx + (p.esq[1] === "l" ? 1 : -1) * (sb ? 34 : b.R * 1.62), y = cy + (t ? 1 : -1) * (sb ? 30 : 22), w = 30, h = 34;
     ctx.save(); ctx.translate(x, y); ctx.rotate(p.esq[0] === "t" ? Math.PI : 0);
     ctx.fillStyle = "#11131f"; ctx.strokeStyle = "#fff"; ctx.lineWidth = 3;
     ctx.beginPath(); ctx.roundRect(-w / 2, -h / 2, w, h, 6); ctx.fill(); ctx.stroke();
@@ -285,7 +286,7 @@ function dibujarMarcadores() {
 const toques = new Map();
 function jugadorMasCerca(x, y) {
   let mejor = null, d = 1e9;
-  P.forEach((p) => { if (p.cpu) return; const b = botonDe(p), dd = Math.hypot(x - b.x, y - b.y); if (dd < d) { d = dd; mejor = p; } });
+  P.forEach((p) => { if (p.cpu) return; const b = (J && J.puntoJugador && J.puntoJugador(p)) || botonDe(p), dd = Math.hypot(x - b.x, y - b.y); if (dd < d) { d = dd; mejor = p; } });
   return mejor;
 }
 cv.addEventListener("pointerdown", (e) => {
@@ -810,6 +811,8 @@ cargarArte(["futbol/cancha.jpg", "futbol/rojo.png", "futbol/azul.png", "futbol/a
 // Tocá cerca de tu gomera, estirá hacia atrás y soltá para tirar la piedra. Pegale a la paloma que pasa por la línea del medio.
 const GOMERA = {
   meta: 5,
+  sinBotones: true,
+  puntoJugador(p) { const g = this.gs && this.gs.find((q) => q.p === p); return g ? { x: g.x, y: g.y } : null; },
   reset() {
     this.t = 0; this.piedras = []; this.plumas = [];
     this.pj = { x: Math.random() < 0.5 ? -W * 0.08 : W * 1.08, y: H / 2, vx: 0, fase: 0 };
