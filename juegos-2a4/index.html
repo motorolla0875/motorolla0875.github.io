@@ -811,6 +811,7 @@ cargarArte(["futbol/cancha.jpg", "futbol/rojo.png", "futbol/azul.png", "futbol/a
 // Tocá cerca de tu gomera, estirá hacia atrás y soltá para tirar la piedra. Pegale a la paloma que pasa por la línea del medio.
 const GOMERA = {
   meta: 5,
+  musica: "musica_gomera",
   sinBotones: true,
   puntoJugador(p) { const g = this.gs && this.gs.find((q) => q.p === p); return g ? { x: g.x, y: g.y } : null; },
   reset() {
