@@ -726,6 +726,7 @@ const TANKS = {
 // Por lados: izquierda (rojo) contra derecha (azul). Sin tocar: el jugador gira. Mantener: corre.
 const FUTBOL = {
   sonidoYa: "silbato",
+  musica: "musica_futbol",
   meta: 5, porLado: true, sinTextoRonda: true,
   equipos() { P.forEach((p) => { p.team = p.esq[1] === "l" ? 0 : 1; p.c = p.team; }); },
   medir() {
