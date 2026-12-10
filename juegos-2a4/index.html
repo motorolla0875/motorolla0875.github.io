@@ -1665,7 +1665,8 @@ const CIEN = {
     this.t = 0; this.chispas = []; this.disparo = false;
     const orden = ["tl", "tr", "bl", "br"].filter((e) => P.some((p) => p.esq === e));
     const y0 = H * 0.24, y1 = H * 0.76, n = orden.length;
-    this.alto = (y1 - y0) / n; this.y0 = y0; this.y1 = y1; this.x0 = W * 0.12; this.meta = W * 0.86;
+    this.alto = (y1 - y0) / n; this.y0 = y0; this.y1 = y1; this.x0 = W * 0.12;
+    this.largo = (W * 0.86 - this.x0) * 4; this.meta = this.x0 + this.largo; this.cam = 0;   // pista 4 veces más larga, la cámara sigue al que va primero
     this.cs = orden.map((e, k) => ({ p: P.find((q) => q.esq === e), y: y0 + this.alto * (k + 0.5), x: this.x0, v: 0, paso: 0 }));
   },
   toque(p) { const c = this.cs.find((q) => q.p === p); if (!c) return; c.v = Math.min(U * 0.55, c.v + U * 0.075); snd("k/footstep_concrete_00" + (Math.floor(Math.random() * 5)), 0.35); },
@@ -1677,28 +1678,39 @@ const CIEN = {
       c.v *= Math.pow(0.35, dt); c.x += c.v * dt; c.paso += c.v * dt * 0.08;
       if (c.x >= this.meta) { snd("k/jingles_STEEL03", 0.7); chispas(this.chispas, c.x, c.y, 22, COL[c.p.c], 220); ganarRonda([c.p]); return; }
     }
+    const lider = Math.max(...this.cs.map((c) => c.x)), obj = clamp(lider - W * 0.62, 0, this.meta - W * 0.86);
+    this.cam += (obj - this.cam) * Math.min(1, dt * 5);
     moverChispas(this.chispas, dt);
   },
   dibujar() {
     ctx.fillStyle = "#9aa2ad"; ctx.fillRect(0, 0, W, H);
-    // tribunas
-    ctx.fillStyle = "#2a9aa8"; ctx.fillRect(W * 0.25, 0, W * 0.5, H * 0.17); ctx.fillRect(W * 0.25, H * 0.83, W * 0.5, H * 0.17);
-    for (let i = 0; i < 26; i++) for (let j = 0; j < 2; j++) { const x = W * 0.27 + i * W * 0.018, c = ["#f2c9a0", "#c98a5a", "#8a5a3a", "#ffe0b8"][(i + j) % 4]; circ(x, H * (0.05 + j * 0.06), H * 0.018, c); circ(x, H * (0.89 + j * 0.06), H * 0.018, c); }
+    const cam = this.cam, esp = W * 0.018;
+    // tribunas (se mueven con la cámara)
+    ctx.fillStyle = "#2a9aa8"; ctx.fillRect(0, 0, W, H * 0.17); ctx.fillRect(0, H * 0.83, W, H * 0.17);
+    const i0 = Math.floor(cam / esp);
+    for (let i = i0; i < i0 + W / esp + 2; i++) for (let j = 0; j < 2; j++) { const x = i * esp - cam, c = ["#f2c9a0", "#c98a5a", "#8a5a3a", "#ffe0b8"][(i + j) % 4]; circ(x, H * (0.05 + j * 0.06), H * 0.018, c); circ(x, H * (0.89 + j * 0.06), H * 0.018, c); }
     ctx.fillStyle = "#d9563c"; ctx.fillRect(0, this.y0, W, this.y1 - this.y0);
     ctx.strokeStyle = "#fff"; ctx.lineWidth = 3;
     for (let k = 0; k <= this.cs.length; k++) { const y = this.y0 + this.alto * k; ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(W, y); ctx.stroke(); }
-    ctx.lineWidth = 5; ctx.beginPath(); ctx.moveTo(this.x0 + H * 0.03, this.y0); ctx.lineTo(this.x0 + H * 0.03, this.y1); ctx.stroke();
-    const c8 = this.alto / 4; for (let k = 0; k < (this.y1 - this.y0) / c8; k++) for (let j = 0; j < 2; j++) { ctx.fillStyle = (k + j) % 2 ? "#111" : "#fff"; ctx.fillRect(this.meta + j * c8 * 0.5, this.y0 + k * c8, c8 * 0.5, c8); }
+    // marcas cada 10 metros
+    const sal0 = this.x0 + H * 0.03;
+    for (let m = 10; m < 100; m += 10) {
+      const x = sal0 + (this.meta - sal0) * m / 100 - cam; if (x < -50 || x > W + 50) continue;
+      ctx.strokeStyle = "rgba(255,255,255,.55)"; ctx.lineWidth = 3; ctx.setLineDash([10, 10]); ctx.beginPath(); ctx.moveTo(x, this.y0); ctx.lineTo(x, this.y1); ctx.stroke(); ctx.setLineDash([]);
+      txt(m + "m", x, this.y0 - H * 0.025, H * 0.04, "#fff", Math.PI, 4); txt(m + "m", x, this.y1 + H * 0.025, H * 0.04, "#fff", 0, 4);
+    }
+    ctx.strokeStyle = "#fff"; ctx.lineWidth = 5; ctx.beginPath(); ctx.moveTo(sal0 - cam, this.y0); ctx.lineTo(sal0 - cam, this.y1); ctx.stroke();
+    const c8 = this.alto / 4; for (let k = 0; k < (this.y1 - this.y0) / c8; k++) for (let j = 0; j < 2; j++) { ctx.fillStyle = (k + j) % 2 ? "#111" : "#fff"; ctx.fillRect(this.meta - cam + j * c8 * 0.5, this.y0 + k * c8, c8 * 0.5, c8); }
     this.cs.forEach((c, k) => {
       // los jugadores de arriba ven a su corredor (y su número) dado vuelta, derecho desde su lado
       const arriba = c.p.esq[0] === "t";
       txt(String(k + 1), W * 0.06, c.y, this.alto * 0.4, "#fff", arriba ? Math.PI : 0, 4);
       const sal = Math.abs(Math.sin(c.paso * 6)) * this.alto * 0.08;
       if (arriba) { ctx.save(); ctx.translate(0, c.y * 2); ctx.scale(1, -1); }
-      this.corredor(c, c.x, c.y - sal);
+      this.corredor(c, Math.max(W * 0.14, c.x - cam), c.y - sal);   // el que queda muy atrás se ve en el borde
       if (arriba) ctx.restore();
     });
-    dibChispas(this.chispas, H * 0.012);
+    ctx.save(); ctx.translate(-cam, 0); dibChispas(this.chispas, H * 0.012); ctx.restore();
     ayuda(T.ayRapido, this);
   },
   // corredor: cuerpo del dibujo (cintura para arriba) + piernas animadas con rodillas
