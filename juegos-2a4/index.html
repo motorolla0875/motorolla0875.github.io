@@ -729,6 +729,7 @@ const TANKS = {
 // Por lados: izquierda (rojo) contra derecha (azul). Sin tocar: el jugador gira. Mantener: corre.
 const FUTBOL = {
   sonidoYa: "silbato",
+  sinSonidoRonda: true,
   musica: "musica_futbol",
   meta: 5, porLado: true, sinTextoRonda: true,
   equipos() { P.forEach((p) => { p.team = p.esq[1] === "l" ? 0 : 1; p.c = p.team; }); },
@@ -782,7 +783,7 @@ const FUTBOL = {
     const gol = b.x < this.x0 - rb ? 0 : b.x > this.x1 + rb ? 1 : -1;   // 0: entró en el arco izquierdo
     if (gol >= 0 && this.gol < 0) {
       this.gol = gol; chispas(this.chispas, b.x, b.y, 30, COL[1 - gol], 260);
-      snd("k/jingles_HIT00", 0.8); vib(100);
+      snd("gol_futbol", 0.9); vib(100);
       ganarRonda(P.filter((p) => p.team !== gol));
     }
     moverChispas(this.chispas, dt);
@@ -1604,7 +1605,7 @@ function ronda() { limpiarToques(); J.reset(); M.fase = "cuenta"; M.t = 3; M.gan
 function ganarRonda(g) {
   if (M.fase !== "juego") return;
   M.ganadores = g; g.forEach((p) => M.puntos[p.i]++);
-  M.fase = "fin"; M.t = 2; snd(g.length ? "ding" : "lose", 0.6);
+  M.fase = "fin"; M.t = 2; if (!J.sinSonidoRonda) snd(g.length ? "ding" : "lose", 0.6);
 }
 function finPartida() {
   M.fase = "final"; limpiarToques();
