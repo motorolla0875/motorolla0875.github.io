@@ -816,9 +816,9 @@ const GOMERA = {
   sinBotones: true,
   puntoJugador(p) { const g = this.gs && this.gs.find((q) => q.p === p); return g ? { x: g.x, y: g.y } : null; },
   reset() {
-    this.t = 0; this.piedras = []; this.plumas = [];
+    this.t = 0; this.piedras = []; this.plumas = []; this.boom = null;
     this.pj = { x: Math.random() < 0.5 ? -W * 0.08 : W * 1.08, y: H / 2, vx: 0, fase: 0 };
-    this.pj.vx = (this.pj.x < 0 ? 1 : -1) * U * 0.28;
+    this.pj.vx = (this.pj.x < 0 ? 1 : -1) * U * 0.6;
     this.gs = P.map((p) => {
       const l = p.esq[1] === "l", t = p.esq[0] === "t";
       return { p, x: W * (l ? 0.22 : 0.78), y: H * (t ? 0.22 : 0.78), arriba: t, tira: null, enfr: 0 };
@@ -843,15 +843,17 @@ const GOMERA = {
       g.enfr -= dt;
       if (g.p.cpu && g.enfr <= 0 && Math.random() < dt) { const dx = (g.x < W / 2 ? -1 : 1) * H * 0.12, dy = (g.arriba ? -1 : 1) * H * 0.18; const v = this.velDe(g, dx, dy); this.piedras.push({ x: g.x, y: g.y, vx: v.vx, vy: v.vy, g }); g.enfr = 1.2; }
     }
-    const b = this.pj, sp = U * (0.28 + Math.min(this.t, 30) * 0.008);
+    const b = this.pj, sp = U * (0.6 + Math.min(this.t, 30) * 0.012);
     b.vx = Math.sign(b.vx) * sp; b.x += b.vx * dt; b.fase += dt * 9;
     if (b.x > W * 1.08) b.vx = -sp; if (b.x < -W * 0.08) b.vx = sp;
     const rp = H * 0.065;
     for (const s of this.piedras) {
       s.vy += this.grav(s.g) * dt; s.x += s.vx * dt; s.y += s.vy * dt;
       if (Math.hypot(s.x - b.x, s.y - b.y) < rp) {
-        s.fin = true; chispas(this.plumas, b.x, b.y, 18, "#d7d7e0", 220); snd("k2/cannon_02", 0.8); vib(80);
-        b.golpe = 0.4; ganarRonda([s.g.p]); break;
+        s.fin = true; snd("k2/cannon_04", 0.9); vib(120);
+        // explota: fuego + plumas
+        chispas(this.plumas, b.x, b.y, 22, "#ffb02e", 320); chispas(this.plumas, b.x, b.y, 14, "#ff5a2e", 260); chispas(this.plumas, b.x, b.y, 18, "#d7d7e0", 200);
+        this.boom = { x: b.x, y: b.y, t: 0 }; b.muerto = true; ganarRonda([s.g.p]); break;
       }
     }
     this.piedras = this.piedras.filter((s) => !s.fin && s.x > -80 && s.x < W + 80 && s.y > -80 && s.y < H + 80);
@@ -869,9 +871,12 @@ const GOMERA = {
     ctx.strokeStyle = "rgba(255,255,255,.85)"; ctx.lineWidth = 2; ctx.beginPath(); ctx.moveTo(0, H / 2); ctx.lineTo(W, H / 2); ctx.stroke();
     // paloma
     const b = this.pj, rp = H * 0.06;
+    if (this.boom) { const k = this.boom; k.t += 1 / 60; const r = H * (0.05 + k.t * 0.5); ctx.globalAlpha = Math.max(0, 1 - k.t * 2); circ(k.x, k.y, r, "#ffe35a"); circ(k.x, k.y, r * 0.7, "#ff8a2e"); circ(k.x, k.y, r * 0.4, "#fff"); ctx.globalAlpha = 1; }
+    if (!b.muerto) {
     ctx.save(); ctx.translate(b.x, b.y); if (b.vx > 0) ctx.scale(-1, 1);
     if (!dimg("gomera/paloma", 0, 0, rp * 2.5, 0, Math.sin(b.fase) * 0.08)) { circ(0, 0, rp * 0.6, "#9a9aa8"); circ(-rp * 0.45, -rp * 0.1, rp * 0.15, "#ff8a2e"); }
     ctx.restore();
+    }
     // gomeras
     for (const g of this.gs) {
       const rot = g.arriba ? Math.PI : 0, alto = H * 0.2, sg = g.arriba ? -1 : 1;
