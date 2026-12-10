@@ -926,6 +926,7 @@ cargarArte(["gomera/gomera2.png", "gomera/piedra.png", "gomera/paloma.png"]);
 // Esquivá las bolitas del piso y del techo y las barras que giran: si chocás, te frena. Gana el primero que llega a la meta.
 const PISOS = {
   meta: 3,
+  musica: "musica_tanks",
   reset() {
     this.t = 0; this.chispas = [];
     const orden = ["tl", "tr", "bl", "br"].filter((e) => P.some((p) => p.esq === e));
