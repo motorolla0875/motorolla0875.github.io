@@ -1750,17 +1750,19 @@ cargarArte(["cien/rojo.png", "cien/azul.png", "cien/amarillo.png", "cien/verde.p
 // ───────── NAVES (UFO Battle) ─────────
 // Por lados, como un tenis. La pelota sale del centro y rebota en las paredes.
 // Tocá: la nave sube hasta el borde y queda pegada; otro toque: baja. Si tocás antes de llegar, cambia de dirección.
+// Con 4 jugadores: dos naves por lado en columnas distintas (adelante y atrás).
 // Si la pelota pasa tu nave, punto para el otro lado.
 const NAVES = {
   meta: 5, porLado: true, sinTextoRonda: true,
   equipos() { P.forEach((p) => { p.team = p.esq[1] === "l" ? 0 : 1; p.c = p.team; }); },
   reset() {
     this.equipos(); this.t = 0; this.chispas = []; this.estela = []; this.punto = -1;
-    this.y0 = H * 0.12; this.y1 = H * 0.88; this.largo = H * 0.3; this.grueso = H * 0.1; this.rb = H * 0.032;
+    this.y0 = H * 0.12; this.y1 = H * 0.88; this.largo = H * 0.16; this.grueso = H * 0.055; this.rb = H * 0.028;
     this.ns = P.map((p) => {
       const izq = p.team === 0, solo = P.filter((q) => q.team === p.team).length === 1, arr = p.esq[0] === "t";
-      const lo = solo ? this.y0 : arr ? this.y0 : H / 2, hi = solo ? this.y1 : arr ? H / 2 : this.y1;
-      return { p, x: izq ? W * 0.12 : W * 0.88, y: (lo + hi) / 2, lo, hi, dir: 0, antes: false, quieta: false, piensa: 0, cpuAp: false };
+      // con 2 por lado van en dos columnas (la de arriba adelante, la de abajo atrás) y recorren toda la altura, así no se chocan
+      const lo = this.y0, hi = this.y1, col = solo || !arr ? 0.14 : 0.27;
+      return { p, x: izq ? W * col : W * (1 - col), y: solo ? H / 2 : arr ? H * 0.35 : H * 0.65, lo, hi, dir: 0, antes: false, quieta: false, piensa: 0, cpuAp: false };
     });
     const a = rnd(-0.5, 0.5) + (Math.random() < 0.5 ? 0 : Math.PI), v = U * 0.7;
     this.b = { x: W / 2, y: H / 2, vx: Math.cos(a) * v, vy: Math.sin(a) * v, v, espera: 0.6 };
