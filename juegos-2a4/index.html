@@ -1690,9 +1690,13 @@ const CIEN = {
     ctx.lineWidth = 5; ctx.beginPath(); ctx.moveTo(this.x0 + H * 0.03, this.y0); ctx.lineTo(this.x0 + H * 0.03, this.y1); ctx.stroke();
     const c8 = this.alto / 4; for (let k = 0; k < (this.y1 - this.y0) / c8; k++) for (let j = 0; j < 2; j++) { ctx.fillStyle = (k + j) % 2 ? "#111" : "#fff"; ctx.fillRect(this.meta + j * c8 * 0.5, this.y0 + k * c8, c8 * 0.5, c8); }
     this.cs.forEach((c, k) => {
-      txt(String(k + 1), W * 0.06, c.y, this.alto * 0.4, "#fff", -Math.PI / 2, 4);
+      // los jugadores de arriba ven a su corredor (y su número) dado vuelta, derecho desde su lado
+      const arriba = c.p.esq[0] === "t";
+      txt(String(k + 1), W * 0.06, c.y, this.alto * 0.4, "#fff", arriba ? Math.PI : 0, 4);
       const sal = Math.abs(Math.sin(c.paso * 6)) * this.alto * 0.08;
+      if (arriba) { ctx.save(); ctx.translate(0, c.y * 2); ctx.scale(1, -1); }
       this.corredor(c, c.x, c.y - sal);
+      if (arriba) ctx.restore();
     });
     dibChispas(this.chispas, H * 0.012);
     ayuda(T.ayRapido, this);
