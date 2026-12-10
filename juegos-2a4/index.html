@@ -1482,69 +1482,92 @@ const SUMO = {
 };
 cargarArte(["sumo/ring.jpg", "sumo/rojo.png", "sumo/azul.png", "sumo/amarillo.png", "sumo/verde.png"]);
 
-// ───────── PALETAS ─────────
-// Por lados. La paleta sube y baja sola; mantené para dejarla quieta. Que la pelota no entre en tu arco.
-const PALETAS = {
-  meta: 5, porLado: true, sinTextoRonda: true,
+// ───────── CANNON PUSH ─────────
+// Por lados (rojo izq / azul der). Los cañones giran solos; tocá para disparar una bola.
+// Las bolas empujan la pelota grande: si entra en la zona del rival (roja o azul), punto. Partida de 2 minutos.
+const CANONES = {
+  tiempo: 120, meta: 99, porLado: true, sinTextoRonda: true, sinSonidoRonda: true,
+  musica: "musica_tanks",
   equipos() { P.forEach((p) => { p.team = p.esq[1] === "l" ? 0 : 1; p.c = p.team; }); },
+  medir() {
+    this.x0 = W * 0.08; this.x1 = W * 0.92; this.y0 = H * 0.12; this.y1 = H * 0.88;
+    const fw = this.x1 - this.x0; this.zr = this.x0 + fw * 0.3; this.za = this.x1 - fw * 0.3;
+    this.rc = H * 0.075; this.rb = H * 0.085; this.rt = H * 0.028;
+  },
   reset() {
-    this.equipos(); this.t = 0; this.chispas = []; this.gol = -1;
-    this.y0 = H * 0.06; this.y1 = H * 0.94; this.ph = H * 0.22; this.pw = H * 0.05; this.rb = H * 0.03;
-    this.pl = P.map((p) => {
+    this.equipos(); this.medir(); this.t = 0; this.chispas = []; this.balas = []; this.gol = -1;
+    this.b = { x: W / 2, y: H / 2, vx: 0, vy: 0 };
+    this.cs = P.map((p, i) => {
       const izq = p.team === 0, solo = P.filter((q) => q.team === p.team).length === 1, arriba = p.esq[0] === "t";
-      const lo = solo ? this.y0 : arriba ? this.y0 : H / 2, hi = solo ? this.y1 : arriba ? H / 2 : this.y1;
-      return { p, x: izq ? W * 0.13 : W * 0.87, y: (lo + hi) / 2, lo, hi, dir: arriba ? 1 : -1 };
+      const y = solo ? H / 2 : H * (arriba ? 0.32 : 0.68);
+      return { p, x: izq ? this.x0 + H * 0.14 : this.x1 - H * 0.14, y, base: izq ? 0 : Math.PI, f: i * 1.7 + rnd(0, 1), a: izq ? 0 : Math.PI, cd: 0, antes: false, ret: 0 };
     });
-    const a = rnd(-0.5, 0.5) + (Math.random() < 0.5 ? 0 : Math.PI), v = U * 0.6;
-    this.b = { x: W / 2, y: H / 2, vx: Math.cos(a) * v, vy: Math.sin(a) * v, saque: 0.7 };
   },
   update(dt) {
     this.t += dt;
-    const b = this.b, rb = this.rb, ph = this.ph, pw = this.pw;
-    for (const q of this.pl) {
-      let quieto = q.p.apretado > 0;
-      if (q.p.cpu) quieto = Math.abs(q.y - b.y) < ph * 0.3;
-      if (!quieto) { q.y += q.dir * U * 0.75 * dt; if (q.y < q.lo + ph / 2) { q.y = q.lo + ph / 2; q.dir = 1; } if (q.y > q.hi - ph / 2) { q.y = q.hi - ph / 2; q.dir = -1; } }
-    }
-    if (b.saque > 0) { b.saque -= dt; return; }
-    b.x += b.vx * dt; b.y += b.vy * dt;
-    if (b.y < this.y0 + rb) { b.y = this.y0 + rb; b.vy = Math.abs(b.vy); snd("k/impactWood_light_001", 0.3); }
-    if (b.y > this.y1 - rb) { b.y = this.y1 - rb; b.vy = -Math.abs(b.vy); snd("k/impactWood_light_001", 0.3); }
-    for (const q of this.pl) {
-      const haciaQ = q.p.team === 0 ? b.vx < 0 : b.vx > 0;
-      if (haciaQ && Math.abs(b.x - q.x) < pw / 2 + rb && Math.abs(b.y - q.y) < ph / 2 + rb) {
-        const off = (b.y - q.y) / (ph / 2), v = Math.min(U * 1.8, Math.hypot(b.vx, b.vy) * 1.07), a = off * 0.9;
-        b.vx = (q.p.team === 0 ? 1 : -1) * Math.cos(a) * v; b.vy = Math.sin(a) * v;
-        b.x = q.x + (q.p.team === 0 ? 1 : -1) * (pw / 2 + rb);
-        snd("k/impactPlate_light_000", 0.6); chispas(this.chispas, b.x, b.y, 6, COL[q.p.c], 120);
+    const b = this.b;
+    for (const c of this.cs) {
+      c.f += dt * 1.6; c.a = c.base + Math.sin(c.f) * 1.05;
+      c.cd = Math.max(0, c.cd - dt); c.ret = Math.max(0, c.ret - dt * 4);
+      const ap = c.p.apretado > 0; let tiro = ap && !c.antes; c.antes = ap;
+      if (c.p.cpu) tiro = c.cd <= 0 && Math.abs(ang(Math.atan2(b.y - c.y, b.x - c.x) - c.a)) < 0.12 && Math.random() < 0.5;
+      if (tiro && c.cd <= 0) {
+        c.cd = 0.35; c.ret = 1;
+        const v = U * 1.5, l = this.rc * 2.5;
+        this.balas.push({ x: c.x + Math.cos(c.a) * l, y: c.y + Math.sin(c.a) * l, vx: Math.cos(c.a) * v, vy: Math.sin(c.a) * v, team: c.p.team, vida: 3 });
+        snd("k2/cannon_01", 0.45); vib(20);
       }
     }
-    const gol = b.x < W * 0.04 ? 0 : b.x > W * 0.96 ? 1 : -1;
-    if (gol >= 0 && this.gol < 0) { this.gol = gol; snd("k/jingles_HIT03", 0.7); vib(90); chispas(this.chispas, b.x, b.y, 25, COL[1 - gol], 240); ganarRonda(P.filter((p) => p.team !== gol)); }
+    const rt = this.rt, rb = this.rb;
+    for (const t of this.balas) {
+      t.x += t.vx * dt; t.y += t.vy * dt; t.vida -= dt;
+      if (t.y < this.y0 + rt) { t.y = this.y0 + rt; t.vy = Math.abs(t.vy); }
+      if (t.y > this.y1 - rt) { t.y = this.y1 - rt; t.vy = -Math.abs(t.vy); }
+      if (t.x < this.x0 - rt || t.x > this.x1 + rt) t.vida = 0;
+      const dx = b.x - t.x, dy = b.y - t.y, d = Math.hypot(dx, dy);
+      if (d < rb + rt && d > 0 && t.vida > 0) {
+        const nx = dx / d, ny = dy / d, rel = t.vx * nx + t.vy * ny;
+        if (rel > 0) { b.vx += nx * rel * 0.2; b.vy += ny * rel * 0.2; }
+        t.vida = 0; snd("k/impactPlate_light_000", 0.5); chispas(this.chispas, t.x, t.y, 7, COL[t.team], 150);
+      }
+    }
+    this.balas = this.balas.filter((t) => t.vida > 0);
+    const f = Math.pow(0.3, dt); b.vx *= f; b.vy *= f;
+    const vm = U * 1.4, vb = Math.hypot(b.vx, b.vy); if (vb > vm) { b.vx *= vm / vb; b.vy *= vm / vb; }
+    b.x += b.vx * dt; b.y += b.vy * dt;
+    if (b.y < this.y0 + rb) { b.y = this.y0 + rb; b.vy = Math.abs(b.vy) * 0.8; }
+    if (b.y > this.y1 - rb) { b.y = this.y1 - rb; b.vy = -Math.abs(b.vy) * 0.8; }
     moverChispas(this.chispas, dt, 0.5);
+    const gol = b.x < this.zr ? 0 : b.x > this.za ? 1 : -1;
+    if (gol >= 0 && this.gol < 0) { this.gol = gol; b.vx = b.vy = 0; snd("gol_futbol", 0.8); vib(90); chispas(this.chispas, b.x, b.y, 30, COL[1 - gol], 260); ganarRonda(P.filter((p) => p.team !== gol)); }
   },
   dibujar() {
-    ctx.fillStyle = "#1f8f76"; ctx.fillRect(0, 0, W, H);
-    ctx.fillStyle = "#e8463c"; ctx.fillRect(W * 0.04, this.y0, W * 0.22, this.y1 - this.y0);
-    ctx.fillStyle = "#3d74f2"; ctx.fillRect(W * 0.74, this.y0, W * 0.22, this.y1 - this.y0);
-    ctx.fillStyle = "#d9b88a"; ctx.fillRect(W * 0.26, this.y0, W * 0.48, this.y1 - this.y0);
-    ctx.fillStyle = "rgba(0,0,0,.06)"; for (let x = W * 0.26; x < W * 0.74; x += W * 0.04) ctx.fillRect(x, this.y0, 2, this.y1 - this.y0);
-    ctx.strokeStyle = "#fff"; ctx.lineWidth = 5; ctx.strokeRect(W * 0.04, this.y0, W * 0.92, this.y1 - this.y0);
-    ctx.beginPath(); ctx.moveTo(W / 2, this.y0); ctx.lineTo(W / 2, this.y1); ctx.stroke();
-    for (const q of this.pl) {
-      const pw = this.pw, ph = this.ph;
-      ctx.fillStyle = "#1b0b4d"; ctx.beginPath(); ctx.roundRect(q.x - pw / 2 - 3, q.y - ph / 2 - 3, pw + 6, ph + 6, pw / 2 + 3); ctx.fill();
-      ctx.fillStyle = COL[q.p.c]; ctx.beginPath(); ctx.roundRect(q.x - pw / 2, q.y - ph / 2, pw, ph, pw / 2); ctx.fill();
-      ctx.fillStyle = "rgba(255,255,255,.45)"; ctx.beginPath(); ctx.roundRect(q.x - pw * 0.25, q.y - ph * 0.42, pw * 0.18, ph * 0.84, pw * 0.1); ctx.fill();
-    }
+    ctx.fillStyle = "#1f9a8a"; ctx.fillRect(0, 0, W, H);
+    const x0 = this.x0, x1 = this.x1, y0 = this.y0, y1 = this.y1, h = y1 - y0;
+    ctx.fillStyle = "#d9bf8c"; ctx.fillRect(this.zr, y0, this.za - this.zr, h);
+    ctx.fillStyle = "rgba(255,255,255,.18)"; for (let x = this.zr, k = 0; x < this.za; x += W * 0.04, k++) if (k % 2) ctx.fillRect(x, y0, W * 0.04, h);
+    ctx.fillStyle = "#f2333a"; ctx.fillRect(x0, y0, this.zr - x0, h); ctx.fillStyle = "#c41f27"; ctx.fillRect(this.zr - 8, y0, 8, h);
+    ctx.fillStyle = "#4f7ff2"; ctx.fillRect(this.za, y0, x1 - this.za, h); ctx.fillStyle = "#2d5fd6"; ctx.fillRect(this.za, y0, 8, h);
+    ctx.fillStyle = "rgba(255,255,255,.8)"; ctx.fillRect(W / 2 - 3, y0, 6, h);
+    ctx.strokeStyle = "#fff"; ctx.lineWidth = 8; ctx.strokeRect(x0, y0, x1 - x0, h);
+    for (const t of this.balas) { circ(t.x, t.y, this.rt + 3, COLD[t.team]); circ(t.x, t.y, this.rt, COL[t.team]); circ(t.x - this.rt * 0.3, t.y - this.rt * 0.3, this.rt * 0.3, "rgba(255,255,255,.6)"); }
     const b = this.b;
-    if (!dimg("paletas/pelota", b.x, b.y, this.rb * 2.3)) { circ(b.x, b.y, this.rb + 2, "#1b0b4d"); circ(b.x, b.y, this.rb, "#c6f23b"); }
+    ctx.globalAlpha = 0.2; circ(b.x + 5, b.y + 7, this.rb, "#000"); ctx.globalAlpha = 1;
+    if (!dimg("canones/pelota", b.x, b.y, this.rb * 2.15, 0, this.t * 0.5 + b.x * 0.01)) { circ(b.x, b.y, this.rb + 5, "#6f9a1e"); circ(b.x, b.y, this.rb, "#a5d83a"); }
+    for (const c of this.cs) {
+      ctx.strokeStyle = "rgba(255,255,255,.9)"; ctx.lineWidth = 4; ctx.beginPath(); ctx.arc(c.x, c.y, this.rc * 1.5, 0, 7); ctx.stroke();
+      const s = this.rc * 3.6, ox = -Math.cos(c.a) * c.ret * this.rc * 0.25, oy = -Math.sin(c.a) * c.ret * this.rc * 0.25;
+      if (!dimg("canones/" + (c.p.team ? "azul" : "rojo"), c.x + ox + Math.cos(c.a) * s * 0.22, c.y + oy + Math.sin(c.a) * s * 0.22, s, 0, c.a)) {
+        ctx.save(); ctx.translate(c.x + ox, c.y + oy); ctx.rotate(c.a); ctx.fillStyle = COL[c.p.c]; ctx.fillRect(0, -this.rc * 0.25, this.rc * 1.6, this.rc * 0.5); ctx.restore();
+        circ(c.x, c.y, this.rc, COL[c.p.c]);
+      }
+    }
     dibChispas(this.chispas, H * 0.01, 0.5);
-    if (M.fase === "fin" && this.gol >= 0) { txt(T.gol, W / 2, H / 2 - U * 0.1, U * 0.16, COL[1 - this.gol], Math.PI, 9); txt(T.gol, W / 2, H / 2 + U * 0.1, U * 0.16, COL[1 - this.gol], 0, 9); }
-    ayuda(T.ayQuieta, this);
+    if (M.fase === "fin" && this.gol >= 0) { txt(T.ronda, W / 2, H / 2 - U * 0.1, U * 0.16, COL[1 - this.gol], Math.PI, 9); txt(T.ronda, W / 2, H / 2 + U * 0.1, U * 0.16, COL[1 - this.gol], 0, 9); }
+    ayuda(T.ayDispara, this);
   }
 };
-cargarArte(["paletas/pelota.png"]);
+cargarArte(["canones/rojo.png", "canones/azul.png", "canones/pelota.png"]);
 
 // ───────── ARENA DE BATALLA ─────────
 // Sin tocar: gira. Mantener: camina. Soltar: tira una flecha. Las cajas dan triple flecha. Gana el último en pie.
@@ -1800,7 +1823,7 @@ const JUEGOS = [
   { id: "cuchillos", nombre: "Knives", obj: CUCHILLOS, fondo: "#2f6a5a" },
   { id: "carrera", nombre: "Racing", obj: CARRERA, fondo: "#e7c58f" },
   { id: "sumo", nombre: "Sumo", obj: SUMO, fondo: "#f3e0b0" },
-  { id: "paletas", nombre: "Table Tennis", obj: PALETAS, fondo: "#1f8f76" },
+  { id: "canones", nombre: "Cannon Push", obj: CANONES, fondo: "#1f9a8a" },
   { id: "arqueros", nombre: "Archers", obj: ARENA, fondo: "#58c24f" },
   { id: "formula", nombre: "Formula", obj: FORMULA, fondo: "#58c24f" },
   { id: "cien", nombre: "100 Meters", obj: CIEN, fondo: "#d9563c" },
