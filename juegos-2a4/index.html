@@ -914,7 +914,8 @@ const GOMERA = {
     }
     this.piedras.forEach((s) => { if (!dimg("gomera/piedra", s.x, s.y, H * 0.04)) circ(s.x, s.y, H * 0.018, "#666"); });
     dibChispas(this.plumas, H * 0.012, 0.8);
-    ayuda(T.ayEstira, this);
+    // el cartel sale solo la primera vez
+    if (!GOMERA.yaVisto) { ayuda(T.ayEstira, this); if (M.fase === "juego" && this.t >= 2.5) GOMERA.yaVisto = true; }
   }
 };
 cargarArte(["gomera/gomera2.png", "gomera/piedra.png", "gomera/paloma.png"]);
