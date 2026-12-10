@@ -832,7 +832,7 @@ const GOMERA = {
     g.tira.dx = x - g.tira.x0; g.tira.dy = y - g.tira.y0;
     if (fase === "fin") {
       const v = this.velDe(g, g.tira.dx, g.tira.dy);
-      if (v.f > 0.15) { this.piedras.push({ x: g.x, y: g.y - (g.arriba ? -1 : 1) * H * 0.05, vx: v.vx, vy: v.vy, g }); snd("k/impactSoft_medium_001", 0.7); g.enfr = 0.35; }
+      if (v.f > 0.15) { this.piedras.push({ x: g.x, y: g.y - (g.arriba ? -1 : 1) * H * 0.05, vx: v.vx, vy: v.vy, g }); snd("k2/laserRetro_000", 0.7); g.enfr = 0.35; }
       g.tira = null;
     }
   },
@@ -849,7 +849,7 @@ const GOMERA = {
     for (const s of this.piedras) {
       s.vy += this.grav(s.g) * dt; s.x += s.vx * dt; s.y += s.vy * dt;
       if (Math.hypot(s.x - b.x, s.y - b.y) < rp) {
-        s.fin = true; chispas(this.plumas, b.x, b.y, 18, "#d7d7e0", 220); snd("k/impactPunch_heavy_000", 0.8); vib(80);
+        s.fin = true; chispas(this.plumas, b.x, b.y, 18, "#d7d7e0", 220); snd("k2/cannon_02", 0.8); vib(80);
         b.golpe = 0.4; ganarRonda([s.g.p]); break;
       }
     }
