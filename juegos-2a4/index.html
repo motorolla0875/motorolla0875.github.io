@@ -1010,7 +1010,20 @@ const PISOS = {
       if (!parp) {
         const y = this.yDe(c, g), sz = g.r * 2.4, salto = Math.abs(Math.sin(c.anim)) * g.r * 0.25;
         ctx.save(); ctx.translate(this.camX, y + (c.pos > 0 ? -salto : salto)); ctx.scale(1, c.pos >= 0 ? 1 : -1); ctx.rotate(Math.sin(c.anim) * 0.12);
-        if (!dimg("pisos/" + NCOL[c.p.c], 0, 0, sz)) { ctx.fillStyle = COL[c.p.c]; ctx.fillRect(-g.r, -g.r, g.r * 2, g.r * 2); }
+        const ci = im("pisos/" + NCOL[c.p.c]);
+        if (ci) {
+          const w = sz, h = w * ci.naturalHeight / ci.naturalWidth, cy0 = -h / 2 + h * 0.7, L = h * 0.3, corre = c.golpe > 0 ? 0 : 1;
+          // piernas animadas (una adelante y otra atrás)
+          for (const [dx, ph] of [[-0.1, 0], [0.08, Math.PI]]) {
+            const a = Math.sin(c.anim + ph) * 0.75 * corre, fx = w * dx + Math.sin(a) * L, fy = cy0 + Math.cos(a) * L;
+            ctx.lineCap = "round"; ctx.strokeStyle = "#4a1f1f"; ctx.lineWidth = w * 0.15; ctx.beginPath(); ctx.moveTo(w * dx, cy0); ctx.lineTo(fx, fy); ctx.stroke();
+            ctx.strokeStyle = COL[c.p.c]; ctx.lineWidth = w * 0.09; ctx.beginPath(); ctx.moveTo(w * dx, cy0); ctx.lineTo(fx, fy); ctx.stroke();
+            ctx.fillStyle = "#4a1f1f"; ctx.beginPath(); ctx.ellipse(fx + w * 0.04, fy, w * 0.08, w * 0.05, 0, 0, 7); ctx.fill();
+            ctx.fillStyle = COL[c.p.c]; ctx.beginPath(); ctx.ellipse(fx + w * 0.04, fy, w * 0.055, w * 0.03, 0, 0, 7); ctx.fill();
+          }
+          // cuerpo sin las piernas dibujadas de la imagen
+          ctx.drawImage(ci, 0, 0, ci.naturalWidth, ci.naturalHeight * 0.74, -w / 2, -h / 2, w, h * 0.74);
+        } else { ctx.fillStyle = COL[c.p.c]; ctx.fillRect(-g.r, -g.r, g.r * 2, g.r * 2); }
         ctx.restore();
       }
       // barra de progreso del carril
