@@ -2065,7 +2065,7 @@ cargarArte(["naves/espacio.jpg", "naves/rojo.png", "naves/azul.png", "naves/amar
 // En el medio hay un círculo dorado que va y viene: si caés en él, sumás un punto y volvés a tu esquina.
 // Si caés fuera de un círculo, volvés a tu esquina.
 const CARITAS = {
-  meta: 5,
+  meta: 5, musica: "musica_tanks",
   reset() {
     this.t = 0; this.chispas = []; this.msg = []; this.rp = H * 0.075; this.paso = H * 0.19;
     const cx = W / 2, cy = H / 2, s = this.paso;
