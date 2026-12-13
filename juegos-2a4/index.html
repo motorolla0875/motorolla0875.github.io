@@ -1184,7 +1184,7 @@ const FLAPPY = {
   proximo(b) { return this.tubos.find((t) => t.x + 0.4 > b.x); },
   update(dt) {
     this.t += dt;
-    const r = 0.065, pw = 0.22, piso = 0.9, V = 2.7;
+    const r = 0.065, pw = 0.14, piso = 0.9, V = 2.7;
     for (const b of this.bs) {
       b.aleteo = Math.max(0, b.aleteo - dt);
       if (b.aturd > 0) { b.aturd -= dt; if (b.aturd <= 0) b.gracia = 0.5; continue; }
@@ -1224,7 +1224,7 @@ const FLAPPY = {
     ctx.restore();
   },
   dibujar() {
-    const h = this.h, r = 0.065, pw = 0.22, piso = 0.9, bx = W * 0.25;
+    const h = this.h, r = 0.065, pw = 0.14, piso = 0.9, bx = W * 0.25;
     for (const b of this.bs) {
       const y0 = b.i * h;
       ctx.save();
