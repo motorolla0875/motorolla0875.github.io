@@ -56,14 +56,20 @@ button { font-family: inherit; font-weight: 700; border: 0; cursor: pointer; col
 .cant .bt { height: 92px; }
 .cant .bt .franja { width: 100%; }
 .cant .bt .franja i { font-size: 30px; }
-.grilla { margin-top: calc(108px + env(safe-area-inset-top)); width: 100%; flex: 1; overflow-y: auto; touch-action: pan-y; padding: 6px 10vw 40px; display: grid; grid-template-columns: repeat(auto-fill, minmax(118px, 1fr)); gap: 16px; align-content: start; }
+.grilla { --c: calc((100vh - 118px - env(safe-area-inset-top) - env(safe-area-inset-bottom) - 14px) / 2); position: absolute; left: 0; right: 0; bottom: calc(8px + env(safe-area-inset-bottom)); height: calc(var(--c) * 2 + 14px); overflow-x: auto; overflow-y: hidden; touch-action: pan-x; padding: 0 6vw; display: grid; grid-auto-flow: column; grid-template-rows: repeat(2, var(--c)); grid-auto-columns: var(--c); gap: 14px; scrollbar-width: none; }
+.grilla::-webkit-scrollbar { display: none; }
+.grilla::after { content: ""; width: 1px; }
+.card.mas { background: linear-gradient(135deg, #ffcf3a, #ff7a2e); }
+.card.mas .mini { position: absolute; inset: 8% 8% 26% 8%; display: grid; grid-template-columns: 1fr 1fr; gap: 6%; }
+.card.mas .mini img { border-radius: 10px; border: 2px solid #fff; }
+.card.mas .mas-txt { position: absolute; left: 0; right: 0; bottom: 0; padding: 4px 0 5px; font-size: 15px; background: rgba(27,11,77,.85); }
 .card { position: relative; aspect-ratio: 1; border-radius: 14px; border: 5px solid #fff; overflow: hidden; box-shadow: 0 6px 0 rgba(20,0,80,.5); transition: transform .08s; }
 .card:active { transform: scale(.94); }
 .card img { width: 100%; height: 100%; display: block; object-fit: cover; pointer-events: none; }
 .card .nom { position: absolute; left: 0; right: 0; bottom: 0; padding: 3px 0 4px; font-size: 14px; background: rgba(27,11,77,.72); }
 .card.pronto { filter: grayscale(.75) brightness(.8); }
 .card .badge { position: absolute; top: 6px; right: -26px; transform: rotate(35deg); background: #ffe35a; color: #1b0b4d; font-size: 11px; padding: 2px 28px; }
-.modo { position: absolute; top: calc(84px + env(safe-area-inset-top)); font-size: 16px; color: #ffe35a; -webkit-text-stroke: 4px #1b0b4d; paint-order: stroke fill; }
+.modo { position: absolute; top: calc(70px + env(safe-area-inset-top)); font-size: 16px; color: #ffe35a; -webkit-text-stroke: 4px #1b0b4d; paint-order: stroke fill; }
 #juego { background: #20263a; }
 #solo { background: #5a1a9a; }
 #solo iframe { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; }
@@ -119,7 +125,7 @@ body.solo #girar { display: none !important; }
 
 <section id="solo" class="pantalla">
   <iframe id="solo-if" title="1"></iframe>
-  <button class="home" id="b-solo-home" style="display:block"></button>
+  <button class="home" id="b-solo-home"></button>
 </section>
 
 <section id="juego" class="pantalla">
@@ -133,15 +139,15 @@ body.solo #girar { display: none !important; }
 "use strict";
 const TX = {
   es: { girar: "Girá el teléfono", logo1: "JUEGOS DE", logoA: "a", logo3: "JUGADORES", b1: "1 JUGADOR", b234: "JUGADORES", b4: "4 JUGADORES", eq: "EQUIPO VS EQUIPO",
-        cuantos: "¿Cuántos juegan?", m1: "1 jugador vs CPU", mN: "{n} jugadores", mEq: "Equipo vs equipo", pronto: "PRONTO",
+        cuantos: "¿Cuántos juegan?", m1: "1 jugador vs CPU", m1s: "1 jugador", masJuegos: "+ Más juegos", mN: "{n} jugadores", mEq: "Equipo vs equipo", pronto: "PRONTO",
         ganaJ: "¡Ganó el jugador {n}!", ganaCPU: "¡Ganó la CPU!", ganaE: "¡Ganó el equipo {c}!", rojo: "rojo", azul: "azul", empate: "¡Empate!",
         revancha: "Revancha", juegos: "Juegos", pausa: "Pausa", seguir: "Seguir", salir: "Salir", ya: "¡YA!", ronda: "¡Punto!", mantener: "Mantené para girar", mantenerT: "Mantené: avanza · Soltá: dispara", gol: "¡GOL!", ayCorre: "Mantené: corre", ayTira: "Tocá: tirá", ayEstira: "Estirá hacia atrás y soltá", aySalta: "Tocá: saltá", ayGira: "Tocá: pasás al techo", ayPez: "¡Tocá rápido cuando sale algo!", ayCuch: "Tocá: tirá el cuchillo", ayAcel: "Mantené: acelera", ayVolante: "Girá el volante con el dedo", ayEmpuja: "Tocá: das un paso", ayQuieta: "Mantené: frená la paleta", ayTanque: "Mantené: caminá · Soltá: tirá", ayRapido: "¡Tocá rápido!", ayDispara: "Tocá: disparás", ayNave: "Tocá: subís o bajás", aySaltaC: "Tocá: saltá · Llegá al círculo verde", ayAletea: "Tocá para aletear", ayRojo: "¡Sacá el bloque rojo!", nivel: "Nivel", movs: "Movimientos" },
   en: { girar: "Rotate your phone", logo1: "GAMES FOR", logoA: "to", logo3: "PLAYERS", b1: "1 PLAYER", b234: "PLAYERS", b4: "4 PLAYERS", eq: "TEAM VS TEAM",
-        cuantos: "How many players?", m1: "1 player vs CPU", mN: "{n} players", mEq: "Team vs team", pronto: "SOON",
+        cuantos: "How many players?", m1: "1 player vs CPU", m1s: "1 player", masJuegos: "+ More games", mN: "{n} players", mEq: "Team vs team", pronto: "SOON",
         ganaJ: "Player {n} wins!", ganaCPU: "CPU wins!", ganaE: "{c} team wins!", rojo: "Red", azul: "Blue", empate: "Draw!",
         revancha: "Rematch", juegos: "Games", pausa: "Paused", seguir: "Resume", salir: "Quit", ya: "GO!", ronda: "Point!", mantener: "Hold to turn", mantenerT: "Hold: drive · Release: shoot", gol: "GOAL!", ayCorre: "Hold: run", ayTira: "Tap: shoot", ayEstira: "Pull back and release", aySalta: "Tap: jump", ayGira: "Tap: flip to the ceiling", ayPez: "Tap fast when something appears!", ayCuch: "Tap: throw", ayAcel: "Hold: speed up", ayVolante: "Spin the wheel with your finger", ayEmpuja: "Tap: take a step", ayQuieta: "Hold: stop the paddle", ayTanque: "Hold: walk · Release: shoot", ayRapido: "Tap fast!", ayDispara: "Tap: shoot", ayNave: "Tap: go up or down", aySaltaC: "Tap: jump · Reach the green circle", ayAletea: "Tap to flap", ayRojo: "Get the red block out!", nivel: "Level", movs: "Moves" },
   pt: { girar: "Gire o telefone", logo1: "JOGOS DE", logoA: "a", logo3: "JOGADORES", b1: "1 JOGADOR", b234: "JOGADORES", b4: "4 JOGADORES", eq: "TIME CONTRA TIME",
-        cuantos: "Quantos vão jogar?", m1: "1 jogador vs CPU", mN: "{n} jogadores", mEq: "Time contra time", pronto: "EM BREVE",
+        cuantos: "Quantos vão jogar?", m1: "1 jogador vs CPU", m1s: "1 jogador", masJuegos: "+ Mais jogos", mN: "{n} jogadores", mEq: "Time contra time", pronto: "EM BREVE",
         ganaJ: "O jogador {n} ganhou!", ganaCPU: "A CPU ganhou!", ganaE: "O time {c} ganhou!", rojo: "vermelho", azul: "azul", empate: "Empate!",
         revancha: "Revanche", juegos: "Jogos", pausa: "Pausa", seguir: "Continuar", salir: "Sair", ya: "JÁ!", ronda: "Ponto!", mantener: "Segure para girar", mantenerT: "Segure: anda · Solte: atira", gol: "GOL!", ayCorre: "Segure: corre", ayTira: "Toque: atira", ayEstira: "Puxe para trás e solte", aySalta: "Toque: pula", ayGira: "Toque: vai pro teto", ayPez: "Toque rápido quando algo aparecer!", ayCuch: "Toque: lance", ayAcel: "Segure: acelera", ayVolante: "Gire o volante com o dedo", ayEmpuja: "Toque: dá um passo", ayQuieta: "Segure: pare a raquete", ayTanque: "Segure: anda · Solte: atira", ayRapido: "Toque rápido!", ayDispara: "Toque: atira", ayNave: "Toque: sobe ou desce", aySaltaC: "Toque: pula · Chegue ao círculo verde", ayAletea: "Toque para bater as asas", ayRojo: "Tire o bloco vermelho!", nivel: "Nível", movs: "Movimentos" }
 };
@@ -180,23 +186,29 @@ function apretable(b, img) {
 }
 document.querySelectorAll(".jb").forEach((b) => {
   apretable(b, "arte/ui/jug" + b.dataset.n);
-  b.onclick = () => { snd("tap"); MODO.humanos = +b.dataset.n; MODO.equipos = false; if (MODO.humanos === 1) abrirSolo(); else abrirJuegos(); };
+  b.onclick = () => { snd("tap"); MODO.humanos = +b.dataset.n; MODO.equipos = false; abrirJuegos(); };
 });
 ["ajustes", "logros", "tienda"].forEach((n) => apretable(document.getElementById("b-" + n), "arte/ui/btn_" + n));
 document.querySelectorAll("[data-volver]").forEach((b) => (b.onclick = () => { snd("tap"); mostrar(b.dataset.volver); }));
 document.getElementById("b-volver-juegos").onclick = () => { snd("tap"); mostrar("inicio"); };
-// 1 jugador: todos los juegos de "Juegos sin internet"
-function abrirSolo() {
+// 1 jugador: algunos juegos de "Juegos sin internet" + tarjeta "Más juegos" que lleva a la app
+const SOLO = [
+  ["flechas", "Arrows"], ["frutas", "Fruit Merge"], ["bloques", "Color Blocks"], ["desbloquear", "Unblock"], ["2048", "2048"], ["helix", "Helix Ball"],
+  ["tateti", "Tic Tac Toe"], ["damas", "Checkers"], ["ajedrez", "Chess"], ["fuegoagua", "Fire & Water"], ["sopa", "Word Search"], ["unir", "Connect Dots"], ["fichas", "Tile Match"]
+];
+const URL_APP = "https://play.google.com/store/apps/details?id=com.dmithbuilds.nowifigames";
+function abrirSolo(id) {
   const f = document.getElementById("solo-if");
-  if (!f.src) f.src = "../juegos-offline/";
+  f.src = "../juegos-offline/?desde=2a4&juego=" + encodeURIComponent(id);
   document.body.classList.add("solo"); mostrar("solo");
 }
-document.getElementById("b-solo-home").onclick = () => { snd("tap"); document.body.classList.remove("solo"); mostrar("inicio"); };
+function cerrarSolo() { document.body.classList.remove("solo"); const f = document.getElementById("solo-if"); f.src = "about:blank"; mostrar("juegos"); }
+document.getElementById("b-solo-home").onclick = () => { snd("tap"); cerrarSolo(); };
+addEventListener("message", (e) => { if (e.data === "cerrar-solo") cerrarSolo(); });
 function abrirJuegos() {
-  document.getElementById("modo").textContent = MODO.equipos ? T.mEq : MODO.humanos === 1 ? T.m1 : T.mN.replace("{n}", MODO.humanos);
-  mostrar("juegos");
+  document.getElementById("modo").textContent = MODO.equipos ? T.mEq : MODO.humanos === 1 ? T.m1s : T.mN.replace("{n}", MODO.humanos);
+  armarGrilla(); mostrar("juegos");
 }
-
 // esquinas: 0 arriba-izq (rojo), 1 abajo-der (azul), 2 arriba-der (amarillo), 3 abajo-izq (verde)
 const ESQ = ["tl", "br", "tr", "bl"];
 const COL = ["#f0342f", "#2f6cf6", "#f7d417", "#4cc72a"];
@@ -2558,17 +2570,29 @@ function icono(id, c) {
   }
 }
 const grilla = document.getElementById("grilla");
-const fuentes = document.fonts ? document.fonts.load("700 20px Fredoka").catch(() => {}) : Promise.resolve();
-fuentes.then(() => {
-  JUEGOS.forEach((g) => {
-    const b = document.createElement("button"); b.className = "card" + (g.obj ? "" : " pronto");
-    const c = document.createElement("img"); c.src = "arte/" + g.id + ".jpg"; c.alt = g.nombre; c.draggable = false; b.appendChild(c);
-    const n = document.createElement("div"); n.className = "nom"; n.textContent = g.nombre; b.appendChild(n);
-    if (!g.obj) { const k = document.createElement("div"); k.className = "badge"; k.textContent = T.pronto; b.appendChild(k); }
-    b.onclick = () => { if (!g.obj) { snd("bump", 0.4); return; } snd("tap"); empezar(g.id); };
+function armarGrilla() {
+  grilla.innerHTML = ""; grilla.scrollLeft = 0;
+  const tarjeta = (img, nombre, clic, extra) => {
+    const b = document.createElement("button"); b.className = "card" + (extra || "");
+    const c = document.createElement("img"); c.src = img; c.alt = nombre; c.draggable = false; b.appendChild(c);
+    const n = document.createElement("div"); n.className = "nom"; n.textContent = nombre; b.appendChild(n);
+    b.onclick = clic; grilla.appendChild(b); return b;
+  };
+  if (MODO.humanos === 1) {
+    SOLO.forEach(([id, nom]) => tarjeta("../juegos-offline/img/iconos/" + id + ".svg", nom, () => { snd("tap"); abrirSolo(id); }));
+    const b = document.createElement("button"); b.className = "card mas";
+    b.innerHTML = '<div class="mini">' + ["vibora", "sudoku", "tetris", "pool"].map((i) => '<img src="../juegos-offline/img/iconos/' + i + '.svg" alt="">').join("") + '</div><div class="mas-txt">' + T.masJuegos + "</div>";
+    b.onclick = () => { snd("tap"); window.open(URL_APP, "_blank"); };
     grilla.appendChild(b);
+    return;
+  }
+  JUEGOS.forEach((g) => {
+    const b = tarjeta("arte/" + g.id + ".jpg", g.nombre, () => { if (!g.obj) { snd("bump", 0.4); return; } snd("tap"); empezar(g.id); }, g.obj ? "" : " pronto");
+    if (!g.obj) { const k = document.createElement("div"); k.className = "badge"; k.textContent = T.pronto; b.appendChild(k); }
   });
-});
+}
+const fuentes = document.fonts ? document.fonts.load("700 20px Fredoka").catch(() => {}) : Promise.resolve();
+fuentes.then(() => armarGrilla());
 })();
 </script>
 </body>
