@@ -922,6 +922,132 @@ const GOMERA = {
 };
 cargarArte(["gomera/gomera2.png", "gomera/piedra.png", "gomera/paloma.png"]);
 
+// ───────── BASKET ─────────
+// Igual que la gomera: tocá, estirá hacia atrás y soltá para tirar la pelota. Cada uno tiene su aro del otro lado.
+// Cada canasta suma 1 punto. En 2 minutos gana el que más metió.
+// Cada jugador se calcula en su "lado" (coordenadas locales: él a la izquierda, piso abajo) y después se espeja.
+const BASKET = {
+  tiempo: 120, meta: 99, sinBotones: true, sinTextoRonda: true, sinSonidoRonda: true, musica: "musica_gomera",
+  loc(g, x, y) { return { x: g.fx ? W - x : x, y: g.ft ? H - y : y }; },
+  puntoJugador(p) { const g = this.gs && this.gs.find((q) => q.p === p); return g ? this.loc(g, g.mx, g.my) : null; },
+  reset() {
+    this.t = 0; this.chispas = []; this.msg = [];
+    const piso = H * 0.975, hj = H * 0.27, wj = hj * 181 / 400, ha = H * 0.24, wa = ha * 257 / 400;
+    this.d = { piso, hj, wj, ha, wa, rb: H * 0.025 };
+    this.gs = P.map((p) => {
+      const fx = p.esq[1] === "r", ft = p.esq[0] === "t", x = W * 0.08;
+      const mx = x - wj / 2 + wj * 0.8, my = piso - hj + hj * 0.02 - H * 0.025;   // mano: donde descansa la pelota
+      const rx = W * 0.83, ry = H * 0.645, ix = rx - wa * 0.33, iy = ry - ha * 0.535;    // aro
+      return { p, fx, ft, x, mx, my, aro: { rx, ry, ix, iy, f1: ix + wa * 0.035, f2: ix + wa * 0.63, tx: ix + wa * 0.9, t1: iy, t2: iy + ha * 0.8, red: 0 }, tira: null, enfr: 0, cpuT: 1 + Math.random() * 1.5 };
+    });
+    this.pelotas = [];
+  },
+  velDe(dx, dy) { const L = Math.hypot(dx, dy), mx = H * 0.24, f = Math.min(1, L / mx); const k = U * 2.45 * f / (L || 1); return { vx: -dx * k, vy: -dy * k, f }; },
+  grav() { return U * 1.6; },
+  arrastre(p, fase, x, y) {
+    const g = this.gs && this.gs.find((q) => q.p === p); if (!g || M.fase !== "juego") return;
+    const l = this.loc(g, x, y);
+    if (fase === "inicio") { if (g.enfr <= 0) g.tira = { x0: l.x, y0: l.y, dx: 0, dy: 0 }; return; }
+    if (!g.tira) return;
+    g.tira.dx = l.x - g.tira.x0; g.tira.dy = l.y - g.tira.y0;
+    if (fase === "fin") {
+      const v = this.velDe(g.tira.dx, g.tira.dy);
+      if (v.f > 0.12) this.lanzar(g, v.vx, v.vy);
+      g.tira = null;
+    }
+  },
+  lanzar(g, vx, vy) { this.pelotas.push({ g, x: g.mx, y: g.my, vx, vy, rot: 0, pique: 0, vida: 0, dentro: false }); snd("k/phaseJump2", 0.5); g.enfr = 0.45; },
+  update(dt) {
+    this.t += dt;
+    const d = this.d, G = this.grav(), rb = d.rb, rr = H * 0.004;
+    for (const g of this.gs) {
+      g.enfr -= dt; g.aro.red = Math.max(0, g.aro.red - dt);
+      if (g.p.cpu && g.enfr <= 0) {
+        g.cpuT -= dt;
+        if (g.cpuT <= 0) {
+          const T = 0.95 + Math.random() * 0.3, dx = g.aro.rx - g.mx, dy = g.aro.ry - g.my, err = 1 + (Math.random() - 0.5) * 0.07;
+          this.lanzar(g, dx / T * err, (dy - G * T * T / 2) / T * (1 + (Math.random() - 0.5) * 0.06));
+          g.cpuT = 1.4 + Math.random() * 1.4;
+        }
+      }
+    }
+    for (const b of this.pelotas) {
+      const a = b.g.aro, py = b.y;
+      b.vida += dt; b.vy += G * dt; b.x += b.vx * dt; b.y += b.vy * dt; b.rot += b.vx * dt / rb;
+      // puntas del aro (rebotan)
+      for (const [cx, cy] of [[a.f1, a.ry], [a.f2, a.ry]]) {
+        const ex = b.x - cx, ey = b.y - cy, dd = Math.hypot(ex, ey);
+        if (dd < rb + rr && dd > 0) { const nx = ex / dd, ny = ey / dd, vn = b.vx * nx + b.vy * ny; if (vn < 0) { b.vx -= 1.6 * vn * nx; b.vy -= 1.6 * vn * ny; snd("bump", 0.35); } b.x = cx + nx * (rb + rr); b.y = cy + ny * (rb + rr); }
+      }
+      // tablero
+      if (b.y > a.t1 && b.y < a.t2 && Math.abs(b.x - a.tx) < rb && b.vx > 0) { b.vx = -b.vx * 0.6; b.x = a.tx - rb; snd("k/impactSoft_medium_002", 0.5); }
+      // ¡canasta! (pasa hacia abajo por adentro del aro)
+      if (!b.dentro && py < a.ry && b.y >= a.ry && b.vy > 0 && b.x > a.f1 + rr && b.x < a.f2 - rr) {
+        b.dentro = true; a.red = 0.5; M.puntos[b.g.p.i]++; snd("k/powerUp7", 0.8); vib(40);
+        const s = this.loc(b.g, a.rx, a.ry); chispas(this.chispas, s.x, s.y, 18, COL[b.g.p.c], 220); this.msg.push({ x: s.x, y: s.y, t: 0, col: COL[b.g.p.c], rot: b.g.ft ? Math.PI : 0 });
+        b.vx *= 0.3;
+      }
+      // piso
+      if (b.y > d.piso - rb && b.vy > 0) { b.y = d.piso - rb; b.vy = -b.vy * 0.55; b.vx *= 0.8; b.pique++; }
+    }
+    this.pelotas = this.pelotas.filter((b) => b.pique < 3 && b.vida < 4 && b.x > -60 && b.x < W + 60 && b.y > -60);
+    for (const m of this.msg) m.t += dt; this.msg = this.msg.filter((m) => m.t < 1);
+    moverChispas(this.chispas, dt);
+  },
+  dibujar() {
+    const d = this.d;
+    // fondo: dos canchas de madera (una por lado) y la línea del medio
+    ctx.fillStyle = "#7fc6e8"; ctx.fillRect(0, 0, W, H);
+    for (const top of [false, true]) {
+      const y0 = top ? 0 : H / 2;
+      const gr = ctx.createLinearGradient(0, top ? H / 2 : H / 2, 0, top ? 0 : H); gr.addColorStop(0, "#9bd4ee"); gr.addColorStop(1, "#d9f1fb"); ctx.fillStyle = gr; ctx.fillRect(0, y0, W, H / 2);
+      const fy = top ? 0 : H * 0.89, fh = H * 0.11;
+      ctx.fillStyle = "#e1a35d"; ctx.fillRect(0, fy, W, fh);
+      ctx.strokeStyle = "rgba(120,60,20,.35)"; ctx.lineWidth = 2;
+      for (let x = 0; x < W; x += W / 14) { ctx.beginPath(); ctx.moveTo(x, fy); ctx.lineTo(x, fy + fh); ctx.stroke(); }
+      ctx.fillStyle = "#fff"; ctx.fillRect(0, top ? fh - 4 : fy, W, 4);
+    }
+    ctx.fillStyle = "rgba(255,255,255,.9)"; ctx.fillRect(0, H / 2 - 2, W, 4);
+    // cada jugador en su lado
+    for (const g of this.gs) {
+      ctx.save(); ctx.translate(g.fx ? W : 0, g.ft ? H : 0); ctx.scale(g.fx ? -1 : 1, g.ft ? -1 : 1);
+      const a = g.aro;
+      // aro (con la red que se mueve cuando entra)
+      const sh = a.red > 0 ? 1 + Math.sin(a.red * 40) * 0.05 : 1;
+      if (!dimg("basket/aro", a.ix + d.wa / 2, a.iy + d.ha / 2 * sh, d.wa, d.ha * sh)) { ctx.fillStyle = "#fff"; ctx.fillRect(a.tx, a.t1, 8, a.t2 - a.t1); ctx.fillStyle = "#e8742a"; ctx.fillRect(a.f1, a.ry - 3, a.f2 - a.f1, 6); }
+      ctx.fillStyle = COL[g.p.c]; ctx.strokeStyle = "#1b0b4d"; ctx.lineWidth = 2; ctx.beginPath(); ctx.roundRect(a.tx - d.wa * 0.015, a.t1 + d.ha * 0.12, d.wa * 0.1, d.ha * 0.34, 3); ctx.fill(); ctx.stroke();
+      // jugador
+      const jx = g.x, jy = d.piso - d.hj / 2;
+      ctx.globalAlpha = 0.2; ctx.beginPath(); ctx.ellipse(jx, d.piso, d.wj * 0.5, d.hj * 0.04, 0, 0, Math.PI * 2); ctx.fillStyle = "#000"; ctx.fill(); ctx.globalAlpha = 1;
+      if (!dimg("basket/" + NCOL[g.p.c], jx, jy, d.wj, d.hj)) { ctx.fillStyle = COL[g.p.c]; ctx.fillRect(jx - d.wj / 3, jy - d.hj / 2, d.wj * 0.66, d.hj); }
+      // pelota en la mano + elástico
+      if (g.enfr <= 0) {
+        let px = g.mx, py = g.my;
+        if (g.tira) {
+          const L = Math.hypot(g.tira.dx, g.tira.dy), mx = H * 0.24, f = Math.min(1, mx / (L || 1));
+          px = g.mx + g.tira.dx * Math.min(1, f) * 0.55; py = g.my + g.tira.dy * Math.min(1, f) * 0.55;
+          // trayectoria (cortita)
+          const v = this.velDe(g.tira.dx, g.tira.dy); let x = g.mx, y = g.my, vx = v.vx, vy = v.vy;
+          for (let k = 0; k < 9; k++) { for (let q = 0; q < 4; q++) { vy += this.grav() * 0.012; x += vx * 0.012; y += vy * 0.012; } ctx.globalAlpha = 1 - k / 10; circ(x, y, k % 2 ? 2.5 : 4, "#fff"); ctx.globalAlpha = 1; }
+          ctx.strokeStyle = COL[g.p.c]; ctx.lineWidth = 5; ctx.lineCap = "round";
+          for (const ox of [-d.rb * 0.8, d.rb * 0.8]) { ctx.beginPath(); ctx.moveTo(g.mx + ox, g.my + d.rb * 0.5); ctx.lineTo(px, py); ctx.stroke(); }
+        }
+        if (!dimg("basket/pelota", px, py, d.rb * 2)) circ(px, py, d.rb, "#e8742a");
+      }
+      ctx.restore();
+    }
+    // pelotas en el aire
+    for (const b of this.pelotas) {
+      const s = this.loc(b.g, b.x, b.y);
+      if (!dimg("basket/pelota", s.x, s.y, this.d.rb * 2, 0, b.rot)) circ(s.x, s.y, this.d.rb, "#e8742a");
+    }
+    dibChispas(this.chispas, H * 0.012);
+    for (const m of this.msg) { ctx.globalAlpha = 1 - m.t; txt("+1", m.x, m.y + (m.rot ? 1 : -1) * (H * 0.06 + m.t * H * 0.1), H * 0.08, m.col, m.rot); ctx.globalAlpha = 1; }
+    ayuda(T.ayEstira, this);
+  }
+};
+cargarArte(["basket/rojo.png", "basket/azul.png", "basket/amarillo.png", "basket/verde.png", "basket/pelota.png", "basket/aro.png"]);
+
 // ───────── SPIN RUN (correr dando vuelta la gravedad) ─────────
 // Cada uno corre solo en su carril. Tocá para pasar al techo (cabeza abajo) y otra vez para volver al piso.
 // Esquivá las bolitas del piso y del techo y las barras que giran: si chocás, te frena. Gana el primero que llega a la meta.
@@ -1940,7 +2066,8 @@ const JUEGOS = [
   { id: "formula", nombre: "Formula", obj: FORMULA, fondo: "#58c24f" },
   { id: "cien", nombre: "100 Meters", obj: CIEN, fondo: "#d9563c" },
   { id: "naves", nombre: "UFO Battle", obj: NAVES, fondo: "#2a1650" },
-  { id: "caritas", nombre: "Jumpy Faces", obj: CARITAS, fondo: "#f3c51f" }
+  { id: "caritas", nombre: "Jumpy Faces", obj: CARITAS, fondo: "#f3c51f" },
+  { id: "basket", nombre: "Basketball", obj: BASKET, fondo: "#e1a35d" }
 ];
 
 const M = { fase: "", t: 0, puntos: [], ganadores: [], id: "" };
