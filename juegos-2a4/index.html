@@ -1048,6 +1048,108 @@ const BASKET = {
 };
 cargarArte(["basket/rojo.png", "basket/azul.png", "basket/amarillo.png", "basket/verde.png", "basket/pelota.png", "basket/aro.png"]);
 
+// ───────── ROBOTS ─────────
+// Igual que el sumo: el robot gira solo, cada toque es un empujón hacia donde apunta la flecha.
+// Si un robot sale de la plataforma, toca el borde eléctrico, se electrocuta y explota. Gana el último.
+const ROBOTS = {
+  meta: 3, musica: "musica_tanks",
+  reset() {
+    this.t = 0; this.chispas = []; this.humo = []; this.booms = []; this.r = H * 0.072;
+    this.x0 = W * 0.13; this.x1 = W * 0.87; this.y0 = H * 0.12; this.y1 = H * 0.88;
+    const pos = { tl: [-1, -1], tr: [1, -1], bl: [-1, 1], br: [1, 1] };
+    this.rs = P.map((p) => { const [sx, sy] = pos[p.esq]; const x = W / 2 + sx * W * 0.2, y = H / 2 + sy * H * 0.2; return { p, x, y, vx: 0, vy: 0, a: Math.atan2(H / 2 - y, W / 2 - x), vivo: true, zap: 0, muerto: false, golpe: 0 }; });
+  },
+  fuera(s) { return s.x < this.x0 || s.x > this.x1 || s.y < this.y0 || s.y > this.y1; },
+  update(dt) {
+    this.t += dt;
+    const r = this.r;
+    for (const s of this.rs) {
+      s.golpe = Math.max(0, s.golpe - dt);
+      if (!s.vivo) {
+        if (!s.muerto) {
+          s.zap += dt; s.x += s.vx * dt * 0.2; s.y += s.vy * dt * 0.2;
+          if (Math.random() < dt * 30) chispas(this.chispas, s.x + rnd(-r, r), s.y + rnd(-r, r), 2, Math.random() < 0.5 ? "#7fe8ff" : "#fff", 220);
+          if (s.zap > 0.75) {   // ¡explota!
+            s.muerto = true; snd("k2/cannon_04", 0.9); vib(160);
+            chispas(this.chispas, s.x, s.y, 24, "#ffb02e", 340); chispas(this.chispas, s.x, s.y, 16, "#ff5a2e", 280); chispas(this.humo, s.x, s.y, 14, "#555", 160);
+            chispas(this.humo, s.x, s.y, 10, COL[s.p.c], 300);
+            this.booms.push({ x: s.x, y: s.y, t: 0 });
+          }
+        }
+        continue;
+      }
+      let ap = s.p.apretado > 0, paso = ap && !s.antes;
+      s.antes = ap; s.espera = Math.max(0, (s.espera || 0) - dt);
+      if (s.p.cpu) {
+        ap = false; paso = false;
+        const o = this.rs.filter((q) => q !== s && q.vivo).sort((a, b) => Math.hypot(a.x - s.x, a.y - s.y) - Math.hypot(b.x - s.x, b.y - s.y))[0];
+        // apunta al rival más cercano; si está cerca del borde, vuelve al centro
+        const cerca = s.x < this.x0 + r * 0.9 || s.x > this.x1 - r * 0.9 || s.y < this.y0 + r * 0.9 || s.y > this.y1 - r * 0.9;
+        const obj = cerca ? Math.atan2(H / 2 - s.y, W / 2 - s.x) : o ? Math.atan2(o.y - s.y, o.x - s.x) : null;
+        if (obj !== null && s.espera <= 0 && Math.abs(ang(obj - s.a)) < 0.35) { paso = true; s.espera = 0.22 + Math.random() * 0.15; }
+      }
+      if (paso) { s.vx += Math.cos(s.a) * U * 0.55; s.vy += Math.sin(s.a) * U * 0.55; snd("bump", 0.4); }
+      if (!ap) s.a += 2.8 * dt;
+      const f = Math.pow(0.15, dt); s.vx *= f; s.vy *= f;
+      s.x += s.vx * dt; s.y += s.vy * dt;
+    }
+    for (let i = 0; i < this.rs.length; i++) for (let k = i + 1; k < this.rs.length; k++) {
+      const a = this.rs[i], b = this.rs[k]; if (!a.vivo || !b.vivo) continue;
+      const dx = b.x - a.x, dy = b.y - a.y, d = Math.hypot(dx, dy);
+      if (d < r * 2 && d > 0) {
+        const nx = dx / d, ny = dy / d, e = (r * 2 - d) / 2; a.x -= nx * e; a.y -= ny * e; b.x += nx * e; b.y += ny * e;
+        const rel = (a.vx - b.vx) * nx + (a.vy - b.vy) * ny;
+        if (rel > 0) {
+          const j = rel * 1.25; a.vx -= j * nx; a.vy -= j * ny; b.vx += j * nx; b.vy += j * ny;
+          if (rel > U * 0.15) { snd("k/impactPunch_heavy_000", Math.min(1, rel / U)); vib(40); a.golpe = b.golpe = 0.15; chispas(this.chispas, a.x + nx * r, a.y + ny * r, 8, "#ffe35a", 180); }
+        }
+      }
+    }
+    for (const s of this.rs) if (s.vivo && this.fuera(s)) { s.vivo = false; snd("k/lowDown", 0.8); vib(100); }
+    for (const b of this.booms) b.t += dt; this.booms = this.booms.filter((b) => b.t < 0.6);
+    moverChispas(this.chispas, dt, 0.4); moverChispas(this.humo, dt, 0.8);
+    const vivos = this.rs.filter((s) => s.vivo);
+    if (vivos.length <= 1 && this.rs.every((s) => s.vivo || s.muerto)) ganarRonda(vivos.map((s) => s.p));
+  },
+  rayo(x1, y1, x2, y2, col, w) {
+    const n = Math.max(3, Math.floor(Math.hypot(x2 - x1, y2 - y1) / 14)); ctx.strokeStyle = col; ctx.lineWidth = w; ctx.beginPath(); ctx.moveTo(x1, y1);
+    for (let k = 1; k < n; k++) { const f = k / n; ctx.lineTo(x1 + (x2 - x1) * f + rnd(-5, 5), y1 + (y2 - y1) * f + rnd(-5, 5)); }
+    ctx.lineTo(x2, y2); ctx.stroke();
+  },
+  dibujar() {
+    const { x0, x1, y0, y1 } = this, r = this.r;
+    // fosa oscura alrededor
+    ctx.fillStyle = "#0b1020"; ctx.fillRect(0, 0, W, H);
+    const pul = 0.5 + Math.sin(this.t * 8) * 0.2;
+    ctx.save(); ctx.shadowColor = "#3fd0ff"; ctx.shadowBlur = 30 * pul + 10; ctx.fillStyle = "#123"; ctx.fillRect(x0, y0, x1 - x0, y1 - y0); ctx.restore();
+    // plataforma de metal
+    const pi = im("robots/piso");
+    if (pi) ctx.drawImage(pi, 0, 0, pi.naturalWidth, pi.naturalHeight, x0, y0, x1 - x0, y1 - y0); else { ctx.fillStyle = "#6b7480"; ctx.fillRect(x0, y0, x1 - x0, y1 - y0); }
+    // borde eléctrico (postes + rayos que se mueven)
+    ctx.lineCap = "round"; ctx.lineJoin = "round";
+    const lados = [[x0, y0, x1, y0], [x1, y0, x1, y1], [x1, y1, x0, y1], [x0, y1, x0, y0]];
+    for (const [ax, ay, bx, by] of lados) { this.rayo(ax, ay, bx, by, `rgba(63,208,255,${0.5 + pul * 0.5})`, 5); this.rayo(ax, ay, bx, by, "#fff", 1.5); }
+    for (const [ax, ay] of lados) { circ(ax, ay, H * 0.022, "#2b2f38"); circ(ax, ay, H * 0.012, "#3fd0ff"); }
+    // robots
+    for (const s of this.rs) {
+      if (s.muerto) { ctx.globalAlpha = 0.6; circ(s.x, s.y, r * 0.8, "#1a1a1a"); ctx.globalAlpha = 1; continue; }
+      const tb = s.vivo ? 0 : 1, jx = tb ? rnd(-4, 4) : 0, jy = tb ? rnd(-4, 4) : 0;
+      ctx.globalAlpha = 0.3; circ(s.x + 5, s.y + 6, r, "#000"); ctx.globalAlpha = 1;
+      if (!dimg("robots/" + NCOL[s.p.c], s.x + jx, s.y + jy, r * 3.33, 0, s.a)) { circ(s.x, s.y, r, COL[s.p.c]); }
+      if (!s.vivo) {   // electrocutándose: titila azul y rayos
+        ctx.globalAlpha = Math.random() * 0.6; circ(s.x, s.y, r * 1.1, "#bff3ff"); ctx.globalAlpha = 1;
+        for (let k = 0; k < 3; k++) { const an = rnd(0, 6.3); this.rayo(s.x, s.y, s.x + Math.cos(an) * r * 1.8, s.y + Math.sin(an) * r * 1.8, "#7fe8ff", 3); }
+      } else {
+        ctx.save(); ctx.translate(s.x, s.y); ctx.rotate(s.a); ctx.fillStyle = COL[s.p.c]; ctx.strokeStyle = "#1b0b4d"; ctx.lineWidth = 3; ctx.beginPath(); ctx.moveTo(r * 2.25, 0); ctx.lineTo(r * 1.8, -r * 0.35); ctx.lineTo(r * 1.8, r * 0.35); ctx.closePath(); ctx.fill(); ctx.stroke(); ctx.restore();
+      }
+    }
+    for (const b of this.booms) { const rr = r * (0.8 + b.t * 5); ctx.globalAlpha = Math.max(0, 1 - b.t * 1.8); circ(b.x, b.y, rr, "#ffe35a"); circ(b.x, b.y, rr * 0.7, "#ff8a2e"); circ(b.x, b.y, rr * 0.35, "#fff"); ctx.globalAlpha = 1; }
+    dibChispas(this.humo, H * 0.016, 0.8); dibChispas(this.chispas, H * 0.01, 0.4);
+    ayuda(T.ayEmpuja, this);
+  }
+};
+cargarArte(["robots/piso.jpg", "robots/rojo.png", "robots/azul.png", "robots/amarillo.png", "robots/verde.png"]);
+
 // ───────── SPIN RUN (correr dando vuelta la gravedad) ─────────
 // Cada uno corre solo en su carril. Tocá para pasar al techo (cabeza abajo) y otra vez para volver al piso.
 // Esquivá las bolitas del piso y del techo y las barras que giran: si chocás, te frena. Gana el primero que llega a la meta.
@@ -2067,7 +2169,8 @@ const JUEGOS = [
   { id: "cien", nombre: "100 Meters", obj: CIEN, fondo: "#d9563c" },
   { id: "naves", nombre: "UFO Battle", obj: NAVES, fondo: "#2a1650" },
   { id: "caritas", nombre: "Jumpy Faces", obj: CARITAS, fondo: "#f3c51f" },
-  { id: "basket", nombre: "Basketball", obj: BASKET, fondo: "#e1a35d" }
+  { id: "basket", nombre: "Basketball", obj: BASKET, fondo: "#e1a35d" },
+  { id: "robots", nombre: "Robot Battle", obj: ROBOTS, fondo: "#3a4250" }
 ];
 
 const M = { fase: "", t: 0, puntos: [], ganadores: [], id: "" };
