@@ -196,7 +196,7 @@ const SOLO = [
   ["flechas", "Arrows"], ["frutas", "Fruit Merge"], ["bloques", "Color Blocks"], ["desbloquear", "Unblock"], ["2048", "2048"], ["helix", "Helix Ball"],
   ["tateti", "Tic Tac Toe"], ["damas", "Checkers"], ["ajedrez", "Chess"], ["fuegoagua", "Fire & Water"], ["sopa", "Word Search"], ["unir", "Connect Dots"], ["fichas", "Tile Match"]
 ];
-const URL_APP = "https://play.google.com/store/apps/details?id=com.dmithbuilds.nowifigames";
+const URL_APP = /iPhone|iPad|iPod/.test(navigator.userAgent) ? "https://apps.apple.com/app/id6844220669" : "https://play.google.com/store/apps/details?id=com.dmithbuilds.nowifigames";
 function abrirSolo(id) {
   const f = document.getElementById("solo-if");
   f.src = "../juegos-offline/?desde=2a4&juego=" + encodeURIComponent(id);
