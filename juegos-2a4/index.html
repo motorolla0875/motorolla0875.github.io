@@ -1279,7 +1279,7 @@ cargarArte(["flappy/fondo.jpg", "flappy/tubo.png", ...NCOL.flatMap((c) => ["flap
 // Arranca en el nivel 30 (difícil). Con 2 jugadores cada uno tiene media pantalla; con 3 o 4, un cuarto.
 cargarArte(["unblock/fondo.jpg"]);
 const UNBLOCK = {
-  meta: 3, sinBotones: true, sinMarcador: true, N: 6, FR: 2,
+  meta: 3, sinBotones: true, sinMarcador: true, sinMusica: true, N: 6, FR: 2,
   semilla(n) { let a = n >>> 0; return () => { a = (a + 0x6D2B79F5) | 0; let t = Math.imul(a ^ (a >>> 15), 1 | a); t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t; return ((t ^ (t >>> 14)) >>> 0) / 4294967296; }; },
   // búsqueda a lo ancho; con conCamino devuelve la lista de posiciones hasta sacar el rojo
   resolver(bs, limite, conCamino) {
@@ -2477,7 +2477,7 @@ function empezar(id) {
   const g = JUEGOS.find((x) => x.id === id); if (!g || !g.obj) return;
   J = g.obj; M.id = id; crearJugadores(); medir(); M.puntos = P.map(() => 0); M.reloj = J.tiempo || 0;
   mostrar("juego"); ocultarCapa(); document.getElementById("pausa").style.display = "block";
-  try { const m = "snd/" + (J.musica || "musica_juego") + ".mp3"; if (!MUSICA.src.endsWith(m)) MUSICA.src = m; MUSICA.currentTime = 0; } catch (e) {} musica(true); ronda();
+  try { const m = "snd/" + (J.musica || "musica_juego") + ".mp3"; if (!MUSICA.src.endsWith(m)) MUSICA.src = m; MUSICA.currentTime = 0; } catch (e) {} musica(!J.sinMusica); ronda();
 }
 function ronda() { limpiarToques(); J.reset(); M.fase = "cuenta"; M.t = 3; M.ganadores = []; snd("coin", 0.6); }
 function ganarRonda(g) {
@@ -2507,7 +2507,7 @@ document.getElementById("pausa").onclick = () => {
   if (!["juego", "cuenta", "fin"].includes(M.fase)) return;
   const prev = M.fase; M.fase = "pausa"; limpiarToques(); musica(false);
   document.getElementById("capa").classList.add("ver", "sinCaja");
-  document.getElementById("b-seg").onclick = () => { ocultarCapa(); M.fase = prev; musica(true); };
+  document.getElementById("b-seg").onclick = () => { ocultarCapa(); M.fase = prev; musica(!J.sinMusica); };
   document.getElementById("b-sal").onclick = () => { snd("tap"); salirJuego(); };
 };
 
