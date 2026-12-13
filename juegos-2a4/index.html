@@ -157,7 +157,25 @@ document.querySelectorAll("[data-t]").forEach((e) => (e.textContent = T[e.datase
 let sonido = true, musOn = true;
 try { sonido = localStorage.getItem("j24_son") !== "0"; musOn = localStorage.getItem("j24_mus") !== "0"; } catch (e) {}
 const SFX = {};
-function snd(n, v = 0.7) { if (!sonido) return; try { if (!SFX[n]) SFX[n] = new Audio("snd/" + n + ".mp3"); const a = SFX[n].cloneNode(); a.volume = v; a.play().catch(() => {}); } catch (e) {} }
+// sonidos con Web Audio: se decodifican una vez y se reproducen sin crear elementos <audio> (en iPhone eso trababa el juego)
+let ACX = null;
+function acx() { if (!ACX) { try { ACX = new (window.AudioContext || window.webkitAudioContext)(); } catch (e) { ACX = false; } } return ACX; }
+["pointerdown", "touchend"].forEach((ev) => addEventListener(ev, () => { const c = acx(); if (c && c.state !== "running") c.resume().catch(() => {}); }, { passive: true }));
+function cargarSnd(n) {
+  const c = acx(); if (!c) return null;
+  if (!SFX[n]) { SFX[n] = { buf: null }; fetch("snd/" + n + ".mp3").then((r) => r.arrayBuffer()).then((ab) => new Promise((ok, mal) => c.decodeAudioData(ab, ok, mal))).then((b) => { SFX[n].buf = b; }).catch(() => {}); }
+  return SFX[n];
+}
+function snd(n, v = 0.7) {
+  if (!sonido) return;
+  try {
+    const c = acx(), s = cargarSnd(n); if (!c || !s || !s.buf) return;
+    if (c.state !== "running") c.resume().catch(() => {});
+    const src = c.createBufferSource(), g = c.createGain(); g.gain.value = v; src.buffer = s.buf; src.connect(g); g.connect(c.destination); src.start();
+  } catch (e) {}
+}
+// los sonidos comunes se dejan listos desde el principio
+["tap", "bump", "pop", "coin", "ding", "win", "star", "ficha1", "k/phaseJump2", "k/powerUp7", "k/lowDown"].forEach((n) => setTimeout(() => cargarSnd(n), 300));
 const MUSICA = new Audio("snd/musica_juego.mp3"); MUSICA.loop = true; MUSICA.volume = 0.45;
 let musPedida = false;
 function musica(on) { musPedida = on; try { if (on && musOn) { MUSICA.play().catch(() => {}); } else MUSICA.pause(); } catch (e) {} }
@@ -215,7 +233,7 @@ const COL = ["#f0342f", "#2f6cf6", "#f7d417", "#4cc72a"];
 const COLD = ["#a3140f", "#153fa8", "#b89a00", "#2c8a12"];
 const COLL = ["#ff8a80", "#8fb3ff", "#fff07a", "#9be27e"];
 
-const cv = document.getElementById("cv"), ctx = cv.getContext("2d");
+const cv = document.getElementById("cv"); let ctx = cv.getContext("2d");
 let W = 0, H = 0, U = 0, DPR = 1, J = null;
 function medir() { DPR = Math.min(window.devicePixelRatio || 1, 2); W = innerWidth; H = innerHeight; U = Math.min(H, W * 0.62); cv.width = W * DPR; cv.height = H * DPR; ctx.setTransform(DPR, 0, 0, DPR, 0, 0); if (J && J.medir) J.medir(); }
 addEventListener("resize", medir);
@@ -247,7 +265,12 @@ const IMG = {};
 // las imágenes de cada juego se cargan recién cuando se usan (así el celular no se llena de memoria al abrir)
 const ARTE = {};
 function cargarArte(lista) { lista.forEach((r) => { ARTE[r.replace(/\.(png|jpg)$/, "")] = "arte/" + r; }); }
-const im = (n) => { let i = IMG[n]; if (!i && ARTE[n]) { i = IMG[n] = new Image(); i.decoding = "async"; i.src = ARTE[n]; } return i && i.complete && i.naturalWidth ? i : null; };
+// la imagen se decodifica aparte (decode) antes de usarla, así no traba el primer cuadro en que aparece
+const im = (n) => {
+  let i = IMG[n];
+  if (!i && ARTE[n]) { i = IMG[n] = new Image(); i.lista = false; i.decoding = "async"; i.src = ARTE[n]; i.decode().then(() => { i.lista = true; }, () => { i.lista = true; }); }
+  return i && i.complete && i.naturalWidth && i.lista !== false ? i : null;
+};
 // dibuja una imagen centrada en (x,y) con ancho w (alto proporcional o h) y rotación
 function dimg(n, x, y, w, h, rot = 0, alfa = 1) { const i = im(n); if (!i) return false; if (!h) h = w * i.naturalHeight / i.naturalWidth; ctx.save(); ctx.globalAlpha = alfa; ctx.translate(x, y); ctx.rotate(rot); ctx.drawImage(i, -w / 2, -h / 2, w, h); ctx.restore(); return true; }
 function fondoImg(n, color) { const i = im(n); if (!i || !cubrir(i, 0, 0, W, H)) { ctx.fillStyle = color || "#333"; ctx.fillRect(0, 0, W, H); } }
@@ -258,18 +281,39 @@ function moverChispas(lista, dt, vida = 0.6) { for (let i = lista.length - 1; i 
 function dibChispas(lista, r, vida = 0.6) { lista.forEach((c) => { ctx.globalAlpha = Math.max(0, 1 - c.t / vida); circ(c.x, c.y, r, c.c); }); ctx.globalAlpha = 1; }
 // texto de ayuda al inicio de la ronda, mirando a cada jugador
 function ayuda(t, juego) { if (!(M.fase === "cuenta" || (M.fase === "juego" && juego.t < 2.5))) return; const sb = juego.sinBotones; P.filter((p) => !p.cpu).forEach((p) => { const tp = p.esq[0] === "t"; txt(t, W * (p.esq[1] === "l" ? (sb ? 0.38 : 0.3) : (sb ? 0.62 : 0.7)), tp ? H * (sb ? 0.17 : 0.07) : H * (sb ? 0.83 : 0.93), 13, "#fff", tp ? Math.PI : 0, 5); }); }
+// capa fija: lo que no cambia (fondos con sombra, degradés) se dibuja una sola vez y después se copia
+const CAPAS = {};
+function capaFija(clave, dibujarFn) {
+  const k = clave + "|" + W + "x" + H + "|" + DPR; let c = CAPAS[clave];
+  if (!c || c.k !== k) {
+    const cv2 = document.createElement("canvas"); cv2.width = W * DPR; cv2.height = H * DPR;
+    const g = cv2.getContext("2d"); g.setTransform(DPR, 0, 0, DPR, 0, 0);
+    const prev = ctx; ctx = g; let ok = true; try { ok = dibujarFn() !== false; } finally { ctx = prev; }
+    if (!ok) return false;
+    c = CAPAS[clave] = { k, cv: cv2 };
+  }
+  ctx.drawImage(c.cv, 0, 0, W, H); return true;
+}
 function cubrir(img, x, y, w, h) { if (!img.complete || !img.naturalWidth) return false; const e = Math.max(w / img.naturalWidth, h / img.naturalHeight), iw = img.naturalWidth * e, ih = img.naturalHeight * e; ctx.drawImage(img, x + (w - iw) / 2, y + (h - ih) / 2, iw, ih); return true; }
 const ang = (a) => { while (a > Math.PI) a -= Math.PI * 2; while (a <= -Math.PI) a += Math.PI * 2; return a; };
 
+const ABANICOS = {};
 function dibujarEsquinas() {
   if (J && J.sinBotones) return;
   P.forEach((p) => {
     const b = botonDe(p), cx = p.esq[1] === "l" ? 0 : W, cy = p.esq[0] === "t" ? 0 : H;
-    ctx.save(); ctx.beginPath(); ctx.arc(cx, cy, b.R * 1.5, 0, Math.PI * 2); ctx.fillStyle = COL[p.c]; ctx.fill(); ctx.clip();
-    ctx.fillStyle = "rgba(255,255,255,.18)";
-    for (let k = 0; k < 24; k++) { const a = k * Math.PI / 12; ctx.beginPath(); ctx.moveTo(cx, cy); ctx.arc(cx, cy, b.R * 1.6, a, a + 0.13); ctx.fill(); }
-    ctx.restore();
-    ctx.lineWidth = 5; ctx.strokeStyle = "#fff"; ctx.beginPath(); ctx.arc(cx, cy, b.R * 1.5, 0, Math.PI * 2); ctx.stroke();
+    // abanico de la esquina: se dibuja una vez en un lienzo chico y después solo se copia
+    const R = b.R * 1.5, k = p.c + "|" + R + "|" + DPR; let ab = ABANICOS[k];
+    if (!ab) {
+      ab = document.createElement("canvas"); const tam = Math.ceil((R + 4) * 2); ab.width = tam * DPR; ab.height = tam * DPR;
+      const g = ab.getContext("2d"); g.scale(DPR, DPR); const c = tam / 2;
+      g.save(); g.beginPath(); g.arc(c, c, R, 0, Math.PI * 2); g.fillStyle = COL[p.c]; g.fill(); g.clip();
+      g.fillStyle = "rgba(255,255,255,.18)";
+      for (let q = 0; q < 24; q++) { const a = q * Math.PI / 12; g.beginPath(); g.moveTo(c, c); g.arc(c, c, R * 1.07, a, a + 0.13); g.fill(); }
+      g.restore(); g.lineWidth = 5; g.strokeStyle = "#fff"; g.beginPath(); g.arc(c, c, R, 0, Math.PI * 2); g.stroke();
+      ab.tam = tam; ABANICOS[k] = ab;
+    }
+    ctx.drawImage(ab, cx - ab.tam / 2, cy - ab.tam / 2, ab.tam, ab.tam);
     const ap = p.apretado > 0, rr = b.r * (ap ? 0.9 : 1);
     circ(b.x, b.y, rr + 6, "#fff");
     circ(b.x, b.y, rr, ap ? COLL[p.c] : COL[p.c]);
@@ -400,18 +444,21 @@ const SNAKES = {
     else if (vivos.length <= 1) ganarRonda(vivos.map((s) => s.p));
   },
   dibujar() {
-    if (!cubrir(IMG.fondo, 0, 0, W, H)) { ctx.fillStyle = "#2a1470"; ctx.fillRect(0, 0, W, H); }
     const pol = this.poly;
-    ctx.save(); ctx.beginPath(); pol.forEach(([x, y], i) => (i ? ctx.lineTo(x, y) : ctx.moveTo(x, y))); ctx.closePath();
-    ctx.shadowColor = "rgba(0,0,0,.45)"; ctx.shadowBlur = 22; ctx.shadowOffsetY = 8; ctx.fillStyle = "#7ecb4a"; ctx.fill();
-    ctx.shadowColor = "transparent"; ctx.shadowBlur = 0; ctx.shadowOffsetY = 0;
-    ctx.save(); ctx.clip(); cubrir(IMG.piso, 0, 0, W, H);
-    const vg = ctx.createRadialGradient(W / 2, H / 2, H * 0.2, W / 2, H / 2, W * 0.6); vg.addColorStop(0, "rgba(255,255,255,0)"); vg.addColorStop(1, "rgba(20,60,10,.28)");
-    ctx.fillStyle = vg; ctx.fillRect(0, 0, W, H); ctx.restore();
-    ctx.lineJoin = "round"; ctx.lineWidth = 16; ctx.strokeStyle = "#1b0b4d"; ctx.stroke();
-    ctx.lineWidth = 9; ctx.strokeStyle = "#fff"; ctx.stroke();
-    ctx.lineWidth = 3; ctx.strokeStyle = "rgba(255,216,74,.9)"; ctx.setLineDash([18, 14]); ctx.stroke(); ctx.setLineDash([]);
-    ctx.restore();
+    capaFija("snakes" + pol.flat().join(","), () => {
+      if (!IMG.fondo.complete || !IMG.piso.complete) return false;
+      if (!cubrir(IMG.fondo, 0, 0, W, H)) { ctx.fillStyle = "#2a1470"; ctx.fillRect(0, 0, W, H); }
+      ctx.save(); ctx.beginPath(); pol.forEach(([x, y], i) => (i ? ctx.lineTo(x, y) : ctx.moveTo(x, y))); ctx.closePath();
+      ctx.shadowColor = "rgba(0,0,0,.45)"; ctx.shadowBlur = 22; ctx.shadowOffsetY = 8; ctx.fillStyle = "#7ecb4a"; ctx.fill();
+      ctx.shadowColor = "transparent"; ctx.shadowBlur = 0; ctx.shadowOffsetY = 0;
+      ctx.save(); ctx.clip(); cubrir(IMG.piso, 0, 0, W, H);
+      const vg = ctx.createRadialGradient(W / 2, H / 2, H * 0.2, W / 2, H / 2, W * 0.6); vg.addColorStop(0, "rgba(255,255,255,0)"); vg.addColorStop(1, "rgba(20,60,10,.28)");
+      ctx.fillStyle = vg; ctx.fillRect(0, 0, W, H); ctx.restore();
+      ctx.lineJoin = "round"; ctx.lineWidth = 16; ctx.strokeStyle = "#1b0b4d"; ctx.stroke();
+      ctx.lineWidth = 9; ctx.strokeStyle = "#fff"; ctx.stroke();
+      ctx.lineWidth = 3; ctx.strokeStyle = "rgba(255,216,74,.9)"; ctx.setLineDash([18, 14]); ctx.stroke(); ctx.setLineDash([]);
+      ctx.restore();
+    }) || (ctx.fillStyle = "#2a1470", ctx.fillRect(0, 0, W, H));
     const r = this.rad;
     this.comida.forEach((c) => { const b = 1 + Math.sin(this.t * 5 + c.f) * 0.12; circ(c.x, c.y, r * 0.75 * b, "#ff5d8f"); circ(c.x - r * 0.2, c.y - r * 0.2, r * 0.22, "rgba(255,255,255,.8)"); });
     for (const sn of this.s) {
@@ -1130,13 +1177,14 @@ const ROBOTS = {
   },
   dibujar() {
     const { x0, x1, y0, y1 } = this, r = this.r;
-    // fosa oscura alrededor
-    ctx.fillStyle = "#0b1020"; ctx.fillRect(0, 0, W, H);
     const pul = 0.5 + Math.sin(this.t * 8) * 0.2;
-    ctx.save(); ctx.shadowColor = "#3fd0ff"; ctx.shadowBlur = 30 * pul + 10; ctx.fillStyle = "#123"; ctx.fillRect(x0, y0, x1 - x0, y1 - y0); ctx.restore();
-    // plataforma de metal
-    const pi = im("robots/piso");
-    if (pi) ctx.drawImage(pi, 0, 0, pi.naturalWidth, pi.naturalHeight, x0, y0, x1 - x0, y1 - y0); else { ctx.fillStyle = "#6b7480"; ctx.fillRect(x0, y0, x1 - x0, y1 - y0); }
+    // fosa oscura, brillo y plataforma de metal (fijo, en caché)
+    capaFija("robots", () => {
+      const pi = im("robots/piso"); if (!pi) return false;
+      ctx.fillStyle = "#0b1020"; ctx.fillRect(0, 0, W, H);
+      ctx.save(); ctx.shadowColor = "#3fd0ff"; ctx.shadowBlur = 30; ctx.fillStyle = "#123"; ctx.fillRect(x0, y0, x1 - x0, y1 - y0); ctx.restore();
+      ctx.drawImage(pi, 0, 0, pi.naturalWidth, pi.naturalHeight, x0, y0, x1 - x0, y1 - y0);
+    }) || (ctx.fillStyle = "#0b1020", ctx.fillRect(0, 0, W, H));
     // borde eléctrico (postes + rayos que se mueven)
     ctx.lineCap = "round"; ctx.lineJoin = "round";
     const lados = [[x0, y0, x1, y0], [x1, y0, x1, y1], [x1, y1, x0, y1], [x0, y1, x0, y0]];
@@ -1732,9 +1780,8 @@ const CUCHILLOS = {
         const y = b.y + (t ? 1 : -1) * (b.R * 0.2 + (6 - q) * paso) * (t ? 1 : 1) * 1, usado = q >= s.quedan;
         const yy = t ? b.y + b.R * 0.1 + q * paso : b.y - b.R * 0.1 - q * paso;
         const osc = usado || s.fuera;
-        if (osc) { ctx.filter = "brightness(0.2)"; ctx.globalAlpha = 0.6; }
-        if (!dimg("cuchillos/kunai", kx, yy, kw, 0, l ? 0 : Math.PI, osc ? 0.6 : 1)) { ctx.fillStyle = COL[s.p.c]; ctx.fillRect(kx - kw / 2, yy - 3, kw, 6); }
-        ctx.filter = "none"; ctx.globalAlpha = 1; void y;
+        if (!dimg("cuchillos/kunai", kx, yy, kw, 0, l ? 0 : Math.PI, osc ? 0.22 : 1)) { ctx.fillStyle = COL[s.p.c]; ctx.fillRect(kx - kw / 2, yy - 3, kw, 6); }
+        void y;
       }
       if (s.fuera) txt("✖", s.ox, s.oy, 40, "#ff4d4d", 0, 6);
     }
