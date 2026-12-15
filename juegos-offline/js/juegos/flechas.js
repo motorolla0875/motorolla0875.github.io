@@ -42,8 +42,10 @@
     if (n >= 5) {
       // con figura: se prueban algunas y la mejor se "endurece"
       let mejorK = 0, puntaje = -1;
-      for (let k = 0; k < 4; k++) { const t = armarFigura(n, k, false); const p = t.capas * 1000 + t.flechas.length; if (p > puntaje) { puntaje = p; mejorK = k; } }
-      const t = armarFigura(n, mejorK, true);
+      for (let k = 0; k < 4; k++) { const t = armarFigura(n, k, false); const p = t.resuelto ? t.capas * 1000 + t.flechas.length : -2; if (p > puntaje) { puntaje = p; mejorK = k; } }
+      let t = armarFigura(n, mejorK, true);
+      // seguridad: si no tiene solución, se prueban otras hasta encontrar una que sí
+      for (let k = 4; !t.resuelto && k < 40; k++) t = armarFigura(n, k, true);
       mascara = t.mascara;
       return t.flechas;
     }
@@ -66,7 +68,7 @@
     const rnd = Util.semilla(n * 131 + 7 + k * 7717);
     C = F = Math.min(22 + Math.floor((n - 5) * 1.3), 44);
     const forma = FORMAS[NOMBRES_FORMAS[(n * 7 + 3) % NOMBRES_FORMAS.length]];
-    const maxLargo = Math.min(6 + Math.floor(n / 6), 13);
+    const maxLargo = Math.min(10 + Math.floor(n / 4), 24);
     const dentro = (r, c) => r >= 0 && c >= 0 && r < F && c < C;
     const masc = Array.from({ length: F }, (_, r) => Array.from({ length: C }, (_, c) => forma((c + 0.5) / C, (r + 0.5) / F)));
     // distancia de cada celda al borde de la figura
@@ -91,7 +93,7 @@
       if (!libre(r0, c0)) continue;
       // camino al azar por celdas libres, con curvas
       const p = [[r0, c0]], usado = new Set([r0 * 100 + c0]);
-      const meta = 2 + Math.floor(rnd() * (maxLargo - 1));
+      const meta = Math.max(3, Math.floor(maxLargo * (0.45 + rnd() * 0.55)));
       let d = -1;
       while (p.length < meta) {
         const [r, c] = p[p.length - 1];
@@ -118,6 +120,15 @@
       if (!ok) continue;
       const i = caminos.length; caminos.push(ok); ok.forEach(([r, c]) => (ocup[r][c] = i));
     }
+    const dirDe = (p) => { const [hr, hc] = p[p.length - 1], [ar, ac] = p[p.length - 2]; return DIRS.findIndex(([a, b]) => a === hr - ar && b === hc - ac); };
+    // ¿se puede resolver? (sacando siempre las que tienen la salida libre)
+    const resoluble = () => {
+      const oc = ocup.map((f) => f.slice()), q = new Set(caminos.map((_, i) => i));
+      const libreI = (i) => { const p = caminos[i], [dr, dc] = DIRS[dirDe(p)]; let [r, c] = p[p.length - 1]; r += dr; c += dc; while (dentro(r, c)) { if (oc[r][c] >= 0 && oc[r][c] !== i) return false; r += dr; c += dc; } return true; };
+      let cambio = true;
+      while (q.size && cambio) { cambio = false; for (const i of [...q]) if (libreI(i)) { caminos[i].forEach(([r, c]) => (oc[r][c] = -1)); q.delete(i); cambio = true; } }
+      return q.size === 0;
+    };
     // celdas que quedaron sueltas: se suman a la cola de una flecha vecina si la salida sigue libre
     for (let pasada = 0; pasada < 2; pasada++) for (let r = 0; r < F; r++) for (let c = 0; c < C; c++) {
       if (!libre(r, c)) continue;
@@ -127,7 +138,7 @@
         if (q[0][0] === x && q[0][1] === y && q.length < maxLargo + 2) {
           const nuevo = [[r, c], ...q];
           ocup[r][c] = i; caminos[i] = nuevo;
-          if (!rayoLibreSin(i)) { ocup[r][c] = -1; caminos[i] = q; continue; }
+          if (!rayoLibreSin(i) || !resoluble()) { ocup[r][c] = -1; caminos[i] = q; continue; }
           break;
         }
       }
@@ -140,15 +151,6 @@
       while (dentro(r, c)) { const o = ocup[r][c]; if ((o >= 0 && o < i) || propio.has(r * 100 + c)) return false; r += dr; c += dc; }
       return true;
     }
-    const dirDe = (p) => { const [hr, hc] = p[p.length - 1], [ar, ac] = p[p.length - 2]; return DIRS.findIndex(([a, b]) => a === hr - ar && b === hc - ac); };
-    // ¿se puede resolver? (sacando siempre las que tienen la salida libre)
-    const resoluble = () => {
-      const oc = ocup.map((f) => f.slice()), q = new Set(caminos.map((_, i) => i));
-      const libreI = (i) => { const p = caminos[i], [dr, dc] = DIRS[dirDe(p)]; let [r, c] = p[p.length - 1]; r += dr; c += dc; while (dentro(r, c)) { if (oc[r][c] >= 0 && oc[r][c] !== i) return false; r += dr; c += dc; } return true; };
-      let cambio = true;
-      while (q.size && cambio) { cambio = false; for (const i of [...q]) if (libreI(i)) { caminos[i].forEach(([r, c]) => (oc[r][c] = -1)); q.delete(i); cambio = true; } }
-      return q.size === 0;
-    };
     const libreAhora = (i) => { const p = caminos[i], [dr, dc] = DIRS[dirDe(p)]; let [r, c] = p[p.length - 1]; r += dr; c += dc; while (dentro(r, c)) { if (ocup[r][c] >= 0 && ocup[r][c] !== i) return false; r += dr; c += dc; } return true; };
     if (endurecer) {
       // más difícil: a las que arrancan libres se les da vuelta la punta si así quedan tapadas
@@ -171,7 +173,7 @@
       if (!libres.length) break;
       for (const i of libres) { caminos[i].forEach(([r, c]) => (ocup[r][c] = -1)); quedan.delete(i); capa[i] = vuelta; }
     }
-    return { mascara: masc, capas: quedan.size ? 0 : vuelta, flechas: caminos.map((cuerpo, i) => ({ cuerpo, d: dirDe(cuerpo), fuera: false, capa: capa[i] || 1 })) };
+    return { mascara: masc, capas: quedan.size ? 0 : vuelta, resuelto: quedan.size === 0, flechas: caminos.map((cuerpo, i) => ({ cuerpo, d: dirDe(cuerpo), fuera: false, capa: capa[i] || 1 })) };
   }
 
   function armarUno(n, k) {
@@ -201,7 +203,7 @@
       if (!libre[r0][c0]) continue;
       const p = [[r0, c0]];
       libre[r0][c0] = false;
-      const meta = 2 + Math.floor(rnd() * (maxLargo - 1));
+      const meta = Math.max(3, Math.floor(maxLargo * (0.45 + rnd() * 0.55)));
       let d = -1;
       for (let lado = 0; lado < 2 && p.length < meta; lado++) {
         while (p.length < meta) {
@@ -520,15 +522,23 @@
     x = (x - cam.x) / cam.z; y = (y - cam.y) / cam.z;
     const m = medidas();
     const o = ocupacion();
-    // la celda tocada; si está vacía, la flecha más cercana (los dedos son grandes)
-    let mejor = -1, md = 1e9;
+    // la celda tocada; si está vacía, la flecha más cercana. Los dedos son grandes: si con la vista
+    // alejada el dedo cae sobre varias flechas y una de ellas se puede sacar, se toma esa.
+    let mejor = -1, md = 1e9, libre = -1, mdl = 1e9;
     const cc = (x - m.x0) / m.s - 0.5, cf = (y - m.y0) / m.s - 0.5;
-    for (let r = Math.floor(cf) - 1; r <= Math.ceil(cf) + 1; r++) for (let c = Math.floor(cc) - 1; c <= Math.ceil(cc) + 1; c++) {
+    const radio = Math.max(1.05, 14 / (m.s * cam.z)), rc = Math.ceil(radio);
+    const libres = new Map();
+    for (let r = Math.floor(cf) - rc; r <= Math.ceil(cf) + rc; r++) for (let c = Math.floor(cc) - rc; c <= Math.ceil(cc) + rc; c++) {
       if (r < 0 || c < 0 || r >= F || c >= C || o[r][c] < 0) continue;
       const d = (r - cf) ** 2 + (c - cc) ** 2;
-      if (d < md) { md = d; mejor = o[r][c]; }
+      if (d > radio * radio) continue;
+      const i = o[r][c];
+      if (d < md) { md = d; mejor = i; }
+      if (!libres.has(i)) libres.set(i, camino(i) === Infinity);
+      if (libres.get(i) && d < mdl) { mdl = d; libre = i; }
     }
-    if (mejor < 0 || md > 1.1) return;
+    if (mejor < 0) return;
+    if (libre >= 0) mejor = libre;
     const p = camino(mejor);
     ocupado = true;
     if (p === Infinity) {
