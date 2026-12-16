@@ -19,7 +19,7 @@
 }
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
 html,body{margin:0;height:100%;background:#f3c4de;overflow:hidden;font-family:Fredoka,system-ui,sans-serif;color:var(--tinta);-webkit-user-select:none;user-select:none;touch-action:manipulation}
-#app{position:fixed;left:50%;top:0;transform:translateX(-50%);width:min(100vw,calc((100dvh - var(--banner)) * 0.5625));height:calc(100dvh - var(--banner));overflow:hidden;background:var(--crema)}
+#app{position:fixed;left:0;top:0;width:100vw;height:calc(100dvh - var(--banner));overflow:hidden;background:var(--crema)}
 .pant{position:absolute;inset:0;display:none;flex-direction:column}
 .pant.on{display:flex}
 .fondo{position:absolute;inset:0;background-size:cover;background-position:center}
@@ -142,6 +142,14 @@ button{font-family:inherit;border:0;cursor:pointer;color:inherit}
 #carga{position:absolute;inset:0;z-index:20;background:var(--crema);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:16px;font-weight:600}
 #carga .barra-c{width:60%;height:14px;border-radius:999px;background:#f6d3e7;overflow:hidden}
 #carga .barra-c i{display:block;height:100%;width:0;background:var(--rosa);transition:width .2s}
+
+/* tablets y pantallas anchas: el juego ocupa todo el ancho, sin franjas a los costados */
+@media (min-width:600px){
+  .grilla{grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:16px;padding:12px 28px 28px}
+  #intro .tarjeta{width:min(calc(100% - 36px),520px);margin:auto}
+  #resultado .caja{max-width:520px}
+  .tira{justify-content:safe center}
+}
 </style>
 </head>
 <body>
@@ -550,7 +558,8 @@ $("bIdioma").onclick = () => { const l = ["es", "en", "pt"]; idioma = l[(l.index
 // ───── PUBLICIDAD (Google AdMob, solo en la app de Android) ─────
 // Banner abajo siempre. Anuncio de pantalla completa cada vez que se empieza un desafío (también al repetir o pasar al siguiente).
 // AHORA SON ANUNCIOS DE PRUEBA de Google. Para producción: cambiar ADS por los bloques reales de AdMob.
-const ADS = { banner: "ca-app-pub-3940256099942544/6300978111", inter: "ca-app-pub-3940256099942544/1033173712", premio: "ca-app-pub-3940256099942544/5224354917" };
+// Bloques reales de AdMob (cuenta dmith.builds, app Uma Fashion ca-app-pub-2217401957684585~3321612849)
+const ADS = { banner: "ca-app-pub-2217401957684585/7130876240", inter: "ca-app-pub-2217401957684585/2799702817", premio: "ca-app-pub-2217401957684585/7860457803" };
 const AM = () => { const C = window.Capacitor; return C && C.isNativePlatform && C.isNativePlatform() && C.getPlatform() === "android" && C.Plugins && C.Plugins.AdMob ? C.Plugins.AdMob : null; };
 let interCargado = false, enAnuncio = false;
 function cargarInter() { const M = AM(); if (!M) return; M.prepareInterstitial({ adId: ADS.inter }).then(() => { interCargado = true; }).catch(() => { interCargado = false; setTimeout(cargarInter, 30000); }); }
