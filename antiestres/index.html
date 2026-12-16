@@ -139,6 +139,7 @@ function drawMenu(){
  if(np>1){for(let i=0;i<np;i++){X.fillStyle=i===menuPage?"#ffd54f":"rgba(255,240,210,.45)";X.beginPath();X.arc(W/2+(i-(np-1)/2)*22,y,i===menuPage?7:5,0,6.28);X.fill()}
   [[-1,60],[1,W-60]].forEach(([d,x])=>{const en=(d<0&&menuPage>0)||(d>0&&menuPage<np-1);X.globalAlpha=en?1:.35;drawFit(d<0?"btn-atras":"btn-sig",x,y,62,62);X.globalAlpha=1;
    if(en)addBtn(x,y,36,()=>{menuPage+=d;SFX.click()})})}
+ if(PGP()){const bx=W-116,by=50;X.save();X.fillStyle="#8e5bd6";X.strokeStyle="#fff";X.lineWidth=3;X.beginPath();X.arc(bx,by,27,0,6.28);X.fill();X.stroke();X.fillStyle="#ffd23f";X.beginPath();X.moveTo(bx-12,by-13);X.lineTo(bx+12,by-13);X.lineTo(bx+9,by+1);X.quadraticCurveTo(bx,by+8,bx-9,by+1);X.closePath();X.fill();X.fillRect(bx-3,by+4,6,7);X.fillRect(bx-9,by+10,18,4);X.lineWidth=3;X.strokeStyle="#ffd23f";X.beginPath();X.arc(bx-12,by-6,6,1.6,4.7);X.stroke();X.beginPath();X.arc(bx+12,by-6,6,-1.6,1.6);X.stroke();X.restore();addBtn(bx,by,32,()=>{SFX.click();verLogros()})}
  {const bx=W-46,by=50;X.globalAlpha=musicOn?1:.45;drawFit("btn-musica",bx,by,62,62);X.globalAlpha=1;
   addBtn(bx,by,34,()=>{musicOn=!musicOn;try{localStorage.setItem("ae_music",musicOn?"1":"0")}catch(e){}musCur=null;music("menu");SFX.click()})}
 }
@@ -475,14 +476,14 @@ makeRub("pizza",{title:["¡Armá la pizza!","Top the pizza!","Monte a pizza!"],i
 const STORE_URL="https://play.google.com/store/apps/details?id=com.dmithbuilds.antiestres";
 const LS={get(k,d){try{const v=localStorage.getItem("ae_"+k);return v===null?d:JSON.parse(v)}catch(e){return d}},set(k,v){try{localStorage.setItem("ae_"+k,JSON.stringify(v))}catch(e){}}};
 let COINS=LS.get("coins",0);let UNL=LS.get("unl",[]);
-function addCoins(n){COINS+=n;LS.set("coins",COINS)}
+function addCoins(n){COINS+=n;LS.set("coins",COINS);if(n>0){LS.set("earned",LS.get("earned",0)+n);if(LS.get("earned",0)>=1000)ach("coins")}}
 const TX={es:{coins:"monedas",x2:"x2",ok:"OK",won:"¡Ganaste!",locked:"Juego bloqueado",watch:"Ver video",buy:"Usar",like:"¿Te gusta el juego?",yes:"¡Sí!",no:"No mucho",later:"Más tarde",rateT:"¡Gracias! Dejanos 5 estrellas ⭐",thanks:"¡Gracias! Vamos a mejorarlo",ad:"Anuncio de prueba",nocoins:"Te faltan monedas"},
  en:{coins:"coins",x2:"x2",ok:"OK",won:"You won!",locked:"Locked game",watch:"Watch video",buy:"Use",like:"Do you like the game?",yes:"Yes!",no:"Not really",later:"Later",rateT:"Thanks! Rate us 5 stars ⭐",thanks:"Thanks! We'll improve it",ad:"Test ad",nocoins:"Not enough coins"},
  pt:{coins:"moedas",x2:"x2",ok:"OK",won:"Você ganhou!",locked:"Jogo bloqueado",watch:"Ver vídeo",buy:"Usar",like:"Gostou do jogo?",yes:"Sim!",no:"Não muito",later:"Mais tarde",rateT:"Obrigado! Dê 5 estrelas ⭐",thanks:"Obrigado! Vamos melhorar",ad:"Anúncio de teste",nocoins:"Faltam moedas"}};
 const TU=TX[LANG]||TX.en;
 
 // --- anuncios (AdMob en la app; en la web, simulación) ---
-const ADS={ids:{banner:"ca-app-pub-3940256099942544/6300978111",inter:"ca-app-pub-3940256099942544/1033173712",reward:"ca-app-pub-3940256099942544/5224354917"},last:Date.now(),fake:null,native:false};
+const ADS={ids:{banner:"ca-app-pub-2217401957684585/3701244610",inter:"ca-app-pub-2217401957684585/6076126513",reward:"ca-app-pub-2217401957684585/7625186912"},last:Date.now(),fake:null,native:false};
 function admob(){try{return window.Capacitor&&Capacitor.isNativePlatform&&Capacitor.isNativePlatform()&&Capacitor.Plugins&&Capacitor.Plugins.AdMob}catch(e){return null}}
 async function adsInit(){const A=admob();if(!A)return;ADS.native=true;BH=Math.max(50,Math.round(Math.min(innerWidth,1200)/320*50*.9));BH=60;fit();
  try{await A.initialize({})}catch(e){}
@@ -490,7 +491,7 @@ async function adsInit(){const A=admob();if(!A)return;ADS.native=true;BH=Math.ma
  try{if(A.addListener)A.addListener("bannerAdSizeChanged",sz=>{if(sz&&sz.height){BH=sz.height;fit()}});await A.showBanner({adId:ADS.ids.banner,adSize:"ADAPTIVE_BANNER",position:"BOTTOM_CENTER",margin:0})}catch(e){}}
 function fakeAd(kind,cb){ADS.fake={kind,t:0,cb}}
 function showInterstitial(){const now=Date.now();if(now-ADS.last<120000)return;ADS.last=now;const A=admob();if(A){A.prepareInterstitial({adId:ADS.ids.inter}).then(()=>A.showInterstitial()).catch(()=>{})}else fakeAd("inter",()=>{})}
-function showReward(cb){const A=admob();if(A){let got=false;const h=A.addListener?A.addListener("onRewardedVideoAdReward",()=>{got=true}):null;A.prepareRewardVideoAd({adId:ADS.ids.reward}).then(()=>A.showRewardVideoAd()).then(r=>{if(r||got)cb()}).catch(()=>{}).finally(()=>{try{h&&h.then?h.then(x=>x.remove()):h&&h.remove()}catch(e){}})}else fakeAd("reward",cb)}
+function showReward(cb0){const cb=()=>{ach("video");cb0()};const A=admob();if(A){let got=false;const h=A.addListener?A.addListener("onRewardedVideoAdReward",()=>{got=true}):null;A.prepareRewardVideoAd({adId:ADS.ids.reward}).then(()=>A.showRewardVideoAd()).then(r=>{if(r||got)cb()}).catch(()=>{}).finally(()=>{try{h&&h.then?h.then(x=>x.remove()):h&&h.remove()}catch(e){}})}else fakeAd("reward",cb)}
 function drawFakeAd(){const F=ADS.fake;if(!F)return;F.t++;X.fillStyle="rgba(0,0,0,.92)";X.fillRect(0,0,W,H);bigText(TU.ad,W/2,H/2-40,36,0,"#fff","#000");const left=Math.max(0,3-Math.floor(F.t/60));bigText(left?String(left):"✓",W/2,H/2+40,60,0,"#ffd54f","#000");if(F.t>=180){ADS.fake=null;F.cb()}}
 function bannerArea(){if(ADS.native)return;X.fillStyle="rgba(30,30,30,.85)";X.fillRect(0,H-56,W,56);X.fillStyle="#bbb";X.font='700 15px Arial';X.textAlign="center";X.textBaseline="middle";X.fillText("Banner AdMob (prueba)",W/2,H-28)}
 
@@ -505,7 +506,7 @@ function rewardModal(n){MODAL={draw(){bigText(TU.won,W/2,H*.45-120,40,-.04,"#ffb
  pillBtn(W/2-100,H*.45+90,170,TU.x2,"#43a047",()=>{MODAL=null;showReward(()=>{addCoins(n*2);SFX.win();afterReward()})},"btn-video");
  pillBtn(W/2+100,H*.45+90,150,TU.ok,"#ff9f1c",()=>{MODAL=null;addCoins(n);SFX.click();afterReward()})}}}
 let lastReward=0;
-function onWin(){if(scene==="menu"||MODAL)return;const now=Date.now();if(now-lastReward<5000)return;lastReward=now;LS.set("wins",LS.get("wins",0)+1);setTimeout(()=>{if(scene!=="menu"&&!MODAL)rewardModal(10)},1300)}
+function onWin(){if(scene==="menu"||MODAL)return;const now=Date.now();if(now-lastReward<5000)return;lastReward=now;LS.set("wins",LS.get("wins",0)+1);winAch(LS.get("wins",0));setTimeout(()=>{if(scene!=="menu"&&!MODAL)rewardModal(10)},1300)}
 function afterReward(){const w=LS.get("wins",0);if(LS.get("rated",0))return;const later=LS.get("later",0);if(w>=3&&Date.now()>later)setTimeout(rateModal,400)}
 function rateModal(){MODAL={draw(){bigText(TU.like,W/2,H*.45-110,32,-.03,"#fff","#7a3e16");for(let i=0;i<5;i++)drawFit("estrella",W/2+(i-2)*66,H*.45-35,58,58);
  pillBtn(W/2,H*.45+40,220,TU.yes,"#43a047",()=>{MODAL=null;LS.set("rated",1);askReview()});
@@ -515,7 +516,7 @@ function askReview(){try{const R=window.Capacitor&&Capacitor.Plugins&&(Capacitor
 // juegos con candado
 const LOCKED=g=>{const i=GAMES.indexOf(g);return i>=6&&i%3===2&&!UNL.includes(g)};
 const PRICE=60;
-function unlock(g){UNL.push(g);LS.set("unl",UNL);SFX.win();sparkle(W/2,H/2)}
+function unlock(g){UNL.push(g);LS.set("unl",UNL);ach("unlock");SFX.win();sparkle(W/2,H/2)}
 function lockModal(g){MODAL={draw(){bigText(TU.locked,W/2,H*.45-115,34,-.03,"#fff","#7a3e16");drawFit("candado",W/2,H*.45-30,100,110);
  pillBtn(W/2,H*.45+60,260,TU.watch,"#43a047",()=>{MODAL=null;showReward(()=>{unlock(g);setTimeout(()=>go(g),400)})},"btn-video");
  pillBtn(W/2,H*.45+130,260,TU.buy+" "+PRICE,COINS>=PRICE?"#ff9f1c":"#bcaaa4",()=>{if(COINS<PRICE){showMsg(TU.nocoins,"#ff8a80");return}MODAL=null;addCoins(-PRICE);unlock(g);setTimeout(()=>go(g),400)},"moneda");
@@ -842,7 +843,7 @@ GM.pato=(()=>{const CX=W/2,CY=560;const S={poke:0,awake:0,n:0,z:[]};
 makeRub("pelo",{title:["¡Cortale el pelo!","Give a haircut!","Corte o cabelo!"],img:"pelo",tool:"tijera",loop:"tijeras",brush:46,vol:.6,fx:{c:["#9e9e9e","#bdbdbd","#757575"],r:[3,5],g:.3,v:2,rect:1},done:["¡Qué facha!","Looking sharp!","Que estilo!"]});
 
 // ---------- escenas ----------
-function go(s){if(GM[scene]&&GM[scene].leave)GM[scene].leave();scene=s;msg=null;if(GM[s])GM[s].init();music(s==="menu"?"menu":"juego");parts.length=0;if(s==="popit")popInit();if(s==="galleta")galInit();if(s==="dientes")dieInit();if(s==="limpiar")limInit()}
+function go(s){if(GAMES.includes(s)){const P=LS.get("played",[]);if(!P.includes(s)){P.push(s);LS.set("played",P)}if(P.length>=10)ach("try10");if(P.length>=GAMES.length)ach("all")}if(GM[scene]&&GM[scene].leave)GM[scene].leave();scene=s;msg=null;if(GM[s])GM[s].init();music(s==="menu"?"menu":"juego");parts.length=0;if(s==="popit")popInit();if(s==="galleta")galInit();if(s==="dientes")dieInit();if(s==="limpiar")limInit()}
 
 // ---------- entrada ----------
 function pos(e){const r=cv.getBoundingClientRect();return{x:(e.clientX-r.left)/r.width*W,y:(e.clientY-r.top)/r.height*H}}
@@ -879,6 +880,29 @@ function loop(){t++;BTN=[];loopTick();shake*=.85;if(shake<.3)shake=0;
  drawParts();drawMsg();bannerArea();drawModal();drawFakeAd();
  requestAnimationFrame(loop)}
 adsInit();
+
+// ===== Logros de Google Play Juegos y avisos para volver (solo en la app de Android) =====
+const PG_ACH={}; // se completan cuando exista el proyecto de Play Juegos
+function PGP(){try{const C=window.Capacitor;return C&&C.isNativePlatform&&C.isNativePlatform()&&C.Plugins&&C.Plugins.PlayGames?C.Plugins.PlayGames:null}catch(e){return null}}
+let pgOk=false,pgTry=0,pgBusy=false;
+async function pgCheck(P,pedir){try{const r=await(pedir?P.signIn():P.check());return!!(r&&r.signedIn)}catch(e){return false}}
+async function pgInit(pedir){const P=PGP();if(!P||pgOk||pgBusy)return pgOk;pgBusy=true;let ok=await pgCheck(P,false);if(!ok&&(pedir||pgTry===0))ok=await pgCheck(P,true);pgBusy=false;
+ if(ok){pgOk=true;pgSync()}else if(++pgTry<8)setTimeout(()=>pgInit(false),4000);return pgOk}
+function pgSync(){const P=PGP();if(!P||!pgOk)return;Object.keys(LS.get("ach",{})).forEach(k=>{if(PG_ACH[k])P.unlockAchievement({id:PG_ACH[k]}).catch(()=>{})})}
+function ach(k){const A=LS.get("ach",{});if(A[k])return;A[k]=1;LS.set("ach",A);const P=PGP();if(P&&pgOk&&PG_ACH[k])P.unlockAchievement({id:PG_ACH[k]}).catch(()=>{})}
+function winAch(w){if(w>=1)ach("win1");if(w>=10)ach("win10");if(w>=50)ach("win50");if(w>=150)ach("win150");if(w===1)pedirAvisos()}
+async function verLogros(){const P=PGP();if(P&&await pgInit(true))P.showAchievements().catch(()=>{})}
+(function(){const w=LS.get("wins",0);if(w)winAch(w);if(UNL.length)ach("unlock");const P=LS.get("played",[]);if(P.length>=10)ach("try10");if(LS.get("earned",0)>=1000)ach("coins")})();
+if(PGP()){setTimeout(()=>pgInit(false),1500);document.addEventListener("visibilitychange",()=>{if(!document.hidden&&!pgOk)pgInit(false)})}
+const AV={es:[["¿Un ratito de calma?","Tus juegos antiestrés te esperan."],["Hora de relajarse","Explotá burbujas y soltá el estrés del día."],["¡Te extrañamos!","Volvé a jugar y relajate un rato."]],
+ en:[["Time for a calm break?","Your antistress games are waiting."],["Time to relax","Pop some bubbles and let the day's stress go."],["We miss you!","Come back and relax for a while."]],
+ pt:[["Que tal um momento de calma?","Seus jogos antiestresse estão esperando."],["Hora de relaxar","Estoure bolhas e solte o estresse do dia."],["Sentimos sua falta!","Volte e relaxe um pouco."]]};
+function LN(){try{const C=window.Capacitor;return C&&C.isNativePlatform&&C.isNativePlatform()&&C.Plugins&&C.Plugins.LocalNotifications?C.Plugins.LocalNotifications:null}catch(e){return null}}
+async function programarAvisos(){const L=LN();if(!L)return;try{const p=await L.checkPermissions();await L.cancel({notifications:[{id:101},{id:102},{id:103}]}).catch(()=>{});if(!p||p.display!=="granted")return;
+ const tx=AV[LANG]||AV.en;const at=d=>{const f=new Date();f.setDate(f.getDate()+d);f.setHours(19,0,0,0);return f};
+ await L.schedule({notifications:[1,3,7].map((d,i)=>({id:101+i,title:tx[i][0],body:tx[i][1],schedule:{at:at(d),allowWhileIdle:true}}))})}catch(e){}}
+async function pedirAvisos(){const L=LN();if(!L)return;try{const p=await L.checkPermissions();if(p.display!=="granted")await L.requestPermissions()}catch(e){}programarAvisos()}
+if(LN()){programarAvisos();document.addEventListener("visibilitychange",()=>{if(!document.hidden)programarAvisos()})}
 loop();
 </script>
 </body>
