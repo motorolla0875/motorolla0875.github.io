@@ -13,6 +13,7 @@ pt:{level:"Nível",play:"Jogar",win:"Muito bem!",next:"Próximo",x2:"x2 moedas",
  hint:"Dica",hintD:"Mostra uma cobra que pode sair agora.",watch:"Ver vídeo",nocoins:"Moedas insuficientes",tut:"Toque em uma cobra para ela sair para onde a cabeça aponta!",
  gift:"Presente diário",giftD:"Aqui estão suas moedas grátis!",take:"Pegar",giftLater:"Volte amanhã para outro presente",rateT:"Curtindo Snake Out?",rateD:"Dê 5 estrelas! Isso nos ajuda a criar mais níveis",rate:"Avaliar",adT:"Anúncio",hard:"Difícil",hardD:"Nível difícil! x3 moedas",perfect:"Perfeito!",snakes:"Cobras",combo:"Combo",lives:"Vidas restantes",total:"Total",open:"Toque no baú!",zoom:"Faça pinça com dois dedos para dar zoom!",bw:"Preto e branco",time:"Tempo",rec:"Novo recorde de tempo!",best:"Recorde",world:"{r}º lugar no mundo"}};
 const T=TX[LANG]||TX.en;
+const BOSS=({es:["Gigante","¡Nivel gigante! x5 monedas"],pt:["Gigante","Nível gigante! x5 moedas"]})[LANG]||["Giant","Giant level! x5 coins"];
 
 /* ---------- guardado ---------- */
 const S=(()=>{try{return JSON.parse(localStorage.getItem("snakeout"))||{}}catch(e){return{}}})();
@@ -136,7 +137,12 @@ function gridLayout(){
   const pad=14,availW=W-pad*2,availH=LY.bot-LY.top;
   const u=Math.min(availW/(G.C+.6),availH/(G.R+.6),64);
   G.u=u;G.gx0=(W-G.C*u)/2;G.gy0=LY.top+(availH-G.R*u)/2;
-  G.zmax=Math.max(1,50/u);G.z=1;G.px=0;G.py=0;
+  G.zmax=Math.max(1,46/u);G.z=1;G.px=0;G.py=0;G.za=null;
+  // fondo con la forma de la figura (tramos por fila) y puntitos, armados una sola vez
+  const bp=new Path2D(),dp=new Path2D(),{C,R,reg}=G,gx=G.gx0,gy=G.gy0,e=.5;
+  for(let y=0;y<R;y++){let x=0;while(x<C){if(reg[y][x]<0){x++;continue}let x2=x;while(x2<C&&reg[y][x2]>=0)x2++;bp.rect(gx+x*u-e,gy+y*u-e,(x2-x)*u+e*2,u+e*2);x=x2}
+    for(let x=0;x<C;x++)if(reg[y][x]>=0){const cx0=gx+(x+.5)*u,cy0=gy+(y+.5)*u;dp.moveTo(cx0+u*.09,cy0);dp.arc(cx0,cy0,u*.09,0,Math.PI*2)}}
+  G.bgPath=bp;G.dotPath=dp;
 }
 // cámara: pantalla = mundo*z + p
 const toW=(x,y)=>[(x-G.px)/G.z,(y-G.py)/G.z],toS=(x,y)=>[x*G.z+G.px,y*G.z+G.py];
@@ -153,63 +159,135 @@ function inShape(sh,x,y,C,R){const nx=(x+.5)/C*2-1,ny=(y+.5)/R*2-1;
   switch(sh){case "circle":return nx*nx+ny*ny<=1.05;case "diamond":return Math.abs(nx)+Math.abs(ny)<=1.2;
   case "heart":{const X=nx*1.15,Y=-ny*1.15+.25;const q=X*X+Y*Y-1;return q*q*q-X*X*Y*Y*Y<=0.03}
   case "hex":return Math.abs(ny)<=.95&&Math.abs(nx)+Math.abs(ny)*.5<=1.08;case "cross":return Math.abs(nx)<.5||Math.abs(ny)<.45;default:return true}}
+const FIGS={heart:"................|..rrrr....rrrr..|.rrkkrr..rrrrrr.|rrkkrrrrrrrrrrrr|rrkrrrrrrrrrrrrr|rrrrrrrrrrrrrrrr|rrrrrrrrrrrrrrrr|rrrrrrrrrrrrrrrr|.rrrrrrrrrrrrrr.|.rrrrrrrrrrrrrr.|..rrrrrrrrrrrr..|...rrrrrrrrrr...|....rrrrrrrr....|.....rrrrrr.....|......rrrr......|.......rr.......",
+star:".......yy.......|.......yy.......|......yyyy......|......yyyy......|.....yyyyyy.....|yyyyyyyyyyyyyyyy|.yyyyyyyyyyyyyy.|...yyyyyyyyyy...|....yyyyyyyy....|....yyyyyyyy....|...yyyyyyyyyy...|...yyyyy.yyyyy..|..yyyyy...yyyy..|..yyyy.....yyy..|.yyy.........yy.|.yy.............",
+cat:".oo..........oo.|.ooo........ooo.|.oooo......oooo.|.oooooooooooooo.|oooooooooooooooo|oooooooooooooooo|oooggoooooogggoo|oooggoooooogggoo|oooooooooooooooo|oooooookkooooooo|ooooooookoooooo.|.oooooooooooooo.|..oooooooooooo..|...oooooooooo...",
+tree:".......gg.......|......gggg......|.....gggggg.....|....gggggggg....|.....gggggg.....|....gggggggg....|...gggggggggg...|..gggggggggggg..|....gggggggg....|...gggggggggg...|..gggggggggggg..|.gggggggggggggg.|gggggggggggggggg|......oooo......|......oooo......|......oooo......|.....oooooo.....",
+house:".......rr.......|......rrrr......|.....rrrrrr..oo.|....rrrrrrrr.oo.|...rrrrrrrrrroo.|..rrrrrrrrrrrrr.|.rrrrrrrrrrrrrrr|rrrrrrrrrrrrrrrr|.yyyyyyyyyyyyyy.|.yybbbyyyyybbby.|.yybbbyyyyybbby.|.yybbbyyyyybbby.|.yyyyyyooyyyyyy.|.yyyyyyooyyyyyy.|.yyyyyyooyyyyyy.|.yyyyyyooyyyyyy.",
+fish:"................|......cccc......|....cccccccc..oo|..cccccccccccooo|.ccocccccccccooo|ccccccccccccoooo|cccccccccccooooo|ccccccccccoooooo|cccccccccccooooo|ccccccccccccoooo|.ccccccccccccooo|..cccccccccccooo|....cccccccc..oo|......cccc......",
+mushroom:".....rrrrrr.....|...rrrrrrrrrr...|..rrryyrrrrrrr..|.rrryyyrrrryyrr.|.rrrrrrrrrryyrr.|rrrrrrrrrrrrrrrr|rrryyrrrrrrrrrrr|rrryyrrrrryyyrrr|rrrrrrrrrryyyrrr|rrrrrrrrrrrrrrrr|....yyyyyyyy....|....yyyyyyyy....|....yyyyyyyy....|....yyyyyyyy....|....yyyyyyyy....|.....yyyyyy.....",
+moon:".....bbbbb......|...bbbbbbbb.....|..bbbbbbbb......|.bbbbbbbb.......|.bbbbbbb........|bbbbbbb.........|bbbbbbb.........|bbbbbbb.........|bbbbbbb.........|bbbbbbbb........|bbbbbbbbb.......|.bbbbbbbbbb....b|.bbbbbbbbbbbbbbb|..bbbbbbbbbbbbb.|...bbbbbbbbbbb..|.....bbbbbbb....",
+flower:".....kkkkkk.....|....kkkkkkkk....|.kkkkkkkkkkkkkk.|kkkkkkyyyykkkkkk|kkkkkyyyyyykkkkk|kkkkkyyyyyykkkkk|kkkkkyyyyyykkkkk|.kkkkkyyyykkkkk.|.kkkkkkkkkkkkkk.|....kkkkkkkk....|.......gg.......|.ggg...gg.......|.gggg..gg..ggg..|..gggggggggggg..|.......gg.......|.......gg.......",
+apple:"........gg......|.......gg.ggg...|.......ggggg....|...rrrrgrrrr....|.rrrrrrrrrrrrr..|rrrrrrrrrrrrrrr.|rrkkrrrrrrrrrrrr|rkkrrrrrrrrrrrrr|rkrrrrrrrrrrrrrr|rrrrrrrrrrrrrrrr|rrrrrrrrrrrrrrrr|rrrrrrrrrrrrrrrr|.rrrrrrrrrrrrrr.|..rrrrrrrrrrrr..|...rrrr..rrrr...",
+butterfly:"pppp........pppp|pppppp....pppppp|ppkkppp..pppkkpp|ppkkpppbbpppkkpp|pppppppbbppppppp|.ppppppbbpppppp.|..pppppbbppppp..|....pppbbppp....|...kkkkbbkkkk...|..kkkkkbbkkkkk..|..kkppkbbkppkk..|..kkkkkbbkkkkk..|...kkkkbbkkkk...|....kk.bb.kk....",
+anchor:"......bbbb......|.....bb..bb.....|.....bb..bb.....|......bbbb......|.......bb.......|...bbbbbbbbbb...|...bbbbbbbbbb...|.......bb.......|.......bb.......|.......bb.......|.......bb.......|b......bb......b|bb.....bb.....bb|bbb....bb....bbb|.bbb...bb...bbb.|..bbbbbbbbbbbb..|...bbbbbbbbbb...|.....bbbbbb.....",
+rocket:".......rr.......|......rrrr......|.....rrrrrr.....|.....cccccc.....|.....cccccc.....|.....ccbbcc.....|.....cbbbbc.....|.....ccbbcc.....|.....cccccc.....|.....cccccc.....|....rcccccr.....|...rrcccccrr....|..rrrcccccrrr...|..rrrcccccrrr...|.....oyyyo......|......oyo.......|......oyo.......|.......o........",
+icecream:".....kkkkk......|...kkkkkkkkk....|..kkkkkkkkkkk...|..kkkrkkkkkkk...|.kkkkkkkkkrkkk..|.kkkkkkkkkkkkk..|.kkrkkkkkkkkkk..|..kkkkkkkkkkk...|..ooooooooooo...|...ooooooooo....|...ooooooooo....|....ooooooo.....|....ooooooo.....|.....ooooo......|.....ooooo......|......ooo.......|.......o........",
+crown:"y......y......y.|yy....yyy....yy.|yyy..yyyyy..yyy.|yyyyyyyyyyyyyyy.|yyyyyyyyyyyyyyy.|yyrryyybbyyyrry.|yyrryyybbyyyrry.|yyyyyyyyyyyyyyy.|yyyyyyyyyyyyyyy.|ooooooooooooooo.|ooooooooooooooo.",
+boat:".......y........|.......yy.......|.......yyy......|.......yyyy.....|.......yyyyy....|.......yyyyyy...|.......yyyyyyy..|.......yyyyyyyy.|.......o........|.......o........|bbbbbbbbbbbbbbbb|.bbbbbbbbbbbbbb.|..bbbbbbbbbbbb..|...bbbbbbbbbb...|cccccccccccccccc|.cccc.cccc.cccc.",
+duck:".....yyyy.......|....yyyyyy......|....yybyyyoo....|....yyyyyyooo...|.....yyyyy......|......yyy.......|.....yyyyy......|y...yyyyyyyy....|yy.yyyyyyyyyyy..|yyyyyyyyyyyyyyy.|yyyyyyyyyyyyyyy.|.yyyyyyyyyyyyyy.|..yyyyyyyyyyyy..|....yyyyyyyy....",
+owl:".pp..........pp.|.ppp........ppp.|.pppppppppppppp.|ppyyyypppppyyyyp|pyyooyypppyyooyp|pyyooyypppyyooyp|ppyyyyppoppyyyyp|pppppppooopppppp|pppppppppppppppp|.ppppkkkkkkpppp.|.pppkkkkkkkkppp.|.pppkkkkkkkkppp.|..ppkkkkkkkkpp..|...pppppppppp...|....oo....oo....",
+bolt:".......yyyyyyy..|......yyyyyyy...|.....yyyyyyy....|....yyyyyyy.....|...yyyyyyy......|..yyyyyyyyyyyyy.|.yyyyyyyyyyyyy..|.......yyyyyy...|......yyyyyy....|.....yyyyy......|....yyyy........|...yyy..........|..yy............",
+key:"...oooooo.......|..oooooooo......|.ooo....ooo.....|.oo......oo.....|.oo......oo.....|.ooo....ooo.....|..oooooooo......|...oooooo.......|.....oo.........|.....oo.........|.....oooooo.....|.....oo.........|.....oooo.......|.....oo.........|.....ooooooo....",
+snowman:".....bbbbbb.....|.....bbbbbb.....|....bbbbbbbb....|.....cccccc.....|....cccccccc....|....ccoccocc....|....cccccccc....|.....ccoocc.....|...rrrrrrrrrr...|...cccccccccc...|..ccccccccccc...|..cccccbcccccc..|..cccccccccccc..|..cccccbcccccc..|...cccccccccc...|..cccccccccccc..|.cccccccccccccc.|.cccccccccccccc.|..cccccccccccc..",
+smile:".....yyyyyy.....|...yyyyyyyyyy...|..yyyyyyyyyyyy..|.yyyy..yy..yyyy.|.yyyy..yy..yyyy.|yyyyy..yy..yyyyy|yyyyyyyyyyyyyyyy|yyyyyyyyyyyyyyyy|yy..yyyyyyyy..yy|yyy..yyyyyy..yyy|.yyy........yyy.|.yyyyy....yyyyy.|..yyyyyyyyyyyy..|...yyyyyyyyyy...|.....yyyyyy.....",
+gem:"...cccccccccc...|..ccbbccccbbcc..|.cccbbccccbbccc.|ccccbbccccbbcccc|bbbbbbbbbbbbbbbb|.bbbccccccccbbb.|..bbbccccccbbb..|...bbbccccbbb...|....bbbccbbb....|.....bbbbbb.....|......bbbb......|.......bb.......",
+turtle:".....gggggg........|...ggyyggyygg......|..ggyyggggyygg.....|.ggggggyygggggg....|gggyygggggggyyggoo.|gggyyggyyggyygggooo|.gggggggggggggg.oo.|..gggggggggggg.....|.oo..........oo....|.oo..........oo....",
+umbrella:".......pp.......|....pppppppp....|..pppppppppppp..|.pppkkppppkkppp.|ppkkkkppkkkkpppp|pkkkkkppkkkkkppp|pppp..pppp..pppp|.......oo.......|.......oo.......|.......oo.......|.......oo.......|.......oo.......|....o..oo.......|....oo.oo.......|.....ooo........",
+ghost:".....pppppp.....|...pppppppppp...|..pppppppppppp..|.ppp..pppp..ppp.|.ppp..pppp..ppp.|pppppppppppppppp|pppppppppppppppp|pppppp....pppppp|pppppp....pppppp|pppppppppppppppp|pppppppppppppppp|pppppppppppppppp|ppp.pppp.pppp.pp|.p...pp...pp..p."};
+const FIGN=Object.keys(FIGS),FCOL={r:"red",o:"orange",y:"yellow",g:"green",c:"cyan",b:"blue",p:"purple",k:"pink"};
 const isHard=n=>n>=10&&n%10===0;
-function params(n){const hard=isHard(n);const C=n<=17?Math.min(13,4+Math.floor((n+1)/2)):Math.min(24,13+Math.floor((n-17)/7));
-  return {C,R:Math.min(31,Math.round(C*1.3)),maxLen:Math.min(14,3+Math.floor(n/2)+(hard?2:0)),dens:Math.min(.97,.7+n*.012+(hard?.05:0)),
-    straight:Math.max(.35,.75-n*.012),shape:n<6?"rect":SHAPES[(n-6)%SHAPES.length],colors:Math.min(8,3+Math.floor(n/4)),hard}}
+const isBoss=n=>n>=25&&n%25===0;
+function figFor(i){const L=FIGN.length,cyc=Math.floor(i/L),r=rng(cyc*7919+31),a=FIGN.slice();for(let k=a.length-1;k>0;k--){const j=Math.floor(r()*(k+1));[a[k],a[j]]=[a[j],a[k]]}return a[i%L]}
+function params(n){const hard=isHard(n),boss=isBoss(n);
+  if(n<=10){const C=Math.min(13,4+Math.floor((n+1)/2));
+    return {C,R:Math.min(31,Math.round(C*1.3)),maxLen:Math.min(14,3+Math.floor(n/2)+(hard?2:0)),longP:0,dens:Math.min(.97,.7+n*.012+(hard?.05:0)),
+      straight:Math.max(.35,.75-n*.012),shape:n<6?"rect":SHAPES[(n-6)%SHAPES.length],fig:null,colors:Math.min(8,3+Math.floor(n/4)),hard,boss,cands:1}}
+  // tamaño: crece rápido al principio y después más lento; olas cada 10 niveles para respirar
+  let C=n<=30?14+(n-11)*7/19:n<=60?21+(n-30)/3:n<=100?31+(n-60)/4:41+Math.min(4,(n-100)/40);
+  const w=n%10,wave=n<20?1:(w===1||w===2)?.85:(w===5||w===6)?.93:1;
+  const fig=figFor(n-11),rows=FIGS[fig].split("|"),mw=rows[0].length,mh=rows.length;
+  const fill=(FIGS[fig].replace(/[.|]/g,"").length)/(mw*mh);
+  C=Math.round(Math.min(48,C*wave*(hard?1.08:1)*(boss?1.2:1)*Math.min(1.45,Math.max(1,Math.sqrt(.72/fill)))));
+  const R=Math.round(Math.min(64,Math.max(C*.7,Math.min(C*1.45,C*mh/mw))));
+  const letters=new Set(FIGS[fig].replace(/[.|]/g,""));
+  return {C,R,fig,rows,mw,mh,multi:letters.size>1,shape:"fig",
+    maxLen:Math.round(Math.min(42,(10+n*.32)*(boss?1.15:1)*(hard?1.1:1))),
+    longP:Math.min(.5,.16+n*.004+(hard?.06:0)+(boss?.08:0)),dens:.96,
+    straight:Math.max(.22,.55-n*.004),colors:Math.min(8,5+Math.floor(n/30)),hard,boss,cands:n<40?2:3}}
 const DIRS=[[0,-1],[1,0],[0,1],[-1,0]];
-function genLevel(n){
-  const P=params(n),r=rng(n*104729+7),{C,R}=P;
+// regiones: -1 = vacío; si la figura tiene colores, cada color es una región
+function buildRegions(P){const {C,R}=P;const reg=Array.from({length:R},()=>new Int8Array(C).fill(-1));const regCol=[];
+  if(!P.fig){for(let y=0;y<R;y++)for(let x=0;x<C;x++)if(inShape(P.shape,x,y,C,R))reg[y][x]=0;return {reg,regCol}}
+  const idx={};for(let y=0;y<R;y++)for(let x=0;x<C;x++){const ch=P.rows[Math.min(P.mh-1,Math.floor((y+.5)*P.mh/R))][Math.min(P.mw-1,Math.floor((x+.5)*P.mw/C))];
+    if(ch==="."||!FCOL[ch])continue;const k=P.multi?ch:"a";if(idx[k]==null){idx[k]=regCol.length;regCol.push(P.multi?FCOL[ch]:null)}reg[y][x]=idx[k]}
+  return {reg,regCol}}
+function genOne(P,reg,seed){
+  const r=rng(seed),{C,R}=P;
   const occ=Array.from({length:R},()=>new Int16Array(C).fill(-1));
-  const ok=(x,y)=>x>=0&&y>=0&&x<C&&y<R&&occ[y][x]<0&&inShape(P.shape,x,y,C,R);
+  const ok=(x,y,rg)=>x>=0&&y>=0&&x<C&&y<R&&occ[y][x]<0&&reg[y][x]>=0&&reg[y][x]===rg;
   let snakes=[];
-  const cells=[];for(let y=0;y<R;y++)for(let x=0;x<C;x++)cells.push([x,y]);
+  const cells=[];for(let y=0;y<R;y++)for(let x=0;x<C;x++)if(reg[y][x]>=0)cells.push([x,y]);
   for(let i=cells.length-1;i>0;i--){const j=Math.floor(r()*(i+1));[cells[i],cells[j]]=[cells[j],cells[i]]}
-  for(const [sx,sy] of cells){
-    if(!ok(sx,sy)||r()>P.dens)continue;
-    const want=2+Math.floor(r()*(P.maxLen-1));const path=[[sx,sy]];occ[sy][sx]=snakes.length;
-    let d=Math.floor(r()*4);
-    while(path.length<want){const [x,y]=path[path.length-1];const opts=[];
-      if(r()<P.straight)opts.push(d);for(const k of [0,1,2,3].sort(()=>r()-.5))if(k!==((d+2)%4)&&!opts.includes(k))opts.push(k);
-      let moved=false;for(const k of opts){const nx=x+DIRS[k][0],ny=y+DIRS[k][1];if(ok(nx,ny)){path.push([nx,ny]);occ[ny][nx]=snakes.length;d=k;moved=true;break}}
+  // crece una víbora: 0 = libre, 1 = espiral (dobla siempre para el mismo lado), 2 = zigzag
+  const grow=(sx,sy,want,straight,mode)=>{const rg=reg[sy][sx];const path=[[sx,sy]];occ[sy][sx]=snakes.length;let d=Math.floor(r()*4),side=r()<.5?1:3,lastTurn=0;
+    while(path.length<want){const [x,y]=path[path.length-1];let opts;
+      if(mode===1)opts=r()<straight+.15?[d,(d+side)%4,(d+4-side)%4]:[(d+side)%4,d,(d+4-side)%4];
+      else if(mode===2){const t=lastTurn===1?3:1;opts=r()<straight?[d,(d+t)%4,(d+4-t)%4]:[(d+t)%4,d,(d+4-t)%4]}
+      else{opts=[];if(r()<straight)opts.push(d);for(const k of [0,1,2,3].sort(()=>r()-.5))if(k!==((d+2)%4)&&!opts.includes(k))opts.push(k)}
+      let moved=false;for(const k of opts){const nx=x+DIRS[k][0],ny=y+DIRS[k][1];if(ok(nx,ny,rg)){if(k!==d)lastTurn=(k-d+4)%4;path.push([nx,ny]);occ[ny][nx]=snakes.length;d=k;moved=true;break}}
       if(!moved)break}
+    return path};
+  // primero las largas (si no, las cortas ocupan todo), después el resto
+  if(P.longP>0)for(const [sx,sy] of cells){if(!ok(sx,sy,reg[sy][sx])||r()>P.longP*.5)continue;
+    const path=grow(sx,sy,Math.round(P.maxLen*(.5+.5*r())),P.straight,r()<.45?1:r()<.5?2:0);if(path.length<2){occ[sy][sx]=-1;continue}snakes.push({path})}
+  for(const [sx,sy] of cells){
+    if(!ok(sx,sy,reg[sy][sx])||r()>P.dens)continue;
+    const long=r()<P.longP*.4;const want=long?Math.round(P.maxLen*(.5+.5*r())):2+Math.floor(r()*Math.max(1,Math.min(7,P.maxLen-1)));
+    const mode=long?(r()<.45?1:r()<.5?2:0):(r()<.25?2:0);
+    const path=grow(sx,sy,want,P.straight,mode);
     if(path.length<2){occ[sy][sx]=-1;continue}
-    snakes.push({path})
-  }
-  // asignar cabezas pelando: siempre hay una víbora con salida
-  const rayClear=(s,end)=>{const p=s.path;const h=end?p[p.length-1]:p[0],q=end?p[p.length-2]:p[1];const dx=h[0]-q[0],dy=h[1]-q[1];
+    snakes.push({path})}
+  const rayClear=(s,end,i)=>{const p=s.path;const h=end?p[p.length-1]:p[0],q=end?p[p.length-2]:p[1];const dx=h[0]-q[0],dy=h[1]-q[1];
     let x=h[0]+dx,y=h[1]+dy;while(x>=0&&y>=0&&x<C&&y<R){if(occ[y][x]>=0)return false;x+=dx;y+=dy}return true};
   const reocc=()=>{for(const row of occ)row.fill(-1);snakes.forEach((s,i)=>s.path.forEach(([x,y])=>occ[y][x]=i))};
-  const peel=()=>{reocc();const left=new Set(snakes.map((s,i)=>i));
+  let full=null,order=[];
+  // cuántas víboras distintas hay en la recta de salida (en el tablero lleno) = cuántas hay que sacar antes
+  const hits=(s,end,i)=>{const p=s.path;const h=end?p[p.length-1]:p[0],q=end?p[p.length-2]:p[1];const dx=h[0]-q[0],dy=h[1]-q[1];const seen=new Set();
+    let x=h[0]+dx,y=h[1]+dy;while(x>=0&&y>=0&&x<C&&y<R){const v=full[y][x];if(v>=0&&v!==i)seen.add(v);x+=dx;y+=dy}return seen.size};
+  const peel=()=>{reocc();full=occ.map(row=>row.slice());order=[];const left=new Set(snakes.map((s,i)=>i));
     while(left.size){const cand=[];
-      for(const i of left){const s=snakes[i];const e=[];if(rayClear(s,true))e.push(true);if(rayClear(s,false))e.push(false);if(e.length)cand.push([i,e])}
+      for(const i of left){const s=snakes[i];const e=[];if(rayClear(s,true,i))e.push(true);if(rayClear(s,false,i))e.push(false);if(e.length)cand.push([i,e])}
       if(!cand.length){const i=[...left][Math.floor(r()*left.size)];snakes[i].drop=true;left.delete(i);for(const [x,y] of snakes[i].path)occ[y][x]=-1;continue}
-      const [i,e]=cand[Math.floor(r()*cand.length)];const s=snakes[i];const end=e[Math.floor(r()*e.length)];
-      if(!end)s.path.reverse();left.delete(i);for(const [x,y] of s.path)occ[y][x]=-1}
-    snakes=snakes.filter(s=>!s.drop)};
+      for(const [i,e] of cand){const s=snakes[i];let end=e[0];
+        if(e.length>1){const a=hits(s,true,i),b=hits(s,false,i);end=a===b?(r()<.5):(r()<.85?a>b:a<b)}
+        if(!end)s.path.reverse();left.delete(i);order.push(i);for(const [x,y] of s.path)occ[y][x]=-1}}
+    const keep=snakes.map(s=>!s.drop);const map=[];let k=0;snakes.forEach((s,i)=>{if(keep[i])map[i]=k++});
+    order=order.filter(i=>keep[i]).map(i=>map[i]);snakes=snakes.filter(s=>!s.drop)};
   peel();
   // rellenar huecos con víboras cortas y volver a pelar (sigue siendo siempre resoluble)
   for(let pass=0;pass<4;pass++){reocc();let added=0;
-    for(const [sx,sy] of cells){if(!ok(sx,sy))continue;const want=2+Math.floor(r()*Math.min(4,P.maxLen-1));const path=[[sx,sy]];occ[sy][sx]=snakes.length;let d=Math.floor(r()*4);
-      while(path.length<want){const [x,y]=path[path.length-1];let moved=false;for(const k of [d,0,1,2,3].sort(()=>r()-.5)){if(k===(d+2)%4)continue;const nx=x+DIRS[k][0],ny=y+DIRS[k][1];if(ok(nx,ny)){path.push([nx,ny]);occ[ny][nx]=snakes.length;d=k;moved=true;break}}if(!moved)break}
-      if(path.length<2){occ[sy][sx]=-1;continue}snakes.push({path});added++}
+    for(const [sx,sy] of cells){if(!ok(sx,sy,reg[sy][sx]))continue;const want=2+Math.floor(r()*Math.min(5,P.maxLen-1));
+      const path=grow(sx,sy,want,.5,0);if(path.length<2){occ[sy][sx]=-1;continue}snakes.push({path});added++}
     if(!added)break;peel()}
-
-  const pal=COLORS.slice().sort(()=>r()-.5).slice(0,P.colors);
-  snakes.forEach(s=>{s.color=pal[Math.floor(r()*pal.length)];const p=s.path,h=p[p.length-1],q=p[p.length-2];s.dx=h[0]-q[0];s.dy=h[1]-q[1]});
-  return {P,snakes};
+  // dificultad: cadenas de dependencias largas y pocas víboras libres al empezar
+  reocc();const dep=new Array(snakes.length).fill(0);let free=0,sumDeps=0,maxD=0;
+  snakes.forEach((s,i)=>{const p=s.path,h=p[p.length-1],q=p[p.length-2];s.dx=h[0]-q[0];s.dy=h[1]-q[1]});
+  const pos=new Array(snakes.length);order.forEach((i,k)=>pos[i]=k);
+  for(const i of order){const s=snakes[i],h=s.path[s.path.length-1];const seen=new Set();let x=h[0]+s.dx,y=h[1]+s.dy;
+    while(x>=0&&y>=0&&x<C&&y<R){const v=occ[y][x];if(v>=0&&v!==i)seen.add(v);x+=s.dx;y+=s.dy}
+    let d=0;for(const v of seen)d=Math.max(d,dep[v]);dep[i]=d+1;maxD=Math.max(maxD,dep[i]);sumDeps+=seen.size;if(!seen.size)free++}
+  const N=snakes.length||1;
+  return {snakes,score:maxD+4*sumDeps/N-20*free/N+N*.01}}
+function genLevel(n){
+  const P=params(n),{reg,regCol}=buildRegions(P);
+  let best=null;for(let c=0;c<P.cands;c++){const g=genOne(P,reg,n*104729+7+c*7717);if(!best||g.score>best.score)best=g}
+  const r=rng(n*31+5);const pal=COLORS.slice().sort(()=>r()-.5).slice(0,P.colors);
+  best.snakes.forEach(s=>{const [x,y]=s.path[0];const rc=regCol[reg[y][x]];s.color=rc||pal[Math.floor(r()*pal.length)];
+    let x0=1e9,y0=1e9,x1=-1,y1=-1;for(const [a,b] of s.path){x0=Math.min(x0,a);y0=Math.min(y0,b);x1=Math.max(x1,a);y1=Math.max(y1,b)}s.bb=[x0,y0,x1,y1]});
+  return {P,snakes:best.snakes,reg};
 }
 
 /* ---------- estado ---------- */
 let G=null;
 function startLevel(n){
   const L=genLevel(n);
-  G={n,C:L.P.C,R:L.P.R,shape:L.P.shape,hard:L.P.hard,world:WORLDS[Math.floor((n-1)/5)%WORLDS.length],snakes:L.snakes.map((s,i)=>Object.assign(s,{id:i,state:"board",s:0,shake:0})),
+  G={n,C:L.P.C,R:L.P.R,reg:L.reg,fig:L.P.fig,boss:L.P.boss,mmDirty:true,za:null,hard:L.P.hard||L.P.boss,world:WORLDS[Math.floor((n-1)/5)%WORLDS.length],snakes:L.snakes.map((s,i)=>Object.assign(s,{id:i,state:"board",s:0,shake:0})),
     hearts:3,lost:0,usedHint:false,fx:[],holes:[],tm:0,lastIn:-9,combo:0,maxCombo:0,comboPts:0,inN:0,bg:BGS[Math.floor((n-1)/10)%BGS.length],over:false,hint:null,tut:n===1,idle:0,total:L.snakes.length,go:false,pt:0};
   G.occ=Array.from({length:G.R},()=>new Int16Array(G.C).fill(-1));
   G.snakes.forEach(s=>s.path.forEach(([x,y])=>G.occ[y][x]=s.id));
   gridLayout();
-  $("#lvl").textContent=G.hard?`${T.level} ${n} · ${T.hard}`:`${T.level} ${n}`;$("#lvl").classList.toggle("hard",G.hard);if(G.hard)setTimeout(()=>toast(T.hardD),400);
+  $("#lvl").textContent=G.boss?`${T.level} ${n} · ${BOSS[0]}`:G.hard?`${T.level} ${n} · ${T.hard}`:`${T.level} ${n}`;$("#lvl").classList.toggle("hard",G.hard);if(G.hard)setTimeout(()=>toast(G.boss?BOSS[1]:T.hardD),400);
   musIdx=0;if(musWant)music(true);
   drawHearts();updHint();updCnt();hideZoomTut(false);setTimeout(maybeZoomTut,900);
 }
@@ -230,7 +308,7 @@ function tapSnake(s){
   const h=pt(s,n-1),[wl,wt]=toW(0,LY.sat),[wr,wb]=toW(W,H-50);
   const dist=s.dx>0?(wr-h[0]):s.dx<0?(h[0]-wl):s.dy>0?(wb-h[1]):(h[1]-wt);
   s.edgeD=n-1+Math.max(exitSteps(s),dist/G.u-.5);s.target=s.edgeD+n+1;
-  s.path.forEach(([x,y])=>{if(G.occ[y][x]===s.id)G.occ[y][x]=-1});
+  s.path.forEach(([x,y])=>{if(G.occ[y][x]===s.id)G.occ[y][x]=-1});G.mmDirty=true;
   whoosh();vib(12);
 }
 function loseHeart(){G.hearts--;G.lost++;drawHearts();if(G.hearts<=0){G.over=true;setTimeout(onLose,600)}}
@@ -255,6 +333,8 @@ function update(dt){
     if(s.state==="exit"){s.vel=Math.min(30,s.vel+dt*90);s.s+=s.vel*dt;if(!s.inHole&&s.path.length-1+s.s>=s.edgeD){s.inHole=true;onInHole(s)}if(s.s>=s.target){s.state="gone";S.freed++;onFreed(s)}}
     if(s.state==="bump"){if(!s.back){s.s+=dt*14;if(s.s>=s.target){s.s=s.target;s.back=true;s.onHit&&s.onHit()}}else{s.s-=dt*10;if(s.s<=0){s.s=0;s.state="board"}}}
   }
+  if(G.za){const a=G.za;a.t=Math.min(1,a.t+dt/.3);const e=1-Math.pow(1-a.t,3);zoomAt(a.mx,a.my,a.z0+(a.z1-a.z0)*e);if(a.t>=1)G.za=null}
+  const fz=G.z>1.05;if(fz!==G.fitOn){G.fitOn=fz;$("#bs-fit").style.display=fz?"":"none"}
   G.tm+=dt;if(G.go&&!G.over)G.pt+=dt;
   for(const h of G.holes){h.t+=dt;if(h.glow>0)h.glow-=dt;if(h.s.state==="gone")h.fade+=dt}
   G.holes=G.holes.filter(h=>h.fade<.6);
@@ -300,14 +380,15 @@ function draw(time){
   cx.setTransform(DPR,0,0,DPR,0,0);cx.clearRect(0,0,W,H);if(!G)return;
   const bg=IM[G.bg]||IM.bg_jungle;if(bg){const s=Math.max(W/bg.width,H/bg.height);const iw=bg.width*s,ih=bg.height*s;cx.drawImage(bg,(W-iw)/2,(H-ih)/2,iw,ih)}
   cx.setTransform(DPR*G.z,0,0,DPR*G.z,DPR*G.px,DPR*G.py);
-  const {gx0,gy0,u,C,R}=G,w=G.world,pad=u*.45;
-  cx.save();cx.shadowColor="rgba(0,0,0,.22)";cx.shadowBlur=14;cx.shadowOffsetY=5;cx.fillStyle=w.e;rr(gx0-pad,gy0-pad,C*u+pad*2,R*u+pad*2,u*.7);cx.fill();cx.restore();
-  cx.fillStyle=w.c;rr(gx0-pad+4,gy0-pad+4,C*u+pad*2-8,R*u+pad*2-8,u*.6);cx.fill();
-  // puntos de la grilla
-  cx.fillStyle=w.g;for(let y=0;y<R;y++)for(let x=0;x<C;x++)if(inShape(G.shape,x,y,C,R)){cx.beginPath();cx.arc(gx0+(x+.5)*u,gy0+(y+.5)*u,u*.09,0,Math.PI*2);cx.fill()}
+  const {gx0,gy0,u,C,R}=G,w=G.world;
+  cx.save();cx.lineJoin="round";cx.translate(0,u*.18);cx.strokeStyle="rgba(0,0,0,.13)";cx.lineWidth=u*.95;cx.stroke(G.bgPath);cx.restore();
+  cx.lineJoin="round";cx.strokeStyle=w.e;cx.lineWidth=u*.9;cx.stroke(G.bgPath);cx.fillStyle=w.c;cx.fill(G.bgPath);
+  if(u*G.z>=9){cx.fillStyle=w.g;cx.fill(G.dotPath)}
+  // solo se dibuja lo que se ve en pantalla
+  const [vx0,vy0]=toW(0,0),[vx1,vy1]=toW(W,H);G.view=[(vx0-gx0)/u-2,(vy0-gy0)/u-2,(vx1-gx0)/u+2,(vy1-gy0)/u+2];
   // víboras (las que salen arriba de todo)
   const order=G.snakes.filter(s=>s.state!=="gone").sort((a,b)=>(a.state==="board"?0:1)-(b.state==="board"?0:1));
-  for(const s of order)drawSnake(s,time);
+  const V=G.view;for(const s of order){if(s.state==="board"&&s.bb){const b=s.bb;if(b[2]<V[0]||b[0]>V[2]||b[3]<V[1]||b[1]>V[3])continue}drawSnake(s,time)}
   // pista
   const hs=G.hint||((G.tut||(G.idle>9&&G.n<=4))?hintSnake():null);
   if(hs&&hs.state==="board"&&!G.over){const h=pt(hs,hs.path.length-1);const k=(time*1.6)%1;cx.strokeStyle=`rgba(255,255,255,${1-k})`;cx.lineWidth=4;cx.beginPath();cx.arc(h[0],h[1],u*(.7+k*1.1),0,Math.PI*2);cx.stroke();
@@ -317,9 +398,10 @@ function draw(time){
     if(f.img){const im=IM[f.img];if(im){cx.save();cx.translate(f.x,f.y);cx.rotate(f.rot);cx.drawImage(im,-f.r,-f.r,f.r*2,f.r*2);cx.restore()}continue}
     cx.fillStyle=f.col;if(f.sq){cx.save();cx.translate(f.x,f.y);cx.rotate(f.rot);cx.fillRect(-f.r,-f.r*.6,f.r*2,f.r*1.2);cx.restore()}else{cx.beginPath();cx.arc(f.x,f.y,f.r,0,Math.PI*2);cx.fill()}}
   cx.globalAlpha=1;
+  drawMini();
 }
 function drawSnake(s,time){
-  const u=G.u,[c1,c2]=HEX[s.color];let P=bodyPts(s);
+  const u=G.u,[c1,c2]=HEX[s.color];let P=(s.state==="board"&&s.s===0)?s.path.map(([x,y])=>[G.gx0+(x+.5)*u,G.gy0+(y+.5)*u]):bodyPts(s);
   let ox=0,oy=0;if(s.shake>0){const a=Math.sin(s.shake*70)*u*.08;ox=a*s.dy;oy=a*s.dx}
   if(ox||oy)P=P.map(p=>[p[0]+ox,p[1]+oy]);
   const W1=u*.62;
@@ -336,15 +418,37 @@ function drawSnake(s,time){
   if(im){const hw=u*.92*hsc,hh=hw*im.height/im.width;const ang=Math.atan2(-s.dx,s.dy);
     cx.save();cx.translate(h[0],h[1]);cx.rotate(ang);cx.drawImage(im,-hw/2,-hh*.36,hw,hh);cx.restore()}
 }
+// minimapa: aparece con zoom en tableros grandes; tocarlo te lleva a ese lugar
+let MMC=null;
+function drawMini(){G.mm=null;if(G.z<1.25||G.C<16)return;
+  if(!MMC)MMC=document.createElement("canvas");
+  if(G.mmDirty||MMC.width!==G.C||MMC.height!==G.R){MMC.width=G.C;MMC.height=G.R;const m=MMC.getContext("2d"),id=m.createImageData(G.C,G.R),d=id.data;
+    for(let y=0;y<G.R;y++)for(let x=0;x<G.C;x++){const k=(y*G.C+x)*4;if(G.reg[y][x]>=0){d[k]=255;d[k+1]=255;d[k+2]=255;d[k+3]=110}}
+    for(const s of G.snakes){if(s.state!=="board")continue;const h=HEX[s.color][1],r=parseInt(h.slice(1,3),16),g=parseInt(h.slice(3,5),16),b=parseInt(h.slice(5,7),16);
+      for(const [x,y] of s.path){const k=(y*G.C+x)*4;d[k]=r;d[k+1]=g;d[k+2]=b;d[k+3]=255}}
+    m.putImageData(id,0,0);G.mmDirty=false}
+  let mw=78,mh=mw*G.R/G.C;if(mh>104){mh=104;mw=mh*G.C/G.R}
+  const x=W-mw-12,y=LY.top+2;cx.setTransform(DPR,0,0,DPR,0,0);
+  cx.fillStyle="rgba(30,40,60,.55)";rr(x-5,y-5,mw+10,mh+10,9);cx.fill();
+  cx.imageSmoothingEnabled=false;cx.drawImage(MMC,x,y,mw,mh);cx.imageSmoothingEnabled=true;
+  const [a0,b0]=toW(0,LY.top),[a1,b1]=toW(W,LY.bot),f=mw/(G.C*G.u),ux=v=>x+(v-G.gx0)*f,uy=v=>y+(v-G.gy0)*f;
+  const rx0=Math.max(x,ux(a0)),ry0=Math.max(y,uy(b0)),rx1=Math.min(x+mw,ux(a1)),ry1=Math.min(y+mh,uy(b1));
+  cx.strokeStyle="#fff";cx.lineWidth=2;cx.strokeRect(rx0,ry0,Math.max(4,rx1-rx0),Math.max(4,ry1-ry0));
+  G.mm={x,y,w:mw,h:mh,f}}
 function hintSnake(){for(const s of G.snakes)if(s.state==="board"&&!blockOf(s))return s;return null}
 
 /* ---------- toques ---------- */
 const PTR=new Map();let gest=null;
-function tapAt(sx,sy){const [x,y]=toW(sx,sy);
+function tapAt(sx,sy){
+  if(G.mm&&sx>=G.mm.x-6&&sx<=G.mm.x+G.mm.w+6&&sy>=G.mm.y-6&&sy<=G.mm.y+G.mm.h+6){const m=G.mm;const wx=G.gx0+(sx-m.x)/m.f,wy=G.gy0+(sy-m.y)/m.f;G.px=W/2-wx*G.z;G.py=(LY.top+LY.bot)/2-wy*G.z;clampCam();sfx("tap");return}
+  // si las víboras se ven muy chiquitas, el toque acerca la cámara a ese lugar
+  if(G.u*G.z<20){zoomTo(sx,sy,Math.min(G.zmax,Math.max(G.z*1.6,36/G.u)));hideZoomTut(true);return}
+  const [x,y]=toW(sx,sy);
   const i=Math.floor((x-G.gx0)/G.u),j=Math.floor((y-G.gy0)/G.u);
   let id=-1;if(i>=0&&j>=0&&i<G.C&&j<G.R)id=G.occ[j][i];
   if(id<0){let best=9;for(let dj=-1;dj<=1;dj++)for(let di=-1;di<=1;di++){const a=i+di,b=j+dj;if(a<0||b<0||a>=G.C||b>=G.R)continue;const v=G.occ[b][a];if(v<0)continue;const d=di*di+dj*dj;if(d<best){best=d;id=v}}}
   if(id>=0)tapSnake(G.snakes[id])}
+function zoomTo(mx,my,z){G.za={mx,my,z0:G.z,z1:z,t:0}}
 function zoomAt(mx,my,z){const [wx,wy]=toW(mx,my);G.z=Math.max(1,Math.min(G.zmax,z));G.px=mx-wx*G.z;G.py=my-wy*G.z;clampCam()}
 const evp=e=>{const r=cv.getBoundingClientRect();return [e.clientX-r.left,e.clientY-r.top]};
 cv.addEventListener("pointerdown",e=>{
@@ -370,16 +474,17 @@ $("#zoomtut").addEventListener("pointerdown",()=>hideZoomTut(false));
 
 /* ---------- pista ---------- */
 function useHint(){if(!G||G.over)return;const s=hintSnake();if(!s)return;
-  if(S.hints>0){S.hints--;save();updHint();G.hint=s;G.usedHint=true;sfx("ding",.6);if(G.z>1){const h=pt(s,s.path.length-1);G.px=W/2-h[0]*G.z;G.py=(LY.top+LY.bot)/2-h[1]*G.z;clampCam()}return}
+  if(S.hints>0){S.hints--;save();updHint();G.hint=s;G.usedHint=true;sfx("ding",.6);if(G.u*G.z<20)G.z=Math.min(G.zmax,36/G.u);if(G.z>1){const h=pt(s,s.path.length-1);G.px=W/2-h[0]*G.z;G.py=(LY.top+LY.bot)/2-h[1]*G.z;clampCam()}return}
   modal(T.hint,`<img class="ico" src="img/i_bulb.webp" alt=""><p>${T.hintD}</p><div class="col" id="m-c"></div>`);
   $("#m-c").appendChild(bigBtn(`<img src="img/i_video.webp" alt="">${T.watch} (+3)`,async()=>{closeModal();if(await rewardVideo()){S.hints+=3;save();updHint();useHint()}},"b"));
   $("#m-c").appendChild(bigBtn(`${coinImg(34)} 60 (+3)`,()=>{if(S.coins<60){toast(T.nocoins);return}S.coins-=60;S.hints+=3;save();updCoins();updHint();closeModal();sfx("coin");useHint()},"o"));
 }
 $("#bs-hint").onclick=()=>{sfx("tap");useHint()};
+$("#bs-fit").onclick=()=>{sfx("tap");if(G)zoomTo(W/2,(LY.top+LY.bot)/2,1)};
 $("#bs-restart").onclick=()=>{sfx("tap");if(G&&!G.over)startLevel(G.n)};
 
 /* ---------- ganar / perder ---------- */
-function reward(n){return (20+Math.floor(n/5)*5)*(isHard(n)?3:1)}
+function reward(n){return (20+Math.floor(n/5)*5)*(isBoss(n)?5:isHard(n)?3:1)}
 function onWin(){
   sfx("win");vib(40);confetti();
   const got=reward(G.n);S.coins+=got;S.lv=G.n+1;S.wins=(S.wins||0)+1;save();updCoins();
