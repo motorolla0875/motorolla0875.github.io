@@ -18,7 +18,7 @@
 }
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
 html,body{margin:0;height:100%;background:#bfe8ff;overflow:hidden;font-family:Fredoka,system-ui,sans-serif;color:var(--tinta);-webkit-user-select:none;user-select:none;touch-action:manipulation}
-#app{position:fixed;left:50%;top:0;transform:translateX(-50%);width:min(100vw,calc((100dvh - var(--banner)) * 0.5625));height:calc(100dvh - var(--banner));overflow:hidden;background:var(--crema)}
+#app{position:fixed;left:0;top:0;width:100vw;height:calc(100dvh - var(--banner));overflow:hidden;background:var(--crema)}
 .pant{position:absolute;inset:0;display:none;flex-direction:column}
 .pant.on{display:flex}
 .fondo{position:absolute;inset:0;background-size:cover;background-position:center}
@@ -129,6 +129,19 @@ button{font-family:inherit;border:0;cursor:pointer;color:inherit}
 #carga img{width:120px;border-radius:50%}
 #carga .barra-c{width:60%;height:14px;border-radius:999px;background:#d7ecfa;overflow:hidden}
 #carga .barra-c i{display:block;height:100%;width:0;background:var(--azul);transition:width .2s}
+
+/* tablets y pantallas anchas: el juego ocupa todo el ancho, sin franjas a los costados */
+#titulo .pac{max-width:22dvh}
+#titulo .dra{max-width:46vw;object-fit:contain}
+@media (min-width:600px){
+  .grilla{grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:16px;padding:12px 28px 28px}
+  #tienda .lista{grid-template-columns:repeat(auto-fill,minmax(200px,1fr));padding:12px 28px 28px}
+  #sala .tarjeta{width:min(calc(100% - 36px),520px);margin:auto auto 22%}
+  #sala .cara{width:min(42%,200px)}
+  #sala .dra{height:30%}
+  #ayuda{max-width:720px;width:100%;margin:0 auto}
+  #herr{padding-left:max(12px,calc((100% - 720px)/2));padding-right:max(12px,calc((100% - 720px)/2))}
+}
 </style>
 </head>
 <body>
@@ -706,7 +719,8 @@ $("bIdioma").onclick = () => { const l = ["es", "en", "pt"]; idioma = l[(l.index
 // ───── PUBLICIDAD (Google AdMob, solo en la app de Android) ─────
 // Banner abajo siempre. Anuncio de pantalla completa al atender al primer paciente y después en cada paciente, pero con 1:30 de espera mínima entre anuncios. Video con premio para duplicar monedas o comprar cepillos.
 // AHORA SON ANUNCIOS DE PRUEBA de Google. Para producción: cambiar ADS por los bloques reales de AdMob.
-const ADS = { banner: "ca-app-pub-3940256099942544/6300978111", inter: "ca-app-pub-3940256099942544/1033173712", premio: "ca-app-pub-3940256099942544/5224354917" };
+// Bloques reales de AdMob (cuenta dmith.builds, app Uma Doctor ca-app-pub-2217401957684585~1530019023)
+const ADS = { banner: "ca-app-pub-2217401957684585/3355428555", inter: "ca-app-pub-2217401957684585/7949968043", premio: "ca-app-pub-2217401957684585/5790020200" };
 const AM = () => { const C = window.Capacitor; return C && C.isNativePlatform && C.isNativePlatform() && C.getPlatform() === "android" && C.Plugins && C.Plugins.AdMob ? C.Plugins.AdMob : null; };
 let interCargado = false, enAnuncio = false;
 function cargarInter() { const M = AM(); if (!M) return; M.prepareInterstitial({ adId: ADS.inter }).then(() => { interCargado = true; }).catch(() => { interCargado = false; setTimeout(cargarInter, 30000); }); }
