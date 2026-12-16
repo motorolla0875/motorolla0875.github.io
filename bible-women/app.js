@@ -735,7 +735,7 @@ function premiumSheet() {
     const row = (p) => `<button class="plan ${p.id === pick ? 'on' : ''}" data-p="${esc(p.id)}">
       ${p.kind === 'year' ? `<span class="tag">${esc(PTT('best'))}</span>` : ''}
       <b>${esc(PTT(p.kind))}</b>
-      <span class="pr">${esc(p.price)}<small>${esc(p.kind === 'year' ? PTT('perYear') : p.kind === 'week' ? PTT('perWeek') : p.kind === 'month' ? PTT('perMonth') : ' · ' + PTT('once'))}</small></span>
+      <span class="ppr">${esc(p.price)}<small>${esc(p.kind === 'year' ? PTT('perYear') : p.kind === 'week' ? PTT('perWeek') : p.kind === 'month' ? PTT('perMonth') : ' · ' + PTT('once'))}</small></span>
       ${p.intro ? `<span class="of">${esc(PTT('offer', { p: p.intro }))}</span>` : ''}</button>`;
     const sh = sheet(`<div class="prem" style="margin-top:0"><h3>${esc(T('premium'))}</h3><p>${esc(T('premiumTx'))}</p>
       <div class="plans">${plans.map(row).join('')}</div>
