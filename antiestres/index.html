@@ -882,7 +882,7 @@ function loop(){t++;BTN=[];loopTick();shake*=.85;if(shake<.3)shake=0;
 adsInit();
 
 // ===== Logros de Google Play Juegos y avisos para volver (solo en la app de Android) =====
-const PG_ACH={}; // se completan cuando exista el proyecto de Play Juegos
+const PG_ACH={win1:"CgkItoy187UWEAIQAA",win10:"CgkItoy187UWEAIQAQ",win50:"CgkItoy187UWEAIQAg",win150:"CgkItoy187UWEAIQAw",win300:"CgkItoy187UWEAIQBA",try10:"CgkItoy187UWEAIQBQ",all:"CgkItoy187UWEAIQBg",unlock:"CgkItoy187UWEAIQBw",video:"CgkItoy187UWEAIQCA",coins:"CgkItoy187UWEAIQCQ"};
 function PGP(){try{const C=window.Capacitor;return C&&C.isNativePlatform&&C.isNativePlatform()&&C.Plugins&&C.Plugins.PlayGames?C.Plugins.PlayGames:null}catch(e){return null}}
 let pgOk=false,pgTry=0,pgBusy=false;
 async function pgCheck(P,pedir){try{const r=await(pedir?P.signIn():P.check());return!!(r&&r.signedIn)}catch(e){return false}}
@@ -890,7 +890,7 @@ async function pgInit(pedir){const P=PGP();if(!P||pgOk||pgBusy)return pgOk;pgBus
  if(ok){pgOk=true;pgSync()}else if(++pgTry<8)setTimeout(()=>pgInit(false),4000);return pgOk}
 function pgSync(){const P=PGP();if(!P||!pgOk)return;Object.keys(LS.get("ach",{})).forEach(k=>{if(PG_ACH[k])P.unlockAchievement({id:PG_ACH[k]}).catch(()=>{})})}
 function ach(k){const A=LS.get("ach",{});if(A[k])return;A[k]=1;LS.set("ach",A);const P=PGP();if(P&&pgOk&&PG_ACH[k])P.unlockAchievement({id:PG_ACH[k]}).catch(()=>{})}
-function winAch(w){if(w>=1)ach("win1");if(w>=10)ach("win10");if(w>=50)ach("win50");if(w>=150)ach("win150");if(w===1)pedirAvisos()}
+function winAch(w){if(w>=1)ach("win1");if(w>=10)ach("win10");if(w>=50)ach("win50");if(w>=150)ach("win150");if(w>=300)ach("win300");if(w===1)pedirAvisos()}
 async function verLogros(){const P=PGP();if(P&&await pgInit(true))P.showAchievements().catch(()=>{})}
 (function(){const w=LS.get("wins",0);if(w)winAch(w);if(UNL.length)ach("unlock");const P=LS.get("played",[]);if(P.length>=10)ach("try10");if(LS.get("earned",0)>=1000)ach("coins")})();
 if(PGP()){setTimeout(()=>pgInit(false),1500);document.addEventListener("visibilitychange",()=>{if(!document.hidden&&!pgOk)pgInit(false)})}
