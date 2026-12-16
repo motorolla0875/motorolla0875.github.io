@@ -1,5 +1,5 @@
 'use strict';
-// Solo dentro de la app de Google Play (Capacitor). En la web no hace nada.
+// Solo dentro de las apps de Google Play y App Store (Capacitor). En la web no hace nada.
 //  window.showInter()        intersticial AdMob (app.js decide cuándo: cada 2 minutos)
 //  window.rewardVideo()      video con premio -> Promise<bool>
 //  banner AdMob abajo (se oculta con Premium)
@@ -10,21 +10,26 @@
   const C = window.Capacitor;
   if (!C || !C.isNativePlatform || !C.isNativePlatform()) return;
   const P = C.Plugins || {};
+  const IOS = C.getPlatform && C.getPlatform() === 'ios';
   const B = () => window.BIE;
   const L = () => (B() ? B().lang() : 'en');
   const prem = () => !!(B() && B().S.premium);
   const MSG = {
     notReady: { es: 'El video no está listo, prueba en un rato', en: 'Video not ready, try again soon', pt: 'O vídeo não está pronto, tente daqui a pouco', fr: "La vidéo n'est pas prête, réessayez bientôt", tl: 'Hindi pa handa ang video, subukan mamaya', de: 'Video noch nicht bereit, versuche es gleich nochmal' },
     store: { es: 'No se pudo conectar con Google Play', en: "Couldn't connect to Google Play", pt: 'Não foi possível conectar à Google Play', fr: 'Impossible de se connecter à Google Play', tl: 'Hindi makakonekta sa Google Play', de: 'Keine Verbindung zu Google Play' },
+    storeIOS: { es: 'No se pudo conectar con App Store', en: "Couldn't connect to the App Store", pt: 'Não foi possível conectar à App Store', fr: "Impossible de se connecter à l'App Store", tl: 'Hindi makakonekta sa App Store', de: 'Keine Verbindung zum App Store' },
     none: { es: 'No hay compras para restaurar', en: 'No purchases to restore', pt: 'Nenhuma compra para restaurar', fr: 'Aucun achat à restaurer', tl: 'Walang mabibiling maibabalik', de: 'Keine Käufe zum Wiederherstellen' }
   };
-  const say = (k) => { try { const t = $toast(); if (t) { t.textContent = MSG[k][L()] || MSG[k].en; t.classList.add('on'); setTimeout(() => t.classList.remove('on'), 2400); } } catch (e) {} };
+  const say = (k) => { if (k === 'store' && IOS) k = 'storeIOS'; try { const t = $toast(); if (t) { t.textContent = MSG[k][L()] || MSG[k].en; t.classList.add('on'); setTimeout(() => t.classList.remove('on'), 2400); } } catch (e) {} };
   const $toast = () => document.getElementById('toast');
 
   // ── AdMob (cuenta dmith.builds, app Biblia Ilustrada) ──
   // TEST = true usa los anuncios de prueba de Google. Para producción poner TEST = false.
   const TEST = false;
-  const REAL = { ban: 'ca-app-pub-2217401957684585/7806548143', int: 'ca-app-pub-2217401957684585/7687128643', rew: 'ca-app-pub-2217401957684585/5180384806' };
+  // Android: app Biblia Ilustrada · iPhone: app Biblia Ilustrada (iPhone) — cuenta dmith.builds
+  const REAL = IOS
+    ? { ban: 'ca-app-pub-2217401957684585/7832537645', int: 'ca-app-pub-2217401957684585/1568538311', rew: 'ca-app-pub-2217401957684585/5298707798' }
+    : { ban: 'ca-app-pub-2217401957684585/7806548143', int: 'ca-app-pub-2217401957684585/7687128643', rew: 'ca-app-pub-2217401957684585/5180384806' };
   const TST = { ban: 'ca-app-pub-3940256099942544/6300978111', int: 'ca-app-pub-3940256099942544/1033173712', rew: 'ca-app-pub-3940256099942544/5224354917' };
   const ID = TEST ? TST : REAL;
   const M = P.AdMob;
@@ -87,8 +92,9 @@
   }
 
   // ── Premium (RevenueCat, producto único "premium", acceso "premium") ──
-  const RC_KEY = 'goog_GNZHMdAzBDsSbBFFWanVkWbAqsS';
-  const PID = 'premium';
+  // en App Store el producto se llama bibliailustrada.premium
+  const RC_KEY = IOS ? 'appl_ITDLxkxIuBMPeFnapdZIqqdameq' : 'goog_GNZHMdAzBDsSbBFFWanVkWbAqsS';
+  const PID = IOS ? 'bibliailustrada.premium' : 'premium';
   const PUR = P.Purchases;
   if (PUR) {
     let ok = false, starting = null, prod = null, price = '';
