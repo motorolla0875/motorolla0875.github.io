@@ -320,7 +320,8 @@ const today=()=>new Date().toISOString().slice(0,10);
 /* ============ video con recompensa ============ */
 // En el celular (app de Android) se usa el video con premio de AdMob; en la web, un video de prueba de 3 segundos.
 // AHORA ES EL BLOQUE DE PRUEBA DE GOOGLE. Para producción: poner el bloque bonificado real de AdMob.
-const ADS={premio:"ca-app-pub-3940256099942544/5224354917"};
+// Bloque real de AdMob (cuenta dmith.builds, app Uma Hairstyles ca-app-pub-2217401957684585~1536602930)
+const ADS={premio:"ca-app-pub-2217401957684585/7870222785"};
 const AM=()=>{const C=window.Capacitor;return C&&C.isNativePlatform&&C.isNativePlatform()&&C.getPlatform()==="android"&&C.Plugins&&C.Plugins.AdMob?C.Plugins.AdMob:null};
 let premioCargado=false,adsListos=false;
 function cargarPremio(){const M=AM();if(!M||!adsListos)return;M.prepareRewardVideoAd({adId:ADS.premio}).then(()=>{premioCargado=true}).catch(()=>{premioCargado=false;setTimeout(cargarPremio,30000)})}
