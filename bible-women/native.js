@@ -28,7 +28,7 @@
   const TEST = false;
   // Bible for Women (iPhone / Android) — cuenta dmith.builds
   const REAL = IOS
-    ? { ban: '__IOS_BAN__', int: '__IOS_INT__', rew: '__IOS_REW__' }
+    ? { ban: 'ca-app-pub-2217401957684585/2300688566', int: 'ca-app-pub-2217401957684585/3311672855', rew: 'ca-app-pub-2217401957684585/5150213180' }
     : { ban: '__AND_BAN__', int: '__AND_INT__', rew: '__AND_REW__' };
   const TST = { ban: 'ca-app-pub-3940256099942544/6300978111', int: 'ca-app-pub-3940256099942544/1033173712', rew: 'ca-app-pub-3940256099942544/5224354917' };
   const ID = (TEST || REAL.ban.indexOf('__') === 0) ? TST : REAL;
@@ -96,7 +96,7 @@
 
   // ── Premium (RevenueCat, acceso "premium") ──
   // Android: pago único "premium". iPhone: mensual, anual (con oferta de Año Nuevo) y para siempre.
-  const RC_KEY = IOS ? '__RC_IOS__' : '__RC_AND__';
+  const RC_KEY = IOS ? 'appl_yGuqOngQNqHJllsbXCZHqdoOnCb' : '__RC_AND__';
   const LIFE = 'bibleforwomen.lifetime';
   const SUBS = ['bibleforwomen.weekly', 'bibleforwomen.monthly', 'bibleforwomen.yearly'];
   const PID = LIFE;
