@@ -16,7 +16,7 @@
 
   // ── AdMob (dmith.builds, app Anime Princess) ──
   // TEST = true usa los anuncios de prueba de Google. Para producción poner TEST = false.
-  const TEST = true;
+  const TEST = false;
   const REAL = { rew: 'ca-app-pub-2217401957684585/6572523371', int: 'ca-app-pub-2217401957684585/1561091030' };
   const AD_ID = TEST ? 'ca-app-pub-3940256099942544/5224354917' : REAL.rew;
   const INT_ID = TEST ? 'ca-app-pub-3940256099942544/1033173712' : REAL.int;
