@@ -46,6 +46,9 @@ const GUARDA = "cocina-uma-v1";
 let prog = { estrellas: {}, monedas: 0, sonido: true, musica: true, mejoras: {}, idioma: null };
 try { Object.assign(prog, JSON.parse(localStorage.getItem(GUARDA) || "{}")); } catch (e) {}
 prog.mejoras = prog.mejoras || {};
+prog.logros = prog.logros || {};
+if (prog.total == null) prog.total = prog.monedas;
+prog.ganados = prog.ganados || 0;
 function guardar() { try { localStorage.setItem(GUARDA, JSON.stringify(prog)); } catch (e) {} }
 
 // ───── idiomas: inglés principal; español y portugués si el celular está en esos idiomas ─────
@@ -78,6 +81,10 @@ const TXT = {
     siguiente: "NEXT", reintentar: "TRY AGAIN", ganadas: "+{0} coins for the shop",
     tiendaTit: "Upgrade your pizzeria", comprar: "BUY", maximo: "MAX", faltan: "Need more coins",
     comprado: "Upgraded!", nivelMejora: "Level {0}/{1}", eligeIdioma: "Choose language",
+    logros: "ACHIEVEMENTS", califTit: "Enjoying Chef's Kitchen?", califTxt: "Rate us 5 stars on Google Play.", califTxt2: "It helps us a lot to keep cooking!",
+    calificar: "RATE NOW", ahoraNo: "Not now",
+    n1t: "Your customers are hungry!", n1b: "Come back and serve some pizzas.", n2t: "The oven is still hot", n2b: "New orders are waiting at your pizzeria.",
+    n3t: "We miss you, chef!", n3b: "Come back and earn more stars.",
   },
   es: {
     tituloDoc: "Cocina Uma", girar: "Girá el celular", lema: "¡Atendé a todos antes de que se enojen!",
@@ -97,6 +104,10 @@ const TXT = {
     siguiente: "SIGUIENTE", reintentar: "REINTENTAR", ganadas: "+{0} monedas para la tienda",
     tiendaTit: "Mejorá tu pizzería", comprar: "COMPRAR", maximo: "MÁXIMO", faltan: "Te faltan monedas",
     comprado: "¡Mejorado!", nivelMejora: "Nivel {0}/{1}", eligeIdioma: "Elegí el idioma",
+    logros: "LOGROS", califTit: "¿Te gusta Cocina Uma?", califTxt: "Calificanos con 5 estrellas en Google Play.", califTxt2: "¡Nos ayuda mucho a seguir cocinando!",
+    calificar: "CALIFICAR", ahoraNo: "Ahora no",
+    n1t: "¡Tus clientes tienen hambre!", n1b: "Volvé a atender unas pizzas.", n2t: "El horno sigue caliente", n2b: "Hay pedidos nuevos esperando en tu pizzería.",
+    n3t: "¡Te extrañamos, chef!", n3b: "Volvé a ganar más estrellas.",
   },
   pt: {
     tituloDoc: "Cozinha do Chef", girar: "Gire o celular", lema: "Atenda todos antes que fiquem bravos!",
@@ -116,6 +127,10 @@ const TXT = {
     siguiente: "PRÓXIMA", reintentar: "TENTAR DE NOVO", ganadas: "+{0} moedas para a loja",
     tiendaTit: "Melhore sua pizzaria", comprar: "COMPRAR", maximo: "MÁXIMO", faltan: "Faltam moedas",
     comprado: "Melhorado!", nivelMejora: "Nível {0}/{1}", eligeIdioma: "Escolha o idioma",
+    logros: "CONQUISTAS", califTit: "Está gostando do jogo?", califTxt: "Dê 5 estrelas no Google Play.", califTxt2: "Isso nos ajuda muito a continuar cozinhando!",
+    calificar: "AVALIAR", ahoraNo: "Agora não",
+    n1t: "Seus clientes estão com fome!", n1b: "Volte e sirva algumas pizzas.", n2t: "O forno ainda está quente", n2b: "Há pedidos novos esperando na sua pizzaria.",
+    n3t: "Sentimos sua falta, chef!", n3b: "Volte e ganhe mais estrelas.",
   },
 };
 function T(k, ...a) {
@@ -417,7 +432,7 @@ function entregar(p) {
   J.atendidos++;
   c.estado = "feliz"; c.t = 0;
   J.efectos.push({ tipo: "plata", txt: "+" + total, x: SLOTS[mejor], y: 230, t: 0 });
-  if (c.critico) { J.efectos.push({ tipo: "texto", txt: T("critica"), x: SLOTS[mejor], y: 175, t: 0, col: "#ffd34a" }); SFX.critico(); }
+  if (c.critico) { pgUnlock("critic"); J.efectos.push({ tipo: "texto", txt: T("critica"), x: SLOTS[mejor], y: 175, t: 0, col: "#ffd34a" }); SFX.critico(); }
   else if (propina >= 4) J.efectos.push({ tipo: "texto", txt: T("propina"), x: SLOTS[mejor], y: 180, t: 0 });
   J.efectos.push({ tipo: "entrega", p, x: SLOTS[mejor], y: 360, t: 0 });
   J.uma = "uma-saluda"; J.umaT = 1;
@@ -477,10 +492,21 @@ function actualizar(dt) {
     J.estrellas = est;
     // las monedas siempre van a la tienda (aunque no pases el nivel)
     prog.monedas += J.monedas;
-    if (est > 0) { prog.estrellas[nivel] = Math.max(prog.estrellas[nivel] || 0, est); SFX.gana(); }
+    prog.total = (prog.total || 0) + J.monedas;
+    let pedir = false;
+    if (est > 0) {
+      prog.estrellas[nivel] = Math.max(prog.estrellas[nivel] || 0, est); SFX.gana();
+      prog.ganados++;
+      const lv = { 0: "first", 4: "lv5", 9: "lv10", 19: "lv20", 29: "lv30", 39: "lv40" }[nivel];
+      if (lv) pgUnlock(lv);
+      if (est === 3) pgUnlock("stars3");
+      if (prog.ganados === 1) pedirPermisoAvisos();
+      pedir = tocaCalificar();
+    }
     else SFX.pierde();
+    if (prog.total >= 5000) pgUnlock("coins");
     guardar();
-    setTimeout(() => { pantalla = "fin"; musica("menu"); }, 600);
+    setTimeout(() => { pantalla = pedir ? "calificar" : "fin"; if (pedir) { prog.califDia = hoy(); guardar(); } musica("menu"); }, 600);
   }
 }
 
@@ -749,6 +775,7 @@ function dibujarTitulo() {
   // idioma
   boton(idioma.toUpperCase(), W - 80, 60, 110, 70, () => { pantalla = "idioma"; }, "#2f86ff", 28);
   // música
+  if (PGP()) boton(T("logros"), W - 390, 60, 240, 70, () => { audio(); verLogros(); }, "#8e5bd6", 26);
   boton("♪", W - 210, 60, 90, 70, () => { audio(); prog.musica = !prog.musica; guardar(); musicaSeguir(); }, prog.musica ? "#2f86ff" : "#8a93a6", 34);
 }
 
@@ -853,6 +880,31 @@ function dibujarFin() {
   boton(T("niveles"), W / 2 + 170, H / 2 + 235, 200, 56, () => { pantalla = "niveles"; }, "#2f86ff", 24);
 }
 
+// ───── pedir 5 estrellas (cada 4 niveles ganados, una vez por día, se puede omitir) ─────
+const STORE_URL = "https://play.google.com/store/apps/details?id=com.dmithbuilds.cocinauma";
+function hoy() { const d = new Date(); return d.getFullYear() + "-" + (d.getMonth() + 1) + "-" + d.getDate(); }
+function tocaCalificar() {
+  if (prog.calificado || prog.ganados < 3 || (prog.ganados - 3) % 4 !== 0) return false;
+  return prog.califDia !== hoy();
+}
+function abrirResena() {
+  try { const P = window.Capacitor && window.Capacitor.Plugins; if (P && P.InAppReview) { P.InAppReview.requestReview().catch(() => {}); return; } } catch (e) {}
+  if (AM()) location.href = STORE_URL; else window.open(STORE_URL, "_blank");
+}
+function dibujarCalificar() {
+  dibujarFin();
+  toques = [];
+  velo(0.6);
+  cartel(700, 540);
+  textoAncho(T("califTit"), W / 2, H / 2 - 180, 46, 620, "#fff", "#e0352b");
+  const s = 1 + Math.sin(t * 4) * 0.04;
+  for (let k = 0; k < 5; k++) texto("★", W / 2 - 180 + k * 90, H / 2 - 85, 84 * s, "#ffd34a", "#a86a00");
+  textoAncho(T("califTxt"), W / 2, H / 2 + 5, 30, 620, "#7a3b16", null);
+  textoAncho(T("califTxt2"), W / 2, H / 2 + 45, 24, 620, "#9a6a46", null);
+  boton(T("calificar"), W / 2, H / 2 + 130, 360, 88, () => { prog.calificado = true; guardar(); pantalla = "fin"; abrirResena(); }, "#2fbf5a", 38);
+  boton(T("ahoraNo"), W / 2, H / 2 + 210, 240, 56, () => { pantalla = "fin"; }, "#8a93a6", 24);
+}
+
 // ───── tienda ─────
 let volverDeTienda = "niveles";
 let tiendaMsg = null;
@@ -864,6 +916,7 @@ function comprar(m) {
   prog.monedas -= costo;
   prog.mejoras[m.id] = nv + 1;
   guardar();
+  pgUnlock("upgrade");
   SFX.compra();
   tiendaMsg = { txt: T("comprado"), t: 0 };
 }
@@ -934,6 +987,7 @@ function cuadro(ahora) {
   else if (pantalla === "juego") dibujarJuego();
   else if (pantalla === "fin") dibujarFin();
   else if (pantalla === "tienda") dibujarTienda();
+  else if (pantalla === "calificar") dibujarCalificar();
   requestAnimationFrame(cuadro);
 }
 requestAnimationFrame(cuadro);
@@ -962,9 +1016,8 @@ document.addEventListener("visibilitychange", () => {
 
 // ───── PUBLICIDAD (Google AdMob, solo en la app de Android) ─────
 // Banner abajo siempre. Anuncio de pantalla completa al empezar el nivel 1, 3, 5... (uno sí, uno no).
-// AHORA SON ANUNCIOS DE PRUEBA de Google. Para producción: cambiar ADS por los bloques reales de AdMob
-// (y en el workflow, el APPLICATION_ID de la app real).
-const ADS = { banner: "ca-app-pub-3940256099942544/6300978111", inter: "ca-app-pub-3940256099942544/1033173712" };
+// Bloques reales de AdMob (app "Chef's Kitchen: Cooking Games")
+const ADS = { banner: "ca-app-pub-2217401957684585/3838875792", inter: "ca-app-pub-2217401957684585/8874600117" };
 const AM = () => { const C = window.Capacitor; return C && C.isNativePlatform && C.isNativePlatform() && C.getPlatform() === "android" && C.Plugins && C.Plugins.AdMob ? C.Plugins.AdMob : null; };
 let interCargado = false, enAnuncio = false;
 function cargarInter() { const M = AM(); if (!M) return; M.prepareInterstitial({ adId: ADS.inter }).then(() => { interCargado = true; }).catch(() => { interCargado = false; setTimeout(cargarInter, 30000); }); }
@@ -993,10 +1046,72 @@ async function antesDeJugar(n, seguir) {
 }
 if (AM()) arrancarAnuncios();
 
+// ───── GOOGLE PLAY JUEGOS (logros) ─────
+const PG_ACH = {
+  first: "CgkI_Iqmz_wKEAIQAA", lv5: "CgkI_Iqmz_wKEAIQAQ", lv10: "CgkI_Iqmz_wKEAIQAg", lv20: "CgkI_Iqmz_wKEAIQAw",
+  lv30: "CgkI_Iqmz_wKEAIQBA", lv40: "CgkI_Iqmz_wKEAIQBQ", stars3: "CgkI_Iqmz_wKEAIQBg", upgrade: "CgkI_Iqmz_wKEAIQBw",
+  critic: "CgkI_Iqmz_wKEAIQCA", coins: "CgkI_Iqmz_wKEAIQCQ",
+};
+function PGP() { try { const C = window.Capacitor; return C && C.isNativePlatform && C.isNativePlatform() && C.Plugins && C.Plugins.PlayGames ? C.Plugins.PlayGames : null; } catch (e) { return null; } }
+let pgOk = false, pgTry = 0, pgBusy = false;
+async function pgCheck(P, pedir) { try { const r = await (pedir ? P.signIn() : P.check()); return !!(r && r.signedIn); } catch (e) { return false; } }
+async function pgInit(pedir) {
+  const P = PGP(); if (!P || pgOk || pgBusy) return pgOk;
+  pgBusy = true;
+  let ok = await pgCheck(P, false);
+  if (!ok && (pedir || pgTry === 0)) ok = await pgCheck(P, true);
+  pgBusy = false;
+  if (ok) { pgOk = true; pgSync(); } else if (++pgTry < 8) setTimeout(() => pgInit(false), 4000);
+  return pgOk;
+}
+function pgSync() { const P = PGP(); if (!P || !pgOk) return; Object.keys(prog.logros).forEach(k => { if (PG_ACH[k]) P.unlockAchievement({ id: PG_ACH[k] }).catch(() => {}); }); }
+function pgUnlock(k) {
+  if (prog.logros[k]) return;
+  prog.logros[k] = 1; guardar();
+  const P = PGP(); if (P && pgOk && PG_ACH[k]) P.unlockAchievement({ id: PG_ACH[k] }).catch(() => {});
+}
+async function verLogros() { const P = PGP(); if (P && await pgInit(true)) P.showAchievements().catch(() => {}); }
+// logros que ya se ganaron antes de esta versión
+(function logrosViejos() {
+  const e = prog.estrellas;
+  [[0, "first"], [4, "lv5"], [9, "lv10"], [19, "lv20"], [29, "lv30"], [39, "lv40"]].forEach(([n, k]) => { if ((e[n] || 0) > 0) prog.logros[k] = 1; });
+  if (Object.values(e).some(v => v === 3)) prog.logros.stars3 = 1;
+  if (Object.values(prog.mejoras).some(v => v > 0)) prog.logros.upgrade = 1;
+  if (prog.total >= 5000) prog.logros.coins = 1;
+  guardar();
+})();
+if (PGP()) { pgInit(false); document.addEventListener("visibilitychange", () => { if (!document.hidden && !pgOk) pgInit(false); }); }
+
+// ───── AVISOS para volver a jugar (a 1, 3 y 7 días, a las 19 h) ─────
+function LN() { try { const C = window.Capacitor; return C && C.isNativePlatform && C.isNativePlatform() && C.Plugins && C.Plugins.LocalNotifications ? C.Plugins.LocalNotifications : null; } catch (e) { return null; } }
+async function programarAvisos() {
+  const L = LN(); if (!L) return;
+  try {
+    const p = await L.checkPermissions();
+    await L.cancel({ notifications: [{ id: 101 }, { id: 102 }, { id: 103 }] }).catch(() => {});
+    if (!p || p.display !== "granted") return;
+    const cuando = d => { const f = new Date(); f.setDate(f.getDate() + d); f.setHours(19, 0, 0, 0); return f; };
+    await L.schedule({ notifications: [
+      { id: 101, title: T("n1t"), body: T("n1b"), schedule: { at: cuando(1), allowWhileIdle: true } },
+      { id: 102, title: T("n2t"), body: T("n2b"), schedule: { at: cuando(3), allowWhileIdle: true } },
+      { id: 103, title: T("n3t"), body: T("n3b"), schedule: { at: cuando(7), allowWhileIdle: true } },
+    ] });
+  } catch (e) {}
+}
+async function pedirPermisoAvisos() {
+  const L = LN(); if (!L) return;
+  try { const p = await L.checkPermissions(); if (p.display !== "granted") await L.requestPermissions(); } catch (e) {}
+  programarAvisos();
+}
+if (LN()) {
+  programarAvisos();
+  document.addEventListener("visibilitychange", () => { if (!document.hidden) programarAvisos(); });
+}
+
 // para las pruebas automáticas
 window.__cu = { get J() { return J; }, get pantalla() { return pantalla; }, set pantalla(v) { pantalla = v; },
   nuevaPartida, tocarIngrediente, alHorno, sacarDelHorno, tocarBandeja, RECETAS, cocida, quemada, prog, comprar, MEJORAS,
-  setIdioma(c) { idioma = c; aplicarIdioma(); }, set pagina(v) { pagina = v; } };
+  setIdioma(c) { idioma = c; aplicarIdioma(); }, tocaCalificar, PG_ACH, set pagina(v) { pagina = v; } };
 </script>
 </body>
 </html>
