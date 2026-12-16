@@ -3,7 +3,7 @@
 //  window.showInter()        intersticial AdMob (app.js decide cuándo: cada 2 minutos)
 //  window.rewardVideo()      video con premio -> Promise<bool>
 //  banner AdMob abajo (se oculta con Premium)
-//  window.buyPremium() / premiumPrice() / restorePurchases()   RevenueCat, producto "premium"
+//  window.buyPremium() / buyPlan(id) / premiumPlans() / premiumPrice() / restorePurchases()   RevenueCat
 //  window.rateApp()          calificar en la tienda
 //  window.nativeShare / nativeShareImage   compartir texto e imágenes
 (() => {
@@ -91,22 +91,38 @@
     });
   }
 
-  // ── Premium (RevenueCat, producto único "premium", acceso "premium") ──
-  // en App Store el producto se llama bibliailustrada.premium
+  // ── Premium (RevenueCat, acceso "premium") ──
+  // Android: pago único "premium". iPhone: mensual, anual (con oferta de Año Nuevo) y para siempre.
   const RC_KEY = IOS ? 'appl_ITDLxkxIuBMPeFnapdZIqqdameq' : 'goog_GNZHMdAzBDsSbBFFWanVkWbAqsS';
-  const PID = IOS ? 'bibliailustrada.premium' : 'premium';
+  const LIFE = IOS ? 'bibliailustrada.premium' : 'premium';
+  const SUBS = IOS ? ['bibliailustrada.mensual', 'bibliailustrada.anual'] : [];
+  const PID = LIFE;
   const PUR = P.Purchases;
   if (PUR) {
     let ok = false, starting = null, prod = null, price = '';
+    const prods = {};
+    const base = (x) => String(x || '').split(':')[0];
+    const subActive = (ci) => ((ci && ci.activeSubscriptions) || []).some((p) => SUBS.includes(base(p)));
     const has = (ci) => {
       if (!ci) return false;
       const act = (ci.entitlements && ci.entitlements.active) || {};
       if (act.premium) return true;
-      return ((ci.nonSubscriptionTransactions || []).some((t) => String(t.productIdentifier || '').split(':')[0] === PID)) || ((ci.allPurchasedProductIdentifiers || []).some((p) => String(p).split(':')[0] === PID));
+      if (subActive(ci)) return true;
+      return ((ci.nonSubscriptionTransactions || []).some((t) => base(t.productIdentifier) === PID)) || ((ci.allPurchasedProductIdentifiers || []).some((p) => base(p) === PID));
     };
-    const apply = (ci) => { if (has(ci) && B() && !B().S.premium) { B().premiumBought(); if (window.bieHideBanner) window.bieHideBanner(); } };
+    const apply = (ci) => {
+      if (!ci || !B()) return;
+      if (has(ci)) {
+        const S = B().S; S.premiumSub = subActive(ci) && !((ci.nonSubscriptionTransactions || []).some((t) => base(t.productIdentifier) === PID)) ? 1 : 0;
+        if (!S.premium) { B().premiumBought(); if (window.bieHideBanner) window.bieHideBanner(); } else B().save();
+      } else if (B().S.premium && B().S.premiumSub) {
+        // la suscripción venció: vuelve a la versión gratis
+        B().S.premiumSub = 0; B().setPremium(false);
+      }
+    };
     const loadProd = async () => {
-      try { const r = await PUR.getProducts({ productIdentifiers: [PID], type: 'NON_SUBSCRIPTION' }); prod = (r.products || [])[0] || null; if (prod && prod.priceString) price = prod.priceString; } catch (e) {}
+      try { const r = await PUR.getProducts({ productIdentifiers: [LIFE], type: 'NON_SUBSCRIPTION' }); prod = (r.products || [])[0] || null; if (prod) { prods[LIFE] = prod; price = prod.priceString || ''; } } catch (e) {}
+      if (SUBS.length) try { const r = await PUR.getProducts({ productIdentifiers: SUBS, type: 'SUBSCRIPTION' }); (r.products || []).forEach((p) => { prods[base(p.identifier)] = p; }); } catch (e) {}
     };
     const start = () => {
       if (ok) return Promise.resolve(true);
@@ -123,13 +139,26 @@
     };
     setTimeout(start, 1200);
     window.premiumPrice = () => price;
-    window.buyPremium = async () => {
+    // planes para la hoja Premium: [{ id, kind: 'month'|'year'|'life', price, intro }]
+    if (SUBS.length) window.premiumPlans = () => {
+      const out = [];
+      const m = prods['bibliailustrada.mensual'], y = prods['bibliailustrada.anual'], l = prods[LIFE];
+      if (y) out.push({ id: 'bibliailustrada.anual', kind: 'year', price: y.priceString, intro: (y.introPrice && y.introPrice.priceString) || '' });
+      if (m) out.push({ id: 'bibliailustrada.mensual', kind: 'month', price: m.priceString, intro: '' });
+      if (l) out.push({ id: LIFE, kind: 'life', price: l.priceString, intro: '' });
+      return out;
+    };
+    const buy = async (id) => {
       if (!(await start())) return say('store');
-      if (!prod) await loadProd();
-      if (!prod) return say('store');
-      try { const r = await PUR.purchaseStoreProduct({ product: prod }); apply(r && r.customerInfo); }
+      if (!prods[id]) await loadProd();
+      const p = prods[id];
+      if (!p) return say('store');
+      try { const r = await PUR.purchaseStoreProduct({ product: p }); apply(r && r.customerInfo); }
       catch (e) { if (!(e && (e.userCancelled || /cancel/i.test(String(e.message || ''))))) say('store'); }
     };
+    window.buyPremium = () => buy(LIFE);
+    window.buyPlan = (id) => buy(id);
+    window.manageSubs = IOS ? () => { try { window.open('https://apps.apple.com/account/subscriptions', '_system'); } catch (e) {} } : null;
     window.restorePurchases = async () => {
       if (!(await start())) return say('store');
       try { const r = await PUR.restorePurchases(); if (has(r && r.customerInfo)) apply(r.customerInfo); else say('none'); } catch (e) { say('store'); }

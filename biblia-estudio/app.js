@@ -14,7 +14,7 @@ const def = { lang: '', rs: 1, night: 0, last: null, hl: {}, notes: {}, fav: [],
 for (const k in def) if (S[k] == null) S[k] = def[k];
 if (!S.lang) { const n = (navigator.language || 'es').slice(0, 2).toLowerCase(); S.lang = (window.LANGS.includes(n) ? n : (n === 'fi' ? 'tl' : 'en')); }
 let saveT = 0;
-(function streak() { const t = new Date(), d = t.getFullYear() + '-' + (t.getMonth() + 1) + '-' + t.getDate(); if (S.days.d === d) return; const y = new Date(t - 864e5), yd = y.getFullYear() + '-' + (y.getMonth() + 1) + '-' + y.getDate(); S.days = { d, n: S.days.d === yd ? S.days.n + 1 : 1 }; })();
+(function streak() { const t = new Date(), d = t.getFullYear() + '-' + (t.getMonth() + 1) + '-' + t.getDate(); if (S.days.d === d) return; const y = new Date(t - 864e5), yd = y.getFullYear() + '-' + (y.getMonth() + 1) + '-' + y.getDate(); S.days = { d, n: S.days.d === yd ? S.days.n + 1 : 1 }; S.dn = (S.dn || 0) + 1; })();
 const save = () => { clearTimeout(saveT); saveT = setTimeout(() => { try { achCheck(); } catch (e) {} try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) {} }, 200); };
 const T = (k, o) => { let s = (window.UI[S.lang] || window.UI.en)[k]; if (s == null) s = window.UI.en[k] || k; if (o && typeof s === 'string') for (const p in o) s = s.replace('{' + p + '}', o[p]); return s; };
 const BN = (b) => (window.BOOKS[S.lang] || window.BOOKS.en)[b];
@@ -420,6 +420,7 @@ async function sendChat(text) {
     for (;;) { const { done, value } = await rd.read(); if (done) break; got += dec.decode(value, { stream: true }); out.innerHTML = fmt(got); m.scrollTop = m.scrollHeight; }
     if (!got.trim()) throw new Error('vacío');
     S.hist.push({ role: 'assistant', content: got.trim() });
+    if (S.asked === 3 || S.asked === 12) askRate(4000);
   } catch (e) {
     S.hist.pop(); if (!premium()) S.chat.used = Math.max(0, S.chat.used - 1);
     toast(T('chatError'));
@@ -507,6 +508,7 @@ function settings() {
       <label class="it"><span>${esc(T('language'))}</span><select id="sl" style="width:auto">${window.LANGS.map((l) => `<option value="${l}" ${l === S.lang ? 'selected' : ''}>${window.LANG_NAME[l]}</option>`).join('')}</select></label>
       <div class="it"><span>${esc(T('fontSize'))}</span><input type="range" id="sr" min="0.85" max="1.5" step="0.05" value="${S.rs}" style="width:45%;accent-color:var(--gold)"></div>
       <button class="it" id="sn"><span>${esc(T('darkMode'))}</span><span class="switch ${S.night ? 'on' : ''}"></span></button>
+      ${window.manageSubs && S.premiumSub ? `<button class="it" id="sms"><span>${esc(PTT('manage'))}</span>${I('chev', 'chev')}</button>` : ''}
       ${window.restorePurchases ? `<button class="it" id="sre"><span>${esc(T('restore'))}</span>${I('chev', 'chev')}</button>` : ''}
       ${window.rateApp ? `<button class="it" id="sra"><span>${esc(T('rate'))}</span>${I('chev', 'chev')}</button>` : ''}
       <a class="it" href="https://motorolla0875.github.io/biblia-estudio/privacy/" target="_blank" rel="noopener" style="color:inherit;text-decoration:none"><span>${esc(T('privacy'))}</span>${I('chev', 'chev')}</a>
@@ -517,13 +519,48 @@ function settings() {
   $('#sn', sh).onclick = () => { S.night = S.night ? 0 : 1; save(); render(); $('#sn .switch').classList.toggle('on', !!S.night); };
   $('#sp', sh).onclick = () => { if (!premium()) { closeSheet(true); premiumSheet(); } };
   if ($('#sre', sh)) $('#sre').onclick = () => window.restorePurchases();
+  if ($('#sms', sh)) $('#sms').onclick = () => window.manageSubs();
   if ($('#sra', sh)) $('#sra').onclick = () => window.rateApp();
 }
+const PT = {
+  es: { year: 'Anual', month: 'Mensual', life: 'Para siempre', perYear: '/año', perMonth: '/mes', once: 'pago único', best: 'Más elegido', offer: 'Oferta de Año Nuevo: primer año {p}', legal: 'Las suscripciones se renuevan solas salvo que las canceles al menos 24 horas antes de que termine el período. Puedes cancelar cuando quieras en los ajustes de tu cuenta de App Store.', terms: 'Términos de uso', manage: 'Administrar suscripción', cont: 'Continuar' },
+  en: { year: 'Yearly', month: 'Monthly', life: 'Lifetime', perYear: '/year', perMonth: '/month', once: 'one-time', best: 'Most popular', offer: 'New Year offer: first year {p}', legal: 'Subscriptions renew automatically unless canceled at least 24 hours before the end of the period. You can cancel anytime in your App Store account settings.', terms: 'Terms of Use', manage: 'Manage subscription', cont: 'Continue' },
+  pt: { year: 'Anual', month: 'Mensal', life: 'Vitalício', perYear: '/ano', perMonth: '/mês', once: 'pagamento único', best: 'Mais escolhido', offer: 'Oferta de Ano Novo: primeiro ano {p}', legal: 'As assinaturas são renovadas automaticamente, a menos que sejam canceladas pelo menos 24 horas antes do fim do período. Você pode cancelar quando quiser nos ajustes da sua conta da App Store.', terms: 'Termos de uso', manage: 'Gerenciar assinatura', cont: 'Continuar' },
+  fr: { year: 'Annuel', month: 'Mensuel', life: 'À vie', perYear: '/an', perMonth: '/mois', once: 'achat unique', best: 'Le plus choisi', offer: 'Offre du Nouvel An : première année {p}', legal: "Les abonnements se renouvellent automatiquement sauf annulation au moins 24 heures avant la fin de la période. Vous pouvez annuler à tout moment dans les réglages de votre compte App Store.", terms: "Conditions d'utilisation", manage: "Gérer l'abonnement", cont: 'Continuer' },
+  tl: { year: 'Taunan', month: 'Buwanan', life: 'Habambuhay', perYear: '/taon', perMonth: '/buwan', once: 'isang bayad', best: 'Pinakapinipili', offer: 'Alok sa Bagong Taon: unang taon {p}', legal: 'Awtomatikong nagre-renew ang subscription maliban kung kanselahin nang hindi bababa sa 24 oras bago matapos ang panahon. Puwede kang magkansela anumang oras sa settings ng iyong App Store account.', terms: 'Mga Tuntunin', manage: 'Pamahalaan ang subscription', cont: 'Magpatuloy' },
+  de: { year: 'Jährlich', month: 'Monatlich', life: 'Für immer', perYear: '/Jahr', perMonth: '/Monat', once: 'Einmalkauf', best: 'Am beliebtesten', offer: 'Neujahrsangebot: erstes Jahr {p}', legal: 'Abos verlängern sich automatisch, wenn sie nicht mindestens 24 Stunden vor Ende des Zeitraums gekündigt werden. Du kannst jederzeit in den Einstellungen deines App-Store-Kontos kündigen.', terms: 'Nutzungsbedingungen', manage: 'Abo verwalten', cont: 'Weiter' }
+};
+const PTT = (k, o) => { let t = (PT[S.lang] || PT.en)[k]; if (o) for (const x in o) t = t.replace('{' + x + '}', o[x]); return t; };
+const EULA = 'https://www.apple.com/legal/internet-services/itunes/dev/stdeula/';
 function premiumSheet() {
+  const plans = window.premiumPlans ? window.premiumPlans() : [];
+  if (plans.length > 1) {
+    let pick = plans[0].id;
+    const row = (p) => `<button class="plan ${p.id === pick ? 'on' : ''}" data-p="${esc(p.id)}">
+      ${p.kind === 'year' ? `<span class="tag">${esc(PTT('best'))}</span>` : ''}
+      <b>${esc(PTT(p.kind))}</b>
+      <span class="pr">${esc(p.price)}<small>${esc(p.kind === 'year' ? PTT('perYear') : p.kind === 'month' ? PTT('perMonth') : ' · ' + PTT('once'))}</small></span>
+      ${p.intro ? `<span class="of">${esc(PTT('offer', { p: p.intro }))}</span>` : ''}</button>`;
+    const sh = sheet(`<div class="prem" style="margin-top:0"><h3>${esc(T('premium'))}</h3><p>${esc(T('premiumTx'))}</p>
+      <div class="plans">${plans.map(row).join('')}</div>
+      <button class="btn gold full" id="pb">${esc(PTT('cont'))}</button>
+      <p class="legal">${esc(PTT('legal'))}</p>
+      <p class="legal"><a href="${EULA}" target="_blank" rel="noopener">${esc(PTT('terms'))}</a> · <a href="https://motorolla0875.github.io/biblia-estudio/privacy/" target="_blank" rel="noopener">${esc(T('privacy'))}</a></p></div>`);
+    sh.querySelectorAll('.plan').forEach((b) => b.onclick = () => { pick = b.dataset.p; sh.querySelectorAll('.plan').forEach((x) => x.classList.toggle('on', x === b)); });
+    $('#pb', sh).onclick = () => window.buyPlan(pick);
+    return;
+  }
   const price = window.premiumPrice ? window.premiumPrice() : '';
   sheet(`<div class="prem" style="margin-top:0"><h3>${esc(T('premium'))}</h3><p>${esc(T('premiumTx'))}</p>
     <button class="btn gold full" id="pb">${esc(T('buy'))}${price ? ' · ' + esc(price) : ''}</button></div>`);
   $('#pb').onclick = () => { if (window.buyPremium) window.buyPremium(); else toast(T('adNotReady')); };
+}
+/* pedir calificación en buenos momentos (la tienda decide si muestra la ventanita) */
+function askRate(delay) {
+  if (!window.rateApp || (S.dn || 0) < 2) return;
+  if (S.rateT && Date.now() - S.rateT < 45 * 864e5) return;
+  S.rateT = Date.now(); save();
+  setTimeout(() => { try { window.rateApp(); } catch (e) {} }, delay || 2500);
 }
 window.BIE.premiumBought = () => { S.premium = 1; save(); closeSheet(); toast(T('thanks')); render(); };
 
@@ -563,6 +600,7 @@ function achCheck() {
     S.ach[k] = Date.now();
     setTimeout(() => toast('🏆 ' + AT('got') + ' ' + AT(k)[0]), 300);
     if (window.bieAch) try { window.bieAch(k); } catch (e) {}
+    if (['ch10', 'st7', 'plan1', 'book', 'share1', 'hl10'].includes(k)) askRate(3200);
   }
 }
 window.BIE.achList = () => Object.keys(S.ach);
