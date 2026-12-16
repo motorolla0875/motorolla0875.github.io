@@ -8,17 +8,17 @@ en:{level:"Level",play:"Play",win:"Great job!",next:"Next",x2:"x2 coins",lost:"N
  watch:"Watch video",buy:"Buy",nocoins:"Not enough coins",maxslot:"Already at max parking spots",nomatch:"No matching passengers in line",towTap:"Tap a car to lift it",nofree:"No free parking spot!",
  tut:"Tap a car to move it. Match its color with the passengers!",blocked:"Blocked!",gift:"Daily gift",giftD:"Here are your free coins!",take:"Collect",giftLater:"Come back tomorrow for another gift",
  rateT:"Enjoying Car Jam?",rateD:"Give us 5 stars! It helps us make more levels",rate:"Rate",later:"Later",adT:"Ad",free:"FREE",hard:"Hard",hardD:"Hard level! x3 coins",
- notes:"Cars must match the passengers' color"},
+ notes:"Cars must match the passengers' color",n1t:"Your cars are waiting! 🚗",n1b:"The parking lot is full. Come clear the jam!",n2t:"Daily gift ready 🎁",n2b:"Free coins are waiting for you in Car Jam.",n3t:"New levels to solve 🧩",n3b:"Can you beat the next traffic jam?"},
 es:{level:"Nivel",play:"Jugar",win:"¡Muy bien!",next:"Siguiente",x2:"x2 monedas",lost:"¡No hay lugar!",lostD:"El estacionamiento está lleno.",slot1:"+1 lugar",reorder:"Ordenar la fila",retry:"Reintentar",settings:"Ajustes",sound:"Sonido",music:"Música",vib:"Vibración",home:"Inicio",privacy:"Política de privacidad",
  bSlot:"Lugar extra",bSlotD:"Agrega un lugar más de estacionamiento en este nivel.",bMag:"Imán",bMagD:"Los pasajeros que coinciden con tus autos estacionados suben ya.",bTow:"Grúa",bTowD:"Saca cualquier auto del atasco, aunque esté bloqueado.",
  watch:"Ver video",buy:"Comprar",nocoins:"No tienes monedas suficientes",maxslot:"Ya tienes el máximo de lugares",nomatch:"No hay pasajeros de esos colores en la fila",towTap:"Toca un auto para levantarlo",nofree:"¡No hay lugar libre!",
  tut:"Toca un auto para moverlo. ¡Que coincida con el color de los pasajeros!",blocked:"¡Bloqueado!",gift:"Regalo diario",giftD:"¡Aquí tienes tus monedas gratis!",take:"Recoger",giftLater:"Vuelve mañana por otro regalo",
- rateT:"¿Te gusta Car Jam?",rateD:"¡Danos 5 estrellas! Nos ayuda a crear más niveles",rate:"Calificar",later:"Más tarde",adT:"Anuncio",free:"GRATIS",hard:"Difícil",hardD:"¡Nivel difícil! x3 monedas",notes:""},
+ rateT:"¿Te gusta Car Jam?",rateD:"¡Danos 5 estrellas! Nos ayuda a crear más niveles",rate:"Calificar",later:"Más tarde",adT:"Anuncio",free:"GRATIS",hard:"Difícil",hardD:"¡Nivel difícil! x3 monedas",notes:"",n1t:"¡Tus autos te esperan! 🚗",n1b:"El estacionamiento está lleno. ¡Vení a destrabar el atasco!",n2t:"Regalo diario listo 🎁",n2b:"Tenés monedas gratis esperándote en Car Jam.",n3t:"Nuevos niveles para resolver 🧩",n3b:"¿Podés con el próximo atasco?"},
 pt:{level:"Nível",play:"Jogar",win:"Muito bem!",next:"Próximo",x2:"x2 moedas",lost:"Sem vagas!",lostD:"O estacionamento está cheio.",slot1:"+1 vaga",reorder:"Organizar a fila",retry:"Tentar de novo",settings:"Configurações",sound:"Som",music:"Música",vib:"Vibração",home:"Início",privacy:"Política de privacidade",
  bSlot:"Vaga extra",bSlotD:"Adiciona mais uma vaga neste nível.",bMag:"Ímã",bMagD:"Os passageiros que combinam com seus carros estacionados entram na hora.",bTow:"Guincho",bTowD:"Tira qualquer carro do engarrafamento, mesmo bloqueado.",
  watch:"Ver vídeo",buy:"Comprar",nocoins:"Moedas insuficientes",maxslot:"Você já tem o máximo de vagas",nomatch:"Não há passageiros dessas cores na fila",towTap:"Toque em um carro para levantá-lo",nofree:"Não há vaga livre!",
  tut:"Toque em um carro para movê-lo. Combine a cor com os passageiros!",blocked:"Bloqueado!",gift:"Presente diário",giftD:"Aqui estão suas moedas grátis!",take:"Pegar",giftLater:"Volte amanhã para outro presente",
- rateT:"Curtindo Car Jam?",rateD:"Dê 5 estrelas! Isso nos ajuda a criar mais níveis",rate:"Avaliar",later:"Mais tarde",adT:"Anúncio",free:"GRÁTIS",hard:"Difícil",hardD:"Nível difícil! x3 moedas",notes:""}};
+ rateT:"Curtindo Car Jam?",rateD:"Dê 5 estrelas! Isso nos ajuda a criar mais níveis",rate:"Avaliar",later:"Mais tarde",adT:"Anúncio",free:"GRÁTIS",hard:"Difícil",hardD:"Nível difícil! x3 moedas",notes:"",n1t:"Seus carros estão esperando! 🚗",n1b:"O estacionamento está cheio. Venha desfazer o engarrafamento!",n2t:"Presente diário pronto 🎁",n2b:"Moedas grátis esperando por você no Car Jam.",n3t:"Novos níveis para resolver 🧩",n3b:"Consegue vencer o próximo engarrafamento?"}};
 const T=TX[LANG]||TX.en;
 
 /* ---------- guardado ---------- */
@@ -56,8 +56,8 @@ document.addEventListener("visibilitychange",()=>{if(document.hidden)pauseMusic(
 document.addEventListener("pointerdown",function f(){if(!musWant)music(true);document.removeEventListener("pointerdown",f)});
 
 /* ---------- anuncios (AdMob) ---------- */
-// AHORA SON LOS BLOQUES DE PRUEBA DE GOOGLE. Para producción: poner los bloques reales de AdMob.
-const ADS={banner:"ca-app-pub-3940256099942544/6300978111",inter:"ca-app-pub-3940256099942544/1033173712",premio:"ca-app-pub-3940256099942544/5224354917",last:Date.now(),gap:120000};
+// Bloques reales de AdMob (cuenta dmith.builds, app Car Jam ca-app-pub-2217401957684585~3255210412)
+const ADS={banner:"ca-app-pub-2217401957684585/7050471846",inter:"ca-app-pub-2217401957684585/4229701533",premio:"ca-app-pub-2217401957684585/5622674252",last:Date.now(),gap:120000};
 const AM=()=>{try{const C=window.Capacitor;return C&&C.isNativePlatform&&C.isNativePlatform()&&C.Plugins&&C.Plugins.AdMob?C.Plugins.AdMob:null}catch(e){return null}};
 let premioCargado=false,adsListos=false,interCargado=false;
 function setBH(px){document.documentElement.style.setProperty("--bh",px+"px");setTimeout(resize,60)}
@@ -125,20 +125,20 @@ window.addEventListener("resize",resize);
 function layout(){
   const sat=parseFloat(getComputedStyle(document.documentElement).getPropertyValue("--sat"))||0;
   const sw=Math.min((W-16)/7,74);
-  const sceneH=Math.max(150,Math.min(W*.5,250))+sat+20;
-  const parkY=sceneH,parkH=sw*1.75,roadY=parkY+parkH,roadH=sw*.95;
-  const boardTop=roadY+roadH,boardBot=H-86;
-  const lane=Math.min(sw*.9,46);
+  const sceneH=Math.max(112,Math.min(W*.34,175))+sat+8;
+  const parkY=sceneH,parkH=sw*1.5,roadY=parkY+parkH,roadH=sw*.62;
+  const boardTop=roadY+roadH,boardBot=H-84;
+  const lane=Math.min(sw*.55,30);
   LY={sat,sw,sceneH,parkY,parkH,roadY,roadH,boardTop,boardBot,lane,roadCY:roadY+roadH/2};
   // pasajeros
-  LY.ph=Math.min(sw*1.05,(sceneH-sat)*.36);LY.ps=LY.ph*.42;LY.qY=sceneH-LY.ph*.18;LY.qX=W*.5-LY.ps*0.5;
+  LY.ph=Math.min(sw*1.05,(sceneH-sat)*.46);LY.ps=LY.ph*.42;LY.qY=sceneH-LY.ph*.18;LY.qX=W*.5-LY.ps*0.5;
   if(G)gridLayout();
 }
 function gridLayout(){
   const {lane,boardTop,boardBot}=LY;
-  const availW=W-2*lane-10,availH=boardBot-boardTop-lane-8;
+  const availW=W-2*lane-4,availH=boardBot-boardTop-lane-6;
   const u=Math.min(availW/G.C,availH/G.R);
-  G.u=u;G.gx0=(W-G.C*u)/2;G.gy0=boardTop+8+Math.max(0,(availH-G.R*u)/2*0.6);
+  G.u=u;G.gx0=(W-G.C*u)/2;G.gy0=boardTop+6+Math.max(0,(availH-G.R*u)/2);
   G.laneL=Math.max(lane*.55,G.gx0-lane*.6);G.laneR=Math.min(W-lane*.55,G.gx0+G.C*u+lane*.6);G.laneB=G.gy0+G.R*u+lane*.6;
 }
 // posiciones de lugares de estacionamiento (7, el 7º bloqueado si no hay extra)
@@ -516,7 +516,7 @@ function canUse(k){
   if(k==="mag"&&!G.slots.some(c=>c&&c.state==="park"&&G.queue.includes(c.color)&&c.seats+c.incoming<c.cap)){toast(T.nomatch);return false}
   return true;
 }
-function applyBoost(k){
+function applyBoost(k){logro("use_"+k);
   if(k==="slot"){G.nslots=7;sfx("ding");puff(slotPos(6).x,slotPos(6).y,"#ffd93b",16);return true}
   if(k==="mag"){if(magnet()){sfx("coin",.6);return true}toast(T.nomatch);return false}
   if(k==="tow"){setTowMode(true);return false}
@@ -539,7 +539,7 @@ $("#bs-tow").onclick=()=>{sfx("tap");useBoost("tow")};
 function reward(n){return (20+Math.floor(n/5)*5)*(isHard(n)?3:1)}
 function onWin(){
   sfx("win");vib(40);confetti();
-  const got=reward(G.n);S.coins+=got;S.lv=G.n+1;S.wins=(S.wins||0)+1;save();updCoins();
+  const got=reward(G.n);S.coins+=got;S.lv=G.n+1;S.wins=(S.wins||0)+1;if(isHard(G.n))S.hardWins=(S.hardWins||0)+1;save();updCoins();revisarLogros();if(S.wins===1)setTimeout(pedirPermisoAvisos,2500);
   setTimeout(()=>{
     modal(T.win,`<div id="wincoins">${coinImg(44)}+${got}</div><div class="col" id="m-c"></div>`,false);
     let dbl=false;
@@ -564,19 +564,74 @@ function onLose(){
 /* ---------- calificar ---------- */
 const STORE_URL="https://play.google.com/store/apps/details?id=com.dmithbuilds.carjam";
 function maybeRate(){
-  if(S.rated||(S.wins||0)<4||S.rateDay===today())return false;
-  if((S.wins||0)%4!==0)return false;
+  // la primera vez a las 3 victorias; si toca "Más tarde" o cierra, vuelve a aparecer cada 3 victorias hasta que califique
+  const w=S.wins||0;
+  if(S.rated||w<3)return false;
+  if(S.rateAsk!=null&&w-S.rateAsk<3)return false;
   setTimeout(()=>{
-    S.rateDay=today();save();
+    S.rateAsk=w;save();
     modal(T.rateT,`<div class="row" style="gap:2px;margin:4px 0">${'<img src="img/i_star.webp" style="width:54px" alt="">'.repeat(5)}</div><p>${T.rateD}</p><div class="col" id="m-c"></div>`,true);
-    $("#m-c").appendChild(bigBtn(T.rate,()=>{S.rated=true;save();closeModal();openReview()}));
+    $("#m-c").appendChild(bigBtn(T.rate,()=>{S.rated=true;save();closeModal();openStore()}));
+    $("#m-c").appendChild(bigBtn(T.later,()=>closeModal(),"o"));
   },700);
   return true;
 }
+// abre la ficha de Play Store, donde la persona deja sus estrellas
+function openStore(){if(AM())location.href=STORE_URL;else window.open(STORE_URL,"_blank")}
 function openReview(){
   try{const P=window.Capacitor&&Capacitor.Plugins;if(P&&P.InAppReview){P.InAppReview.requestReview().catch(()=>{});return}}catch(e){}
   if(AM())location.href=STORE_URL;else window.open(STORE_URL,"_blank");
 }
+
+/* ---------- logros de Google Play Juegos ---------- */
+const LOGROS={win1:"CgkIr5WEvaMDEAIQEQ",lv5:"CgkIr5WEvaMDEAIQDw",lv10:"CgkIr5WEvaMDEAIQEA",lv25:"CgkIr5WEvaMDEAIQCw",lv50:"CgkIr5WEvaMDEAIQCA",lv100:"CgkIr5WEvaMDEAIQDQ",lv200:"CgkIr5WEvaMDEAIQDA",hard1:"CgkIr5WEvaMDEAIQCg",hard10:"CgkIr5WEvaMDEAIQBQ",use_slot:"CgkIr5WEvaMDEAIQBg",use_mag:"CgkIr5WEvaMDEAIQCQ",use_tow:"CgkIr5WEvaMDEAIQBw",coins1000:"CgkIr5WEvaMDEAIQBA",gift:"CgkIr5WEvaMDEAIQDg"};  // clave -> id de Play Games (se completa con los ids de Play Console)
+const PGS=()=>{try{const C=window.Capacitor;return C&&C.isNativePlatform&&C.isNativePlatform()&&C.Plugins&&C.Plugins.PlayGames?C.Plugins.PlayGames:null}catch(e){return null}};
+let pgsOk=false;
+async function arrancarPGS(){
+  const P=PGS();if(!P)return;
+  $("#h-logros").style.display="";
+  try{const r=await P.check();pgsOk=!!(r&&r.signedIn)}catch(e){}
+  if(pgsOk)subirLogros();
+}
+function logro(k){
+  if(!S.ach)S.ach={};
+  const nuevo=!S.ach[k];S.ach[k]=1;if(nuevo)save();
+  const P=PGS();if(P&&pgsOk&&LOGROS[k])P.unlockAchievement({id:LOGROS[k]}).catch(()=>{});
+}
+function subirLogros(){const P=PGS();if(!P||!pgsOk)return;for(const k in (S.ach||{}))if(LOGROS[k])P.unlockAchievement({id:LOGROS[k]}).catch(()=>{})}
+function revisarLogros(){
+  const v=(S.lv||1)-1; // niveles completados
+  if((S.wins||0)>=1)logro("win1");
+  for(const n of [5,10,25,50,100,200])if(v>=n)logro("lv"+n);
+  if((S.hardWins||0)>=1)logro("hard1");
+  if((S.hardWins||0)>=10)logro("hard10");
+  if((S.coins||0)>=1000)logro("coins1000");
+}
+$("#h-logros").onclick=async()=>{sfx("tap");const P=PGS();if(!P)return;
+  if(!pgsOk){try{const r=await P.signIn();pgsOk=!!(r&&r.signedIn)}catch(e){}if(pgsOk)subirLogros()}
+  if(pgsOk)P.showAchievements().catch(()=>{})};
+
+/* ---------- avisos para volver a jugar (a 1, 2 y 5 días, a las 19 h) ---------- */
+const LN=()=>{try{const C=window.Capacitor;return C&&C.isNativePlatform&&C.isNativePlatform()&&C.Plugins&&C.Plugins.LocalNotifications?C.Plugins.LocalNotifications:null}catch(e){return null}};
+async function programarAvisos(){
+  const L=LN();if(!L)return;
+  try{
+    await L.cancel({notifications:[{id:101},{id:102},{id:103}]}).catch(()=>{});
+    const p=await L.checkPermissions();if(!p||p.display!=="granted")return;
+    const cuando=d=>{const f=new Date();f.setDate(f.getDate()+d);f.setHours(19,0,0,0);return f};
+    await L.schedule({notifications:[
+      {id:101,title:T.n1t,body:T.n1b,schedule:{at:cuando(1),allowWhileIdle:true}},
+      {id:102,title:T.n2t,body:T.n2b,schedule:{at:cuando(2),allowWhileIdle:true}},
+      {id:103,title:T.n3t,body:T.n3b,schedule:{at:cuando(5),allowWhileIdle:true}},
+    ]});
+  }catch(e){}
+}
+async function pedirPermisoAvisos(){
+  const L=LN();if(!L)return;
+  try{const p=await L.checkPermissions();if(p.display!=="granted")await L.requestPermissions()}catch(e){}
+  programarAvisos();
+}
+if(LN()){programarAvisos();document.addEventListener("visibilitychange",()=>{if(!document.hidden)programarAvisos()})}
 
 /* ---------- ajustes ---------- */
 function openSettings(){
@@ -610,7 +665,7 @@ $("#h-gift").onclick=()=>{sfx("tap");
   if(S.giftDay===today()){toast(T.giftLater);return}
   const got=50;
   modal(T.gift,`<img class="ico" src="img/i_gift.webp" alt=""><p>${T.giftD}</p><div id="wincoins">${coinImg(44)}+${got}</div><div class="col" id="m-c"></div>`);
-  const give=n=>{S.giftDay=today();S.coins+=n;save();updCoins();sfx("coin");closeModal();goHome()};
+  const give=n=>{S.giftDay=today();S.coins+=n;save();updCoins();sfx("coin");closeModal();goHome();logro("gift");revisarLogros()};
   $("#m-c").appendChild(bigBtn(`<img src="img/i_video.webp" alt="">x2 (+${got*2})`,async()=>{if(await rewardVideo())give(got*2)},"b"));
   $("#m-c").appendChild(bigBtn(T.take,()=>give(got)));
 };
@@ -627,7 +682,7 @@ try{const App=window.Capacitor&&Capacitor.Plugins&&Capacitor.Plugins.App;if(App)
 (async()=>{
   IMG_LOCK=await loadImg("img/i_lock.webp");
   await loadAll();
-  resize();arrancarAnuncios();
+  resize();arrancarAnuncios();arrancarPGS();
   const q=new URLSearchParams(location.search);
   if(q.has("lv")){S.lv=+q.get("lv")}
   startLevel(S.lv);goHome();
