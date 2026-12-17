@@ -232,15 +232,18 @@ document.querySelectorAll(".jb").forEach((b) => {
 document.querySelectorAll("[data-volver]").forEach((b) => (b.onclick = () => { snd("tap"); mostrar(b.dataset.volver); }));
 document.getElementById("b-volver-juegos").onclick = () => { snd("tap"); mostrar("inicio"); };
 // 1 jugador: algunos juegos de "Juegos sin internet" + tarjeta "Más juegos" que lleva a la app
-const SOLO = [
-  ["flechas", "Arrows"], ["frutas", "Fruit Merge"], ["bloques", "Color Blocks"], ["desbloquear", "Unblock"], ["2048", "2048"], ["helix", "Helix Ball"],
-  ["tateti", "Tic Tac Toe"], ["damas", "Checkers"], ["ajedrez", "Chess"], ["fuegoagua", "Fire & Water"], ["sopa", "Word Search"], ["unir", "Connect Dots"], ["fichas", "Tile Match"]
-];
+const SOLO_N = {
+  flechas: ["Flechas", "Arrows", "Setas"], frutas: ["Fusión de frutas", "Fruit Merge", "Fusão de frutas"], bloques: ["Bloques de colores", "Color Blocks", "Blocos coloridos"],
+  desbloquear: ["Desbloquear", "Unblock", "Desbloquear"], "2048": ["2048", "2048", "2048"], helix: ["Helix Ball", "Helix Ball", "Helix Ball"],
+  tateti: ["Ta-te-ti", "Tic Tac Toe", "Jogo da velha"], damas: ["Damas", "Checkers", "Damas"], ajedrez: ["Ajedrez", "Chess", "Xadrez"],
+  fuegoagua: ["Fuego y Agua", "Fire & Water", "Fogo e Água"], sopa: ["Sopa de letras", "Word Search", "Caça-palavras"], unir: ["Unir puntos", "Connect Dots", "Ligar pontos"], fichas: ["Fichas", "Tile Match", "Peças"]
+};
+const SOLO = ["flechas", "frutas", "bloques", "desbloquear", "2048", "helix", "tateti", "damas", "ajedrez", "fuegoagua", "sopa", "unir", "fichas"].map((id) => [id, SOLO_N[id][{ es: 0, en: 1, pt: 2 }[IDIOMA] ?? 1]]);
 const URL_APP = /iPhone|iPad|iPod/.test(navigator.userAgent) ? "https://apps.apple.com/app/id6844220669" : "https://play.google.com/store/apps/details?id=com.dmithbuilds.nowifigames";
 function abrirSolo(id) {
   try { window.j24Solo && window.j24Solo(id); } catch (e) {}
   const f = document.getElementById("solo-if");
-  f.src = "../juegos-offline/?desde=2a4&juego=" + encodeURIComponent(id);
+  f.src = "solo/?desde=2a4&juego=" + encodeURIComponent(id);
   document.body.classList.add("solo"); mostrar("solo");
 }
 function cerrarSolo() { document.body.classList.remove("solo"); const f = document.getElementById("solo-if"); f.src = "about:blank"; mostrar("juegos"); }
@@ -2651,9 +2654,9 @@ function armarGrilla() {
     b.onclick = clic; grilla.appendChild(b); return b;
   };
   if (MODO.humanos === 1) {
-    SOLO.forEach(([id, nom]) => tarjeta("../juegos-offline/img/iconos/" + id + ".svg", nom, () => { snd("tap"); conAnuncio(() => abrirSolo(id)); }));
+    SOLO.forEach(([id, nom]) => tarjeta("arte/solo_" + id + ".jpg", nom, () => { snd("tap"); conAnuncio(() => abrirSolo(id)); }));
     const b = document.createElement("button"); b.className = "card mas";
-    b.innerHTML = '<div class="mini">' + ["vibora", "sudoku", "tetris", "pool"].map((i) => '<img src="../juegos-offline/img/iconos/' + i + '.svg" alt="">').join("") + '</div><div class="mas-txt">' + T.masJuegos + "</div>";
+    b.innerHTML = '<div class="mini">' + ["vibora", "sudoku", "tetris", "pool"].map((i) => '<img src="arte/solo_' + i + '.jpg" alt="">').join("") + '</div><div class="mas-txt">' + T.masJuegos + "</div>";
     b.onclick = () => { snd("tap"); window.open(URL_APP, "_blank"); };
     grilla.appendChild(b);
     return;

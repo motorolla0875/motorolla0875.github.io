@@ -1,0 +1,77 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<meta name="theme-color" content="#5a1a9a">
+<title>Juegos sin conexión a internet</title>
+<link rel="stylesheet" href="css/estilo.css?v=53">
+<link rel="stylesheet" href="solo.css">
+</head>
+<body>
+<div id="app">
+  <!-- pantalla de inicio -->
+  <section id="inicio" class="pantalla activa">
+    <header class="cabecera">
+      <div class="marca">
+        <h1 data-t="titulo1">Juegos</h1>
+        <p data-t="titulo2">sin conexión a internet</p>
+      </div>
+      <div class="botones-cab">
+        <button class="boton-icono logros" id="btn-logros" aria-label="Achievements" style="display:none"><span>🏆</span></button>
+        <button class="boton-icono sinads" id="btn-sinads" aria-label="Remove ads" style="display:none"><span>AD</span></button>
+        <button class="boton-icono ajustes" id="btn-ajustes" aria-label="Configuración"><span>⚙</span></button>
+        <button class="boton-icono nota" id="btn-musica" aria-label="Música"><span>♪</span></button>
+        <button class="boton-icono" id="btn-sonido" aria-label="Sonido"><img src="img/sonido.png" alt=""></button>
+      </div>
+    </header>
+    <div class="buscador"><span>🔍</span><input id="buscar" type="search" autocomplete="off" autocorrect="off" spellcheck="false" data-tp="buscar"><button id="buscar-x" aria-label="Borrar">✕</button></div>
+    <div id="grilla" class="grilla"></div>
+  </section>
+
+  <!-- pantalla de un juego -->
+  <section id="juego" class="pantalla">
+    <header class="barra">
+      <button class="boton-icono" id="btn-atras" aria-label="Volver"><img src="img/atras.png" alt=""></button>
+      <div class="barra-centro">
+        <h2 id="juego-titulo"></h2>
+        <div id="juego-sub"></div>
+      </div>
+      <button class="boton-icono corazon" id="btn-fav" aria-label="Favorito"><span>♥</span></button>
+      <button class="boton-icono" id="btn-reiniciar" aria-label="Reiniciar"><img src="img/reiniciar.png" alt=""></button>
+    </header>
+    <div id="area"></div>
+    <div id="acciones"></div>
+  </section>
+
+  <!-- ventana de resultado -->
+  <div id="ventana" class="ventana oculta">
+    <div class="ventana-caja">
+      <div id="ventana-estrellas" class="estrellas"></div>
+      <h3 id="ventana-titulo"></h3>
+      <p id="ventana-texto"></p>
+      <div id="ventana-botones" class="ventana-botones"></div>
+    </div>
+  </div>
+  <div id="aviso" class="aviso"></div>
+</div>
+<script src="js/i18n.js?v=53"></script>
+<script src="js/app.js?v=53"></script>
+<script src="js/frutas_dibujo.js?v=53"></script>
+<script src="js/juegos/frutas.js?v=53"></script>
+<script src="js/juegos/bloques.js?v=53"></script>
+<script src="js/juegos/fichas.js?v=53"></script>
+<script src="js/juegos/flechas.js?v=53"></script>
+<script src="js/juegos/desbloquear.js?v=53"></script>
+<script src="js/juegos/unir.js?v=53"></script>
+<script src="js/juegos/j2048.js?v=53"></script>
+<script src="js/juegos/helix.js?v=53"></script>
+<script src="js/juegos/tateti.js?v=53"></script>
+<script src="js/juegos/damas.js?v=53"></script>
+<script src="js/juegos/ajedrez.js?v=53"></script>
+<script src="js/juegos/sopa.js?v=53"></script>
+<script src="js/juegos/fuegoagua.js?v=53"></script>
+<script src="js/datos/palabras.js?v=53"></script>
+<script>App.arrancar();</script>
+</body>
+</html>
