@@ -92,11 +92,25 @@ body.solo #girar { display: none !important; }
 #girar .tel { width: 70px; height: 120px; border: 8px solid #fff; border-radius: 16px; animation: gira 1.6s ease-in-out infinite; }
 @keyframes gira { 0%,30% { transform: rotate(0); } 60%,100% { transform: rotate(-90deg); } }
 @media (orientation: portrait) { #girar { display: flex; } }
+#panel { position: fixed; inset: 0; z-index: 40; display: none; align-items: center; justify-content: center; background: rgba(15,5,45,.66); padding: 12px; }
+#panel.ver { display: flex; }
+#panel .caja { width: min(92vw, 460px); max-height: 92vh; overflow-y: auto; touch-action: pan-y; }
+#panel .caja p { margin: 4px 0 8px; font-size: 15px; color: #4b3a7a; }
+#panel .fila { display: flex; gap: 8px; margin-top: 8px; }
+#panel .fila button { flex: 1; margin-top: 0; }
+#panel button.azul { background: #2f6cf6; }
+#panel button.amar { background: #f2b705; }
+#panel button.gris { background: #8a86a6; }
+#panel button.sel { outline: 4px solid #ffe35a; }
+.tabla { display: flex; flex-direction: column; gap: 6px; margin: 10px 0; }
+.tabla div { display: flex; justify-content: space-between; padding: 6px 12px; border-radius: 12px; color: #fff; font-size: 18px; -webkit-text-stroke: 3px #1b0b4d; paint-order: stroke fill; }
+.caja .marcador.torneo { margin-top: 4px; }
 </style>
 </head>
 <body>
 
 <div id="aviso"></div>
+<div id="panel"><div class="caja" id="panel-caja"></div></div>
 <div id="girar"><div class="tel"></div><div data-t="girar"></div></div>
 
 <section id="inicio" class="pantalla activa">
@@ -141,17 +155,25 @@ const TX = {
   es: { girar: "Girá el teléfono", logo1: "JUEGOS DE", logoA: "a", logo3: "JUGADORES", b1: "1 JUGADOR", b234: "JUGADORES", b4: "4 JUGADORES", eq: "EQUIPO VS EQUIPO",
         cuantos: "¿Cuántos juegan?", m1: "1 jugador vs CPU", m1s: "1 jugador", masJuegos: "+ Más juegos", mN: "{n} jugadores", mEq: "Equipo vs equipo", pronto: "PRONTO",
         ganaJ: "¡Ganó el jugador {n}!", ganaCPU: "¡Ganó la CPU!", ganaE: "¡Ganó el equipo {c}!", rojo: "rojo", azul: "azul", empate: "¡Empate!",
-        revancha: "Revancha", juegos: "Juegos", pausa: "Pausa", seguir: "Seguir", salir: "Salir", ya: "¡YA!", ronda: "¡Punto!", mantener: "Mantené para girar", mantenerT: "Mantené: avanza · Soltá: dispara", gol: "¡GOL!", ayCorre: "Mantené: corre", ayTira: "Tocá: tirá", ayEstira: "Estirá hacia atrás y soltá", aySalta: "Tocá: saltá", ayGira: "Tocá: pasás al techo", ayPez: "¡Tocá rápido cuando sale algo!", ayCuch: "Tocá: tirá el cuchillo", ayAcel: "Mantené: acelera", ayVolante: "Girá el volante con el dedo", ayEmpuja: "Tocá: das un paso", ayQuieta: "Mantené: frená la paleta", ayTanque: "Mantené: caminá · Soltá: tirá", ayRapido: "¡Tocá rápido!", ayDispara: "Tocá: disparás", ayNave: "Tocá: subís o bajás", aySaltaC: "Tocá: saltá · Llegá al círculo verde", ayAletea: "Tocá para aletear", ayRojo: "¡Sacá el bloque rojo!", nivel: "Nivel", movs: "Movimientos" },
+        revancha: "Revancha", juegos: "Juegos", pausa: "Pausa", seguir: "Seguir", salir: "Salir", ya: "¡YA!", ronda: "¡Punto!", mantener: "Mantené para girar", mantenerT: "Mantené: avanza · Soltá: dispara", gol: "¡GOL!", ayCorre: "Mantené: corre", ayTira: "Tocá: tirá", ayEstira: "Estirá hacia atrás y soltá", aySalta: "Tocá: saltá", ayGira: "Tocá: pasás al techo", ayPez: "¡Tocá rápido cuando sale algo!", ayCuch: "Tocá: tirá el cuchillo", ayAcel: "Mantené: acelera", ayVolante: "Girá el volante con el dedo", ayEmpuja: "Tocá: das un paso", ayQuieta: "Mantené: frená la paleta", ayTanque: "Mantené: caminá · Soltá: tirá", ayRapido: "¡Tocá rápido!", ayDispara: "Tocá: disparás", ayNave: "Tocá: subís o bajás", aySaltaC: "Tocá: saltá · Llegá al círculo verde", ayAletea: "Tocá para aletear", ayRojo: "¡Sacá el bloque rojo!", nivel: "Nivel", movs: "Movimientos",
+        torneo: "Torneo", torneoSub: "5 juegos al azar. ¡El que gane más juegos es el campeón!", jugadoresN: "{n} jugadores", juegoK: "Juego {k} de {n}", siguiente: "Siguiente juego", verCampeon: "Ver campeón", campeon: "¡Campeón: jugador {n}!", campeones: "¡Empate entre los jugadores {l}!", tabla: "Tabla del torneo", otraVez: "Otro torneo", menu: "Menú", ganoJuego: "Ganó el juego: ", nadie: "Nadie ganó este juego", tienda: "Tienda", quitar: "Quitar anuncios", quitarSub: "Pago único, para siempre", restaurar: "Restaurar compra", video: "Ver un video: 30 minutos sin anuncios", videoOk: "¡Listo! 30 minutos sin anuncios", sinAds: "Ya no tenés anuncios. ¡Gracias!", gracias: "¡Gracias por tu compra!", ajustes: "Ajustes", idioma: "Idioma", logrosB: "Logros (Google Play Juegos)", privacidad: "Política de privacidad", calificar: "Calificar la app", cerrar: "Cerrar", soloApp: "Disponible en la app de Google Play", solo1: "1 jugador", soloLibre: "Sin anuncios por {m} min" },
   en: { girar: "Rotate your phone", logo1: "GAMES FOR", logoA: "to", logo3: "PLAYERS", b1: "1 PLAYER", b234: "PLAYERS", b4: "4 PLAYERS", eq: "TEAM VS TEAM",
         cuantos: "How many players?", m1: "1 player vs CPU", m1s: "1 player", masJuegos: "+ More games", mN: "{n} players", mEq: "Team vs team", pronto: "SOON",
         ganaJ: "Player {n} wins!", ganaCPU: "CPU wins!", ganaE: "{c} team wins!", rojo: "Red", azul: "Blue", empate: "Draw!",
-        revancha: "Rematch", juegos: "Games", pausa: "Paused", seguir: "Resume", salir: "Quit", ya: "GO!", ronda: "Point!", mantener: "Hold to turn", mantenerT: "Hold: drive · Release: shoot", gol: "GOAL!", ayCorre: "Hold: run", ayTira: "Tap: shoot", ayEstira: "Pull back and release", aySalta: "Tap: jump", ayGira: "Tap: flip to the ceiling", ayPez: "Tap fast when something appears!", ayCuch: "Tap: throw", ayAcel: "Hold: speed up", ayVolante: "Spin the wheel with your finger", ayEmpuja: "Tap: take a step", ayQuieta: "Hold: stop the paddle", ayTanque: "Hold: walk · Release: shoot", ayRapido: "Tap fast!", ayDispara: "Tap: shoot", ayNave: "Tap: go up or down", aySaltaC: "Tap: jump · Reach the green circle", ayAletea: "Tap to flap", ayRojo: "Get the red block out!", nivel: "Level", movs: "Moves" },
+        revancha: "Rematch", juegos: "Games", pausa: "Paused", seguir: "Resume", salir: "Quit", ya: "GO!", ronda: "Point!", mantener: "Hold to turn", mantenerT: "Hold: drive · Release: shoot", gol: "GOAL!", ayCorre: "Hold: run", ayTira: "Tap: shoot", ayEstira: "Pull back and release", aySalta: "Tap: jump", ayGira: "Tap: flip to the ceiling", ayPez: "Tap fast when something appears!", ayCuch: "Tap: throw", ayAcel: "Hold: speed up", ayVolante: "Spin the wheel with your finger", ayEmpuja: "Tap: take a step", ayQuieta: "Hold: stop the paddle", ayTanque: "Hold: walk · Release: shoot", ayRapido: "Tap fast!", ayDispara: "Tap: shoot", ayNave: "Tap: go up or down", aySaltaC: "Tap: jump · Reach the green circle", ayAletea: "Tap to flap", ayRojo: "Get the red block out!", nivel: "Level", movs: "Moves",
+        torneo: "Tournament", torneoSub: "5 random games. Whoever wins the most games is the champion!", jugadoresN: "{n} players", juegoK: "Game {k} of {n}", siguiente: "Next game", verCampeon: "See champion", campeon: "Champion: player {n}!", campeones: "Tie between players {l}!", tabla: "Tournament table", otraVez: "New tournament", menu: "Menu", ganoJuego: "Game won by: ", nadie: "Nobody won this game", tienda: "Shop", quitar: "Remove ads", quitarSub: "One-time payment, forever", restaurar: "Restore purchase", video: "Watch a video: 30 minutes without ads", videoOk: "Done! 30 minutes without ads", sinAds: "You have no ads. Thank you!", gracias: "Thanks for your purchase!", ajustes: "Settings", idioma: "Language", logrosB: "Achievements (Google Play Games)", privacidad: "Privacy policy", calificar: "Rate the app", cerrar: "Close", soloApp: "Available in the Google Play app", solo1: "1 player", soloLibre: "No ads for {m} min" },
   pt: { girar: "Gire o telefone", logo1: "JOGOS DE", logoA: "a", logo3: "JOGADORES", b1: "1 JOGADOR", b234: "JOGADORES", b4: "4 JOGADORES", eq: "TIME CONTRA TIME",
         cuantos: "Quantos vão jogar?", m1: "1 jogador vs CPU", m1s: "1 jogador", masJuegos: "+ Mais jogos", mN: "{n} jogadores", mEq: "Time contra time", pronto: "EM BREVE",
         ganaJ: "O jogador {n} ganhou!", ganaCPU: "A CPU ganhou!", ganaE: "O time {c} ganhou!", rojo: "vermelho", azul: "azul", empate: "Empate!",
-        revancha: "Revanche", juegos: "Jogos", pausa: "Pausa", seguir: "Continuar", salir: "Sair", ya: "JÁ!", ronda: "Ponto!", mantener: "Segure para girar", mantenerT: "Segure: anda · Solte: atira", gol: "GOL!", ayCorre: "Segure: corre", ayTira: "Toque: atira", ayEstira: "Puxe para trás e solte", aySalta: "Toque: pula", ayGira: "Toque: vai pro teto", ayPez: "Toque rápido quando algo aparecer!", ayCuch: "Toque: lance", ayAcel: "Segure: acelera", ayVolante: "Gire o volante com o dedo", ayEmpuja: "Toque: dá um passo", ayQuieta: "Segure: pare a raquete", ayTanque: "Segure: anda · Solte: atira", ayRapido: "Toque rápido!", ayDispara: "Toque: atira", ayNave: "Toque: sobe ou desce", aySaltaC: "Toque: pula · Chegue ao círculo verde", ayAletea: "Toque para bater as asas", ayRojo: "Tire o bloco vermelho!", nivel: "Nível", movs: "Movimentos" }
+        revancha: "Revanche", juegos: "Jogos", pausa: "Pausa", seguir: "Continuar", salir: "Sair", ya: "JÁ!", ronda: "Ponto!", mantener: "Segure para girar", mantenerT: "Segure: anda · Solte: atira", gol: "GOL!", ayCorre: "Segure: corre", ayTira: "Toque: atira", ayEstira: "Puxe para trás e solte", aySalta: "Toque: pula", ayGira: "Toque: vai pro teto", ayPez: "Toque rápido quando algo aparecer!", ayCuch: "Toque: lance", ayAcel: "Segure: acelera", ayVolante: "Gire o volante com o dedo", ayEmpuja: "Toque: dá um passo", ayQuieta: "Segure: pare a raquete", ayTanque: "Segure: anda · Solte: atira", ayRapido: "Toque rápido!", ayDispara: "Toque: atira", ayNave: "Toque: sobe ou desce", aySaltaC: "Toque: pula · Chegue ao círculo verde", ayAletea: "Toque para bater as asas", ayRojo: "Tire o bloco vermelho!", nivel: "Nível", movs: "Movimentos",
+        torneo: "Torneio", torneoSub: "5 jogos aleatórios. Quem ganhar mais jogos é o campeão!", jugadoresN: "{n} jogadores", juegoK: "Jogo {k} de {n}", siguiente: "Próximo jogo", verCampeon: "Ver campeão", campeon: "Campeão: jogador {n}!", campeones: "Empate entre os jogadores {l}!", tabla: "Tabela do torneio", otraVez: "Outro torneio", menu: "Menu", ganoJuego: "Ganhou o jogo: ", nadie: "Ninguém ganhou este jogo", tienda: "Loja", quitar: "Remover anúncios", quitarSub: "Pagamento único, para sempre", restaurar: "Restaurar compra", video: "Ver um vídeo: 30 minutos sem anúncios", videoOk: "Pronto! 30 minutos sem anúncios", sinAds: "Você não tem anúncios. Obrigado!", gracias: "Obrigado pela compra!", ajustes: "Configurações", idioma: "Idioma", logrosB: "Conquistas (Google Play Games)", privacidad: "Política de privacidade", calificar: "Avaliar o app", cerrar: "Fechar", soloApp: "Disponível no app do Google Play", solo1: "1 jogador", soloLibre: "Sem anúncios por {m} min" }
 };
-const T = TX[(navigator.language || "es").slice(0, 2)] || TX.en;
+let IDIOMA = "";
+try { IDIOMA = localStorage.getItem("j24_lang") || ""; } catch (e) {}
+if (!TX[IDIOMA]) IDIOMA = (navigator.language || "en").slice(0, 2).toLowerCase();
+if (!TX[IDIOMA]) IDIOMA = "en";
+const T = TX[IDIOMA];
+document.documentElement.lang = IDIOMA;
 document.querySelectorAll("[data-t]").forEach((e) => (e.textContent = T[e.dataset.t]));
 
 let sonido = true, musOn = true;
@@ -190,7 +212,7 @@ bSon.onclick = () => { sonido = !sonido; pintarIconos(); try { localStorage.setI
 bMus.onclick = () => { musOn = !musOn; pintarIconos(); try { localStorage.setItem("j24_mus", musOn ? "1" : "0"); } catch (e) {} snd("tap"); };
 let tAviso = 0;
 function aviso(t) { const a = document.getElementById("aviso"); a.textContent = t; a.style.display = "block"; clearTimeout(tAviso); tAviso = setTimeout(() => (a.style.display = "none"), 1400); }
-["b-ajustes", "b-logros", "b-tienda"].forEach((id) => (document.getElementById(id).onclick = () => { snd("tap"); aviso(T.pronto); }));
+// ajustes, torneo (copa) y tienda: se conectan más abajo
 
 function mostrar(id) { document.querySelectorAll(".pantalla").forEach((s) => s.classList.toggle("activa", s.id === id)); }
 const MODO = { humanos: 2, equipos: false };
@@ -216,6 +238,7 @@ const SOLO = [
 ];
 const URL_APP = /iPhone|iPad|iPod/.test(navigator.userAgent) ? "https://apps.apple.com/app/id6844220669" : "https://play.google.com/store/apps/details?id=com.dmithbuilds.nowifigames";
 function abrirSolo(id) {
+  try { window.j24Solo && window.j24Solo(id); } catch (e) {}
   const f = document.getElementById("solo-if");
   f.src = "../juegos-offline/?desde=2a4&juego=" + encodeURIComponent(id);
   document.body.classList.add("solo"); mostrar("solo");
@@ -2534,7 +2557,7 @@ const JUEGOS = [
 const M = { fase: "", t: 0, puntos: [], ganadores: [], id: "" };
 function empezar(id) {
   const g = JUEGOS.find((x) => x.id === id); if (!g || !g.obj) return;
-  J = g.obj; M.id = id; crearJugadores(); medir(); M.puntos = P.map(() => 0); M.reloj = J.tiempo || 0;
+  J = g.obj; M.id = id; try { window.j24Empieza && window.j24Empieza(id); } catch (e) {} crearJugadores(); medir(); M.puntos = P.map(() => 0); M.reloj = J.tiempo || 0;
   mostrar("juego"); ocultarCapa(); document.getElementById("pausa").style.display = "block";
   try { const m = "snd/" + (J.musica || "musica_juego") + ".mp3"; if (!MUSICA.src.endsWith(m)) MUSICA.src = m; MUSICA.currentTime = 0; } catch (e) {} musica(!J.sinMusica); ronda();
 }
@@ -2547,6 +2570,8 @@ function ganarRonda(g) {
 function finPartida() {
   M.fase = "final"; limpiarToques();
   const mx = Math.max(...M.puntos), g = P.filter((p) => M.puntos[p.i] === mx);
+  try { window.j24Fin && window.j24Fin(g, mx); } catch (e) {}
+  if (window.j24Torneo && window.j24Torneo(g, mx)) return;
   let titulo, color;
   if ((MODO.equipos || J.porLado) && new Set(g.map((p) => p.team)).size > 1) { titulo = T.empate; color = "#7a2cc4"; }
   else if (MODO.equipos || J.porLado) { titulo = T.ganaE.replace("{c}", g[0].team === 0 ? T.rojo : T.azul); color = COL[g[0].c]; }
@@ -2556,12 +2581,12 @@ function finPartida() {
     `<h2 style="color:${color};-webkit-text-stroke:6px #1b0b4d;paint-order:stroke fill">${titulo}</h2>
      <div class="marcador">${P.map((p) => `<span style="background:${COL[p.c]}">${p.cpu ? "CPU" : "J" + (p.i + 1)}: ${M.puntos[p.i]}</span>`).join("")}</div>
      <button id="b-rev">${T.revancha}</button><button class="sec" id="b-menu">${T.juegos}</button>`;
-  document.getElementById("b-rev").onclick = () => { snd("tap"); empezar(M.id); };
-  document.getElementById("b-menu").onclick = () => { snd("tap"); salirJuego(); };
+  document.getElementById("b-rev").onclick = () => { snd("tap"); conAnuncio(() => empezar(M.id)); };
+  document.getElementById("b-menu").onclick = () => { snd("tap"); salirJuego(); conAnuncio(() => {}); };
   document.getElementById("capa").classList.add("ver"); musica(false); snd("win");
 }
 function ocultarCapa() { document.getElementById("capa").classList.remove("ver", "sinCaja"); }
-function salirJuego() { musica(false); M.fase = ""; J = null; ocultarCapa(); document.getElementById("pausa").style.display = "none"; mostrar("juegos"); }
+function salirJuego() { try { TOR.activo = false; } catch (e) {} musica(false); M.fase = ""; J = null; ocultarCapa(); document.getElementById("pausa").style.display = "none"; mostrar("juegos"); }
 document.getElementById("pausa").onclick = () => {
   if (!["juego", "cuenta", "fin"].includes(M.fase)) return;
   const prev = M.fase; M.fase = "pausa"; limpiarToques(); musica(false);
@@ -2626,7 +2651,7 @@ function armarGrilla() {
     b.onclick = clic; grilla.appendChild(b); return b;
   };
   if (MODO.humanos === 1) {
-    SOLO.forEach(([id, nom]) => tarjeta("../juegos-offline/img/iconos/" + id + ".svg", nom, () => { snd("tap"); abrirSolo(id); }));
+    SOLO.forEach(([id, nom]) => tarjeta("../juegos-offline/img/iconos/" + id + ".svg", nom, () => { snd("tap"); conAnuncio(() => abrirSolo(id)); }));
     const b = document.createElement("button"); b.className = "card mas";
     b.innerHTML = '<div class="mini">' + ["vibora", "sudoku", "tetris", "pool"].map((i) => '<img src="../juegos-offline/img/iconos/' + i + '.svg" alt="">').join("") + '</div><div class="mas-txt">' + T.masJuegos + "</div>";
     b.onclick = () => { snd("tap"); window.open(URL_APP, "_blank"); };
@@ -2634,13 +2659,137 @@ function armarGrilla() {
     return;
   }
   JUEGOS.forEach((g) => {
-    const b = tarjeta("arte/" + g.id + ".jpg", g.nombre, () => { if (!g.obj) { snd("bump", 0.4); return; } snd("tap"); empezar(g.id); }, g.obj ? "" : " pronto");
+    const b = tarjeta("arte/" + g.id + ".jpg", g.nombre, () => { if (!g.obj) { snd("bump", 0.4); return; } snd("tap"); conAnuncio(() => empezar(g.id)); }, g.obj ? "" : " pronto");
     if (!g.obj) { const k = document.createElement("div"); k.className = "badge"; k.textContent = T.pronto; b.appendChild(k); }
   });
 }
+
+// ════════ Anuncios, torneo, tienda, ajustes y logros ════════
+// window.NW lo pone nativo.js solo dentro de la app instalada (en la web no hay anuncios ni compras).
+const LS = { get(k, d) { try { const v = localStorage.getItem(k); return v === null ? d : JSON.parse(v); } catch (e) { return d; } }, set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} } };
+const premium = () => LS.get("j24_sin_anuncios", false);
+window.nwPremium = (on) => { LS.set("j24_sin_anuncios", !!on); if (on) aviso(T.sinAds); };
+window.nwAudio = (on) => { if (!on) { try { MUSICA.pause(); } catch (e) {} } else if (musPedida) musica(true); };
+// Intersticial: el primero al entrar al primer juego y después como mínimo cada 4 minutos (al empezar o al terminar un juego).
+const PAUSA_ADS = 4 * 60 * 1000;
+let ultAd = -1, ocupadoAd = false;
+function conAnuncio(seguir) {
+  const NW = window.NW, ahora = Date.now(), libreHasta = LS.get("j24_libre", 0);
+  if (!NW || premium() || ahora < libreHasta || ocupadoAd || (ultAd > 0 && ahora - ultAd < PAUSA_ADS)) { seguir(); return; }
+  ocupadoAd = true;
+  NW.inter().then((ok) => { if (ok) ultAd = Date.now(); else if (ultAd < 0) ultAd = 0; }).catch(() => {}).then(() => { ocupadoAd = false; seguir(); });
+}
+
+// ── estadísticas para los logros ──
+const ST = Object.assign({ partidas: 0, torneos: 0, jugados: {}, solo: 0, cuatro: 0 }, LS.get("j24_stats", {}));
+const guardarST = () => LS.set("j24_stats", ST);
+function logro(k) { const NW = window.NW; if (NW && NW.logro) NW.logro(k); const h = LS.get("j24_logros", []); if (!h.includes(k)) { h.push(k); LS.set("j24_logros", h); } }
+window.nwLogros = () => LS.get("j24_logros", []);
+window.j24Empieza = (id) => {
+  ST.jugados[id] = 1; if (MODO.humanos === 4) ST.cuatro++; guardarST();
+  if (MODO.humanos === 4) logro("cuatro");
+  if (Object.keys(ST.jugados).length >= JUEGOS.filter((g) => g.obj).length) logro("todos");
+};
+window.j24Fin = (g) => {
+  ST.partidas++; guardarST();
+  logro("primer_juego"); if (ST.partidas >= 10) logro("partidas_10"); if (ST.partidas >= 50) logro("partidas_50"); if (ST.partidas >= 200) logro("partidas_200");
+  if (MODO.humanos === 1 && g.length === 1 && !g[0].cpu) logro("gana_cpu");
+};
+window.j24Solo = () => { ST.solo++; guardarST(); logro("solo"); };
+
+// ── panel genérico (torneo, tienda, ajustes) ──
+const panel = document.getElementById("panel"), pcaja = document.getElementById("panel-caja");
+function abrirPanel(html) { pcaja.innerHTML = html; panel.classList.add("ver"); pcaja.scrollTop = 0; }
+function cerrarPanel() { panel.classList.remove("ver"); }
+panel.addEventListener("pointerdown", (e) => { if (e.target === panel) cerrarPanel(); });
+const btn = (id, txt, cls) => `<button id="${id}" class="${cls || ""}">${txt}</button>`;
+const ponerClic = (id, f) => { const b = document.getElementById(id); if (b) b.onclick = () => { snd("tap"); f(); }; };
+
+// ── TORNEO: 5 juegos al azar entre 2, 3 o 4 jugadores; cada juego ganado da 1 punto ──
+const TOR = { activo: false, n: 2, lista: [], k: 0, pts: [] };
+const nombreJ = (i) => (IDIOMA === "es" ? "J" : IDIOMA === "pt" ? "J" : "P") + (i + 1);
+function pantallaTorneo() {
+  abrirPanel(`<h2>${T.torneo}</h2><p>${T.torneoSub}</p>
+    <div class="fila">${btn("t2", "2", "rojo")}${btn("t3", "3", "azul")}${btn("t4", "4", "amar")}</div>
+    <p style="margin-top:10px">${T.cuantos}</p>${btn("t-cerrar", T.cerrar, "gris")}`);
+  [2, 3, 4].forEach((n) => ponerClic("t" + n, () => { cerrarPanel(); empezarTorneo(n); }));
+  ponerClic("t-cerrar", cerrarPanel);
+}
+function empezarTorneo(n) {
+  const ids = JUEGOS.filter((g) => g.obj).map((g) => g.id).sort(() => Math.random() - 0.5);
+  Object.assign(TOR, { activo: true, n, lista: ids.slice(0, 5), k: 0, pts: Array(n).fill(0) });
+  MODO.humanos = n; MODO.equipos = false;
+  conAnuncio(() => empezar(TOR.lista[0]));
+}
+function tablaTorneo() {
+  return `<div class="tabla">${TOR.pts.map((v, i) => ({ v, i })).sort((a, b) => b.v - a.v)
+    .map((r) => `<div style="background:${COL[r.i]}"><span>${nombreJ(r.i)}</span><span>${"★".repeat(r.v) || "0"}</span></div>`).join("")}</div>`;
+}
+window.j24Torneo = (g) => {
+  if (!TOR.activo) return false;
+  const solos = !(J && J.porLado) || new Set(g.map((p) => p.team)).size === 1;
+  if (solos) g.forEach((p) => { if (p.i < TOR.pts.length) TOR.pts[p.i]++; });
+  TOR.k++;
+  const fin = TOR.k >= TOR.lista.length;
+  const quien = solos && g.length ? T.ganoJuego + g.map((p) => nombreJ(p.i)).join(", ") : T.nadie;
+  let titulo = T.juegoK.replace("{k}", TOR.k).replace("{n}", TOR.lista.length), botones = btn("b-tsig", fin ? T.verCampeon : T.siguiente) + btn("b-tsal", T.salir, "rojo");
+  document.getElementById("caja").innerHTML = `<h2 style="color:#7a2cc4;-webkit-text-stroke:6px #1b0b4d;paint-order:stroke fill">${titulo}</h2><p style="margin:4px 0">${quien}</p>${tablaTorneo()}${botones}`;
+  document.getElementById("capa").classList.add("ver"); musica(false); snd("win");
+  ponerClic("b-tsal", () => { TOR.activo = false; salirJuego(); });
+  ponerClic("b-tsig", () => {
+    if (!fin) { conAnuncio(() => empezar(TOR.lista[TOR.k])); return; }
+    const mx = Math.max(...TOR.pts), gan = TOR.pts.map((v, i) => (v === mx ? i : -1)).filter((i) => i >= 0);
+    ST.torneos++; guardarST(); logro("torneo_1"); if (ST.torneos >= 5) logro("torneo_5"); if (ST.torneos >= 20) logro("torneo_20");
+    const t2 = gan.length === 1 ? T.campeon.replace("{n}", gan[0] + 1) : T.campeones.replace("{l}", gan.map((i) => i + 1).join(", "));
+    document.getElementById("caja").innerHTML = `<h2 style="color:${gan.length === 1 ? COL[gan[0]] : "#7a2cc4"};-webkit-text-stroke:6px #1b0b4d;paint-order:stroke fill">${t2}</h2>${tablaTorneo()}${btn("b-totra", T.otraVez)}${btn("b-tmenu", T.menu, "sec")}`;
+    snd("star");
+    ponerClic("b-totra", () => { const n = TOR.n; TOR.activo = false; ocultarCapa(); empezarTorneo(n); });
+    ponerClic("b-tmenu", () => { TOR.activo = false; salirJuego(); mostrar("inicio"); conAnuncio(() => {}); });
+  });
+  return true;
+};
+document.getElementById("b-volver-juegos").addEventListener("click", () => { TOR.activo = false; });
+
+// ── TIENDA: quitar anuncios (pago único) y video con recompensa ──
+function pantallaTienda() {
+  const NW = window.NW, libre = Math.max(0, LS.get("j24_libre", 0) - Date.now());
+  if (premium()) { abrirPanel(`<h2>${T.tienda}</h2><p>${T.sinAds}</p>${btn("s-cerrar", T.cerrar, "gris")}`); ponerClic("s-cerrar", cerrarPanel); return; }
+  const precio = NW && NW.precio ? NW.precio() : "US$ 4.99";
+  abrirPanel(`<h2>${T.tienda}</h2>
+    ${btn("s-comprar", T.quitar + " · " + precio, "amar")}<p>${T.quitarSub}</p>
+    ${btn("s-video", (libre > 0 ? T.soloLibre.replace("{m}", Math.ceil(libre / 60000)) + " · " : "") + T.video, "azul")}
+    ${btn("s-rest", T.restaurar, "sec")}${btn("s-cerrar", T.cerrar, "gris")}`);
+  ponerClic("s-cerrar", cerrarPanel);
+  ponerClic("s-comprar", async () => { if (!NW) { aviso(T.soloApp); return; } const ok = await NW.comprar(); if (ok) { window.nwPremium(true); cerrarPanel(); aviso(T.gracias); } });
+  ponerClic("s-rest", async () => { if (!NW) { aviso(T.soloApp); return; } const ok = await NW.restaurar(); if (ok) { window.nwPremium(true); cerrarPanel(); } });
+  ponerClic("s-video", async () => {
+    if (!NW) { aviso(T.soloApp); return; }
+    const ok = await NW.recompensa();
+    if (ok) { LS.set("j24_libre", Math.max(Date.now(), LS.get("j24_libre", 0)) + 30 * 60 * 1000); aviso(T.videoOk); pantallaTienda(); }
+  });
+}
+
+// ── AJUSTES: idioma, logros, privacidad, calificar ──
+const URL_PRIV = "https://motorolla0875.github.io/juegos-2a4/privacy/";
+function pantallaAjustes() {
+  const L = [["en", "English"], ["es", "Español"], ["pt", "Português"]];
+  abrirPanel(`<h2>${T.ajustes}</h2><p>${T.idioma}</p>
+    <div class="fila">${L.map(([c, n]) => btn("l-" + c, n, "azul" + (c === IDIOMA ? " sel" : ""))).join("")}</div>
+    ${btn("a-logros", T.logrosB, "amar")}${btn("a-tienda", T.tienda, "sec")}${btn("a-cal", T.calificar)}${btn("a-priv", T.privacidad, "gris")}${btn("a-cerrar", T.cerrar, "rojo")}`);
+  L.forEach(([c]) => ponerClic("l-" + c, () => { LS.set("j24_lang_ok", 1); try { localStorage.setItem("j24_lang", c); } catch (e) {} location.reload(); }));
+  ponerClic("a-logros", () => { const NW = window.NW; if (NW && NW.verLogros) NW.verLogros(); else aviso(T.soloApp); });
+  ponerClic("a-tienda", pantallaTienda);
+  ponerClic("a-cal", () => { const NW = window.NW; if (NW && NW.calificar) NW.calificar(); else window.open("https://play.google.com/store/apps/details?id=com.dmithbuilds.playergames", "_blank"); });
+  ponerClic("a-priv", () => window.open(URL_PRIV, "_blank"));
+  ponerClic("a-cerrar", cerrarPanel);
+}
+ponerClic("b-ajustes", pantallaAjustes);
+ponerClic("b-logros", pantallaTorneo);
+ponerClic("b-tienda", pantallaTienda);
 const fuentes = document.fonts ? document.fonts.load("700 20px Fredoka").catch(() => {}) : Promise.resolve();
 fuentes.then(() => armarGrilla());
 })();
 </script>
+<script src="nativo.js"></script>
 </body>
 </html>
