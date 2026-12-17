@@ -437,7 +437,7 @@ const App = (() => {
   }
 
   function volver() {
-    try { if (window.parent !== window && new URLSearchParams(location.search).get("desde") === "2a4") { window.parent.postMessage("cerrar-solo", "*"); return; } } catch (e) {}
+    try { if (new URLSearchParams(location.search).get("desde") === "2a4") { location.href = "../index.html#solo"; return; } } catch (e) {}
     bannerJuego(false); document.body.classList.remove("con-banner");
     if (actual && actual.salir) actual.salir();
     actual = null;

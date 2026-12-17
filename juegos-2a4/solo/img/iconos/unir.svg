@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200">
+<defs><clipPath id="c"><rect width="200" height="200" rx="44"/></clipPath></defs>
+<g clip-path="url(#c)">
+<rect width="200" height="200" fill="#3a1670"/>
+<g stroke="#6a3fb5" stroke-width="3"><path d="M50 0V200M100 0V200M150 0V200M0 50H200M0 100H200M0 150H200"/></g>
+<g fill="none" stroke-width="22" stroke-linecap="round" stroke-linejoin="round">
+<path d="M25 25V125H75V175" stroke="#38c75a"/><path d="M75 25H175V75" stroke="#ffc531"/><path d="M125 125H175V175H125" stroke="#ff3b4f"/>
+</g>
+<g stroke-width="5"><circle cx="25" cy="25" r="20" fill="#38c75a" stroke="#1d7a30"/><circle cx="75" cy="175" r="20" fill="#38c75a" stroke="#1d7a30"/>
+<circle cx="75" cy="25" r="20" fill="#ffc531" stroke="#b07d00"/><circle cx="175" cy="75" r="20" fill="#ffc531" stroke="#b07d00"/>
+<circle cx="125" cy="125" r="20" fill="#ff3b4f" stroke="#9a1222"/><circle cx="125" cy="175" r="20" fill="#ff3b4f" stroke="#9a1222"/>
+<circle cx="125" cy="75" r="20" fill="#3d8bff" stroke="#1d4fa8"/></g>
+<g fill="#fff" opacity=".55"><circle cx="19" cy="19" r="6"/><circle cx="69" cy="19" r="6"/><circle cx="119" cy="119" r="6"/><circle cx="119" cy="69" r="6"/></g>
+</g></svg>

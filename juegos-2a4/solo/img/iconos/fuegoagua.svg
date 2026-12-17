@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200">
+<defs><clipPath id="c"><rect width="200" height="200" rx="44"/></clipPath></defs>
+<g clip-path="url(#c)">
+<rect width="200" height="200" fill="#2a2418"/>
+<rect y="160" width="200" height="40" fill="#6b5a3a"/><rect x="20" y="156" width="50" height="10" fill="#ff4d1a"/><rect x="130" y="156" width="50" height="10" fill="#1a6aff"/>
+<g transform="translate(64 150)"><rect x="-18" y="-40" width="36" height="34" rx="8" fill="#ff4d1a"/>
+<path d="M-26 -60a26 26 0 0 0 52 0c0-20-12-30-8-48-10 8-14 16-16 22-4-12-14-20-14-34-8 18-14 30-14 60z" fill="#ff4d1a"/><circle cy="-58" r="17" fill="#ffc531"/><circle cx="-6" cy="-60" r="4" fill="#1a1030"/><circle cx="7" cy="-60" r="4" fill="#1a1030"/></g>
+<g transform="translate(136 150)"><rect x="-18" y="-40" width="36" height="34" rx="8" fill="#3d8bff"/>
+<path d="M-26 -60a26 26 0 0 0 52 0c0-18-16-36-26-56-10 20-26 38-26 56z" fill="#3d8bff"/><circle cy="-58" r="17" fill="#a8e0ff"/><circle cx="-6" cy="-60" r="4" fill="#1a1030"/><circle cx="7" cy="-60" r="4" fill="#1a1030"/></g>
+</g></svg>

@@ -1,0 +1,20 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200">
+<defs><clipPath id="c"><rect width="200" height="200" rx="44"/></clipPath>
+<linearGradient id="f" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#7fd3ff"/><stop offset="1" stop-color="#d9f2ff"/></linearGradient>
+<radialGradient id="b" cx=".35" cy=".3"><stop offset="0" stop-color="#ffb3ba"/><stop offset=".6" stop-color="#ff4d5e"/><stop offset="1" stop-color="#a81a2a"/></radialGradient></defs>
+<g clip-path="url(#c)">
+<rect width="200" height="200" fill="url(#f)"/>
+<rect x="84" y="0" width="32" height="200" fill="#e8eef8"/><rect x="84" y="0" width="10" height="200" fill="#fff"/><rect x="106" y="0" width="10" height="200" fill="#c8d2e2"/>
+<path d="M20 70a80 28 0 0 0 160 0v12a80 28 0 0 1-160 0z" fill="#c8d2e2"/>
+<path d="M20 70a80 28 0 0 1 160 0a80 28 0 0 1-160 0z" fill="#fff"/>
+<path d="M100 70L180 70A80 28 0 0 1 150 92z" fill="#7fd3ff"/>
+<path d="M20 70a80 28 0 0 0 48 25.5L100 70z" fill="#ff2d3c"/>
+<rect x="84" y="62" width="32" height="10" fill="#e8eef8"/>
+<path d="M20 150a80 28 0 0 0 160 0v12a80 28 0 0 1-160 0z" fill="#c8d2e2"/>
+<path d="M20 150a80 28 0 0 1 160 0a80 28 0 0 1-160 0z" fill="#fff"/>
+<path d="M100 150L20 150A80 28 0 0 1 50 128z" fill="#7fd3ff"/>
+<path d="M100 150L180 150A80 28 0 0 0 150 128z" fill="#ff2d3c"/>
+<rect x="84" y="142" width="32" height="10" fill="#e8eef8"/>
+<ellipse cx="100" cy="168" rx="18" ry="6" fill="#ff4d5e" opacity=".85"/>
+<circle cx="100" cy="122" r="16" fill="url(#b)"/>
+</g></svg>

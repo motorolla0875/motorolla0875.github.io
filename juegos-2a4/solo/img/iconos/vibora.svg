@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200">
+<defs><clipPath id="c"><rect width="200" height="200" rx="44"/></clipPath>
+<pattern id="p" width="40" height="40" patternUnits="userSpaceOnUse"><rect width="40" height="40" fill="#9be36a"/><rect width="20" height="20" fill="#8bd65a"/><rect x="20" y="20" width="20" height="20" fill="#8bd65a"/></pattern>
+<radialGradient id="m" cx=".35" cy=".3"><stop offset="0" stop-color="#ffb3ba"/><stop offset=".6" stop-color="#ff3b4e"/><stop offset="1" stop-color="#a81a2a"/></radialGradient></defs>
+<g clip-path="url(#c)">
+<rect width="200" height="200" fill="url(#p)"/>
+<path d="M30 170V110H110V60H150" fill="none" stroke="#2257b8" stroke-width="32" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M30 170V110H110V60H150" fill="none" stroke="#3d8bff" stroke-width="26" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M30 170V110H110V60H150" fill="none" stroke="#fff" stroke-opacity=".35" stroke-width="8" stroke-linecap="round" stroke-linejoin="round"/>
+<circle cx="150" cy="60" r="20" fill="#3d8bff" stroke="#2257b8" stroke-width="4"/>
+<circle cx="154" cy="50" r="7" fill="#fff"/><circle cx="154" cy="70" r="7" fill="#fff"/><circle cx="157" cy="50" r="3.5" fill="#1a1030"/><circle cx="157" cy="70" r="3.5" fill="#1a1030"/>
+<path d="M170 60h12" stroke="#ff3b4e" stroke-width="4"/>
+<circle cx="176" cy="140" r="16" fill="url(#m)"/>
+<path d="M176 125l2-10" stroke="#6b3e14" stroke-width="4"/><ellipse cx="185" cy="118" rx="7" ry="3.5" fill="#3ccf4e" transform="rotate(-25 185 118)"/>
+</g></svg>

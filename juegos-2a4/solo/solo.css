@@ -1,6 +1,3 @@
-/* estilo de 1234 Player Games para los juegos de 1 jugador */
-body { background: #2a0f6e url("../arte/ui/fondo_menu.jpg") center / cover no-repeat fixed; }
+/* el juego tal cual; solo se saltea la pantalla de carga y el menú, porque se entra directo al juego */
 #carga { display: none !important; }
-#btn-atras { width: 62px; height: 52px; background: url("../arte/ui/btn_volver.png") center / contain no-repeat !important; box-shadow: none !important; border-radius: 0 !important; }
-#btn-atras img { display: none; }
 #inicio { display: none !important; }

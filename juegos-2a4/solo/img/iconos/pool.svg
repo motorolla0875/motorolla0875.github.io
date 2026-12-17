@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200">
+<defs><clipPath id="c"><rect width="200" height="200" rx="44"/></clipPath>
+<radialGradient id="m" cx=".35" cy=".3"><stop offset="0" stop-color="#555"/><stop offset="1" stop-color="#0a0a0a"/></radialGradient>
+<radialGradient id="y" cx=".35" cy=".3"><stop offset="0" stop-color="#fff3b0"/><stop offset="1" stop-color="#e0a800"/></radialGradient>
+<radialGradient id="r" cx=".35" cy=".3"><stop offset="0" stop-color="#ffb3b3"/><stop offset="1" stop-color="#c81a1a"/></radialGradient>
+<radialGradient id="w" cx=".35" cy=".3"><stop offset="0" stop-color="#fff"/><stop offset="1" stop-color="#cfd4de"/></radialGradient></defs>
+<g clip-path="url(#c)">
+<rect width="200" height="200" fill="#1f8a46"/>
+<circle cx="0" cy="0" r="22" fill="#0a0a12"/><circle cx="200" cy="200" r="22" fill="#0a0a12"/>
+<circle cx="118" cy="84" r="34" fill="url(#m)"/><circle cx="118" cy="84" r="15" fill="#fff"/><text x="118" y="92" font-size="22" font-weight="700" text-anchor="middle" font-family="sans-serif">8</text>
+<circle cx="64" cy="58" r="22" fill="url(#y)"/><circle cx="160" cy="138" r="22" fill="url(#r)"/>
+<circle cx="70" cy="150" r="20" fill="url(#w)"/>
+<path d="M58 168L10 200" stroke="#d9a060" stroke-width="10" stroke-linecap="round"/>
+<path d="M78 132L104 106" stroke="#fff" stroke-width="3" stroke-dasharray="5 6"/>
+</g></svg>

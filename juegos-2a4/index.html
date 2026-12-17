@@ -71,9 +71,6 @@ button { font-family: inherit; font-weight: 700; border: 0; cursor: pointer; col
 .card .badge { position: absolute; top: 6px; right: -26px; transform: rotate(35deg); background: #ffe35a; color: #1b0b4d; font-size: 11px; padding: 2px 28px; }
 .modo { position: absolute; top: calc(70px + env(safe-area-inset-top)); font-size: 16px; color: #ffe35a; -webkit-text-stroke: 4px #1b0b4d; paint-order: stroke fill; }
 #juego { background: #20263a; }
-#solo { background: #5a1a9a; }
-#solo iframe { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; }
-body.solo #girar { display: none !important; }
 #cv { position: absolute; inset: 0; width: 100%; height: 100%; touch-action: none; }
 #pausa, .home { position: absolute; bottom: calc(4px + env(safe-area-inset-bottom)); left: 50%; width: 34px; height: 34px; margin-left: -17px; background: url("arte/ui/btn_home.png") center / contain no-repeat; opacity: .85; z-index: 3; display: none; }
 #pausa:active, .home:active { transform: scale(.9); }
@@ -137,10 +134,6 @@ body.solo #girar { display: none !important; }
   <div class="grilla" id="grilla"></div>
 </section>
 
-<section id="solo" class="pantalla">
-  <iframe id="solo-if" title="1"></iframe>
-  <button class="home" id="b-solo-home"></button>
-</section>
 
 <section id="juego" class="pantalla">
   <canvas id="cv"></canvas>
@@ -240,15 +233,12 @@ const SOLO_N = {
 };
 const SOLO = ["flechas", "frutas", "bloques", "desbloquear", "2048", "helix", "tateti", "damas", "ajedrez", "fuegoagua", "sopa", "unir", "fichas"].map((id) => [id, SOLO_N[id][{ es: 0, en: 1, pt: 2 }[IDIOMA] ?? 1]]);
 const URL_APP = /iPhone|iPad|iPod/.test(navigator.userAgent) ? "https://apps.apple.com/app/id6844220669" : "https://play.google.com/store/apps/details?id=com.dmithbuilds.nowifigames";
+// los juegos de 1 jugador son parte de esta app (carpeta solo/): se abren a pantalla completa, sin ventanas
 function abrirSolo(id) {
   try { window.j24Solo && window.j24Solo(id); } catch (e) {}
-  const f = document.getElementById("solo-if");
-  f.src = "solo/?desde=2a4&juego=" + encodeURIComponent(id);
-  document.body.classList.add("solo"); mostrar("solo");
+  location.href = "solo/index.html?desde=2a4&juego=" + encodeURIComponent(id);
 }
-function cerrarSolo() { document.body.classList.remove("solo"); const f = document.getElementById("solo-if"); f.src = "about:blank"; mostrar("juegos"); }
-document.getElementById("b-solo-home").onclick = () => { snd("tap"); cerrarSolo(); };
-addEventListener("message", (e) => { if (e.data === "cerrar-solo") cerrarSolo(); });
+if (location.hash === "#solo") { try { history.replaceState(null, "", location.pathname); } catch (e) {} MODO.humanos = 1; MODO.equipos = false; setTimeout(abrirJuegos, 0); }
 function abrirJuegos() {
   document.getElementById("modo").textContent = MODO.equipos ? T.mEq : MODO.humanos === 1 ? T.m1s : T.mN.replace("{n}", MODO.humanos);
   armarGrilla(); mostrar("juegos");
@@ -2654,9 +2644,9 @@ function armarGrilla() {
     b.onclick = clic; grilla.appendChild(b); return b;
   };
   if (MODO.humanos === 1) {
-    SOLO.forEach(([id, nom]) => tarjeta("arte/solo_" + id + ".jpg", nom, () => { snd("tap"); conAnuncio(() => abrirSolo(id)); }));
+    SOLO.forEach(([id, nom]) => tarjeta("solo/img/iconos/" + id + ".svg", nom, () => { snd("tap"); conAnuncio(() => abrirSolo(id)); }));
     const b = document.createElement("button"); b.className = "card mas";
-    b.innerHTML = '<div class="mini">' + ["vibora", "sudoku", "tetris", "pool"].map((i) => '<img src="arte/solo_' + i + '.jpg" alt="">').join("") + '</div><div class="mas-txt">' + T.masJuegos + "</div>";
+    b.innerHTML = '<div class="mini">' + ["vibora", "sudoku", "tetris", "pool"].map((i) => '<img src="solo/img/iconos/' + i + '.svg" alt="">').join("") + '</div><div class="mas-txt">' + T.masJuegos + "</div>";
     b.onclick = () => { snd("tap"); window.open(URL_APP, "_blank"); };
     grilla.appendChild(b);
     return;
