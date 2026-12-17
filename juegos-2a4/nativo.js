@@ -77,7 +77,7 @@
   };
 
   // ── Compra única "quitar anuncios" (RevenueCat) ──
-  const RC_KEY = IOS ? "appl_PENDIENTE" : "goog_PENDIENTE";
+  const RC_KEY = IOS ? "appl_PENDIENTE" : "goog_jqsLQrkTvrZKpmKaTGVuUxhAWKg";
   const PROD = IOS ? "playergames.remove_ads" : "remove_ads";
   const ENT = "no_ads";
   const PUR = P.Purchases;
@@ -116,7 +116,7 @@
   };
 
   // ── Logros: Google Play Juegos (Android) / Game Center (iPhone) ──
-  const PLAY = {}; // ids de los logros en Play Console (se completan abajo)
+  const PLAY = { primer_juego: "CgkI2qm6x-MXEAIQCA", partidas_10: "CgkI2qm6x-MXEAIQAw", partidas_50: "CgkI2qm6x-MXEAIQBg", partidas_200: "CgkI2qm6x-MXEAIQBQ", gana_cpu: "CgkI2qm6x-MXEAIQAQ", cuatro: "CgkI2qm6x-MXEAIQCQ", todos: "CgkI2qm6x-MXEAIQBw", solo: "CgkI2qm6x-MXEAIQBA", torneo_1: "CgkI2qm6x-MXEAIQAg", torneo_5: "CgkI2qm6x-MXEAIQAA", torneo_20: "CgkI2qm6x-MXEAIQCg" }; // ids de los logros en Play Console
   const PG = IOS ? P.GameCenter : P.PlayGames;
   let dentro = false;
   const aid = (k) => (IOS ? "playergames." + k : PLAY[k] || null);
