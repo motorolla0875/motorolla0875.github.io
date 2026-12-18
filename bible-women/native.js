@@ -29,7 +29,7 @@
   // Bible for Women (iPhone / Android) — cuenta dmith.builds
   const REAL = IOS
     ? { ban: 'ca-app-pub-2217401957684585/2300688566', int: 'ca-app-pub-2217401957684585/3311672855', rew: 'ca-app-pub-2217401957684585/5150213180' }
-    : { ban: '__AND_BAN__', int: '__AND_INT__', rew: '__AND_REW__' };
+    : { ban: 'ca-app-pub-2217401957684585/7060376445', int: 'ca-app-pub-2217401957684585/7706051736', rew: 'ca-app-pub-2217401957684585/5079888397' };
   const TST = { ban: 'ca-app-pub-3940256099942544/6300978111', int: 'ca-app-pub-3940256099942544/1033173712', rew: 'ca-app-pub-3940256099942544/5224354917' };
   const ID = (TEST || REAL.ban.indexOf('__') === 0) ? TST : REAL;
   const M = P.AdMob;
