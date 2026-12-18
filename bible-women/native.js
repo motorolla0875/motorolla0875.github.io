@@ -96,7 +96,7 @@
 
   // ── Premium (RevenueCat, acceso "premium") ──
   // Android: pago único "premium". iPhone: mensual, anual (con oferta de Año Nuevo) y para siempre.
-  const RC_KEY = IOS ? 'appl_yGuqOngQNqHJllsbXCZHqdoOnCb' : '__RC_AND__';
+  const RC_KEY = IOS ? 'appl_yGuqOngQNqHJllsbXCZHqdoOnCb' : 'goog_lPvJtbkcgAjZCWmRhpKrNyGTzWj';
   const LIFE = 'bibleforwomen.lifetime';
   const SUBS = ['bibleforwomen.weekly', 'bibleforwomen.monthly', 'bibleforwomen.yearly'];
   const PID = LIFE;
