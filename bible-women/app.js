@@ -726,8 +726,9 @@ const PT = {
   tl: { week: 'Lingguhan', perWeek: '/linggo', year: 'Taunan', month: 'Buwanan', life: 'Habambuhay', perYear: '/taon', perMonth: '/buwan', once: 'isang bayad', best: 'Pinakapinipili', offer: 'Alok sa Bagong Taon: unang taon {p}', legal: 'Awtomatikong nagre-renew ang subscription maliban kung kanselahin nang hindi bababa sa 24 oras bago matapos ang panahon. Puwede kang magkansela anumang oras sa settings ng iyong App Store account.', terms: 'Mga Tuntunin', manage: 'Pamahalaan ang subscription', cont: 'Magpatuloy' },
   de: { week: 'Wöchentlich', perWeek: '/Woche', year: 'Jährlich', month: 'Monatlich', life: 'Für immer', perYear: '/Jahr', perMonth: '/Monat', once: 'Einmalkauf', best: 'Am beliebtesten', offer: 'Neujahrsangebot: erstes Jahr {p}', legal: 'Abos verlängern sich automatisch, wenn sie nicht mindestens 24 Stunden vor Ende des Zeitraums gekündigt werden. Du kannst jederzeit in den Einstellungen deines App-Store-Kontos kündigen.', terms: 'Nutzungsbedingungen', manage: 'Abo verwalten', cont: 'Weiter' }
 };
-const PTT = (k, o) => { let t = (PT[S.lang] || PT.en)[k]; if (o) for (const x in o) t = t.replace('{' + x + '}', o[x]); return t; };
-const EULA = 'https://www.apple.com/legal/internet-services/itunes/dev/stdeula/';
+const AND = !!(window.Capacitor && window.Capacitor.getPlatform && window.Capacitor.getPlatform() === 'android');
+const PTT = (k, o) => { let t = (PT[S.lang] || PT.en)[k]; if (AND && k === 'legal') t = t.replace(/App[- ]Store/g, 'Google Play'); if (o) for (const x in o) t = t.replace('{' + x + '}', o[x]); return t; };
+const EULA = AND ? 'https://dmith.app/terminos/' : 'https://www.apple.com/legal/internet-services/itunes/dev/stdeula/';
 function premiumSheet() {
   const plans = window.premiumPlans ? window.premiumPlans() : [];
   if (plans.length > 1) {
