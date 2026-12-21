@@ -745,9 +745,9 @@ let qObs = null;
 function renderReader() {
   const el = $("#s-quran");
   loadQuran().then(sur => {
-    const x = sur[qView.s - 1], B = sur[0].ayahs[0].text; // la Basmala tal como viene en el texto (Al-Fatiha 1:1)
+    const x = sur[qView.s - 1], B = sur[0].ayahs[0].text.replace(/^\uFEFF/, ""); // la Basmala tal como viene en el texto (Al-Fatiha 1:1)
     const ay = x.ayahs.map(y => {
-      let txt = y.text;
+      let txt = y.text.replace(/^\uFEFF/, "");
       if (y.numberInSurah === 1 && x.number !== 1 && txt.startsWith(B)) txt = txt.slice(B.length).trim();
       const k = x.number + ":" + y.numberInSurah;
       return `<span class="ayah" id="ay-${y.numberInSurah}" data-n="${y.numberInSurah}">${txt} <button class="amark ${S.qBm.includes(k) ? "on" : ""}" data-bm="${k}">﴿${arNum(y.numberInSurah)}﴾</button></span> `;
@@ -790,7 +790,7 @@ function renderVod() {
   let c = null; try { c = JSON.parse(localStorage.getItem(key) || "null"); } catch (e) {}
   if (c) return draw(c);
   fetch(`https://api.alquran.cloud/v1/ayah/${su}:${ay}/quran-uthmani`).then(r => r.json()).then(j => {
-    const v = { text: j.data.text, sn: j.data.surah.englishName };
+    const v = { text: j.data.text.replace(/^\uFEFF/, ""), sn: j.data.surah.englishName };
     try { localStorage.setItem(key, JSON.stringify(v)); } catch (e) {}
     draw(v);
   }).catch(() => { el.hidden = true; });
