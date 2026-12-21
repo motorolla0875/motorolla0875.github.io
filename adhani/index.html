@@ -1,0 +1,37 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
+<meta name="theme-color" content="#0a2328">
+<title>Adhani: Prayer Times & Azan</title>
+<link rel="icon" href="img/icon.png">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div id="app">
+  <!-- Primera vez -->
+  <section id="onb" class="onb" hidden></section>
+
+  <!-- Pantallas -->
+  <main id="screens">
+    <section id="s-home" class="screen"></section>
+    <section id="s-qibla" class="screen" hidden></section>
+    <section id="s-prayers" class="screen" hidden></section>
+    <section id="s-tasbih" class="screen" hidden></section>
+    <section id="s-settings" class="screen" hidden></section>
+  </main>
+
+  <nav id="tabs" class="tabs" hidden>
+    <button data-tab="home"><svg viewBox="0 0 24 24"><path d="M12 3a9 9 0 1 0 9 9h-2a7 7 0 1 1-7-7V3z"/><path d="M12 7v5l3 2"/></svg><span data-t="home"></span></button>
+    <button data-tab="qibla"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 5l3 9-3-2-3 2z"/></svg><span data-t="qibla"></span></button>
+    <button data-tab="prayers"><svg viewBox="0 0 24 24"><path d="M5 12l4 4 10-10"/><path d="M4 20h16"/></svg><span data-t="prayers"></span></button>
+    <button data-tab="tasbih"><svg viewBox="0 0 24 24"><circle cx="12" cy="5" r="2"/><circle cx="17" cy="9" r="2"/><circle cx="17" cy="15" r="2"/><circle cx="12" cy="19" r="2"/><circle cx="7" cy="15" r="2"/><circle cx="7" cy="9" r="2"/></svg><span data-t="tasbih"></span></button>
+    <button data-tab="settings"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M4.9 4.9l2.1 2.1M17 17l2.1 2.1M4.9 19.1L7 17M17 7l2.1-2.1"/></svg><span data-t="settings"></span></button>
+  </nav>
+</div>
+<script src="adhan.js"></script>
+<script src="i18n.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
