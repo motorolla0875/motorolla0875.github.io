@@ -634,6 +634,7 @@ document.addEventListener("click", e => { const b = e.target.closest("[data-back
 function renderMore() {
   const items = [["tasbih", "tasbih"], ["duas", "duasT"], ["month", "monthT"], ["fix", "fixT"], ["settings", "settings"]];
   $("#s-more").innerHTML = `<h1 class="ttl">${t("more")}</h1><div class="set">${items.map(([k, l]) => `<button data-go="${k}"><span class="k">${t(l)}</span><span class="v">›</span></button>`).join("")}</div>
+    <div id="adsMore">${window.AdhaniAds ? AdhaniAds.moreHTML() : ""}</div>
     <p class="promise">${t("adsPromise")}</p>`;
 }
 $("#s-more").addEventListener("click", e => { const g = e.target.closest("[data-go]"); if (g) show(g.dataset.go); });
@@ -889,7 +890,13 @@ function show(name) {
   document.querySelectorAll(".tabs button").forEach(b => b.classList.toggle("on", b.dataset.tab === (TAB_OF[name] || name)));
   if (name !== "home") viewOff = 0;
   R[name](); window.scrollTo(0, 0);
+  if (window.AdhaniAds) AdhaniAds.onShow(name, { reader: name === "quran" && !!qView.s });
 }
+/* para los anuncios: no mostrar nada mientras suena una recitación o el Azan (o en los 4 min después de cada oración) */
+window.__adhaniBusy = () => {
+  if (!qAudio.paused || (azAudio && !azAudio.paused)) return true;
+  try { const tm = times(new Date()), now = Date.now(); return FIVE.some(k => tm && tm[k] && now >= tm[k].getTime() && now - tm[k].getTime() < 240000); } catch (e) { return false; }
+};
 document.querySelectorAll(".tabs button").forEach(b => b.onclick = () => { if (b.dataset.tab === "quran" && tab === "quran") qView = { s: 0, a: 0 }; show(b.dataset.tab); });
 function renderAll() { show(tab); }
 function start() {

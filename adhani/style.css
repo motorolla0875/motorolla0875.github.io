@@ -223,3 +223,26 @@ select{font:inherit;color:var(--tx);background:var(--bg2);border:1px solid var(-
 .qplayer select{flex:1;max-width:none}
 .pbtn{width:42px;height:42px;border-radius:50%;background:var(--gold);color:#1e1606;font-weight:700;flex:none}
 #s-quran{padding-bottom:calc(var(--safe-b) + 150px)}
+
+/* ----- anuncios y pago único ----- */
+.has-ad .screen{padding-bottom:calc(var(--safe-b) + 96px + var(--adh,0px))}
+#adsSheet{position:fixed;inset:0;z-index:60;background:rgba(3,14,16,.72);display:flex;align-items:flex-end;justify-content:center;animation:adsIn .25s ease-out}
+@keyframes adsIn{from{opacity:0}to{opacity:1}}
+.ads-card{width:100%;max-width:520px;background:linear-gradient(180deg,#123a41,var(--bg));border:1px solid var(--line);border-bottom:0;border-radius:26px 26px 0 0;padding:26px 20px calc(var(--safe-b) + 20px);text-align:center}
+.ads-ic{width:64px;height:64px;border-radius:16px;margin-bottom:10px}
+.ads-card h2{font-size:21px;line-height:1.25;color:var(--gold2)}
+.ads-card p{color:var(--mute);margin:6px 0 16px;font-size:15px}
+.ads-card button{width:100%;border-radius:16px;padding:15px;font-weight:700;font-size:16px;margin-top:10px;display:flex;flex-direction:column;align-items:center;gap:2px}
+.ads-vid{background:var(--card);border:1px solid var(--line)!important;flex-direction:row!important;justify-content:center;gap:10px!important}
+.ads-vid span{color:var(--gold)}
+.ads-buy{background:linear-gradient(135deg,var(--gold2),var(--gold));color:#1e1606}
+.ads-buy small{font-weight:500;font-size:13px;opacity:.8}
+.ads-later{color:var(--mute);font-weight:500!important;font-size:14px!important;padding:10px!important}
+.ads-set{margin-top:14px}
+.ads-left{display:block;color:var(--mute);font-size:12.5px;margin-top:2px}
+#adsToast{position:fixed;left:50%;bottom:calc(var(--safe-b) + 92px);transform:translate(-50%,20px);background:#f4efe4;color:#0a2328;padding:11px 16px;border-radius:14px;font-size:14px;max-width:88%;text-align:center;opacity:0;pointer-events:none;transition:.25s;z-index:70}
+#adsToast.on{opacity:1;transform:translate(-50%,0)}
+#adTestBanner{position:fixed;left:0;right:0;height:50px;background:#ddd;color:#333;display:flex;align-items:center;justify-content:center;font-size:13px;z-index:19}
+#adTestFull{position:fixed;inset:0;z-index:80;background:#222;color:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:20px;font-size:18px}
+#adTestFull button{background:#fff;color:#000;border-radius:50%;width:44px;height:44px;font-size:20px}
+@media (prefers-reduced-motion:reduce){#adsSheet{animation:none}#adsToast{transition:none}}
