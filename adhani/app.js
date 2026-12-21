@@ -13,7 +13,7 @@ const DEF = {
   lang: null, lat: null, lon: null, place: "", cc: "", tz: "", method: "auto", madhab: null,
   azan: { fajr: "azan", dhuhr: "azan", asr: "azan", maghrib: "azan", isha: "azan", sunrise: "silent" },
   fmt: "auto", ram: "auto", log: {}, exc: {}, fast: {}, excOn: false,
-  tas: { n: 0, d: 0, goal: 33 }, done: false, ramOff: 0, tara: {}, juz: {}, suhAl: true
+  tas: { n: 0, d: 0, goal: 33 }, done: false, ramOff: 0, tara: {}, juz: {}, suhAl: true, qLast: null, qBm: [], qFs: 30, qGoal: 10, qTime: {}, duaN: {}
 };
 let S;
 try { S = Object.assign({}, DEF, JSON.parse(localStorage.getItem(KEY) || "{}")); } catch (e) { S = Object.assign({}, DEF); }
@@ -152,15 +152,26 @@ function heroTarget(now) {
   if (now < tt.maghrib) return { lbl: "iftarIn", k: "maghrib", at: tt.maghrib };
   return { lbl: "suhoorIn", k: "fajr", at: times(addDays(now, 1)).fajr };
 }
+let viewOff = 0; // 0 = hoy; otros días con la tira de arriba
+function dayStrip(now) {
+  let h = "";
+  for (let i = -3; i <= 3; i++) {
+    const d = addDays(now, i);
+    h += `<button class="dchip ${i === viewOff ? "on" : ""} ${i === 0 ? "tdy" : ""}" data-off="${i}"><small>${new Intl.DateTimeFormat(S.lang || "en", { weekday: "short" }).format(d)}</small><b>${d.getDate()}</b></button>`;
+  }
+  return `<div class="dstrip">${h}</div>`;
+}
 function renderHome() {
-  const now = new Date(), tt = times(now), nx = heroTarget(now), cur = currentPrayer(now, tt), ram = isRamadan(now), ri = ramInfo(now);
+  const now = new Date(), nx = heroTarget(now), ram = isRamadan(now), ri = ramInfo(now);
+  const vd = addDays(now, viewOff), tt = times(viewOff ? new Date(vd.getFullYear(), vd.getMonth(), vd.getDate(), 12) : now);
+  const cur = viewOff ? null : currentPrayer(now, tt);
   const day = S.log[dkey(now)] || {};
   const rows = PR.map(k => {
-    const past = tt[k] <= now && k !== cur;
+    const past = !viewOff && tt[k] <= now && k !== cur;
     if (k === "sunrise") return `<div class="row sun"><span class="ico">${ICO.sun}</span><span class="n">${t(k)}</span><span class="t">${hm(tt[k])}</span></div>`;
     const on = day[k];
     return `<div class="row ${k === cur ? "now" : ""} ${past ? "past" : ""}">
-      <button class="chk ${on ? "on" : ""}" data-mark="${k}" aria-label="${t("prayed")}">${ICO.check}</button>
+      ${viewOff ? `<span class="chk" style="visibility:hidden"></span>` : `<button class="chk ${on ? "on" : ""}" data-mark="${k}" aria-label="${t("prayed")}">${ICO.check}</button>`}
       <span class="n">${t(k)}</span>
       <button class="ico bell" data-bell="${k}">${ICO[S.azan[k] || "azan"]}</button>
       <span class="t">${hm(tt[k])}</span></div>`;
@@ -184,9 +195,15 @@ function renderHome() {
     </div>
     ${(ram || ri.eid || ri.daysTo <= 60) ? `<button class="rcard" id="openR">
       <span>${ri.eid ? t("eid") : ri.inR || ram ? t("rTitle") + " · " + fmtN("rProg", { n: fastCount(ri), m: ri.len }) : fmtN("daysTo", { n: ri.daysTo })}</span><b>${t("rOpen")} ›</b></button>` : ""}
+    ${dayStrip(now)}
+    ${viewOff ? `<div class="sub" style="margin:0 4px 8px">${esc(gregText(vd))} · ${esc(hijriText(vd))}</div>` : ""}
     <div class="list">${rows}</div>
+    <button class="linkrow" id="toMonth">${t("monthT")} ›</button>
+    <div class="vod" id="vod"></div>
     <p class="promise">${t("adsPromise")}</p>`;
   const o = $("#openR"); if (o) o.onclick = () => show("ramadan");
+  $("#toMonth").onclick = () => show("month");
+  renderVod();
   tick();
 }
 let lastNext = "";
@@ -203,7 +220,8 @@ function tick() {
 setInterval(tick, 1000);
 
 $("#s-home").addEventListener("click", e => {
-  const m = e.target.closest("[data-mark]"), b = e.target.closest("[data-bell]");
+  const m = e.target.closest("[data-mark]"), b = e.target.closest("[data-bell]"), dc = e.target.closest("[data-off]");
+  if (dc) { viewOff = +dc.dataset.off; renderHome(); return; }
   if (m) {
     const k = dkey(new Date()); S.log[k] = S.log[k] || {};
     S.log[k][m.dataset.mark] = !S.log[k][m.dataset.mark];
@@ -362,7 +380,8 @@ function renderRamadan() {
     <button class="toggle" id="rFast"><span class="tx">${t("rFast")}<small>${S.fast[tk] === 2 ? t("fastMiss") : S.fast[tk] === 1 ? t("fastOk") : "—"}</small></span>
       <span class="seg"><b class="${S.fast[tk] === 1 ? "on" : ""}">✓</b><b class="${S.fast[tk] === 2 ? "on" : ""}">↺</b></span></button>
     <button class="toggle" id="rTara" style="margin-top:8px"><span class="tx">${t("tarawih")}</span><span class="sw ${S.tara[tk] ? "on" : ""}"></span></button>
-    <button class="toggle" id="rJuz" style="margin-top:8px"><span class="tx">${t("qRead")}<small>${fmtN("qJuz", { n: Math.min(dayN, 30) })} · ${fmtN("qProg", { n: Object.keys(S.juz).filter(j => S.juz[j]).length })}</small></span><span class="sw ${S.juz[Math.min(dayN, 30)] ? "on" : ""}"></span></button>` : "";
+    <button class="toggle" id="rJuz" style="margin-top:8px"><span class="tx">${t("qRead")}<small>${fmtN("qJuz", { n: Math.min(dayN, 30) })} · ${fmtN("qProg", { n: Object.keys(S.juz).filter(j => S.juz[j]).length })}</small></span><span class="sw ${S.juz[Math.min(dayN, 30)] ? "on" : ""}"></span></button>
+    <button class="btn ghost" id="rOpenJuz">${t("openJuz")} (${fmtN("juzN", { n: Math.min(dayN, 30) })})</button>` : "";
   $("#s-ramadan").innerHTML = `<button class="backb" id="rBack">‹ ${t("back")}</button>
     <div class="hero ram rmini"><h1 class="ttl" style="margin:0">${t("rTitle")}</h1>${top}</div>
     ${todayBox}
@@ -380,6 +399,7 @@ function renderRamadan() {
   const ta = $("#rTara"); if (ta) ta.onclick = () => { S.tara[tk] = !S.tara[tk]; save(); renderRamadan(); };
   const jz = $("#rJuz"); if (jz) jz.onclick = () => { const n = Math.min(dayN, 30); S.juz[n] = !S.juz[n]; save(); renderRamadan(); };
   $("#rAl").onclick = () => { S.suhAl = !S.suhAl; save(); renderRamadan(); };
+  const oj = $("#rOpenJuz"); if (oj) oj.onclick = () => openJuz(Math.min(dayN, 30));
   const e = $("#shEid"); if (e) e.onclick = () => shareText(`${t("eid")} ${t("eidSub")} — Adhani`);
   $("#shCal").onclick = () => {
     let txt = `${t("rCal")} · ${S.place}\n${t("suhoor")} / ${t("iftar")}\n`;
@@ -402,13 +422,26 @@ const DHIKR = [
   { ar: "لَا إِلَٰهَ إِلَّا ٱللَّٰهُ", tr: "La ilaha illallah" },
   { ar: "أَسْتَغْفِرُ ٱللَّٰهَ", tr: "Astaghfirullah" }
 ];
+function beadsSvg(n) {
+  // collar de 33 cuentas en círculo; las ya contadas en dorado
+  const k = n % 33 === 0 && n > 0 ? 33 : n % 33; let c = "";
+  for (let i = 0; i < 33; i++) {
+    const a = (i / 33) * Math.PI * 2 - Math.PI / 2, x = 150 + 122 * Math.cos(a), y = 150 + 122 * Math.sin(a);
+    const on = i < k;
+    c += `<circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="${i === 0 ? 12 : 10}" fill="url(#${on ? "bg" : "bd"})"/>`;
+  }
+  return `<svg viewBox="0 0 300 300"><defs>
+    <radialGradient id="bg" cx="35%" cy="30%"><stop offset="0" stop-color="#fff1c9"/><stop offset=".55" stop-color="#e3b866"/><stop offset="1" stop-color="#7a5520"/></radialGradient>
+    <radialGradient id="bd" cx="35%" cy="30%"><stop offset="0" stop-color="#4f7c7a"/><stop offset="1" stop-color="#173b3f"/></radialGradient></defs>
+    <circle cx="150" cy="150" r="122" fill="none" stroke="#9fb6b4" stroke-opacity=".35" stroke-width="2"/>${c}</svg>`;
+}
 function renderTasbih() {
   const d = DHIKR[S.tas.d] || DHIKR[0];
-  $("#s-tasbih").innerHTML = `<h1 class="ttl">${t("tasbih")}</h1>
+  $("#s-tasbih").innerHTML = back("more") + `<h1 class="ttl">${t("tasbih")}</h1>
     <div class="tas">
       <div class="dhikr">${DHIKR.map((x, i) => `<button class="pill ${i === S.tas.d ? "on" : ""}" data-d="${i}">${x.tr}</button>`).join("")}</div>
       <div class="arabic">${d.ar}</div>
-      <button class="bead" id="bead">${S.tas.n}</button>
+      <div class="beadwrap" id="bead">${beadsSvg(S.tas.n)}<div class="bcount">${S.tas.n}<small>/ ${S.tas.goal}</small></div></div>
       <div class="sub">${t("target")}: <span class="seg" style="display:inline-flex;vertical-align:middle">${[33, 99, 100].map(g => `<button data-g="${g}" class="${S.tas.goal === g ? "on" : ""}">${g}</button>`).join("")}</span></div>
       <button class="btn ghost" id="treset" style="max-width:240px">${t("reset")}</button>
     </div>`;
@@ -419,7 +452,8 @@ $("#s-tasbih").addEventListener("click", e => {
     S.tas.n++;
     const hit = S.tas.n % S.tas.goal === 0;
     if (navigator.vibrate) navigator.vibrate(hit ? [80, 60, 80] : 12);
-    save(); $("#bead").textContent = S.tas.n; return;
+    save(); $("#bead").innerHTML = beadsSvg(S.tas.n) + `<div class="bcount">${S.tas.n}<small>/ ${S.tas.goal}</small></div>`;
+    $("#bead").classList.remove("pulse"); void $("#bead").offsetWidth; $("#bead").classList.add("pulse"); return;
   }
   if (d) { S.tas.d = +d.dataset.d; S.tas.n = 0; }
   else if (g) S.tas.goal = +g.dataset.g;
@@ -435,7 +469,7 @@ function seg(name, opts, cur) {
 function renderSettings() {
   const mOpts = `<option value="auto">${t("methodAuto")} (${METHODS[CC_METHOD[ccGuess()] || "MuslimWorldLeague"]})</option>` +
     Object.entries(METHODS).map(([k, v]) => `<option value="${k}" ${S.method === k ? "selected" : ""}>${v}</option>`).join("");
-  $("#s-settings").innerHTML = `<h1 class="ttl">${t("settings")}</h1>
+  $("#s-settings").innerHTML = back("more") + `<h1 class="ttl">${t("settings")}</h1>
     <div class="set">
       <div><span class="k">${t("language")}</span><select id="selLang">${Object.entries(LANGS).map(([k, v]) => `<option value="${k}" ${S.lang === k ? "selected" : ""}>${v}</option>`).join("")}</select></div>
       <button id="chgLoc"><span class="k">${t("location")}</span><span class="v">${esc(S.place || "")} ›</span></button>
@@ -590,16 +624,190 @@ function renderOnb() {
   }
 }
 
+/* ---------- MÁS ---------- */
+const back = to => `<button class="backb" data-back="${to}">‹ ${t("back")}</button>`;
+document.addEventListener("click", e => { const b = e.target.closest("[data-back]"); if (b) show(b.dataset.back); });
+function renderMore() {
+  const items = [["tasbih", "tasbih"], ["duas", "duasT"], ["month", "monthT"], ["fix", "fixT"], ["settings", "settings"]];
+  $("#s-more").innerHTML = `<h1 class="ttl">${t("more")}</h1><div class="set">${items.map(([k, l]) => `<button data-go="${k}"><span class="k">${t(l)}</span><span class="v">›</span></button>`).join("")}</div>
+    <p class="promise">${t("adsPromise")}</p>`;
+}
+$("#s-more").addEventListener("click", e => { const g = e.target.closest("[data-go]"); if (g) show(g.dataset.go); });
+
+/* ---------- SÚPLICAS ---------- */
+function renderDuas() {
+  $("#s-duas").innerHTML = back("more") + `<h1 class="ttl">${t("duasT")}</h1>` + DAILY_DUAS.map(d => {
+    const c = S.duaN[d.k] || 0;
+    return `<div class="dua"><div class="dk">${t(d.k)}${d.n > 1 ? ` · ${t("times3")}` : ""}</div><div class="arabic">${d.ar}</div>
+      <div class="dtl">${d.tl}</div>${t(d.t) ? `<div class="dtx">${t(d.t)}</div>` : ""}<small class="sub">${d.src}</small>
+      <div style="display:flex;gap:8px;margin-top:8px"><button class="pill" data-cnt="${d.k}">${c}${d.n > 1 ? " / " + d.n : ""} ✓</button><button class="pill" data-sh="${d.k}">${t("share")}</button></div></div>`;
+  }).join("");
+}
+$("#s-duas").addEventListener("click", e => {
+  const c = e.target.closest("[data-cnt]"), sh = e.target.closest("[data-sh]");
+  if (c) { const d = DAILY_DUAS.find(x => x.k === c.dataset.cnt); S.duaN[d.k] = ((S.duaN[d.k] || 0) + 1) % (d.n + 1); if (navigator.vibrate) navigator.vibrate(12); save(); renderDuas(); }
+  else if (sh) { const d = DAILY_DUAS.find(x => x.k === sh.dataset.sh); shareText(`${t(d.k)}\n\n${d.ar}\n${d.tl}\n${t(d.t)}\n(${d.src})\n— Adhani`); }
+});
+
+/* ---------- HORARIO DEL MES ---------- */
+let monthOff = 0;
+function renderMonth() {
+  const now = new Date(), m0 = new Date(now.getFullYear(), now.getMonth() + monthOff, 1), days = new Date(m0.getFullYear(), m0.getMonth() + 1, 0).getDate();
+  let rows = "";
+  for (let d = 1; d <= days; d++) {
+    const dt = new Date(m0.getFullYear(), m0.getMonth(), d, 12), tt = times(dt);
+    rows += `<tr class="${dkey(dt) === dkey(now) ? "tod" : ""}"><td>${d}</td>${PR.map(k => `<td>${hm(tt[k])}</td>`).join("")}</tr>`;
+  }
+  const mName = new Intl.DateTimeFormat(S.lang || "en", { month: "long", year: "numeric" }).format(m0);
+  $("#s-month").innerHTML = back("more") + `<h1 class="ttl">${t("monthT")}</h1>
+    <div class="mnav"><button class="pill" id="mPrev">‹</button><b>${esc(mName)}</b><button class="pill" id="mNext">›</button></div>
+    <p class="sub" style="margin:6px 2px 10px">${esc(S.place)} · ${METHODS[methodName()] || ""}</p>
+    <div class="mtable"><table><thead><tr><th></th>${PR.map(k => `<th>${t(k)}</th>`).join("")}</tr></thead><tbody>${rows}</tbody></table></div>
+    <button class="btn ghost" id="mPrint">${t("printT")}</button>`;
+  $("#mPrev").onclick = () => { monthOff--; renderMonth(); };
+  $("#mNext").onclick = () => { monthOff++; renderMonth(); };
+  $("#mPrint").onclick = () => {
+    let txt = `${t("monthT")} · ${mName} · ${S.place}\n${PR.map(k => t(k)).join(" | ")}\n`;
+    for (let d = 1; d <= days; d++) { const tt = times(new Date(m0.getFullYear(), m0.getMonth(), d, 12)); txt += `${d}: ${PR.map(k => hm(tt[k])).join(" | ")}\n`; }
+    if (navigator.share) shareText(txt + "— Adhani"); else window.print();
+  };
+}
+
+/* ---------- MI AZAN NO SUENA ---------- */
+function renderFix() {
+  const steps = [1, 2, 3, 4, 5].map(i => `<div class="step"><b>${i}</b><div><div class="stt">${t("fix" + i + "T")}</div><div class="sub">${t("fix" + i + "D")}</div>
+    ${i === 1 ? `<button class="btn" id="fixPlay" style="margin-top:10px">▶ ${t("testAzan")}</button>` : ""}
+    ${i === 2 && window.AdhaniNative && AdhaniNative.openSettings ? `<button class="btn ghost" data-ns="app">${t("change")}</button>` : ""}
+    ${i === 3 && window.AdhaniNative && AdhaniNative.openSettings ? `<button class="btn ghost" data-ns="battery">${t("change")}</button>` : ""}</div></div>`).join("");
+  $("#s-fix").innerHTML = back("more") + `<h1 class="ttl">${t("fixT")}</h1>${steps}`;
+  $("#fixPlay").onclick = () => { const on = playAzan(); $("#fixPlay").textContent = on ? "■ " + t("stop") : "▶ " + t("testAzan"); };
+  document.querySelectorAll("[data-ns]").forEach(b => b.onclick = () => AdhaniNative.openSettings(b.dataset.ns));
+}
+
+/* ---------- CORÁN ---------- */
+// Texto: Tanzil Project (tanzil.net), Uthmani, vía AlQuran Cloud. Se guarda en el teléfono después de la primera descarga.
+const Q_URL = "https://api.alquran.cloud/v1/quran/quran-uthmani";
+let QD = null, qLoading = null;
+function loadQuran() {
+  if (QD) return Promise.resolve(QD);
+  if (qLoading) return qLoading;
+  const get = async () => {
+    let r = null;
+    try { if (window.caches) { const c = await caches.open("adhani-quran-v1"); r = await c.match(Q_URL); if (!r) { await c.add(Q_URL); r = await c.match(Q_URL); } } } catch (e) { r = null; }
+    if (!r) r = await fetch(Q_URL);
+    const j = await r.json();
+    QD = j.data.surahs; return QD;
+  };
+  qLoading = get().finally(() => { qLoading = null; });
+  return qLoading;
+}
+const arNum = n => String(n).replace(/\d/g, d => "٠١٢٣٤٥٦٧٨٩"[d]);
+const BASM = "بِسْمِ ٱللَّهِ ٱلرَّحْمَٰنِ ٱلرَّحِيمِ";
+let qView = { s: 0, a: 0 }, qq = "";
+function todayGoal() { return Math.floor((S.qTime[dkey(new Date())] || 0) / 60); }
+function renderQuran() {
+  const el = $("#s-quran");
+  if (qView.s) return renderReader();
+  el.innerHTML = `<h1 class="ttl">${t("quran")}</h1><p class="sub" style="text-align:center;margin-top:40px">${t("loadingQ")}</p>`;
+  loadQuran().then(sur => {
+    if (qView.s || $("#s-quran").hidden) return;
+    const last = S.qLast && sur[S.qLast.s - 1];
+    const gp = Math.min(100, Math.round(todayGoal() / S.qGoal * 100));
+    const list = sur.filter(x => !qq || (x.englishName + " " + x.name + " " + x.number).toLowerCase().includes(qq.toLowerCase()));
+    el.innerHTML = `<h1 class="ttl">${t("quran")}</h1>
+      ${last ? `<button class="rcard" data-open="${S.qLast.s}:${S.qLast.a}"><span>${t("lastRead")}<br><small class="sub">${esc(last.englishName)} · ${S.qLast.s}:${S.qLast.a}</small></span><b class="qar">${last.name}</b></button>` : ""}
+      <div class="goal"><div style="display:flex;align-items:center"><span style="flex:1">${t("goal")}</span>${seg("qGoal", [["5", "5"], ["10", "10"], ["20", "20"], ["30", "30"]], String(S.qGoal))}</div>
+        <div class="bar"><i style="width:${gp}%"></i></div><small class="sub">${fmtN("todayRead", { n: todayGoal(), m: S.qGoal })}</small></div>
+      ${S.qBm.length ? `<div class="sec">${t("bookmarks")}</div><div class="bms">${S.qBm.map(b => `<button class="pill" data-open="${b}">${esc(sur[+b.split(":")[0] - 1].englishName)} ${b}</button>`).join("")}</div>` : ""}
+      <input class="inp" id="qs" type="search" placeholder="${t("searchSurah")}" value="${esc(qq)}" style="margin-top:16px">
+      <div class="list">${list.map(x => `<button class="row srow" data-open="${x.number}:1"><span class="snum">${x.number}</span>
+        <span class="n">${esc(x.englishName)}<small class="sub" style="display:block">${fmtN("verses", { n: x.ayahs.length })} · ${t(x.revelationType === "Meccan" ? "meccan" : "medinan")}</small></span><span class="qar">${x.name}</span></button>`).join("")}</div>
+      <p class="promise">${t("transSoon")}</p>
+      <p class="promise">${t("credits")}: Tanzil Project — tanzil.net · AlQuran Cloud</p>`;
+    const qs = $("#qs"); qs.oninput = () => { qq = qs.value; const pos = qs.selectionStart; renderQuran(); setTimeout(() => { const n = $("#qs"); if (n) { n.focus(); n.setSelectionRange(pos, pos); } }, 0); };
+  }).catch(() => { el.innerHTML = `<h1 class="ttl">${t("quran")}</h1><p class="err" style="margin-top:40px">${t("qError")}</p><button class="btn ghost" id="qRetry">↻</button>`; $("#qRetry").onclick = renderQuran; });
+}
+$("#s-quran").addEventListener("click", e => {
+  const o = e.target.closest("[data-open]"), g = e.target.closest("[data-set=qGoal]"), bm = e.target.closest("[data-bm]");
+  if (o) { const [s2, a] = o.dataset.open.split(":").map(Number); openQuran(s2, a); }
+  else if (g) { S.qGoal = +g.dataset.v; save(); renderQuran(); }
+  else if (bm) {
+    const k = bm.dataset.bm, i = S.qBm.indexOf(k);
+    if (i >= 0) S.qBm.splice(i, 1); else S.qBm.unshift(k);
+    save(); bm.classList.toggle("on", i < 0); if (navigator.vibrate) navigator.vibrate(15);
+  }
+});
+function openQuran(s2, a) { qView = { s: s2, a: a || 1 }; show("quran"); }
+function openJuz(n) {
+  loadQuran().then(sur => { for (const x of sur) for (const y of x.ayahs) if (y.juz === n) return openQuran(x.number, y.numberInSurah); });
+}
+let qObs = null;
+function renderReader() {
+  const el = $("#s-quran");
+  loadQuran().then(sur => {
+    const x = sur[qView.s - 1];
+    const ay = x.ayahs.map(y => {
+      let txt = y.text;
+      if (y.numberInSurah === 1 && x.number !== 1 && txt.startsWith(BASM)) txt = txt.slice(BASM.length).trim();
+      const k = x.number + ":" + y.numberInSurah;
+      return `<span class="ayah" id="ay-${y.numberInSurah}" data-n="${y.numberInSurah}">${txt} <button class="amark ${S.qBm.includes(k) ? "on" : ""}" data-bm="${k}">﴿${arNum(y.numberInSurah)}﴾</button></span> `;
+    }).join("");
+    el.innerHTML = `<div class="rtop"><button class="backb" id="qBack">‹ ${t("surahs")}</button><span style="flex:1"></span>
+        <button class="pill" id="fsm">A−</button><button class="pill" id="fsp">A+</button></div>
+      <div class="shead"><div class="qar" style="font-size:30px">${x.name}</div><div class="sub">${esc(x.englishName)} · ${fmtN("verses", { n: x.ayahs.length })}</div></div>
+      ${x.number !== 1 && x.number !== 9 ? `<div class="basm">${BASM}</div>` : ""}
+      <div class="qtext" style="font-size:${S.qFs}px">${ay}</div>
+      <div class="qnav">${x.number > 1 ? `<button class="pill" data-open="${x.number - 1}:1">‹ ${esc(sur[x.number - 2].englishName)}</button>` : "<span></span>"}
+        ${x.number < 114 ? `<button class="pill" data-open="${x.number + 1}:1">${esc(sur[x.number].englishName)} ›</button>` : ""}</div>
+      <p class="promise">${t("transSoon")}</p>`;
+    $("#qBack").onclick = () => { qView = { s: 0, a: 0 }; renderQuran(); window.scrollTo(0, 0); };
+    $("#fsm").onclick = () => { S.qFs = Math.max(20, S.qFs - 2); save(); $(".qtext").style.fontSize = S.qFs + "px"; };
+    $("#fsp").onclick = () => { S.qFs = Math.min(48, S.qFs + 2); save(); $(".qtext").style.fontSize = S.qFs + "px"; };
+    const target = $("#ay-" + qView.a);
+    if (target && qView.a > 1) target.scrollIntoView({ block: "center" }); else window.scrollTo(0, 0);
+    if (qObs) qObs.disconnect();
+    qObs = new IntersectionObserver(es => { es.forEach(en => { if (en.isIntersecting) { S.qLast = { s: x.number, a: +en.target.dataset.n }; save(); } }); }, { rootMargin: "-40% 0px -55% 0px" });
+    document.querySelectorAll(".ayah").forEach(a => qObs.observe(a));
+  }).catch(() => { el.innerHTML = `<p class="err" style="margin-top:40px">${t("qError")}</p>`; });
+}
+// cuenta el tiempo de lectura mientras el lector está abierto
+setInterval(() => {
+  if (tab === "quran" && qView.s && !document.hidden) { const k = dkey(new Date()); S.qTime[k] = (S.qTime[k] || 0) + 5; if (S.qTime[k] % 60 === 0) save(); }
+}, 5000);
+
+/* ---------- VERSÍCULO DEL DÍA ---------- */
+function renderVod() {
+  const el = $("#vod"); if (!el) return;
+  const now = new Date(), doy = Math.floor((now - new Date(now.getFullYear(), 0, 0)) / 864e5), [su, ay] = VOD[doy % VOD.length];
+  const key = "adhani.vod." + su + ":" + ay;
+  const draw = v => {
+    el.innerHTML = `<div class="dk">${t("vodT")}</div><div class="arabic qar" style="font-size:26px;line-height:1.9">${v.text}</div>
+      <div style="display:flex;gap:8px;align-items:center;margin-top:8px"><small class="sub" style="flex:1">${esc(v.sn)} ${su}:${ay}</small>
+      <button class="pill" id="vOpen">${t("quran")} ›</button><button class="pill" id="vSh">${t("share")}</button></div>`;
+    $("#vOpen").onclick = () => openQuran(su, ay);
+    $("#vSh").onclick = () => shareText(`${v.text}\n— ${v.sn} ${su}:${ay}\n\nAdhani`);
+  };
+  let c = null; try { c = JSON.parse(localStorage.getItem(key) || "null"); } catch (e) {}
+  if (c) return draw(c);
+  fetch(`https://api.alquran.cloud/v1/ayah/${su}:${ay}/quran-uthmani`).then(r => r.json()).then(j => {
+    const v = { text: j.data.text, sn: j.data.surah.englishName };
+    try { localStorage.setItem(key, JSON.stringify(v)); } catch (e) {}
+    draw(v);
+  }).catch(() => { el.hidden = true; });
+}
+
 /* ---------- navegación ---------- */
 let tab = "home";
-const R = { home: renderHome, qibla: renderQibla, prayers: renderPrayers, tasbih: renderTasbih, settings: renderSettings, ramadan: renderRamadan };
+const R = { home: renderHome, quran: renderQuran, qibla: renderQibla, prayers: renderPrayers, more: renderMore, tasbih: renderTasbih, duas: renderDuas, month: renderMonth, fix: renderFix, settings: renderSettings, ramadan: renderRamadan };
+const TAB_OF = { tasbih: "more", duas: "more", month: "more", fix: "more", settings: "more", ramadan: "home" };
 function show(name) {
   tab = name;
   Object.keys(R).forEach(k => $("#s-" + k).hidden = k !== name);
-  document.querySelectorAll(".tabs button").forEach(b => b.classList.toggle("on", b.dataset.tab === name));
+  document.querySelectorAll(".tabs button").forEach(b => b.classList.toggle("on", b.dataset.tab === (TAB_OF[name] || name)));
+  if (name !== "home") viewOff = 0;
   R[name](); window.scrollTo(0, 0);
 }
-document.querySelectorAll(".tabs button").forEach(b => b.onclick = () => show(b.dataset.tab));
+document.querySelectorAll(".tabs button").forEach(b => b.onclick = () => { if (b.dataset.tab === "quran" && tab === "quran") qView = { s: 0, a: 0 }; show(b.dataset.tab); });
 function renderAll() { show(tab); }
 function start() {
   applyLang();

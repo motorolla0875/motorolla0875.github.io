@@ -6,7 +6,7 @@
 <meta name="theme-color" content="#0a2328">
 <title>Adhani: Prayer Times & Azan</title>
 <link rel="icon" href="img/icon.png">
-<link rel="stylesheet" href="style.css?v=4">
+<link rel="stylesheet" href="style.css?v=5">
 </head>
 <body>
 <div id="app">
@@ -21,19 +21,25 @@
     <section id="s-tasbih" class="screen" hidden></section>
     <section id="s-settings" class="screen" hidden></section>
     <section id="s-ramadan" class="screen" hidden></section>
+    <section id="s-quran" class="screen" hidden></section>
+    <section id="s-more" class="screen" hidden></section>
+    <section id="s-duas" class="screen" hidden></section>
+    <section id="s-month" class="screen" hidden></section>
+    <section id="s-fix" class="screen" hidden></section>
   </main>
 
   <nav id="tabs" class="tabs" hidden>
     <button data-tab="home"><svg viewBox="0 0 24 24"><path d="M12 3a9 9 0 1 0 9 9h-2a7 7 0 1 1-7-7V3z"/><path d="M12 7v5l3 2"/></svg><span data-t="home"></span></button>
+    <button data-tab="quran"><svg viewBox="0 0 24 24"><path d="M4 5c3-1 5-1 8 1 3-2 5-2 8-1v14c-3-1-5-1-8 1-3-2-5-2-8-1z"/><path d="M12 6v14"/></svg><span data-t="quran"></span></button>
     <button data-tab="qibla"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 5l3 9-3-2-3 2z"/></svg><span data-t="qibla"></span></button>
     <button data-tab="prayers"><svg viewBox="0 0 24 24"><path d="M5 12l4 4 10-10"/><path d="M4 20h16"/></svg><span data-t="prayers"></span></button>
-    <button data-tab="tasbih"><svg viewBox="0 0 24 24"><circle cx="12" cy="5" r="2"/><circle cx="17" cy="9" r="2"/><circle cx="17" cy="15" r="2"/><circle cx="12" cy="19" r="2"/><circle cx="7" cy="15" r="2"/><circle cx="7" cy="9" r="2"/></svg><span data-t="tasbih"></span></button>
-    <button data-tab="settings"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M4.9 4.9l2.1 2.1M17 17l2.1 2.1M4.9 19.1L7 17M17 7l2.1-2.1"/></svg><span data-t="settings"></span></button>
+    <button data-tab="more"><svg viewBox="0 0 24 24"><circle cx="5" cy="12" r="1.6"/><circle cx="12" cy="12" r="1.6"/><circle cx="19" cy="12" r="1.6"/></svg><span data-t="more"></span></button>
   </nav>
 </div>
 <script src="adhan.js"></script>
-<script src="i18n.js?v=4"></script>
-<script src="ramadan-i18n.js?v=4"></script>
-<script src="app.js?v=4"></script>
+<script src="i18n.js?v=5"></script>
+<script src="ramadan-i18n.js?v=5"></script>
+<script src="more-i18n.js?v=5"></script>
+<script src="app.js?v=5"></script>
 </body>
 </html>
