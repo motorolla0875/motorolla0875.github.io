@@ -745,17 +745,17 @@ let qObs = null;
 function renderReader() {
   const el = $("#s-quran");
   loadQuran().then(sur => {
-    const x = sur[qView.s - 1];
+    const x = sur[qView.s - 1], B = sur[0].ayahs[0].text; // la Basmala tal como viene en el texto (Al-Fatiha 1:1)
     const ay = x.ayahs.map(y => {
       let txt = y.text;
-      if (y.numberInSurah === 1 && x.number !== 1 && txt.startsWith(BASM)) txt = txt.slice(BASM.length).trim();
+      if (y.numberInSurah === 1 && x.number !== 1 && txt.startsWith(B)) txt = txt.slice(B.length).trim();
       const k = x.number + ":" + y.numberInSurah;
       return `<span class="ayah" id="ay-${y.numberInSurah}" data-n="${y.numberInSurah}">${txt} <button class="amark ${S.qBm.includes(k) ? "on" : ""}" data-bm="${k}">﴿${arNum(y.numberInSurah)}﴾</button></span> `;
     }).join("");
     el.innerHTML = `<div class="rtop"><button class="backb" id="qBack">‹ ${t("surahs")}</button><span style="flex:1"></span>
         <button class="pill" id="fsm">A−</button><button class="pill" id="fsp">A+</button></div>
       <div class="shead"><div class="qar" style="font-size:30px">${x.name}</div><div class="sub">${esc(x.englishName)} · ${fmtN("verses", { n: x.ayahs.length })}</div></div>
-      ${x.number !== 1 && x.number !== 9 ? `<div class="basm">${BASM}</div>` : ""}
+      ${x.number !== 1 && x.number !== 9 ? `<div class="basm">${B}</div>` : ""}
       <div class="qtext" style="font-size:${S.qFs}px">${ay}</div>
       <div class="qnav">${x.number > 1 ? `<button class="pill" data-open="${x.number - 1}:1">‹ ${esc(sur[x.number - 2].englishName)}</button>` : "<span></span>"}
         ${x.number < 114 ? `<button class="pill" data-open="${x.number + 1}:1">${esc(sur[x.number].englishName)} ›</button>` : ""}</div>
