@@ -777,7 +777,7 @@ function loadTranslation(ch) {
     let id = S.qTr[S.lang]; if (!list.find(x => x.id === id)) id = list[0].id;
     box.hidden = false;
     box.innerHTML = `<button class="toggle" id="trT" style="padding:10px 14px"><span class="tx">${t("trT")}</span><span class="sw ${S.qTrOn ? "on" : ""}"></span></button>
-      ${S.qTrOn ? `<select id="trSel" style="max-width:100%;width:100%;margin-top:8px">${list.map(x => `<option value="${x.id}" ${x.id === id ? "selected" : ""}>${esc(x.name)}${x.author ? " — " + esc(x.author) : ""}</option>`).join("")}</select>` : ""}`;
+      ${S.qTrOn ? `<select id="trSel" style="max-width:100%;width:100%;margin-top:8px">${list.map(x => `<option value="${x.id}" ${x.id === id ? "selected" : ""}>${esc(x.author && x.author !== x.name ? x.author + " — " + x.name : x.name)}</option>`).join("")}</select>` : ""}`;
     $("#trT").onclick = () => { S.qTrOn = !S.qTrOn; save(); renderReader(); };
     const sel = $("#trSel"); if (sel) sel.onchange = e => { S.qTr[S.lang] = +e.target.value; save(); renderReader(); };
     if (!S.qTrOn) return;
