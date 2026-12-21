@@ -13,7 +13,7 @@ const DEF = {
   lang: null, lat: null, lon: null, place: "", cc: "", tz: "", method: "auto", madhab: null,
   azan: { fajr: "azan", dhuhr: "azan", asr: "azan", maghrib: "azan", isha: "azan", sunrise: "silent" },
   fmt: "auto", ram: "auto", log: {}, exc: {}, fast: {}, excOn: false,
-  tas: { n: 0, d: 0, goal: 33 }, done: false, ramOff: 0, tara: {}, juz: {}, suhAl: true, qLast: null, qBm: [], qFs: 30, qGoal: 10, qTime: {}, duaN: {}
+  tas: { n: 0, d: 0, goal: 33 }, done: false, ramOff: 0, tara: {}, juz: {}, suhAl: true, qLast: null, qBm: [], qFs: 30, qGoal: 10, qTime: {}, duaN: {}, qTrOn: true, qTr: {}, qRec: 0
 };
 let S;
 try { S = Object.assign({}, DEF, JSON.parse(localStorage.getItem(KEY) || "{}")); } catch (e) { S = Object.assign({}, DEF); }
@@ -722,8 +722,7 @@ function renderQuran() {
       <input class="inp" id="qs" type="search" placeholder="${t("searchSurah")}" value="${esc(qq)}" style="margin-top:16px">
       <div class="list">${list.map(x => `<button class="row srow" data-open="${x.number}:1"><span class="snum">${x.number}</span>
         <span class="n">${esc(x.englishName)}<small class="sub" style="display:block">${fmtN("verses", { n: x.ayahs.length })} · ${t(x.revelationType === "Meccan" ? "meccan" : "medinan")}</small></span><span class="qar">${x.name}</span></button>`).join("")}</div>
-      <p class="promise">${t("transSoon")}</p>
-      <p class="promise">${t("credits")}: Tanzil Project — tanzil.net · AlQuran Cloud</p>`;
+      <p class="promise">${t("credits")}: Tanzil Project — tanzil.net · AlQuran Cloud · Quran Foundation</p>`;
     const qs = $("#qs"); qs.oninput = () => { qq = qs.value; const pos = qs.selectionStart; renderQuran(); setTimeout(() => { const n = $("#qs"); if (n) { n.focus(); n.setSelectionRange(pos, pos); } }, 0); };
   }).catch(() => { el.innerHTML = `<h1 class="ttl">${t("quran")}</h1><p class="err" style="margin-top:40px">${t("qError")}</p><button class="btn ghost" id="qRetry">↻</button>`; $("#qRetry").onclick = renderQuran; });
 }
@@ -741,6 +740,55 @@ function openQuran(s2, a) { qView = { s: s2, a: a || 1 }; show("quran"); }
 function openJuz(n) {
   loadQuran().then(sur => { for (const x of sur) for (const y of x.ayahs) if (y.juz === n) return openQuran(x.number, y.numberInSurah); });
 }
+// Traducción y audio: vienen de Quran Foundation a través del servidor de dmith.app (la clave no va en la app)
+const QAPI = "https://dmith.app/api/quran";
+const QF_LANG = { en: "english", es: "spanish", tr: "turkish", id: "indonesian", ms: "malay", ur: "urdu", fr: "french", de: "german", bn: "bengali" };
+let trList = null, recList = null;
+const jget = u => fetch(u).then(r => { if (!r.ok) throw new Error(r.status); return r.json(); });
+function myTrList() {
+  if (!QF_LANG[S.lang]) return Promise.resolve([]);
+  return (trList ? Promise.resolve(trList) : jget(QAPI + "/translations").then(l => trList = l)).then(l => l.filter(x => (x.lang || "").toLowerCase() === QF_LANG[S.lang]));
+}
+function recs() { return recList ? Promise.resolve(recList) : jget(QAPI + "/reciters").then(l => recList = l); }
+const qAudio = new Audio(); let qAudioCh = 0;
+function renderPlayer(ch) {
+  const el = $("#qplayer"); if (!el) return;
+  recs().then(rl => {
+    if (!rl.length) { el.hidden = true; return; }
+    if (!S.qRec || !rl.find(r => r.id === S.qRec)) S.qRec = (rl.find(r => /afasy/i.test(r.name)) || rl[0]).id;
+    const playing = qAudioCh === ch && !qAudio.paused;
+    el.hidden = false;
+    el.innerHTML = `<button class="pbtn" id="qPlay">${playing ? "❚❚" : "▶"}</button>
+      <select id="qRecSel">${rl.map(r => `<option value="${r.id}" ${r.id === S.qRec ? "selected" : ""}>${esc(r.name)}${r.style ? " · " + esc(r.style) : ""}</option>`).join("")}</select>`;
+    $("#qPlay").onclick = () => {
+      if (qAudioCh === ch && !qAudio.paused) { qAudio.pause(); renderPlayer(ch); return; }
+      if (qAudioCh === ch && qAudio.src) { qAudio.play(); renderPlayer(ch); return; }
+      jget(`${QAPI}/audio/${S.qRec}/${ch}`).then(a => { if (!a.url) return; qAudio.src = a.url; qAudioCh = ch; qAudio.play().catch(() => {}); renderPlayer(ch); });
+    };
+    $("#qRecSel").onchange = e => { S.qRec = +e.target.value; save(); qAudio.pause(); qAudioCh = 0; renderPlayer(ch); };
+  }).catch(() => { el.hidden = true; });
+}
+qAudio.onended = () => renderPlayer(qAudioCh);
+function loadTranslation(ch) {
+  const box = $("#qtrbar"); if (!box) return;
+  if (!QF_LANG[S.lang]) { box.hidden = true; return; }
+  myTrList().then(list => {
+    if (!list.length) { box.hidden = true; return; }
+    let id = S.qTr[S.lang]; if (!list.find(x => x.id === id)) id = list[0].id;
+    box.hidden = false;
+    box.innerHTML = `<button class="toggle" id="trT" style="padding:10px 14px"><span class="tx">${t("trT")}</span><span class="sw ${S.qTrOn ? "on" : ""}"></span></button>
+      ${S.qTrOn ? `<select id="trSel" style="max-width:100%;width:100%;margin-top:8px">${list.map(x => `<option value="${x.id}" ${x.id === id ? "selected" : ""}>${esc(x.name)}${x.author ? " — " + esc(x.author) : ""}</option>`).join("")}</select>` : ""}`;
+    $("#trT").onclick = () => { S.qTrOn = !S.qTrOn; save(); renderReader(); };
+    const sel = $("#trSel"); if (sel) sel.onchange = e => { S.qTr[S.lang] = +e.target.value; save(); renderReader(); };
+    if (!S.qTrOn) return;
+    const tr = list.find(x => x.id === id);
+    jget(`${QAPI}/tr/${id}/${ch}`).then(vs => {
+      vs.forEach(v => { const n = +v.k.split(":")[1], a = $("#ay-" + n); if (a && !a.querySelector(".atr")) a.insertAdjacentHTML("beforeend", `<span class="atr">${esc(v.t)}</span>`); });
+      $(".qtext").classList.add("withtr");
+      const c = $("#qcredit"); if (c) c.textContent = `${t("trT")}: ${tr.author || tr.name} · Quran Foundation`;
+    }).catch(() => {});
+  }).catch(() => { box.hidden = true; });
+}
 let qObs = null;
 function renderReader() {
   const el = $("#s-quran");
@@ -756,10 +804,13 @@ function renderReader() {
         <button class="pill" id="fsm">A−</button><button class="pill" id="fsp">A+</button></div>
       <div class="shead"><div class="qar" style="font-size:30px">${x.name}</div><div class="sub">${esc(x.englishName)} · ${fmtN("verses", { n: x.ayahs.length })}</div></div>
       ${x.number !== 1 && x.number !== 9 ? `<div class="basm">${B}</div>` : ""}
+      <div id="qtrbar" hidden></div>
       <div class="qtext" style="font-size:${S.qFs}px">${ay}</div>
+      <p class="promise" id="qcredit"></p>
       <div class="qnav">${x.number > 1 ? `<button class="pill" data-open="${x.number - 1}:1">‹ ${esc(sur[x.number - 2].englishName)}</button>` : "<span></span>"}
         ${x.number < 114 ? `<button class="pill" data-open="${x.number + 1}:1">${esc(sur[x.number].englishName)} ›</button>` : ""}</div>
-      <p class="promise">${t("transSoon")}</p>`;
+      <div id="qplayer" class="qplayer" hidden></div>`;
+    loadTranslation(x.number); renderPlayer(x.number);
     $("#qBack").onclick = () => { qView = { s: 0, a: 0 }; renderQuran(); window.scrollTo(0, 0); };
     $("#fsm").onclick = () => { S.qFs = Math.max(20, S.qFs - 2); save(); $(".qtext").style.fontSize = S.qFs + "px"; };
     $("#fsp").onclick = () => { S.qFs = Math.min(48, S.qFs + 2); save(); $(".qtext").style.fontSize = S.qFs + "px"; };

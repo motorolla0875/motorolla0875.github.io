@@ -212,3 +212,13 @@ select{font:inherit;color:var(--tx);background:var(--bg2);border:1px solid var(-
 .beadwrap.pulse{animation:pulse .18s}
 @keyframes pulse{50%{transform:scale(.97)}}
 @media print{.tabs,.backb,#mPrint,.mnav .pill{display:none!important}body{background:#fff;color:#000}.mtable{border:0}}
+
+.qtext.withtr .ayah{display:block;padding:10px 0;border-bottom:1px solid var(--line)}
+.atr{display:block;direction:ltr;text-align:start;font-family:-apple-system,Roboto,"Noto Sans",sans-serif;font-size:15px;line-height:1.55;color:#cfe0dd;margin-top:6px}
+[dir=rtl] .atr{direction:rtl;font-family:"Noto Nastaliq Urdu","Noto Sans Arabic",sans-serif}
+#qtrbar{margin-top:12px}
+.qplayer{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(var(--safe-b) + 70px);width:calc(100% - 24px);max-width:496px;display:flex;gap:10px;align-items:center;
+  padding:10px 12px;border-radius:16px;background:rgba(15,49,56,.96);border:1px solid rgba(227,184,102,.4);z-index:19;backdrop-filter:blur(10px)}
+.qplayer select{flex:1;max-width:none}
+.pbtn{width:42px;height:42px;border-radius:50%;background:var(--gold);color:#1e1606;font-weight:700;flex:none}
+#s-quran{padding-bottom:calc(var(--safe-b) + 150px)}
