@@ -7,6 +7,7 @@ const RTL = ["ar", "ur"];
 
 const T = {
   en: {
+    orCity: "Or search your city", cityPh: "Type your city…", noRes: "No results",
     fajr: "Fajr", sunrise: "Sunrise", dhuhr: "Dhuhr", asr: "Asr", maghrib: "Maghrib", isha: "Isha",
     next: "Next prayer", inT: "in", home: "Today", qibla: "Qibla", prayers: "My prayers", tasbih: "Tasbih", settings: "Settings",
     welcome: "Welcome", welcomeSub: "Accurate prayer times, an Azan that always sounds, and no inappropriate ads.",
@@ -28,6 +29,7 @@ const T = {
     adsPromise: "No inappropriate ads. No account. Your data stays on your phone.", hijri: "Hijri date", h24: "24 hours", h12: "12 hours"
   },
   es: {
+    orCity: "O busca tu ciudad", cityPh: "Escribe tu ciudad…", noRes: "Sin resultados",
     fajr: "Fajr", sunrise: "Amanecer", dhuhr: "Dhuhr", asr: "Asr", maghrib: "Maghrib", isha: "Isha",
     next: "Próxima oración", inT: "en", home: "Hoy", qibla: "Qibla", prayers: "Mis rezos", tasbih: "Tasbih", settings: "Ajustes",
     welcome: "Bienvenido", welcomeSub: "Horarios exactos, un Azan que siempre suena y sin anuncios inapropiados.",
@@ -49,6 +51,7 @@ const T = {
     adsPromise: "Sin anuncios inapropiados. Sin cuenta. Tus datos quedan en tu teléfono.", hijri: "Fecha hijri", h24: "24 horas", h12: "12 horas"
   },
   ar: {
+    orCity: "أو ابحث عن مدينتك", cityPh: "اكتب اسم مدينتك…", noRes: "لا توجد نتائج",
     fajr: "الفجر", sunrise: "الشروق", dhuhr: "الظهر", asr: "العصر", maghrib: "المغرب", isha: "العشاء",
     next: "الصلاة القادمة", inT: "بعد", home: "اليوم", qibla: "القبلة", prayers: "صلواتي", tasbih: "التسبيح", settings: "الإعدادات",
     welcome: "أهلاً بك", welcomeSub: "مواقيت دقيقة، وأذان يعمل دائماً، وبدون إعلانات غير لائقة.",
@@ -70,6 +73,7 @@ const T = {
     adsPromise: "بدون إعلانات غير لائقة. بدون حساب. بياناتك تبقى في هاتفك.", hijri: "التاريخ الهجري", h24: "24 ساعة", h12: "12 ساعة"
   },
   tr: {
+    orCity: "Ya da şehrinizi arayın", cityPh: "Şehrinizi yazın…", noRes: "Sonuç yok",
     fajr: "İmsak", sunrise: "Güneş", dhuhr: "Öğle", asr: "İkindi", maghrib: "Akşam", isha: "Yatsı",
     next: "Sıradaki vakit", inT: "kalan", home: "Bugün", qibla: "Kıble", prayers: "Namazlarım", tasbih: "Tesbih", settings: "Ayarlar",
     welcome: "Hoş geldiniz", welcomeSub: "Doğru namaz vakitleri, her zaman çalan ezan ve uygunsuz reklam yok.",
@@ -91,6 +95,7 @@ const T = {
     adsPromise: "Uygunsuz reklam yok. Hesap yok. Verileriniz telefonunuzda kalır.", hijri: "Hicri tarih", h24: "24 saat", h12: "12 saat"
   },
   id: {
+    orCity: "Atau cari kota Anda", cityPh: "Ketik nama kota…", noRes: "Tidak ada hasil",
     fajr: "Subuh", sunrise: "Terbit", dhuhr: "Dzuhur", asr: "Ashar", maghrib: "Maghrib", isha: "Isya",
     next: "Sholat berikutnya", inT: "dalam", home: "Hari ini", qibla: "Kiblat", prayers: "Sholatku", tasbih: "Tasbih", settings: "Pengaturan",
     welcome: "Selamat datang", welcomeSub: "Jadwal sholat akurat, adzan yang selalu berbunyi, dan tanpa iklan tidak pantas.",
@@ -112,6 +117,7 @@ const T = {
     adsPromise: "Tanpa iklan tidak pantas. Tanpa akun. Data tetap di ponsel Anda.", hijri: "Tanggal Hijriah", h24: "24 jam", h12: "12 jam"
   },
   ms: {
+    orCity: "Atau cari bandar anda", cityPh: "Taip nama bandar…", noRes: "Tiada hasil",
     fajr: "Subuh", sunrise: "Syuruk", dhuhr: "Zohor", asr: "Asar", maghrib: "Maghrib", isha: "Isyak",
     next: "Solat seterusnya", inT: "dalam", home: "Hari ini", qibla: "Kiblat", prayers: "Solat saya", tasbih: "Tasbih", settings: "Tetapan",
     welcome: "Selamat datang", welcomeSub: "Waktu solat tepat, azan yang sentiasa berbunyi dan tiada iklan tidak sesuai.",
@@ -133,6 +139,7 @@ const T = {
     adsPromise: "Tiada iklan tidak sesuai. Tiada akaun. Data kekal dalam telefon anda.", hijri: "Tarikh Hijrah", h24: "24 jam", h12: "12 jam"
   },
   ur: {
+    orCity: "یا اپنا شہر تلاش کریں", cityPh: "اپنے شہر کا نام لکھیں…", noRes: "کوئی نتیجہ نہیں",
     fajr: "فجر", sunrise: "طلوع آفتاب", dhuhr: "ظہر", asr: "عصر", maghrib: "مغرب", isha: "عشاء",
     next: "اگلی نماز", inT: "باقی", home: "آج", qibla: "قبلہ", prayers: "میری نمازیں", tasbih: "تسبیح", settings: "ترتیبات",
     welcome: "خوش آمدید", welcomeSub: "درست اوقاتِ نماز، ہمیشہ بجنے والی اذان، اور کوئی نامناسب اشتہار نہیں۔",
@@ -154,6 +161,7 @@ const T = {
     adsPromise: "کوئی نامناسب اشتہار نہیں۔ کوئی اکاؤنٹ نہیں۔ آپ کا ڈیٹا آپ کے فون میں رہتا ہے۔", hijri: "ہجری تاریخ", h24: "24 گھنٹے", h12: "12 گھنٹے"
   },
   fr: {
+    orCity: "Ou cherchez votre ville", cityPh: "Tapez votre ville…", noRes: "Aucun résultat",
     fajr: "Fajr", sunrise: "Lever du soleil", dhuhr: "Dhuhr", asr: "Asr", maghrib: "Maghrib", isha: "Isha",
     next: "Prochaine prière", inT: "dans", home: "Aujourd'hui", qibla: "Qibla", prayers: "Mes prières", tasbih: "Tasbih", settings: "Réglages",
     welcome: "Bienvenue", welcomeSub: "Horaires précis, un Adhan qui sonne toujours et aucune publicité inappropriée.",
@@ -175,6 +183,7 @@ const T = {
     adsPromise: "Aucune pub inappropriée. Aucun compte. Vos données restent sur votre téléphone.", hijri: "Date hégirienne", h24: "24 heures", h12: "12 heures"
   },
   de: {
+    orCity: "Oder deine Stadt suchen", cityPh: "Stadt eingeben…", noRes: "Keine Ergebnisse",
     fajr: "Fadschr", sunrise: "Sonnenaufgang", dhuhr: "Dhuhr", asr: "Asr", maghrib: "Maghrib", isha: "Ischa",
     next: "Nächstes Gebet", inT: "in", home: "Heute", qibla: "Qibla", prayers: "Meine Gebete", tasbih: "Tasbih", settings: "Einstellungen",
     welcome: "Willkommen", welcomeSub: "Genaue Gebetszeiten, ein Adhan, der immer ertönt, und keine unpassende Werbung.",
@@ -196,6 +205,7 @@ const T = {
     adsPromise: "Keine unpassende Werbung. Kein Konto. Deine Daten bleiben auf deinem Handy.", hijri: "Hidschri-Datum", h24: "24 Stunden", h12: "12 Stunden"
   },
   bn: {
+    orCity: "অথবা আপনার শহর খুঁজুন", cityPh: "আপনার শহরের নাম লিখুন…", noRes: "কোনো ফলাফল নেই",
     fajr: "ফজর", sunrise: "সূর্যোদয়", dhuhr: "যোহর", asr: "আসর", maghrib: "মাগরিব", isha: "এশা",
     next: "পরবর্তী নামাজ", inT: "বাকি", home: "আজ", qibla: "কিবলা", prayers: "আমার নামাজ", tasbih: "তাসবিহ", settings: "সেটিংস",
     welcome: "স্বাগতম", welcomeSub: "সঠিক নামাজের সময়, সবসময় বাজে এমন আজান, আর কোনো অনুপযুক্ত বিজ্ঞাপন নেই।",

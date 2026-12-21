@@ -10,7 +10,7 @@ const FIVE = ["fajr", "dhuhr", "asr", "maghrib", "isha"];
 
 /* ---------- estado guardado ---------- */
 const DEF = {
-  lang: null, lat: null, lon: null, place: "", cc: "", method: "auto", madhab: null,
+  lang: null, lat: null, lon: null, place: "", cc: "", tz: "", method: "auto", madhab: null,
   azan: { fajr: "azan", dhuhr: "azan", asr: "azan", maghrib: "azan", isha: "azan", sunrise: "silent" },
   fmt: "auto", ram: "auto", log: {}, exc: {}, fast: {}, excOn: false,
   tas: { n: 0, d: 0, goal: 33 }, done: false
@@ -94,6 +94,7 @@ const gregText = d => new Intl.DateTimeFormat(S.lang || "en", { weekday: "long",
 function hm(d) {
   const o = { hour: "2-digit", minute: "2-digit" };
   if (S.fmt !== "auto") o.hour12 = S.fmt === "12";
+  if (S.tz) o.timeZone = S.tz;
   return new Intl.DateTimeFormat(S.lang || "en", o).format(d);
 }
 const isRamadan = d => S.ram === "on" || (S.ram === "auto" && hijriMonth(d) === 9);
@@ -351,7 +352,7 @@ function renderSettings() {
   $("#selLang").onchange = e => { S.lang = e.target.value; save(); applyLang(); renderAll(); };
   $("#selMethod").value = S.method;
   $("#selMethod").onchange = e => { S.method = e.target.value; save(); renderSettings(); };
-  $("#chgLoc").onclick = () => locate(true).then(() => renderSettings()).catch(() => {});
+  $("#chgLoc").onclick = () => pickLocation();
   $("#testAz").onclick = () => playAzan();
   $("#buy").onclick = () => { if (window.AdhaniNative && AdhaniNative.buy) AdhaniNative.buy(); };
 }
@@ -387,7 +388,7 @@ function locate() {
   return new Promise((ok, no) => {
     if (!navigator.geolocation) return no();
     navigator.geolocation.getCurrentPosition(p => {
-      S.lat = +p.coords.latitude.toFixed(5); S.lon = +p.coords.longitude.toFixed(5); save();
+      S.lat = +p.coords.latitude.toFixed(5); S.lon = +p.coords.longitude.toFixed(5); S.tz = ""; save();
       placeName().finally(ok);
     }, no, { enableHighAccuracy: true, timeout: 15000, maximumAge: 600000 });
   });
@@ -400,6 +401,48 @@ function placeName() {
     if (!S.madhab) S.madhab = HANAFI_CC.includes(S.cc) ? "hanafi" : "shafi";
     save();
   }).catch(() => { S.place = S.lat.toFixed(2) + ", " + S.lon.toFixed(2); save(); });
+}
+
+/* ---------- BUSCAR CIUDAD (cuando no hay GPS, por ejemplo en la computadora) ---------- */
+function cityBox() {
+  return `<p class="sub" style="text-align:center;margin:22px 0 10px">${t("orCity")}</p>
+    <input id="city" class="inp" type="search" autocomplete="off" placeholder="${t("cityPh")}">
+    <div id="cres"></div>`;
+}
+function bindCity(done) {
+  const inp = $("#city"), out = $("#cres"); let tm = null, seq = 0;
+  inp.oninput = () => {
+    clearTimeout(tm);
+    const q = inp.value.trim(); if (q.length < 2) { out.innerHTML = ""; return; }
+    tm = setTimeout(() => {
+      const my = ++seq;
+      fetch(`https://geocoding-api.open-meteo.com/v1/search?count=8&language=${S.lang || "en"}&name=${encodeURIComponent(q)}`)
+        .then(r => r.json()).then(j => {
+          if (my !== seq) return;
+          const rs = j.results || [];
+          out.innerHTML = rs.length ? rs.map((r, i) => `<button class="opt" data-i="${i}">${esc(r.name)}<small>${esc([r.admin1, r.country].filter(Boolean).join(", "))}</small></button>`).join("")
+            : `<p class="sub" style="text-align:center">${t("noRes")}</p>`;
+          out.querySelectorAll("[data-i]").forEach(b => b.onclick = () => {
+            const r = rs[+b.dataset.i];
+            S.lat = +r.latitude.toFixed(5); S.lon = +r.longitude.toFixed(5);
+            S.place = [r.name, r.country].filter(Boolean).join(", ");
+            S.cc = (r.country_code || "").toUpperCase(); S.tz = r.timezone || "";
+            if (!S.madhab) S.madhab = HANAFI_CC.includes(S.cc) ? "hanafi" : "shafi";
+            save(); done();
+          });
+        }).catch(() => { out.innerHTML = `<p class="err">${t("noRes")}</p>`; });
+    }, 350);
+  };
+}
+function pickLocation() {
+  const o = $("#onb"); o.hidden = false;
+  o.innerHTML = `<div class="logo"></div><h2>${t("locTitle")}</h2>
+    <div class="body"><button class="btn" id="gps">${t("useGps")}</button><div class="err" id="er"></div>${cityBox()}</div>
+    <button class="btn ghost" id="cancel">✕</button>`;
+  const close = () => { o.hidden = true; renderAll(); };
+  $("#gps").onclick = () => { $("#gps").textContent = t("locating"); locate().then(close).catch(() => { $("#gps").textContent = t("useGps"); $("#er").textContent = t("locError"); }); };
+  $("#cancel").onclick = () => { o.hidden = true; };
+  bindCity(close);
 }
 
 /* ---------- PRIMERA VEZ ---------- */
@@ -417,12 +460,12 @@ function renderOnb() {
     $("#nx").onclick = () => { S.lang = S.lang || cur; save(); step = 1; renderOnb(); };
   } else if (step === 1) {
     o.innerHTML = `${dots}<div class="logo"></div><h2>${t("locTitle")}</h2><p>${t("locSub")}</p>
-      <div class="body"></div><div class="err" id="er"></div>
-      <button class="btn" id="nx">${t("useGps")}</button>`;
+      <div class="body"><button class="btn" id="nx">${t("useGps")}</button><div class="err" id="er"></div>${cityBox()}</div>`;
     $("#nx").onclick = () => {
       const b = $("#nx"); b.disabled = true; b.textContent = t("locating"); $("#er").textContent = "";
       locate().then(() => { step = 2; renderOnb(); }).catch(() => { b.disabled = false; b.textContent = t("useGps"); $("#er").textContent = t("locError"); });
     };
+    bindCity(() => { step = 2; renderOnb(); });
   } else if (step === 2) {
     if (!S.madhab) S.madhab = HANAFI_CC.includes(ccGuess()) ? "hanafi" : "shafi";
     o.innerHTML = `${dots}<div class="logo"></div><h2>${t("asrTitle")}</h2><p>${t("asrSub")}</p>
