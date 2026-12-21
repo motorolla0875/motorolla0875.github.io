@@ -109,7 +109,7 @@ select{font:inherit;color:var(--tx);background:var(--bg2);border:1px solid var(-
 .buy small{display:block;font-weight:500;font-size:13px;opacity:.8}
 
 /* ----- primera vez ----- */
-.onb{position:fixed;inset:0;z-index:50;background:radial-gradient(120% 80% at 50% 0%,#11454b,var(--bg) 70%);display:flex;flex-direction:column;
+.onb{position:fixed;top:0;bottom:0;left:50%;transform:translateX(-50%);width:100%;max-width:520px;z-index:50;background:radial-gradient(120% 80% at 50% 0%,#11454b,var(--bg) 70%);display:flex;flex-direction:column;
   padding:calc(var(--safe-t) + 40px) 24px calc(var(--safe-b) + 28px);overflow:auto}
 .onb .logo{width:92px;height:92px;border-radius:22px;margin:0 auto 22px;background:url(img/icon.png) center/cover,linear-gradient(160deg,#145a5e,#0a2328);box-shadow:0 12px 40px rgba(0,0,0,.4)}
 .onb h2{font-size:28px;text-align:center}

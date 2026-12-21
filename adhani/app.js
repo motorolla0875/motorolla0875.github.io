@@ -24,7 +24,7 @@ const guessLang = () => {
   const l = (navigator.language || "en").slice(0, 2).toLowerCase();
   return T[l] ? l : "en";
 };
-const t = k => (T[S.lang || "en"] && T[S.lang || "en"][k]) || T.en[k] || k;
+const t = k => { const l = S.lang || guessLang(); return (T[l] && T[l][k]) || T.en[k] || k; };
 function applyLang() {
   const l = S.lang || guessLang();
   document.documentElement.lang = l;
