@@ -767,12 +767,40 @@ function renderPlayer(ch) {
     $("#qPlay").onclick = () => {
       if (qAudioCh === ch && !qAudio.paused) { qAudio.pause(); renderPlayer(ch); return; }
       if (qAudioCh === ch && qAudio.src) { qAudio.play(); renderPlayer(ch); return; }
-      jget(`${QAPI}/audio/${S.qRec}/${ch}`).then(a => { if (!a.url) return; qAudio.src = a.url; qAudioCh = ch; qAudio.play().catch(() => {}); renderPlayer(ch); });
+      qLoadAudio(ch).then(() => { qAudio.play().catch(() => {}); renderPlayer(ch); });
     };
-    $("#qRecSel").onchange = e => { S.qRec = +e.target.value; save(); qAudio.pause(); qAudioCh = 0; renderPlayer(ch); };
+    $("#qRecSel").onchange = e => { S.qRec = +e.target.value; save(); qAudio.pause(); qAudioCh = 0; qTs = []; qMark(0); renderPlayer(ch); };
   }).catch(() => { el.hidden = true; });
 }
-qAudio.onended = () => renderPlayer(qAudioCh);
+qAudio.onended = () => { qMark(0); renderPlayer(qAudioCh); };
+/* seguir la recitación: resalta el versículo que se está escuchando y baja solo */
+let qTs = [], qCur = 0, qTouch = 0;
+function qLoadAudio(ch) {
+  return jget(`${QAPI}/audio/${S.qRec}/${ch}`).then(a => { if (!a.url) throw 0; qAudio.src = a.url; qAudioCh = ch; qTs = a.ts || []; qCur = 0; });
+}
+function qMark(n) {
+  if (n === qCur) return;
+  const old = document.querySelector(".ayah.play"); if (old) old.classList.remove("play");
+  qCur = n;
+  if (!n || qView.s !== qAudioCh || tab !== "quran") return;
+  const a = $("#ay-" + n); if (!a) return;
+  a.classList.add("play");
+  // si la persona está moviendo la pantalla, no se la mueve sola
+  if (Date.now() - qTouch > 4000) a.scrollIntoView({ block: "center", behavior: "smooth" });
+}
+qAudio.ontimeupdate = () => {
+  if (!qTs.length) return;
+  const ms = qAudio.currentTime * 1000, v = qTs.find(x => ms >= x[1] && ms < x[2]);
+  if (v) qMark(v[0]);
+};
+["touchmove", "wheel"].forEach(ev => addEventListener(ev, () => { qTouch = Date.now(); }, { passive: true }));
+// tocar un versículo mientras suena la recitación de esa sura: el audio salta ahí
+document.addEventListener("click", e => {
+  const a = e.target.closest(".ayah"); if (!a || e.target.closest(".amark") || qAudioCh !== qView.s || !qTs.length) return;
+  const v = qTs.find(x => x[0] === +a.dataset.n); if (!v) return;
+  qAudio.currentTime = v[1] / 1000 + 0.01; qTouch = 0; qMark(+a.dataset.n);
+  if (qAudio.paused) { qAudio.play().catch(() => {}); renderPlayer(qView.s); }
+});
 function loadTranslation(ch) {
   const box = $("#qtrbar"); if (!box) return;
   if (!QF_LANG[S.lang]) { box.hidden = true; return; }
@@ -814,7 +842,7 @@ function renderReader() {
       <div class="qnav">${x.number > 1 ? `<button class="pill" data-open="${x.number - 1}:1">‹ ${esc(sur[x.number - 2].englishName)}</button>` : "<span></span>"}
         ${x.number < 114 ? `<button class="pill" data-open="${x.number + 1}:1">${esc(sur[x.number].englishName)} ›</button>` : ""}</div>
       <div id="qplayer" class="qplayer" hidden></div>`;
-    loadTranslation(x.number); renderPlayer(x.number);
+    loadTranslation(x.number); renderPlayer(x.number); { const c = qCur; qCur = 0; if (qAudioCh === x.number) qMark(c); }
     $("#qBack").onclick = () => { qView = { s: 0, a: 0 }; renderQuran(); window.scrollTo(0, 0); };
     $("#fsm").onclick = () => { S.qFs = Math.max(20, S.qFs - 2); save(); $(".qtext").style.fontSize = S.qFs + "px"; };
     $("#fsp").onclick = () => { S.qFs = Math.min(48, S.qFs + 2); save(); $(".qtext").style.fontSize = S.qFs + "px"; };

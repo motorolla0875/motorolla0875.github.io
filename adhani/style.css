@@ -173,7 +173,8 @@ select{font:inherit;color:var(--tx);background:var(--bg2);border:1px solid var(-
 @font-face{font-family:"AmiriQuran";src:url(amiri-quran.woff2) format("woff2");font-display:swap}
 .qar,.qtext,.basm,.arabic{font-family:"AmiriQuran","Noto Naskh Arabic","Geeza Pro",serif}
 .qtext{direction:rtl;text-align:justify;line-height:2.3;margin-top:10px}
-.ayah{scroll-margin:120px}
+.ayah{scroll-margin:120px;border-radius:10px;transition:background .3s}
+.ayah.play{background:rgba(212,175,55,.16);box-shadow:0 0 0 6px rgba(212,175,55,.16)}
 .amark{font-family:"AmiriQuran",serif;color:var(--gold);font-size:.8em;padding:0 2px}
 .amark.on{color:var(--green);text-shadow:0 0 10px rgba(88,199,154,.6)}
 .basm{text-align:center;font-size:28px;color:var(--gold2);margin:14px 0 4px}
