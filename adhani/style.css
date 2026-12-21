@@ -22,7 +22,9 @@ button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
 .hero{position:relative;margin:-12px -16px 0;padding:calc(var(--safe-t) + 22px) 22px 26px;min-height:300px;
   background:linear-gradient(180deg,rgba(10,35,40,.15),rgba(10,35,40,.25) 55%,var(--bg) 100%),url(img/header.jpg) center/cover,linear-gradient(160deg,#0c3a3f,#0a2328 70%);
   overflow:hidden}
-.hero.ram{background:linear-gradient(90deg,rgba(10,35,40,.75),rgba(10,35,40,.1) 70%),linear-gradient(180deg,transparent 60%,var(--bg)),url(img/ramadan.jpg) center/cover,linear-gradient(160deg,#0c3a3f,#0a2328 70%)}
+.hero.ram{background:linear-gradient(160deg,#0c3a3f,#0a2328 70%);isolation:isolate}
+.hero.ram::before{content:"";position:absolute;inset:0;z-index:-1;background:linear-gradient(90deg,rgba(10,35,40,.8),rgba(10,35,40,.1) 70%),linear-gradient(180deg,transparent 60%,var(--bg)),url(img/ramadan.jpg) center/cover}
+[dir=rtl] .hero.ram::before{transform:scaleX(-1)}
 .place{display:flex;align-items:center;gap:6px;font-size:14px;color:var(--mute)}
 .place svg{width:15px;height:15px;fill:none;stroke:currentColor;stroke-width:2}
 .dates{font-size:13px;color:var(--mute);margin-top:2px}
