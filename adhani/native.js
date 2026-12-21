@@ -20,7 +20,7 @@
 
   let timer = null, last = "";
   function build(S, times, FIVE) {
-    const L = NT[S.lang] || NT.en, tt = window.__t || (k => k), ev = [];
+    const file = S.azLen === "short" ? "azan-corto.mp3" : "azan.mp3", L = NT[S.lang] || NT.en, tt = window.__t || (k => k), ev = [];
     const now = Date.now(), base = new Date();
     for (let d = 0; d < 30; d++) {
       const day = new Date(base.getFullYear(), base.getMonth(), base.getDate() + d, 12);
@@ -28,7 +28,7 @@
       for (const k of FIVE) {
         const mode = (S.azan && S.azan[k]) || "azan";
         const at = tm[k].getTime();
-        if (mode !== "silent" && at > now) ev.push({ at, kind: k, mode, title: tt(k), body: L[0].replace("{p}", tt(k)) + (S.place ? " · " + S.place : "") });
+        if (mode !== "silent" && at > now) ev.push({ at, kind: k, mode, file, title: tt(k), body: L[0].replace("{p}", tt(k)) + (S.place ? " · " + S.place : "") });
       }
       const ram = window.__isRamadan ? window.__isRamadan(day) : false;
       if (S.suhAl && ram) {

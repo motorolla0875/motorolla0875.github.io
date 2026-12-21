@@ -13,7 +13,7 @@ const DEF = {
   lang: null, lat: null, lon: null, place: "", cc: "", tz: "", method: "auto", madhab: null,
   azan: { fajr: "azan", dhuhr: "azan", asr: "azan", maghrib: "azan", isha: "azan", sunrise: "silent" },
   fmt: "auto", ram: "auto", log: {}, exc: {}, fast: {}, excOn: false,
-  tas: { n: 0, d: 0, goal: 33 }, done: false, ramOff: 0, tara: {}, juz: {}, suhAl: true, qLast: null, qBm: [], qFs: 30, qGoal: 10, qTime: {}, duaN: {}, qTrOn: true, qTr: {}, qRec: 0
+  tas: { n: 0, d: 0, goal: 33 }, done: false, ramOff: 0, tara: {}, juz: {}, suhAl: true, qLast: null, qBm: [], qFs: 30, qGoal: 10, qTime: {}, duaN: {}, qTrOn: true, qTr: {}, qRec: 0, azLen: "full"
 };
 let S;
 try { S = Object.assign({}, DEF, JSON.parse(localStorage.getItem(KEY) || "{}")); } catch (e) { S = Object.assign({}, DEF); }
@@ -482,6 +482,7 @@ function renderSettings() {
     </div>
     <div class="sec">${t("azanPer")}</div>
     <div class="set">${FIVE.map(k => `<div><span class="k">${t(k)}</span>${seg("az:" + k, [["azan", t("azanOn")], ["beep", t("beep")], ["silent", t("silent")]], S.azan[k])}</div>`).join("")}
+      <div><span class="k">${t("azLen")}</span>${seg("azLen", [["full", t("azFull")], ["short", t("azShort")]], S.azLen || "full")}</div>
       <button id="testAz"><span class="k">${t("testAzan")}</span><span class="v">▶</span></button>
     </div>
     <button class="buy" id="buy">${t("removeAds")}<small>${t("removeAdsD")}</small></button>
@@ -505,7 +506,8 @@ $("#s-settings").addEventListener("click", e => {
 let azAudio = null;
 function playAzan() {
   if (azAudio && !azAudio.paused) { azAudio.pause(); azAudio.currentTime = 0; return false; }
-  azAudio = azAudio || new Audio("azan.mp3");
+  const f = S.azLen === "short" ? "azan-corto.mp3" : "azan.mp3";
+  if (!azAudio || !azAudio.src.endsWith(f)) azAudio = new Audio(f);
   azAudio.play().catch(() => chime());
   return true;
 }
