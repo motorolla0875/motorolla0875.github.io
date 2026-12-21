@@ -17,7 +17,7 @@ const DEF = {
 };
 let S;
 try { S = Object.assign({}, DEF, JSON.parse(localStorage.getItem(KEY) || "{}")); } catch (e) { S = Object.assign({}, DEF); }
-const save = () => { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) {} };
+const save = () => { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) {} if (S.done && window.AdhaniNative && AdhaniNative.schedule) AdhaniNative.schedule(S, times, FIVE); };
 
 /* ---------- idioma ---------- */
 const guessLang = () => {
@@ -25,6 +25,7 @@ const guessLang = () => {
   return T[l] ? l : "en";
 };
 const t = k => { const l = S.lang || guessLang(); return (T[l] && T[l][k]) || T.en[k] || k; };
+window.__t = t;
 function applyLang() {
   const l = S.lang || guessLang();
   document.documentElement.lang = l;
@@ -120,6 +121,7 @@ function hm(d) {
   return new Intl.DateTimeFormat(S.lang || "en", o).format(d);
 }
 const isRamadan = d => S.ram === "on" || (S.ram === "auto" && hijriMonth(d) === 9);
+window.__isRamadan = d => isRamadan(d);
 const fmtN = (k, o) => t(k).replace("{n}", o.n).replace("{m}", o.m);
 
 /* ---------- pequeños dibujos ---------- */
