@@ -658,7 +658,7 @@ function renderMonth() {
     const dt = new Date(m0.getFullYear(), m0.getMonth(), d, 12), tt = times(dt);
     rows += `<tr class="${dkey(dt) === dkey(now) ? "tod" : ""}"><td>${d}</td>${PR.map(k => `<td>${hm(tt[k])}</td>`).join("")}</tr>`;
   }
-  const mName = new Intl.DateTimeFormat(S.lang || "en", { month: "long", year: "numeric" }).format(m0);
+  let mName = new Intl.DateTimeFormat(S.lang || "en", { month: "long", year: "numeric" }).format(m0); mName = mName.charAt(0).toUpperCase() + mName.slice(1);
   $("#s-month").innerHTML = back("more") + `<h1 class="ttl">${t("monthT")}</h1>
     <div class="mnav"><button class="pill" id="mPrev">‹</button><b>${esc(mName)}</b><button class="pill" id="mNext">›</button></div>
     <p class="sub" style="margin:6px 2px 10px">${esc(S.place)} · ${METHODS[methodName()] || ""}</p>

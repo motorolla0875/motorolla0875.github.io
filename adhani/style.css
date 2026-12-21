@@ -196,7 +196,7 @@ select{font:inherit;color:var(--tx);background:var(--bg2);border:1px solid var(-
 .dchip.tdy b{color:var(--gold2)}
 .dchip.on{background:rgba(227,184,102,.18);border-color:var(--gold)}
 .mnav{display:flex;align-items:center;justify-content:space-between}
-.mnav b{text-transform:capitalize}
+.mnav b{text-transform:none}
 .mtable{overflow-x:auto;background:var(--card);border:1px solid var(--line);border-radius:14px}
 .mtable table{border-collapse:collapse;width:100%;font-size:12.5px;font-variant-numeric:tabular-nums}
 .mtable th,.mtable td{padding:8px 6px;text-align:center;border-top:1px solid var(--line);white-space:nowrap;direction:ltr}
