@@ -13,7 +13,7 @@ const DEF = {
   lang: null, lat: null, lon: null, place: "", cc: "", tz: "", method: "auto", madhab: null,
   azan: { fajr: "azan", dhuhr: "azan", asr: "azan", maghrib: "azan", isha: "azan", sunrise: "silent" },
   fmt: "auto", ram: "auto", log: {}, exc: {}, fast: {}, excOn: false,
-  tas: { n: 0, d: 0, goal: 33 }, done: false
+  tas: { n: 0, d: 0, goal: 33 }, done: false, ramOff: 0, tara: {}, juz: {}, suhAl: true
 };
 let S;
 try { S = Object.assign({}, DEF, JSON.parse(localStorage.getItem(KEY) || "{}")); } catch (e) { S = Object.assign({}, DEF); }
@@ -84,11 +84,33 @@ function times(date) {
 /* ---------- fechas ---------- */
 const dkey = d => d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0") + "-" + String(d.getDate()).padStart(2, "0");
 const addDays = (d, n) => { const x = new Date(d); x.setDate(x.getDate() + n); return x; };
-function hijriMonth(d) {
-  try { return +new Intl.DateTimeFormat("en-u-ca-islamic-umalqura", { month: "numeric" }).format(d).replace(/\D/g, ""); } catch (e) { return 0; }
+// El ajuste de luna corre la fecha hijri: +1 = Ramadán empieza un día después en tu país
+const hShift = d => addDays(d, -(S.ramOff || 0));
+function hijriParts(d) {
+  try {
+    const p = new Intl.DateTimeFormat("en-u-ca-islamic-umalqura", { day: "numeric", month: "numeric" }).formatToParts(hShift(d));
+    const g = k => +((p.find(x => x.type === k) || {}).value || "0").replace(/\D/g, "");
+    return { m: g("month"), d: g("day") };
+  } catch (e) { return { m: 0, d: 0 }; }
 }
+const hijriMonth = d => hijriParts(d).m;
 function hijriText(d) {
-  try { return new Intl.DateTimeFormat((S.lang || "en") + "-u-ca-islamic-umalqura", { day: "numeric", month: "long", year: "numeric" }).format(d); } catch (e) { return ""; }
+  try { return new Intl.DateTimeFormat((S.lang || "en") + "-u-ca-islamic-umalqura", { day: "numeric", month: "long", year: "numeric" }).format(hShift(d)); } catch (e) { return ""; }
+}
+// Datos del Ramadán actual o del próximo
+function ramInfo(now) {
+  const today = new Date(now.getFullYear(), now.getMonth(), now.getDate(), 12);
+  const h = hijriParts(today);
+  let start, daysTo = 0;
+  if (h.m === 9) start = addDays(today, -(h.d - 1));
+  else {
+    for (let i = 1; i < 400; i++) { const x = addDays(today, i), q = hijriParts(x); if (q.m === 9 && q.d === 1) { start = x; daysTo = i; break; } }
+  }
+  // "Modo Ramadán: Activado" fuera de Ramadán: se muestra como si hoy fuera el día 1
+  if (S.ram === "on" && h.m !== 9) return { inR: true, day: 1, start: today, len: 30, daysTo: 0, eid: false };
+  if (!start) return { inR: false, daysTo: 999, len: 30, day: 0, start: today, eid: false };
+  let len = 29; while (len < 31 && hijriParts(addDays(start, len)).m === 9) len++;
+  return { inR: h.m === 9, day: h.m === 9 ? h.d : 0, start, len, daysTo, eid: h.m === 10 && h.d <= 3 };
 }
 const gregText = d => new Intl.DateTimeFormat(S.lang || "en", { weekday: "long", day: "numeric", month: "long" }).format(d);
 function hm(d) {
@@ -98,6 +120,7 @@ function hm(d) {
   return new Intl.DateTimeFormat(S.lang || "en", o).format(d);
 }
 const isRamadan = d => S.ram === "on" || (S.ram === "auto" && hijriMonth(d) === 9);
+const fmtN = (k, o) => t(k).replace("{n}", o.n).replace("{m}", o.m);
 
 /* ---------- pequeños dibujos ---------- */
 const ICO = {
@@ -122,8 +145,15 @@ function currentPrayer(now, tt) {
   for (const k of FIVE) if (tt[k] <= now) cur = k;
   return cur;
 }
+function heroTarget(now) {
+  if (!isRamadan(now)) { const nx = nextPrayer(now); return { lbl: "next", k: nx.k, at: nx.at }; }
+  const tt = times(now);
+  if (now < tt.fajr) return { lbl: "suhoorIn", k: "fajr", at: tt.fajr };
+  if (now < tt.maghrib) return { lbl: "iftarIn", k: "maghrib", at: tt.maghrib };
+  return { lbl: "suhoorIn", k: "fajr", at: times(addDays(now, 1)).fajr };
+}
 function renderHome() {
-  const now = new Date(), tt = times(now), nx = nextPrayer(now), cur = currentPrayer(now, tt), ram = isRamadan(now);
+  const now = new Date(), tt = times(now), nx = heroTarget(now), cur = currentPrayer(now, tt), ram = isRamadan(now), ri = ramInfo(now);
   const day = S.log[dkey(now)] || {};
   const rows = PR.map(k => {
     const past = tt[k] <= now && k !== cur;
@@ -145,21 +175,25 @@ function renderHome() {
     <div class="hero ${ram ? "ram" : ""}">
       <div class="place">${ICO.pin}<span>${esc(S.place || (S.lat.toFixed(2) + ", " + S.lon.toFixed(2)))}</span></div>
       <div class="dates">${esc(gregText(now))} · ${esc(hijriText(now))}</div>
-      <div class="nextl">${t("next")}</div>
-      <div class="nextn">${t(nx.k)}</div>
+      ${ram && ri.day ? `<div class="rday">${fmtN("rDay", { n: ri.day })}</div>` : ""}
+      <div class="nextl">${t(nx.lbl)}</div>
+      <div class="nextn">${nx.lbl === "next" ? t(nx.k) : t(nx.lbl === "iftarIn" ? "iftar" : "suhoor")}</div>
       <div class="nextt">${hm(nx.at)}</div>
       <div class="count" id="cd"></div>
       ${ramHtml}
     </div>
+    ${(ram || ri.eid || ri.daysTo <= 60) ? `<button class="rcard" id="openR">
+      <span>${ri.eid ? t("eid") : ri.inR || ram ? t("rTitle") + " · " + fmtN("rProg", { n: fastCount(ri), m: ri.len }) : fmtN("daysTo", { n: ri.daysTo })}</span><b>${t("rOpen")} ›</b></button>` : ""}
     <div class="list">${rows}</div>
     <p class="promise">${t("adsPromise")}</p>`;
+  const o = $("#openR"); if (o) o.onclick = () => show("ramadan");
   tick();
 }
 let lastNext = "";
 function tick() {
   if (S.lat == null || $("#s-home").hidden) return;
-  const now = new Date(), nx = nextPrayer(now);
-  const id = nx.k + nx.at.getTime();
+  const now = new Date(), nx = heroTarget(now);
+  const id = nx.lbl + nx.at.getTime();
   if (lastNext && id !== lastNext) { lastNext = id; renderHome(); return; }
   lastNext = id;
   let s = Math.max(0, Math.round((nx.at - now) / 1000));
@@ -279,7 +313,7 @@ function renderPrayers() {
     cal += `<div class="${dayState(k)} ${d === now.getDate() ? "tod" : ""}">${d}</div>`;
   }
   const tk = dkey(now);
-  const fastN = Object.keys(S.fast).filter(k => S.fast[k]).length;
+  const fastN = Object.keys(S.fast).filter(k => S.fast[k] === 1 || S.fast[k] === true).length;
   $("#s-prayers").innerHTML = `<h1 class="ttl">${t("prayers")}</h1>
     <div class="streak"><b>${streak()}</b><div><div>${t("streak")}</div><small class="sub">${esc(hijriText(now))}</small></div></div>
     <div class="sec">${t("month")}</div>
@@ -287,10 +321,78 @@ function renderPrayers() {
     <div class="sec">${t("today")}</div>
     <button class="toggle" id="excT"><span class="tx">${t("excused")}<small>${t("excusedD")}</small></span><span class="sw ${S.exc[tk] ? "on" : ""}"></span></button>
     ${isRamadan(now) ? `<div class="sec">${t("fasting")}</div>
-    <button class="toggle" id="fastT"><span class="tx">${t("fastDay")}<small>${fastN} ${t("fasted")}</small></span><span class="sw ${S.fast[tk] ? "on" : ""}"></span></button>` : ""}`;
+    <button class="toggle" id="fastT"><span class="tx">${t("fastDay")}<small>${fastN} ${t("fasted")}</small></span><span class="sw ${S.fast[tk] === 1 ? "on" : ""}"></span></button>` : ""}`;
   $("#excT").onclick = () => { S.exc[tk] = !S.exc[tk]; save(); renderPrayers(); };
-  const f = $("#fastT"); if (f) f.onclick = () => { S.fast[tk] = !S.fast[tk]; save(); renderPrayers(); };
+  const f = $("#fastT"); if (f) f.onclick = () => { S.fast[tk] = S.fast[tk] === 1 ? 0 : 1; save(); renderPrayers(); };
 }
+
+/* ---------- RAMADÁN ---------- */
+function fastCount(ri) {
+  let n = 0; for (let i = 0; i < ri.len; i++) if (S.fast[dkey(addDays(ri.start, i))] === 1) n++; return n;
+}
+function shareText(txt) {
+  if (navigator.share) navigator.share({ text: txt }).catch(() => {});
+  else if (navigator.clipboard) navigator.clipboard.writeText(txt);
+}
+function renderRamadan() {
+  const now = new Date(), ri = ramInfo(now), tk = dkey(now);
+  const dayN = ri.inR ? ri.day : 0;
+  let rows = "";
+  for (let i = 0; i < ri.len; i++) {
+    const d = addDays(ri.start, i), k = dkey(d), tt = times(d), st = S.fast[k];
+    const past = d <= now;
+    rows += `<div class="rrow ${k === tk ? "tod" : ""} ${i >= 20 ? "l10" : ""}" ${past ? `data-f="${k}"` : ""}>
+      <span class="rn">${i + 1}</span><span class="rd">${new Intl.DateTimeFormat(S.lang || "en", { day: "numeric", month: "short" }).format(d)}</span>
+      <span class="rt">${hm(tt.fajr)}</span><span class="rt">${hm(tt.maghrib)}</span>
+      <span class="rs ${st === 1 ? "ok" : st === 2 ? "miss" : ""}"></span></div>`;
+  }
+  const duas = DUAS.map(d => `<div class="dua"><div class="dk">${t(d.k)}</div><div class="arabic">${d.ar}</div>
+      <div class="dtl">${d.tl}</div>${t(d.t) ? `<div class="dtx">${t(d.t)}</div>` : ""}${d.src ? `<small class="sub">${d.src}</small>` : ""}
+      <button class="pill" data-share="${d.k}">${t("share")}</button></div>`).join("");
+  const top = ri.eid
+    ? `<div class="rhero"><div class="rbig">${t("eid")}</div><div class="sub">${t("eidSub")}</div><button class="btn" id="shEid">${t("share")}</button></div>`
+    : ri.inR
+      ? `<div class="rhero"><div class="rbig">${fmtN("rDay", { n: dayN })}</div>
+          <div class="bar"><i style="width:${Math.round(dayN / ri.len * 100)}%"></i></div>
+          <div class="sub">${fmtN("rProg", { n: fastCount(ri), m: ri.len })}</div>
+          ${dayN > 20 ? `<div class="l10t">${t("last10")}</div>` : ""}</div>`
+      : `<div class="rhero"><div class="rbig">${fmtN("daysTo", { n: ri.daysTo })}</div>
+          <div class="sub">${new Intl.DateTimeFormat(S.lang || "en", { day: "numeric", month: "long", year: "numeric" }).format(ri.start)}</div></div>`;
+  const todayBox = ri.inR ? `<div class="sec">${t("today")}</div>
+    <button class="toggle" id="rFast"><span class="tx">${t("rFast")}<small>${S.fast[tk] === 2 ? t("fastMiss") : S.fast[tk] === 1 ? t("fastOk") : "—"}</small></span>
+      <span class="seg"><b class="${S.fast[tk] === 1 ? "on" : ""}">✓</b><b class="${S.fast[tk] === 2 ? "on" : ""}">↺</b></span></button>
+    <button class="toggle" id="rTara" style="margin-top:8px"><span class="tx">${t("tarawih")}</span><span class="sw ${S.tara[tk] ? "on" : ""}"></span></button>
+    <button class="toggle" id="rJuz" style="margin-top:8px"><span class="tx">${t("qRead")}<small>${fmtN("qJuz", { n: Math.min(dayN, 30) })} · ${fmtN("qProg", { n: Object.keys(S.juz).filter(j => S.juz[j]).length })}</small></span><span class="sw ${S.juz[Math.min(dayN, 30)] ? "on" : ""}"></span></button>` : "";
+  $("#s-ramadan").innerHTML = `<button class="backb" id="rBack">‹ ${t("back")}</button>
+    <div class="hero ram rmini"><h1 class="ttl" style="margin:0">${t("rTitle")}</h1>${top}</div>
+    ${todayBox}
+    <div class="sec">${t("duas")}</div>${duas}
+    <div class="sec" style="display:flex;align-items:center"><span style="flex:1">${t("rCal")}</span><button class="pill" id="shCal">${t("share")}</button></div>
+    <div class="rtable"><div class="rrow rh"><span class="rn">#</span><span class="rd"></span><span class="rt">${t("suhoor").split(" (")[0]}</span><span class="rt">${t("iftar")}</span><span class="rs"></span></div>${rows}</div>
+    <div class="sec">${t("settings")}</div>
+    <div class="set">
+      <div><span class="k">${t("rOffset")}</span></div>
+      <div>${seg("ramOff", [["-1", t("offMinus")], ["0", t("offZero")], ["1", t("offPlus")]], String(S.ramOff || 0))}</div>
+      <button id="rAl"><span class="k">${t("suhoorAlarm")}</span><span class="sw ${S.suhAl ? "on" : ""}"></span></button>
+    </div>`;
+  $("#rBack").onclick = () => show("home");
+  const f = $("#rFast"); if (f) f.onclick = () => { S.fast[tk] = ((S.fast[tk] || 0) + 1) % 3; save(); renderRamadan(); };
+  const ta = $("#rTara"); if (ta) ta.onclick = () => { S.tara[tk] = !S.tara[tk]; save(); renderRamadan(); };
+  const jz = $("#rJuz"); if (jz) jz.onclick = () => { const n = Math.min(dayN, 30); S.juz[n] = !S.juz[n]; save(); renderRamadan(); };
+  $("#rAl").onclick = () => { S.suhAl = !S.suhAl; save(); renderRamadan(); };
+  const e = $("#shEid"); if (e) e.onclick = () => shareText(`${t("eid")} ${t("eidSub")} — Adhani`);
+  $("#shCal").onclick = () => {
+    let txt = `${t("rCal")} · ${S.place}\n${t("suhoor")} / ${t("iftar")}\n`;
+    for (let i = 0; i < ri.len; i++) { const d = addDays(ri.start, i), tt = times(d); txt += `${i + 1}. ${dkey(d)}  ${hm(tt.fajr)}  ${hm(tt.maghrib)}\n`; }
+    shareText(txt + "— Adhani");
+  };
+}
+$("#s-ramadan").addEventListener("click", e => {
+  const r = e.target.closest("[data-f]"), sh = e.target.closest("[data-share]"), sg = e.target.closest("[data-set=ramOff]");
+  if (r) { const k = r.dataset.f; S.fast[k] = ((S.fast[k] || 0) + 1) % 3; save(); renderRamadan(); }
+  else if (sh) { const d = DUAS.find(x => x.k === sh.dataset.share); shareText(`${t(d.k)}\n\n${d.ar}\n${d.tl}\n${t(d.t)}\n— Adhani`); }
+  else if (sg) { S.ramOff = +sg.dataset.v; save(); renderRamadan(); }
+});
 
 /* ---------- TASBIH ---------- */
 const DHIKR = [
@@ -490,7 +592,7 @@ function renderOnb() {
 
 /* ---------- navegación ---------- */
 let tab = "home";
-const R = { home: renderHome, qibla: renderQibla, prayers: renderPrayers, tasbih: renderTasbih, settings: renderSettings };
+const R = { home: renderHome, qibla: renderQibla, prayers: renderPrayers, tasbih: renderTasbih, settings: renderSettings, ramadan: renderRamadan };
 function show(name) {
   tab = name;
   Object.keys(R).forEach(k => $("#s-" + k).hidden = k !== name);
