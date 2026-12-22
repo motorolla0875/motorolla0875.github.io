@@ -1,0 +1,142 @@
+name: AAB para Google Play - Adhani
+
+# Solo a mano (Actions > este flujo > Run workflow). Arma Adhani (la web de adhani/ + la parte nativa
+# de adhani-nativo/) con Capacitor, firmada con la clave de subida (secretos ANDROID_KEYSTORE_B64 y
+# ANDROID_KEYSTORE_PASSWORD). El AAB y el APK quedan como archivo descargable de la ejecución.
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 21
+      - name: Armar el proyecto
+        run: |
+          VER=$(tr -dc '0-9' < adhani-nativo/version.txt); echo "VER=$VER" >> $GITHUB_ENV
+          mkdir -p $RUNNER_TEMP/app && cd $RUNNER_TEMP/app
+          npm init -y > /dev/null
+          npm install --no-audit --no-fund @capacitor/core@^8.5.2 @capacitor/cli@^8.5.2 @capacitor/android@^8.5.2 @capacitor/app@^8 @capacitor-community/admob@8.4.2 @revenuecat/purchases-capacitor@13.6.0
+          mkdir www && cp -r $GITHUB_WORKSPACE/adhani/. www/
+          rm -f www/img/icon-1024.png   # solo para la tienda, la app no lo usa
+          if [ ! -f www/azan.mp3 ]; then echo "::warning::Todavía no hay azan.mp3: sonará el tono de notificación del teléfono"; fi
+          cat > capacitor.config.json <<JSON
+          { "appId": "com.dmithbuilds.adhani", "appName": "Adhani", "webDir": "www",
+            "backgroundColor": "#0b2a2a",
+            "android": { "backgroundColor": "#0b2a2a", "allowMixedContent": false },
+            "plugins": { "SystemBars": { "style": "DARK", "insetsHandling": "css" } } }
+          JSON
+          npx cap add android
+          RES=android/app/src/main/res
+          JAVA=android/app/src/main/java/com/dmithbuilds/adhani
+          # ícono (normal y redondo); sin el adaptable para que use estos
+          rm -rf $RES/mipmap-anydpi-v26
+          cp -r $GITHUB_WORKSPACE/adhani-nativo/icono/. $RES/
+          cp -r $GITHUB_WORKSPACE/adhani-nativo/res/. $RES/
+          # parte nativa del Azan
+          cp $GITHUB_WORKSPACE/adhani-nativo/java/*.java $JAVA/
+          cat > $JAVA/MainActivity.java <<'J'
+          package com.dmithbuilds.adhani;
+
+          import android.os.Bundle;
+          import com.getcapacitor.BridgeActivity;
+
+          public class MainActivity extends BridgeActivity {
+              @Override
+              public void onCreate(Bundle savedInstanceState) {
+                  registerPlugin(AdhaniPlugin.class);
+                  super.onCreate(savedInstanceState);
+              }
+          }
+          J
+          # permisos y componentes
+          python3 - <<'PY'
+          p='android/app/src/main/AndroidManifest.xml'; s=open(p).read()
+          perms = ["android.permission.POST_NOTIFICATIONS","android.permission.SCHEDULE_EXACT_ALARM",
+                   "android.permission.RECEIVE_BOOT_COMPLETED","android.permission.FOREGROUND_SERVICE",
+                   "android.permission.FOREGROUND_SERVICE_MEDIA_PLAYBACK","android.permission.WAKE_LOCK",
+                   "android.permission.VIBRATE","android.permission.ACCESS_COARSE_LOCATION","android.permission.ACCESS_FINE_LOCATION"]
+          add = "".join('    <uses-permission android:name="%s" />\n' % x for x in perms if x not in s)
+          add += '    <uses-feature android:name="android.hardware.location.gps" android:required="false" />\n'
+          add += '    <uses-feature android:name="android.hardware.sensor.compass" android:required="false" />\n'
+          s = s.replace('<application', add + '    <application', 1)
+          comp = '''
+                  <receiver android:name=".AzanReceiver" android:exported="true">
+                      <intent-filter>
+                          <action android:name="android.intent.action.BOOT_COMPLETED" />
+                          <action android:name="android.intent.action.MY_PACKAGE_REPLACED" />
+                          <action android:name="android.intent.action.TIME_SET" />
+                          <action android:name="android.intent.action.TIMEZONE_CHANGED" />
+                          <action android:name="android.app.action.SCHEDULE_EXACT_ALARM_PERMISSION_STATE_CHANGED" />
+                      </intent-filter>
+                  </receiver>
+                  <service android:name=".AzanService" android:exported="false" android:foregroundServiceType="mediaPlayback" />
+                  <meta-data android:name="com.google.android.gms.ads.APPLICATION_ID" android:value="ca-app-pub-2217401957684585~2240513198" />
+              </application>'''
+          s = s.replace('</application>', comp, 1)
+          open(p,'w').write(s)
+          PY
+          cat android/app/src/main/AndroidManifest.xml
+          # nombre del ícono según el idioma del teléfono
+          for L in "ar:أذاني" "ur:اذانی"; do mkdir -p $RES/values-${L%%:*}
+            printf '<?xml version="1.0" encoding="utf-8"?>\n<resources>\n    <string name="app_name">%s</string>\n    <string name="title_activity_main">%s</string>\n</resources>\n' "${L#*:}" "${L#*:}" > $RES/values-${L%%:*}/strings.xml; done
+          npx cap sync android
+          ls -l android/app/src/main/assets/public | head -30
+      - name: Firma y número de versión
+        working-directory: ${{ runner.temp }}/app/android
+        env:
+          KS: ${{ secrets.ANDROID_KEYSTORE_B64 }}
+          KP: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+        run: |
+          if [ -z "$KS" ] || [ -z "$KP" ]; then echo "::error::Faltan los secretos ANDROID_KEYSTORE_B64 o ANDROID_KEYSTORE_PASSWORD"; exit 1; fi
+          echo "$KS" | base64 -d > app/upload.jks
+          cp $GITHUB_WORKSPACE/adhani-nativo/proguard-app.pro app/proguard-app.pro
+          ALIAS=$(keytool -list -keystore app/upload.jks -storepass "$KP" 2>/dev/null | grep -i "PrivateKeyEntry" | head -1 | cut -d, -f1)
+          printf 'BR_STORE=upload.jks\nBR_PASS=%s\nBR_ALIAS=%s\n' "$KP" "${ALIAS:-upload}" >> gradle.properties
+          python3 - <<'PY'
+          import re, os
+          v=os.environ["VER"]
+          p='app/build.gradle'; s=open(p).read()
+          s=re.sub(r'versionCode \d+', 'versionCode '+v, s)
+          s=re.sub(r'versionName "[^"]*"', 'versionName "1.0.'+v+'"', s)
+          s=s.replace('buildTypes {', '''signingConfigs {
+                  release {
+                      storeFile file(BR_STORE)
+                      storePassword BR_PASS
+                      keyAlias BR_ALIAS
+                      keyPassword BR_PASS
+                  }
+              }
+              buildTypes {''', 1)
+          s=s.replace('release {\n            minifyEnabled false', 'release {\n            signingConfig signingConfigs.release\n            minifyEnabled true\n            shrinkResources true', 1)
+          s=s.replace("proguardFiles getDefaultProguardFile('proguard-android.txt'), 'proguard-rules.pro'", "proguardFiles getDefaultProguardFile('proguard-android-optimize.txt'), 'proguard-rules.pro', 'proguard-app.pro'")
+          open(p,'w').write(s)
+          PY
+          grep -n "versionCode\|versionName\|signingConfig" app/build.gradle
+      - name: Compilar el AAB y el APK
+        working-directory: ${{ runner.temp }}/app/android
+        run: |
+          chmod +x gradlew
+          ./gradlew bundleRelease assembleRelease --no-daemon > $RUNNER_TEMP/g.log 2>&1 || { grep -E "error:|FAILURE|What went wrong" -A6 $RUNNER_TEMP/g.log | head -60; exit 1; }
+          ls -lh app/build/outputs/bundle/release/ app/build/outputs/apk/release/
+      - name: Juntar AAB y APK
+        run: |
+          mkdir -p $RUNNER_TEMP/out
+          cp $RUNNER_TEMP/app/android/app/build/outputs/bundle/release/*.aab $RUNNER_TEMP/out/Adhani-1.0.$VER.aab
+          cp $RUNNER_TEMP/app/android/app/build/outputs/apk/release/*.apk $RUNNER_TEMP/out/Adhani-1.0.$VER.apk
+          ls -lh $RUNNER_TEMP/out
+      - uses: actions/upload-artifact@v4
+        with:
+          name: Adhani-1.0.${{ env.VER }}
+          path: ${{ runner.temp }}/out/
+          retention-days: 30
