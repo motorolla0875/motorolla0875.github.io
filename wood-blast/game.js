@@ -535,7 +535,7 @@ function sfx(k, n) {
   if (k === "pick") { if (!sample(a, "pick", .9)) knock(a, T, 520, .05, .18); }
   else if (k === "back") knock(a, T, 300, .07, .15);
   else if (k === "tap") knock(a, T, 600, .04, .15);
-  else if (k === "place") { if (!sample(a, "place", 1)) knock(a, T, 240, .09, .32); }
+  else if (k === "place") { if (!sample(a, "pick", .9)) knock(a, T, 240, .09, .32); }
   else if (k === "clear") { const sc = [523, 659, 784, 1047, 1319, 1568]; for (let i = 0; i < Math.min(6, 2 + (n || 1) * 2); i++) marimba(a, T + i * .065, sc[i], .22); }
   else if (k === "over") [392, 330, 262].forEach((f, i) => marimba(a, T + i * .16, f, .22));
   else if (k === "win") [523, 659, 784, 1047, 784, 1047].forEach((f, i) => marimba(a, T + i * .1, f, .24));
