@@ -35,7 +35,7 @@ function applyLang() {
 
 /* ---------- imágenes ---------- */
 const IMG = {};
-["block", "gem1", "gem2", "gem3", "board"].forEach(n => { const i = new Image(); i.src = "img/" + n + (n === "board" ? ".jpg?v=2" : ".png"); i.onload = () => { i.ok = true; if (n === "board" || n === "tray") buildBoard(); redraw(); if (n !== "block" && G) renderHud(); }; IMG[n] = i; });
+["block", "gem1", "gem2", "gem3", "board"].forEach(n => { const i = new Image(); i.src = "img/" + n + (n === "board" ? ".jpg?v=3" : ".png"); i.onload = () => { i.ok = true; if (n === "board" || n === "tray") buildBoard(); redraw(); if (n !== "block" && G) renderHud(); }; IMG[n] = i; });
 
 /* ---------- piezas ---------- */
 // cada forma: celdas [fila, columna] y "nivel" (0 fácil, 1 medio, 2 difícil)
