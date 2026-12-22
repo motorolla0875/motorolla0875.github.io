@@ -23,7 +23,7 @@ function applyLang() {
 
 /* ---------- imágenes ---------- */
 const IMG = {};
-["block", "gem1", "gem2", "gem3"].forEach(n => { const i = new Image(); i.src = "img/" + n + ".png"; i.onload = () => { i.ok = true; redraw(); if (n !== "block" && G) renderHud(); }; IMG[n] = i; });
+["block", "gem1", "gem2", "gem3", "board", "tray"].forEach(n => { const i = new Image(); i.src = "img/" + n + ".png"; i.onload = () => { i.ok = true; if (n === "board" || n === "tray") buildBoard(); redraw(); if (n !== "block" && G) renderHud(); }; IMG[n] = i; });
 
 /* ---------- piezas ---------- */
 // cada forma: celdas [fila, columna] y "nivel" (0 fácil, 1 medio, 2 difícil)
@@ -211,13 +211,24 @@ function layout() {
   const r = cv.getBoundingClientRect(); DPR = Math.min(3, window.devicePixelRatio || 1);
   W = r.width; H = r.height; if (!W || !H) return;
   cv.width = W * DPR | 0; cv.height = H * DPR | 0;
-  BS = Math.min(W - 18, H * 0.7); BS = Math.floor(BS / 9) * 9; cell = BS / 9;
-  BX = (W - BS) / 2; BY = Math.max(6, (H - BS - cell * 3.6) / 2 - 8);
-  TY = BY + BS + cell * 2.1;
-  for (let i = 0; i < 3; i++) slots[i] = { x: W / 6 + i * W / 3, y: TY, w: W / 3, h: cell * 3.4 };
+  BS = Math.min((W - 6) * (G1 - G0), H * 0.64); BS = Math.floor(BS / 9) * 9; cell = BS / 9;
+  BX = (W - BS) / 2; BY = Math.max(cell * .55, (H - BS - cell * 3.8) / 2);
+  TY = BY + BS + cell * 2.3;
+  const tw = Math.min(W - 8, BS / (G1 - G0)), th = tw * 211 / 700;
+  for (let i = 0; i < 3; i++) slots[i] = { x: W / 2 + (i - 1) * tw * 0.3, y: TY, w: tw * 0.3, h: th * 0.78 };
   buildBoard(); redraw();
 }
+const G0 = 0.0462, G1 = 0.9497; // dónde empieza y termina la cuadrícula dentro de board.png
 function buildBoard() {
+  if (!W) return;
+  if (IMG.board && IMG.board.ok) {
+    const sz = BS / (G1 - G0), pad = G0 * sz;
+    boardImg = document.createElement("canvas"); boardImg.width = (sz + 24) * DPR; boardImg.height = (sz + 24) * DPR;
+    const b = boardImg.getContext("2d"); b.scale(DPR, DPR);
+    b.shadowColor = "rgba(30,10,0,.5)"; b.shadowBlur = 18; b.shadowOffsetY = 8;
+    b.drawImage(IMG.board, 12, 12, sz, sz);
+    boardImg.pad = pad + 12; boardImg.sz = sz + 24; return;
+  }
   boardImg = document.createElement("canvas"); boardImg.width = (BS + 24) * DPR; boardImg.height = (BS + 24) * DPR;
   const b = boardImg.getContext("2d"); b.scale(DPR, DPR); b.translate(12, 12);
   // marco
@@ -234,6 +245,7 @@ function buildBoard() {
   }
   b.strokeStyle = "rgba(255,200,140,.12)"; b.lineWidth = 2;
   for (let i = 1; i < 3; i++) { b.beginPath(); b.moveTo(i * 3 * cell, 0); b.lineTo(i * 3 * cell, BS); b.moveTo(0, i * 3 * cell); b.lineTo(BS, i * 3 * cell); b.stroke(); }
+  boardImg.pad = 12; boardImg.sz = BS + 24;
 }
 function rr(c, x, y, w, h, r) { c.beginPath(); c.moveTo(x + r, y); c.arcTo(x + w, y, x + w, y + h, r); c.arcTo(x + w, y + h, x, y + h, r); c.arcTo(x, y + h, x, y, r); c.arcTo(x, y, x + w, y, r); c.closePath(); }
 const GEMC = { 2: ["#ff6b7a", "#c3122b"], 3: ["#6dffb0", "#0e9a4c"], 4: ["#7cc8ff", "#1559d6"] };
@@ -266,7 +278,8 @@ let raf = 0, lastT = 0;
 function frame(ts) {
   raf = 0; const dt = Math.min(50, ts - (lastT || ts)); lastT = ts;
   ctx.setTransform(DPR, 0, 0, DPR, 0, 0); ctx.clearRect(0, 0, W, H);
-  if (boardImg) ctx.drawImage(boardImg, BX - 12, BY - 12, BS + 24, BS + 24);
+  if (boardImg) ctx.drawImage(boardImg, BX - boardImg.pad, BY - boardImg.pad, boardImg.sz, boardImg.sz);
+  if (IMG.tray && IMG.tray.ok) { const tw = Math.min(W - 8, BS / (G1 - G0)), th = tw * IMG.tray.height / IMG.tray.width; ctx.drawImage(IMG.tray, (W - tw) / 2, TY - th / 2, tw, th); }
   const bd = G.board, hl = drag && drag.ok ? drag.clr : null;
   for (let k = 0; k < 81; k++) if (bd[k]) drawBlock(BX + (k % 9) * cell, BY + (k / 9 | 0) * cell, cell, bd[k], 1, hl && hl.has(k));
   if (drag && drag.ok) for (const [y, x] of drag.sh.cells) drawBlock(BX + (drag.c + x) * cell, BY + (drag.r + y) * cell, cell, 1, .42);
@@ -285,7 +298,7 @@ function frame(ts) {
   // bandeja
   for (let i = 0; i < 3; i++) {
     const sh = G.tray[i]; if (!sh || (drag && drag.i === i)) continue;
-    const sc = Math.min(cell * .66, slots[i].w * .8 / Math.max(sh.w, 3), slots[i].h * .7 / Math.max(sh.h, 3));
+    const sc = Math.min(cell * .66, slots[i].w * .85 / sh.w, slots[i].h * .85 / sh.h);
     const can = anyFit(G.board, sh);
     drawShape(sh, slots[i].x - sh.w * sc / 2, slots[i].y - sh.h * sc / 2, sc, can ? 1 : .35);
   }
@@ -437,10 +450,10 @@ function settings() {
   panel(p => {
     const x = mk("button", "x", "✕"); x.onclick = closePanel; p.appendChild(x);
     p.appendChild(mk("h2", null, t("settings")));
-    const sw = (label, key) => { const row = mk("div", "set-row"); row.appendChild(mk("span", null, label)); const s = mk("button", "sw" + (S[key] ? " on" : "")); s.setAttribute("aria-label", label);
+    const sw = (label, key, ic) => { const row = mk("div", "set-row"); const l = mk("span", "set-l"); const im = document.createElement("img"); im.src = "img/" + ic + ".png"; l.appendChild(im); l.appendChild(document.createTextNode(label)); row.appendChild(l); const s = mk("button", "sw" + (S[key] ? " on" : "")); s.setAttribute("aria-label", label);
       s.onclick = () => { S[key] = !S[key]; s.classList.toggle("on", S[key]); store(); if (key === "sound") sfx("tap"); if (key === "vib") vib(20); }; row.appendChild(s); p.appendChild(row); };
-    sw(t("sound"), "sound"); sw(t("vibration"), "vib");
-    const row = mk("div", "set-row"); row.appendChild(mk("span", null, t("language")));
+    sw(t("sound"), "sound", "ic-sound"); sw(t("vibration"), "vib", "ic-vib");
+    const row = mk("div", "set-row"); { const l = mk("span", "set-l"); const im = document.createElement("img"); im.src = "img/ic-lang.png"; l.appendChild(im); l.appendChild(document.createTextNode(t("language"))); row.appendChild(l); }
     const sel = document.createElement("select"); for (const k in LANGS) { const o = document.createElement("option"); o.value = k; o.textContent = LANGS[k]; if (k === S.lang) o.selected = true; sel.appendChild(o); }
     sel.onchange = () => { S.lang = sel.value; store(); applyLang(); renderHud(); if (!$("#map").hidden) renderMap(); if (!$("#home").hidden) renderHome(); settings(); };
     row.appendChild(sel); p.appendChild(row);

@@ -6,13 +6,13 @@
 <meta name="theme-color" content="#5a3417">
 <title>Wood Blast: Wood Block Puzzle</title>
 <link rel="icon" href="img/icon.png"><link rel="apple-touch-icon" href="img/icon.png">
-<link rel="stylesheet" href="style.css?v=1">
+<link rel="stylesheet" href="style.css?v=2">
 </head>
 <body>
 <div id="app">
   <!-- inicio -->
   <section id="home" class="screen">
-    <button class="icon-btn gear" data-act="settings" aria-label="Ajustes">⚙</button>
+    <button class="icon-btn gear" data-act="settings" aria-label="Ajustes"><img src="img/ic-gear.png" alt=""></button>
     <img class="logo" src="img/logo.png" alt="Wood Blast">
     <div class="best-card">
       <div class="best-row big"><span data-t="best">Récord</span><b id="homeBest">0</b></div>
@@ -28,9 +28,9 @@
   <!-- mapa de niveles -->
   <section id="map" class="screen" hidden>
     <div class="topbar">
-      <button class="icon-btn" data-act="home" aria-label="Inicio">⌂</button>
+      <button class="icon-btn" data-act="home" aria-label="Inicio"><img src="img/ic-home.png" alt=""></button>
       <div class="map-title" data-t="journey">Viaje</div>
-      <button class="icon-btn" data-act="settings" aria-label="Ajustes">⚙</button>
+      <button class="icon-btn" data-act="settings" aria-label="Ajustes"><img src="img/ic-gear.png" alt=""></button>
     </div>
     <div id="mapScroll"><div id="mapPath"></div></div>
     <div class="map-foot"><button class="btn orange" id="btnPlayLevel"></button></div>
@@ -39,9 +39,9 @@
   <!-- juego -->
   <section id="game" class="screen" hidden>
     <div class="topbar">
-      <button class="icon-btn" data-act="back" aria-label="Volver">⌂</button>
+      <button class="icon-btn" data-act="back" aria-label="Pausa"><img src="img/ic-pause.png" alt=""></button>
       <div id="hud"></div>
-      <button class="icon-btn" data-act="settings" aria-label="Ajustes">⚙</button>
+      <button class="icon-btn" data-act="settings" aria-label="Ajustes"><img src="img/ic-gear.png" alt=""></button>
     </div>
     <canvas id="cv"></canvas>
   </section>
@@ -51,6 +51,6 @@
   <div id="toast"></div>
 </div>
 <script src="i18n.js?v=1"></script>
-<script src="game.js?v=1"></script>
+<script src="game.js?v=2"></script>
 </body>
 </html>
