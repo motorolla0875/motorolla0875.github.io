@@ -6,7 +6,7 @@ const A = window.adhan;
 const $ = s => document.querySelector(s);
 const KEY = "adhani.v1";
 /* TEMPORAL: botón para grabar el video que pide Google Play (servicio en primer plano). Poner en false y compilar de nuevo después. */
-const VIDEO_GOOGLE = true;
+const VIDEO_GOOGLE = false;
 const PR = ["fajr", "sunrise", "dhuhr", "asr", "maghrib", "isha"];
 const FIVE = ["fajr", "dhuhr", "asr", "maghrib", "isha"];
 

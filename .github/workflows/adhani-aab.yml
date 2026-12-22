@@ -84,6 +84,7 @@ jobs:
                   <meta-data android:name="com.google.android.gms.ads.APPLICATION_ID" android:value="ca-app-pub-2217401957684585~2240513198" />
               </application>'''
           s = s.replace('</application>', comp, 1)
+          s = s.replace('android:name=".MainActivity"', 'android:name=".MainActivity" android:screenOrientation="portrait"', 1)  # solo vertical
           open(p,'w').write(s)
           PY
           cat android/app/src/main/AndroidManifest.xml
