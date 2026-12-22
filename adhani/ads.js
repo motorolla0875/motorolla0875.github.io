@@ -19,34 +19,34 @@ const FREE_AREAS = "#s-settings, #s-fix, #onb, #adsSheet, #adsToast, #adTestFull
 const KEY = "adhani.ads";
 
 const TX = {
-  en: { title: "Unlock Adhani", text: "Choose an option to keep using the app:", video: "Watch a video: 30 minutes of use", buy: "Premium forever", once: "one-time payment",
+  en: { loading: "Loading video…", opening: "Opening the store…", title: "Unlock Adhani", text: "Choose an option to keep using the app:", video: "Watch a video: 30 minutes of use", buy: "Premium forever", once: "one-time payment",
     rewardOk: "Done! You have 30 minutes.", noVideo: "No video available right now. You can use the app for 15 minutes.", bought: "Thank you! You're Premium forever.", failed: "The payment wasn't completed. You weren't charged.",
     restore: "Restore purchases", restored: "Purchases restored", nothing: "No previous purchase found.", owned: "You're Premium. Thank you!", web: "Available in the app", left: "{n} min left" },
-  es: { title: "Desbloquea Adhani", text: "Elige una opción para seguir usando la app:", video: "Ver un video: 30 minutos de uso", buy: "Premium para siempre", once: "pago único",
+  es: { loading: "Cargando video…", opening: "Abriendo la tienda…", title: "Desbloquea Adhani", text: "Elige una opción para seguir usando la app:", video: "Ver un video: 30 minutos de uso", buy: "Premium para siempre", once: "pago único",
     rewardOk: "¡Listo! Tienes 30 minutos.", noVideo: "No hay video disponible ahora. Puedes usar la app 15 minutos.", bought: "¡Gracias! Ya eres Premium para siempre.", failed: "El pago no se completó. No se te cobró nada.",
     restore: "Restaurar compras", restored: "Compras restauradas", nothing: "No encontramos compras anteriores.", owned: "Eres Premium. ¡Gracias!", web: "Disponible en la app", left: "Te quedan {n} min" },
-  ar: { title: "افتح أذاني", text: "اختر خيارًا لمتابعة استخدام التطبيق:", video: "شاهد فيديو: 30 دقيقة من الاستخدام", buy: "بريميوم مدى الحياة", once: "دفعة واحدة",
+  ar: { loading: "جارٍ تحميل الفيديو…", opening: "جارٍ فتح المتجر…", title: "افتح أذاني", text: "اختر خيارًا لمتابعة استخدام التطبيق:", video: "شاهد فيديو: 30 دقيقة من الاستخدام", buy: "بريميوم مدى الحياة", once: "دفعة واحدة",
     rewardOk: "تم! لديك 30 دقيقة.", noVideo: "لا يوجد فيديو متاح الآن. يمكنك استخدام التطبيق 15 دقيقة.", bought: "شكرًا لك! أنت الآن بريميوم مدى الحياة.", failed: "لم يكتمل الدفع، ولم يُخصم منك شيء.",
     restore: "استعادة المشتريات", restored: "تمت استعادة المشتريات", nothing: "لم نجد مشتريات سابقة.", owned: "أنت بريميوم. شكرًا لك!", web: "متاح في التطبيق", left: "متبقٍ {n} دقيقة" },
-  tr: { title: "Adhani'nin kilidini aç", text: "Uygulamayı kullanmaya devam etmek için bir seçenek seç:", video: "Video izle: 30 dakika kullanım", buy: "Ömür boyu Premium", once: "tek seferlik ödeme",
+  tr: { loading: "Video yükleniyor…", opening: "Mağaza açılıyor…", title: "Adhani'nin kilidini aç", text: "Uygulamayı kullanmaya devam etmek için bir seçenek seç:", video: "Video izle: 30 dakika kullanım", buy: "Ömür boyu Premium", once: "tek seferlik ödeme",
     rewardOk: "Tamam! 30 dakikan var.", noVideo: "Şu anda video yok. Uygulamayı 15 dakika kullanabilirsin.", bought: "Teşekkürler! Artık ömür boyu Premium'sun.", failed: "Ödeme tamamlanmadı. Ücret alınmadı.",
     restore: "Satın alımları geri yükle", restored: "Satın alımlar geri yüklendi", nothing: "Önceki satın alım bulunamadı.", owned: "Premium'sun. Teşekkürler!", web: "Uygulamada mevcut", left: "{n} dk kaldı" },
-  id: { title: "Buka Adhani", text: "Pilih opsi untuk terus memakai aplikasi:", video: "Tonton video: 30 menit pemakaian", buy: "Premium selamanya", once: "bayar sekali",
+  id: { loading: "Memuat video…", opening: "Membuka toko…", title: "Buka Adhani", text: "Pilih opsi untuk terus memakai aplikasi:", video: "Tonton video: 30 menit pemakaian", buy: "Premium selamanya", once: "bayar sekali",
     rewardOk: "Selesai! Anda punya 30 menit.", noVideo: "Belum ada video. Anda bisa memakai aplikasi 15 menit.", bought: "Terima kasih! Anda Premium selamanya.", failed: "Pembayaran tidak selesai. Anda tidak dikenai biaya.",
     restore: "Pulihkan pembelian", restored: "Pembelian dipulihkan", nothing: "Tidak ada pembelian sebelumnya.", owned: "Anda Premium. Terima kasih!", web: "Tersedia di aplikasi", left: "Sisa {n} menit" },
-  ms: { title: "Buka Adhani", text: "Pilih pilihan untuk terus guna aplikasi:", video: "Tonton video: 30 minit penggunaan", buy: "Premium selama-lamanya", once: "bayaran sekali",
+  ms: { loading: "Memuatkan video…", opening: "Membuka kedai…", title: "Buka Adhani", text: "Pilih pilihan untuk terus guna aplikasi:", video: "Tonton video: 30 minit penggunaan", buy: "Premium selama-lamanya", once: "bayaran sekali",
     rewardOk: "Siap! Anda ada 30 minit.", noVideo: "Tiada video sekarang. Anda boleh guna aplikasi 15 minit.", bought: "Terima kasih! Anda Premium selama-lamanya.", failed: "Pembayaran tidak selesai. Anda tidak dicaj.",
     restore: "Pulihkan pembelian", restored: "Pembelian dipulihkan", nothing: "Tiada pembelian terdahulu ditemui.", owned: "Anda Premium. Terima kasih!", web: "Tersedia dalam aplikasi", left: "Baki {n} minit" },
-  ur: { title: "اذانی کھولیں", text: "ایپ استعمال جاری رکھنے کے لیے ایک آپشن منتخب کریں:", video: "ویڈیو دیکھیں: 30 منٹ استعمال", buy: "ہمیشہ کے لیے پریمیم", once: "ایک بار ادائیگی",
+  ur: { loading: "ویڈیو لوڈ ہو رہی ہے…", opening: "اسٹور کھل رہا ہے…", title: "اذانی کھولیں", text: "ایپ استعمال جاری رکھنے کے لیے ایک آپشن منتخب کریں:", video: "ویڈیو دیکھیں: 30 منٹ استعمال", buy: "ہمیشہ کے لیے پریمیم", once: "ایک بار ادائیگی",
     rewardOk: "ہو گیا! آپ کے پاس 30 منٹ ہیں۔", noVideo: "ابھی کوئی ویڈیو دستیاب نہیں۔ آپ ایپ 15 منٹ استعمال کر سکتے ہیں۔", bought: "شکریہ! اب آپ ہمیشہ کے لیے پریمیم ہیں۔", failed: "ادائیگی مکمل نہیں ہوئی۔ آپ سے کوئی رقم نہیں لی گئی۔",
     restore: "خریداری بحال کریں", restored: "خریداری بحال ہو گئی", nothing: "کوئی سابقہ خریداری نہیں ملی۔", owned: "آپ پریمیم ہیں۔ شکریہ!", web: "ایپ میں دستیاب", left: "{n} منٹ باقی" },
-  fr: { title: "Débloquer Adhani", text: "Choisissez une option pour continuer à utiliser l'app :", video: "Regarder une vidéo : 30 minutes d'utilisation", buy: "Premium à vie", once: "paiement unique",
+  fr: { loading: "Chargement de la vidéo…", opening: "Ouverture de la boutique…", title: "Débloquer Adhani", text: "Choisissez une option pour continuer à utiliser l'app :", video: "Regarder une vidéo : 30 minutes d'utilisation", buy: "Premium à vie", once: "paiement unique",
     rewardOk: "C'est fait ! Vous avez 30 minutes.", noVideo: "Aucune vidéo disponible. Vous pouvez utiliser l'app 15 minutes.", bought: "Merci ! Vous êtes Premium à vie.", failed: "Le paiement n'a pas abouti. Vous n'avez pas été débité.",
     restore: "Restaurer les achats", restored: "Achats restaurés", nothing: "Aucun achat précédent trouvé.", owned: "Vous êtes Premium. Merci !", web: "Disponible dans l'app", left: "Encore {n} min" },
-  de: { title: "Adhani freischalten", text: "Wähle eine Option, um die App weiter zu nutzen:", video: "Video ansehen: 30 Minuten Nutzung", buy: "Premium für immer", once: "einmalige Zahlung",
+  de: { loading: "Video wird geladen…", opening: "Store wird geöffnet…", title: "Adhani freischalten", text: "Wähle eine Option, um die App weiter zu nutzen:", video: "Video ansehen: 30 Minuten Nutzung", buy: "Premium für immer", once: "einmalige Zahlung",
     rewardOk: "Fertig! Du hast 30 Minuten.", noVideo: "Gerade kein Video verfügbar. Du kannst die App 15 Minuten nutzen.", bought: "Danke! Du bist jetzt für immer Premium.", failed: "Die Zahlung wurde nicht abgeschlossen. Es wurde nichts abgebucht.",
     restore: "Käufe wiederherstellen", restored: "Käufe wiederhergestellt", nothing: "Keine früheren Käufe gefunden.", owned: "Du bist Premium. Danke!", web: "In der App verfügbar", left: "Noch {n} Min." },
-  bn: { title: "Adhani আনলক করুন", text: "অ্যাপ ব্যবহার চালিয়ে যেতে একটি অপশন বেছে নিন:", video: "ভিডিও দেখুন: ৩০ মিনিট ব্যবহার", buy: "চিরদিনের প্রিমিয়াম", once: "একবার পেমেন্ট",
+  bn: { loading: "ভিডিও লোড হচ্ছে…", opening: "স্টোর খুলছে…", title: "Adhani আনলক করুন", text: "অ্যাপ ব্যবহার চালিয়ে যেতে একটি অপশন বেছে নিন:", video: "ভিডিও দেখুন: ৩০ মিনিট ব্যবহার", buy: "চিরদিনের প্রিমিয়াম", once: "একবার পেমেন্ট",
     rewardOk: "হয়ে গেছে! আপনার কাছে ৩০ মিনিট আছে।", noVideo: "এখন কোনো ভিডিও নেই। আপনি ১৫ মিনিট অ্যাপ ব্যবহার করতে পারবেন।", bought: "ধন্যবাদ! আপনি এখন চিরদিনের প্রিমিয়াম।", failed: "পেমেন্ট সম্পন্ন হয়নি। কোনো টাকা কাটা হয়নি।",
     restore: "কেনাকাটা পুনরুদ্ধার করুন", restored: "কেনাকাটা পুনরুদ্ধার হয়েছে", nothing: "আগের কোনো কেনাকাটা পাওয়া যায়নি।", owned: "আপনি প্রিমিয়াম। ধন্যবাদ!", web: "অ্যাপে পাওয়া যায়", left: "আর {n} মিনিট" }
 };
@@ -79,15 +79,20 @@ const enabled = () => !A.owned && (!!AM() || test);
 const freeNow = () => Date.now() - A.firstAt < GRACE || Date.now() < (A.freeUntil || 0);
 const busy = () => { try { return window.__adhaniBusy ? window.__adhaniBusy() : false; } catch (e) { return false; } };
 
+/* nada de AdMob ni de la tienda puede quedar esperando para siempre */
+const wait = (p, ms) => Promise.race([Promise.resolve(p), new Promise((_, no) => setTimeout(() => no(new Error("timeout")), ms))]);
+const LOAD_MS = 5000;
+const tick = () => { try { navigator.vibrate && navigator.vibrate(12); } catch (e) {} };
+
 /* ---------- AdMob (solo video con premio) ---------- */
 let started = null, rewardReady = false;
 function start() {
   const M = AM(); if (!M || A.owned) return Promise.resolve(false);
   if (started) return started;
   started = (async () => {
-    try { const ci = await M.requestConsentInfo(); if (ci && ci.isConsentFormAvailable && ci.status === "REQUIRED") await M.showConsentForm(); } catch (e) {}
-    try { if (plat() === "ios") { const st = await M.trackingAuthorizationStatus(); if (st && st.status === "notDetermined") await M.requestTrackingAuthorization(); } } catch (e) {}
-    await M.initialize({});
+    try { const ci = await wait(M.requestConsentInfo(), 6000); if (ci && ci.isConsentFormAvailable && ci.status === "REQUIRED") await M.showConsentForm(); } catch (e) {}
+    try { if (plat() === "ios") { const st = await wait(M.trackingAuthorizationStatus(), 4000); if (st && st.status === "notDetermined") await M.requestTrackingAuthorization(); } } catch (e) {}
+    await wait(M.initialize({}), 8000);
     loadReward();
     return true;
   })().catch(() => { started = null; return false; });
@@ -96,13 +101,16 @@ function start() {
 function loadReward() { const M = AM(); if (!M || A.owned) return; M.prepareRewardVideoAd({ adId: ids().reward }).then(() => { rewardReady = true; }).catch(() => { rewardReady = false; setTimeout(loadReward, 60000); }); }
 async function rewarded() {
   if (test) { await fakeAd("Video de prueba (recompensa)"); return true; }
-  const M = AM(); if (!M || !(await start())) return false;
-  for (let i = 0; i < 16 && !rewardReady; i++) await new Promise(r => setTimeout(r, 500));
+  const M = AM(); if (!M) return false;
+  const until = Date.now() + LOAD_MS;
+  let ok = false; try { ok = await wait(start(), LOAD_MS); } catch (e) {}
+  if (!ok) return false;
+  while (!rewardReady && Date.now() < until) await new Promise(r => setTimeout(r, 250));
   if (!rewardReady) { loadReward(); return false; }
   rewardReady = false;
   let got = false;
   const h = await M.addListener("onRewardedVideoAdReward", () => { got = true; }).catch(() => null);
-  try { const r = await M.showRewardVideoAd(); if (r) got = true; } catch (e) {}
+  try { const r = await wait(M.showRewardVideoAd(), 180000); if (r) got = true; } catch (e) {}
   try { h && h.remove(); } catch (e) {}
   loadReward(); return got;
 }
@@ -119,9 +127,9 @@ let rcReady = false, pkg = null;
 async function initPay() {
   const P = PU(), key = RC_KEYS[plat()]; if (!P || !key) return;
   try {
-    await P.configure({ apiKey: key }); rcReady = true;
-    try { const r = await P.getCustomerInfo(); apply(r.customerInfo); } catch (e) {}
-    const off = await P.getOfferings();
+    if (!rcReady) { await wait(P.configure({ apiKey: key }), 8000); rcReady = true; }
+    try { const r = await wait(P.getCustomerInfo(), 8000); apply(r.customerInfo); } catch (e) {}
+    const off = await wait(P.getOfferings(), 8000);
     const all = [off && off.current].concat(off && off.all ? Object.values(off.all) : []).filter(Boolean);
     for (const o of all) { pkg = (o.availablePackages || []).find(p => p.product && p.product.identifier && p.product.identifier.indexOf(PRODUCT) === 0) || (o.availablePackages || [])[0]; if (pkg) break; }
     refreshMore();
@@ -135,7 +143,9 @@ function apply(info) {
 const price = () => (pkg && pkg.product && pkg.product.priceString) || "US$ 4.99";
 async function buy() {
   if (!isNative()) { toast(L().web); return false; }
-  const P = PU(); if (!P || !rcReady || !pkg) { toast(L().failed); return false; }
+  const P = PU(); if (!P) { toast(L().failed); return false; }
+  if (!rcReady || !pkg) { try { await wait(initPay(), 9000); } catch (e) {} }
+  if (!rcReady || !pkg) { toast(L().failed); return false; }
   try {
     const r = await P.purchasePackage({ aPackage: pkg }); apply(r.customerInfo);
     if (A.owned) { closeSheet(); toast(L().bought); return true; }
@@ -144,8 +154,10 @@ async function buy() {
 }
 async function restore() {
   if (!isNative()) { toast(L().web); return; }
-  const P = PU(); if (!P || !rcReady) { toast(L().failed); return; }
-  try { const r = await P.restorePurchases(); apply(r.customerInfo); toast(A.owned ? L().restored : L().nothing); } catch (e) { toast(L().failed); }
+  const P = PU(); if (!P) { toast(L().failed); return; }
+  if (!rcReady) { try { await wait(initPay(), 9000); } catch (e) {} }
+  if (!rcReady) { toast(L().failed); return; }
+  try { const r = await wait(P.restorePurchases(), 20000); apply(r.customerInfo); toast(A.owned ? L().restored : L().nothing); } catch (e) { toast(L().failed); }
 }
 
 /* ---------- cartel: video o Premium ---------- */
@@ -161,15 +173,24 @@ function offer() {
     <button class="ads-later" data-a="restore">${T.restore}</button></div>`;
   document.body.appendChild(s);
   s.addEventListener("click", async e => {
-    const b = e.target.closest("[data-a]"); if (!b || busyVideo) return;
+    const b = e.target.closest("[data-a]"); if (!b || b.classList.contains("busy")) return;
+    tick();
     if (b.dataset.a === "vid") {
-      busyVideo = true; b.disabled = true;
+      if (busyVideo) return;
+      busyVideo = true; b.classList.add("busy"); const html = b.innerHTML;
+      b.innerHTML = `<i class="ads-spin"></i>${T.loading}`;
       const ok = await rewarded();
-      busyVideo = false; b.disabled = false;
+      busyVideo = false; b.classList.remove("busy"); b.innerHTML = html;
       if (ok) { A.freeUntil = Date.now() + REWARD; keep(); closeSheet(); toast(T.rewardOk); }
       else { A.freeUntil = Date.now() + NOFILL; keep(); closeSheet(); toast(T.noVideo); }
-    } else if (b.dataset.a === "buy") buy();
-    else restore();
+    } else if (b.dataset.a === "buy") {
+      b.classList.add("busy"); const html = b.innerHTML;
+      b.innerHTML = `<i class="ads-spin"></i>${T.opening}`;
+      try { await buy(); } finally { b.classList.remove("busy"); if (document.body.contains(b)) b.innerHTML = html; }
+    } else {
+      b.classList.add("busy");
+      try { await restore(); } finally { b.classList.remove("busy"); }
+    }
   });
 }
 
@@ -205,6 +226,7 @@ function moreHTML() {
 function refreshMore() { const el = document.getElementById("adsMore"); if (el) el.innerHTML = moreHTML(); }
 document.addEventListener("click", e => {
   const b = e.target.closest("[data-ads]"); if (!b) return;
+  tick();
   if (b.dataset.ads === "buy") buy(); else restore();
 });
 

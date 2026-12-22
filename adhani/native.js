@@ -53,7 +53,12 @@
     },
     requestNotifications() { return P.ask().catch(() => {}); },
     openSettings(which) { return P.openSettings({ which: which || "app" }).catch(() => {}); },
-    playAzan() { return P.play().catch(() => {}); },
+    playAzan(o) { return P.play(o || {}).catch(() => {}); },
+    /* Azan real (servicio con notificación) para el próximo rezo; lo usa el botón temporal del video para Google */
+    azanAhora(S, k) {
+      const L = NT[S.lang] || NT.en, tt = window.__t || (x => x);
+      return P.play({ title: tt(k), body: L[0].replace("{p}", tt(k)) + (S.place ? " · " + S.place : ""), file: S.azLen === "short" ? "azan-corto.mp3" : "azan.mp3" }).catch(() => {});
+    },
     stopAzan() { return P.stop().catch(() => {}); }
   };
 })();

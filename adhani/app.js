@@ -5,6 +5,8 @@
 const A = window.adhan;
 const $ = s => document.querySelector(s);
 const KEY = "adhani.v1";
+/* TEMPORAL: botón para grabar el video que pide Google Play (servicio en primer plano). Poner en false y compilar de nuevo después. */
+const VIDEO_GOOGLE = true;
 const PR = ["fajr", "sunrise", "dhuhr", "asr", "maghrib", "isha"];
 const FIVE = ["fajr", "dhuhr", "asr", "maghrib", "isha"];
 
@@ -484,6 +486,7 @@ function renderSettings() {
     <div class="set">${FIVE.map(k => `<div><span class="k">${t(k)}</span>${seg("az:" + k, [["azan", t("azanOn")], ["beep", t("beep")], ["silent", t("silent")]], S.azan[k])}</div>`).join("")}
       <div><span class="k">${t("azLen")}</span>${seg("azLen", [["full", t("azFull")], ["short", t("azShort")]], S.azLen || "full")}</div>
       <button id="testAz"><span class="k">${t("testAzan")}</span><span class="v">▶</span></button>
+      ${VIDEO_GOOGLE && window.AdhaniNative && AdhaniNative.azanAhora ? `<button id="vidAz"><span class="k">🎬 Azan con notificación (video para Google)</span><span class="v">▶</span></button>` : ""}
     </div>
     <button class="buy" id="buy">${t("removeAds")}<small>${t("removeAdsD")}</small></button>
     <p class="promise">${t("adsPromise")}</p>
@@ -493,7 +496,8 @@ function renderSettings() {
   $("#selMethod").onchange = e => { S.method = e.target.value; save(); renderSettings(); };
   $("#chgLoc").onclick = () => pickLocation();
   $("#testAz").onclick = () => playAzan();
-  $("#buy").onclick = () => { if (window.AdhaniNative && AdhaniNative.buy) AdhaniNative.buy(); };
+  if ($("#vidAz")) $("#vidAz").onclick = () => AdhaniNative.azanAhora(S, nextPrayer(new Date()).k);
+  $("#buy").onclick = () => { if (window.AdhaniAds) AdhaniAds.buy(); };
 }
 $("#s-settings").addEventListener("click", e => {
   const b = e.target.closest("[data-set]"); if (!b) return;
