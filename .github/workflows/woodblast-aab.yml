@@ -1,0 +1,207 @@
+name: AAB para Google Play - Wood Blast
+
+# Solo a mano. Arma Wood Blast (la web de wood-blast/ + ícono de wood-blast-nativo/) con Capacitor,
+# con Google Play Juegos (logros y ranking), firmado con la clave de subida
+# (secretos ANDROID_KEYSTORE_B64 y ANDROID_KEYSTORE_PASSWORD). El AAB queda como archivo descargable.
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 21
+      - name: Armar el proyecto
+        run: |
+          VER=$(tr -dc '0-9' < wood-blast-nativo/version.txt); echo "VER=$VER" >> $GITHUB_ENV
+          mkdir -p $RUNNER_TEMP/app && cd $RUNNER_TEMP/app
+          npm init -y > /dev/null
+          npm install --no-audit --no-fund @capacitor/core@^8.5.2 @capacitor/cli@^8.5.2 @capacitor/android@^8.5.2 @capacitor/app@^8
+          mkdir www && cp -r $GITHUB_WORKSPACE/wood-blast/. www/
+          rm -f www/img/icon-1024.png
+          cat > capacitor.config.json <<JSON
+          { "appId": "block.puzzle.game.wood.blast", "appName": "Wood Blast", "webDir": "www",
+            "backgroundColor": "#6b3c1c", "android": { "backgroundColor": "#6b3c1c" } }
+          JSON
+          npx cap add android
+          RES=android/app/src/main/res
+          JAVA=android/app/src/main/java/block/puzzle/game/wood/blast
+          rm -rf $RES/mipmap-anydpi-v26
+          cp -r $GITHUB_WORKSPACE/wood-blast-nativo/icono/. $RES/
+          cat > $JAVA/MainActivity.java <<'J'
+          package block.puzzle.game.wood.blast;
+
+          import android.os.Build;
+          import android.os.Bundle;
+          import android.view.WindowManager;
+          import androidx.core.view.WindowCompat;
+          import androidx.core.view.WindowInsetsCompat;
+          import androidx.core.view.WindowInsetsControllerCompat;
+          import com.getcapacitor.BridgeActivity;
+          import com.google.android.gms.games.PlayGamesSdk;
+
+          public class MainActivity extends BridgeActivity {
+              @Override
+              public void onCreate(Bundle savedInstanceState) {
+                  registerPlugin(PlayGamesPlugin.class);
+                  super.onCreate(savedInstanceState);
+                  PlayGamesSdk.initialize(this);
+                  if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.P) {
+                      getWindow().getAttributes().layoutInDisplayCutoutMode = WindowManager.LayoutParams.LAYOUT_IN_DISPLAY_CUTOUT_MODE_SHORT_EDGES;
+                  }
+                  getWindow().addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON);
+                  pantallaCompleta();
+              }
+
+              @Override
+              public void onWindowFocusChanged(boolean hasFocus) {
+                  super.onWindowFocusChanged(hasFocus);
+                  if (hasFocus) pantallaCompleta();
+              }
+
+              private void pantallaCompleta() {
+                  WindowCompat.setDecorFitsSystemWindows(getWindow(), false);
+                  WindowInsetsControllerCompat c = WindowCompat.getInsetsController(getWindow(), getWindow().getDecorView());
+                  c.hide(WindowInsetsCompat.Type.systemBars());
+                  c.setSystemBarsBehavior(WindowInsetsControllerCompat.BEHAVIOR_SHOW_TRANSIENT_BARS_BY_SWIPE);
+              }
+          }
+          J
+          cat > $JAVA/PlayGamesPlugin.java <<'J'
+          package block.puzzle.game.wood.blast;
+
+          import com.getcapacitor.JSObject;
+          import com.getcapacitor.Plugin;
+          import com.getcapacitor.PluginCall;
+          import com.getcapacitor.PluginMethod;
+          import com.getcapacitor.annotation.CapacitorPlugin;
+          import com.google.android.gms.games.GamesSignInClient;
+          import com.google.android.gms.games.PlayGames;
+
+          @CapacitorPlugin(name = "PlayGames")
+          public class PlayGamesPlugin extends Plugin {
+              private void done(PluginCall call, boolean ok) {
+                  JSObject r = new JSObject();
+                  r.put("signedIn", ok);
+                  call.resolve(r);
+              }
+
+              @PluginMethod
+              public void signIn(PluginCall call) {
+                  GamesSignInClient c = PlayGames.getGamesSignInClient(getActivity());
+                  c.isAuthenticated().addOnCompleteListener(t -> {
+                      boolean ok = t.isSuccessful() && t.getResult() != null && t.getResult().isAuthenticated();
+                      if (ok) { done(call, true); return; }
+                      c.signIn().addOnCompleteListener(t2 -> done(call, t2.isSuccessful() && t2.getResult() != null && t2.getResult().isAuthenticated()));
+                  });
+              }
+
+              @PluginMethod
+              public void check(PluginCall call) {
+                  PlayGames.getGamesSignInClient(getActivity()).isAuthenticated().addOnCompleteListener(t ->
+                      done(call, t.isSuccessful() && t.getResult() != null && t.getResult().isAuthenticated()));
+              }
+
+              @PluginMethod
+              public void unlockAchievement(PluginCall call) {
+                  String id = call.getString("id");
+                  if (id == null || id.isEmpty()) { call.reject("sin id"); return; }
+                  PlayGames.getAchievementsClient(getActivity()).unlock(id);
+                  call.resolve();
+              }
+
+              @PluginMethod
+              public void submitScore(PluginCall call) {
+                  String id = call.getString("id");
+                  Long score = call.getLong("score", 0L);
+                  if (id == null || id.isEmpty()) { call.reject("sin id"); return; }
+                  PlayGames.getLeaderboardsClient(getActivity()).submitScore(id, score);
+                  call.resolve();
+              }
+
+              @PluginMethod
+              public void showAchievements(PluginCall call) {
+                  PlayGames.getAchievementsClient(getActivity()).getAchievementsIntent()
+                      .addOnSuccessListener(i -> { getActivity().startActivityForResult(i, 9001); call.resolve(); })
+                      .addOnFailureListener(e -> call.reject(e.getMessage()));
+              }
+
+              @PluginMethod
+              public void showLeaderboard(PluginCall call) {
+                  PlayGames.getLeaderboardsClient(getActivity()).getAllLeaderboardsIntent()
+                      .addOnSuccessListener(i -> { getActivity().startActivityForResult(i, 9002); call.resolve(); })
+                      .addOnFailureListener(e -> call.reject(e.getMessage()));
+              }
+          }
+          J
+          printf '<?xml version="1.0" encoding="utf-8"?>\n<resources>\n    <string name="game_services_project_id" translatable="false">456466002781</string>\n</resources>\n' > $RES/values/games-ids.xml
+          python3 - <<'PY'
+          p='android/app/src/main/AndroidManifest.xml'; s=open(p).read()
+          add = '    <uses-permission android:name="android.permission.VIBRATE" />\n'
+          add += '    <uses-feature android:name="android.hardware.screen.landscape" android:required="false" />\n'
+          add += '    <uses-feature android:name="android.hardware.screen.portrait" android:required="false" />\n'
+          s = s.replace('<application', add + '    <application', 1)
+          s = s.replace('</application>', '    <meta-data android:name="com.google.android.gms.games.APP_ID" android:value="@string/game_services_project_id"/>\n    </application>', 1)
+          s = s.replace('android:name=".MainActivity"', 'android:name=".MainActivity" android:screenOrientation="portrait"', 1)
+          open(p,'w').write(s)
+          PY
+          cat android/app/src/main/AndroidManifest.xml
+          sed -i 's#^dependencies {#dependencies {\n    implementation "com.google.android.gms:play-services-games-v2:22.1.0"#' android/app/build.gradle
+          grep -n "games-v2" android/app/build.gradle
+          npx cap sync android
+      - name: Firma y número de versión
+        working-directory: ${{ runner.temp }}/app/android
+        env:
+          KS: ${{ secrets.ANDROID_KEYSTORE_B64 }}
+          KP: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+        run: |
+          if [ -z "$KS" ] || [ -z "$KP" ]; then echo "::error::Faltan los secretos ANDROID_KEYSTORE_B64 o ANDROID_KEYSTORE_PASSWORD"; exit 1; fi
+          echo "$KS" | base64 -d > app/upload.jks
+          ALIAS=$(keytool -list -keystore app/upload.jks -storepass "$KP" 2>/dev/null | grep -i "PrivateKeyEntry" | head -1 | cut -d, -f1)
+          printf 'BR_STORE=upload.jks\nBR_PASS=%s\nBR_ALIAS=%s\n' "$KP" "${ALIAS:-upload}" >> gradle.properties
+          echo "Huella SHA-1 de la clave de subida:"; keytool -list -v -keystore app/upload.jks -storepass "$KP" 2>/dev/null | grep -m1 "SHA1"
+          python3 - <<'PY'
+          import re, os
+          v=os.environ["VER"]
+          p='app/build.gradle'; s=open(p).read()
+          s=re.sub(r'versionCode \d+', 'versionCode '+v, s)
+          s=re.sub(r'versionName "[^"]*"', 'versionName "1.0.'+v+'"', s)
+          s=s.replace('buildTypes {', '''signingConfigs {
+                  release {
+                      storeFile file(BR_STORE)
+                      storePassword BR_PASS
+                      keyAlias BR_ALIAS
+                      keyPassword BR_PASS
+                  }
+              }
+              buildTypes {''', 1)
+          s=s.replace('release {\n            minifyEnabled false', 'release {\n            signingConfig signingConfigs.release\n            minifyEnabled false', 1)
+          open(p,'w').write(s)
+          PY
+          grep -n "versionCode\|versionName\|signingConfig" app/build.gradle
+      - name: Compilar el AAB
+        working-directory: ${{ runner.temp }}/app/android
+        run: |
+          chmod +x gradlew
+          ./gradlew bundleRelease --no-daemon > $RUNNER_TEMP/g.log 2>&1 || { grep -E "error:|FAILURE|What went wrong" -A6 $RUNNER_TEMP/g.log | head -60; exit 1; }
+          ls -lh app/build/outputs/bundle/release/
+      - name: Juntar el AAB
+        run: |
+          mkdir -p $RUNNER_TEMP/out
+          cp $RUNNER_TEMP/app/android/app/build/outputs/bundle/release/*.aab $RUNNER_TEMP/out/WoodBlast-1.0.$VER.aab
+          ls -lh $RUNNER_TEMP/out
+      - uses: actions/upload-artifact@v4
+        with:
+          name: WoodBlast-1.0.${{ env.VER }}
+          path: ${{ runner.temp }}/out/
+          retention-days: 30

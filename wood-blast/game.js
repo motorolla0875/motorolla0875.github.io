@@ -396,9 +396,12 @@ function place(i, r, c) {
     else if (n >= 3) toast(t("amazing"));
     else if (n === 2) toast(t("great"));
     else if (G.streak >= 3) toast(t("combo", { n: G.streak }));
+    logro("first_line"); if (n >= 2) logro("double"); if (n >= 3) logro("triple"); if (G.streak >= 5) logro("streak5"); if (bd.every(v => !v)) logro("perfect");
+    { const ng = Object.values(got).reduce((a, b) => a + b, 0); if (ng) { S.gems = (S.gems || 0) + ng; if (S.gems >= 100) logro("gems100"); } }
     sfx("clear", n, { streak: G.streak, gem: Object.keys(got).length > 0, perfect: bd.every(v => !v) }); vib(n > 1 ? [20, 40, 30] : 30);
   } else G.streak = 0;
   G.score += gain;
+  if (G.mode === "classic") { if (G.score >= 1000) logro("score1000"); if (G.score >= 5000) logro("score5000"); if (G.score >= 10000) logro("score10000"); }
   if (!G.tray.some(Boolean)) G.tray = newTray(bd, curDiff());
   renderHud();
   // ¿ganó?
@@ -453,7 +456,7 @@ function closePanel() { $("#modal").hidden = true; }
 const mk = (tag, cls, txt) => { const e = document.createElement(tag); if (cls) e.className = cls; if (txt != null) e.textContent = txt; return e; };
 function btn(cls, txt, fn) { const b = mk("button", "btn " + cls, txt); b.onclick = () => { sfx("tap"); fn(); }; return b; }
 function gameOver() {
-  sfx("over"); vib([30, 60, 30]); S.played++; S.save = null; store();
+  sfx("over"); vib([30, 60, 30]); S.played++; S.save = null; store(); if (G.mode === "classic") subirRecord();
   panel(p => {
     p.appendChild(mk("h2", null, t("over")));
     p.appendChild(mk("p", null, t("overSub")));
@@ -472,6 +475,7 @@ function gameOver() {
 function winLevel() {
   sfx(G.daily ? "daily" : "win"); vib([20, 40, 20, 40, 60]); S.played++;
   if (G.daily) S.daily[G.daily] = true; else if (G.level >= S.level) S.level = G.level + 1;
+  if (G.daily) { logro("daily1"); if (dailyStreak() >= 7) logro("daily7"); } else for (const n of [5, 10, 25, 50, 100, 200]) if (G.level >= n) logro("lv" + n);
   S.save = null; store();
   panel(p => {
     p.appendChild(mk("h2", null, t("win")));
@@ -585,4 +589,37 @@ applyLang(); show(["home", "map", "daily"].includes(S.tab) ? S.tab : "home");
 { const m = /[?&]nivel=(\d+)/.exec(location.search); if (m) startLevel(+m[1]); }
 // para pruebas desde la consola
 window.__wb = { makeLevel, newTray, greedyAll, SHAPES, get G() { return G; }, S };
+/* ---------- Google Play Juegos: logros y ranking (solo en la app de Android) ---------- */
+const LOGROS = { first_line: "CgkI3eb5u6QNEAIQDA", double: "CgkI3eb5u6QNEAIQAw", triple: "CgkI3eb5u6QNEAIQAA", streak5: "CgkI3eb5u6QNEAIQCQ",
+  perfect: "CgkI3eb5u6QNEAIQBA", score1000: "CgkI3eb5u6QNEAIQDQ", score5000: "CgkI3eb5u6QNEAIQDg", score10000: "CgkI3eb5u6QNEAIQBw",
+  lv5: "CgkI3eb5u6QNEAIQBQ", lv10: "CgkI3eb5u6QNEAIQCw", lv25: "CgkI3eb5u6QNEAIQDw", lv50: "CgkI3eb5u6QNEAIQEA", lv100: "CgkI3eb5u6QNEAIQBg",
+  lv200: "CgkI3eb5u6QNEAIQCg", daily1: "CgkI3eb5u6QNEAIQAg", daily7: "CgkI3eb5u6QNEAIQAQ", gems100: "CgkI3eb5u6QNEAIQCA" };
+const RANKING = "CgkI3eb5u6QNEAIQEQ";
+const PGS = () => { try { const C = window.Capacitor; return C && C.isNativePlatform && C.isNativePlatform() && C.Plugins && C.Plugins.PlayGames ? C.Plugins.PlayGames : null; } catch (e) { return null; } };
+let pgsOk = false;
+function logro(k) {
+  if (!S.ach) S.ach = {};
+  if (!S.ach[k]) { S.ach[k] = 1; store(); }
+  const P = PGS(); if (P && pgsOk && LOGROS[k]) P.unlockAchievement({ id: LOGROS[k] }).catch(() => {});
+}
+function subirRecord() { const P = PGS(); if (P && pgsOk && S.best > 0) P.submitScore({ id: RANKING, score: S.best }).catch(() => {}); }
+function subirTodo() { const P = PGS(); if (!P || !pgsOk) return; for (const k in (S.ach || {})) if (LOGROS[k]) P.unlockAchievement({ id: LOGROS[k] }).catch(() => {}); subirRecord(); }
+async function conectarPGS(forzar) {
+  const P = PGS(); if (!P) return false;
+  try { const r = forzar ? await P.signIn() : await P.check(); pgsOk = !!(r && r.signedIn); } catch (e) { pgsOk = false; }
+  if (pgsOk) subirTodo(); return pgsOk;
+}
+async function abrirPGS(que) {
+  const P = PGS(); if (!P) return; sfx("tap");
+  if (!pgsOk && !(await conectarPGS(true))) return;
+  try { que === "ranking" ? await P.showLeaderboard() : await P.showAchievements(); } catch (e) {}
+}
+(function () {
+  if (!PGS()) return;
+  const row = $("#pgsRow"); if (row) row.hidden = false;
+  $("#btnLogros").onclick = () => abrirPGS("logros");
+  $("#btnRanking").onclick = () => abrirPGS("ranking");
+  conectarPGS(false).then(ok => { if (!ok) conectarPGS(true); });
+})();
+
 })();
