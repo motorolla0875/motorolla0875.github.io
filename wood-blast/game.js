@@ -524,12 +524,18 @@ function marimba(a, when, f, vol) {
     const v = vol / (1 + i * 2.5); g.gain.setValueAtTime(0, when); g.gain.linearRampToValueAtTime(v, when + .005); g.gain.exponentialRampToValueAtTime(.0008, when + (i ? .12 : .45));
     o.connect(g).connect(a.destination); o.start(when); o.stop(when + .5); });
 }
+/* sonidos grabados: levantar y poner la pieza (recortados justo donde empieza el golpe) */
+const BUF = {};
+function loadSamples() { const a = ac(); if (!a || loadSamples.done) return; loadSamples.done = true;
+  ["pick", "place"].forEach(n => fetch("sfx/" + n + ".mp3").then(r => r.arrayBuffer()).then(b => a.decodeAudioData(b)).then(d => { BUF[n] = d; }).catch(() => {})); }
+function sample(a, n, vol) { const b = BUF[n]; if (!b) return false; const s = a.createBufferSource(), g = a.createGain(); s.buffer = b; g.gain.value = vol; s.connect(g).connect(a.destination); s.start(); return true; }
+document.addEventListener("pointerdown", () => loadSamples(), { once: true });
 function sfx(k, n) {
-  if (!S.sound) return; const a = ac(); if (!a) return; const T = a.currentTime + .005;
-  if (k === "pick") knock(a, T, 520, .05, .18);
+  if (!S.sound) return; const a = ac(); if (!a) return; const T = a.currentTime + .005; loadSamples();
+  if (k === "pick") { if (!sample(a, "pick", .9)) knock(a, T, 520, .05, .18); }
   else if (k === "back") knock(a, T, 300, .07, .15);
   else if (k === "tap") knock(a, T, 600, .04, .15);
-  else if (k === "place") knock(a, T, 240, .09, .32);
+  else if (k === "place") { if (!sample(a, "place", 1)) knock(a, T, 240, .09, .32); }
   else if (k === "clear") { const sc = [523, 659, 784, 1047, 1319, 1568]; for (let i = 0; i < Math.min(6, 2 + (n || 1) * 2); i++) marimba(a, T + i * .065, sc[i], .22); }
   else if (k === "over") [392, 330, 262].forEach((f, i) => marimba(a, T + i * .16, f, .22));
   else if (k === "win") [523, 659, 784, 1047, 784, 1047].forEach((f, i) => marimba(a, T + i * .1, f, .24));
