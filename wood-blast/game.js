@@ -23,7 +23,7 @@ function applyLang() {
 
 /* ---------- imágenes ---------- */
 const IMG = {};
-["block", "gem1", "gem2", "gem3", "board", "tray"].forEach(n => { const i = new Image(); i.src = "img/" + n + ".png"; i.onload = () => { i.ok = true; if (n === "board" || n === "tray") buildBoard(); redraw(); if (n !== "block" && G) renderHud(); }; IMG[n] = i; });
+["block", "gem1", "gem2", "gem3", "board"].forEach(n => { const i = new Image(); i.src = "img/" + n + (n === "board" ? ".jpg" : ".png"); i.onload = () => { i.ok = true; if (n === "board" || n === "tray") buildBoard(); redraw(); if (n !== "block" && G) renderHud(); }; IMG[n] = i; });
 
 /* ---------- piezas ---------- */
 // cada forma: celdas [fila, columna] y "nivel" (0 fácil, 1 medio, 2 difícil)
@@ -217,7 +217,7 @@ function layout() {
   for (let i = 0; i < 3; i++) slots[i] = { x: W / 6 + i * W / 3, y: TY, w: W / 3, h: cell * 3.4 };
   buildBoard(); redraw();
 }
-const G0 = 0.0462, G1 = 0.9497; // dónde empieza y termina la cuadrícula dentro de board.png
+const G0 = 0, G1 = 1; // board.jpg es solo la cuadrícula de 9x9
 function buildBoard() {
   if (!W) return;
   if (IMG.board && IMG.board.ok) {
