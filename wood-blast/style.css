@@ -19,9 +19,9 @@ button{font:inherit;color:inherit;border:0;background:none;cursor:pointer}
 .btn small{font-size:13px;opacity:.9;letter-spacing:.2px;font-family:system-ui,sans-serif;font-weight:700}
 .btn:active{transform:translateY(3px) scale(.98);filter:brightness(1.08)}
 .btn{border:solid transparent;border-width:22px 34px 24px;padding:0 4px 2px;min-height:76px;justify-content:center;filter:drop-shadow(0 8px 10px rgba(40,15,0,.35))}
-.btn.orange{border-image:url(img/btn-orange.png) 52 70 56 fill / 22px 34px 24px stretch}
-.btn.green{border-image:url(img/btn-green.png) 52 70 56 fill / 22px 34px 24px stretch}
-.btn.wood{border-image:url(img/btn-wood.png) 52 70 56 fill / 22px 34px 24px stretch;font-size:20px;min-height:66px}
+.btn.orange{border-image:url(img/btn-orange.png) 68 92 74 fill / 22px 34px 24px stretch}
+.btn.green{border-image:url(img/btn-green.png) 68 92 74 fill / 22px 34px 24px stretch}
+.btn.wood{border-image:url(img/btn-wood.png) 68 92 74 fill / 22px 34px 24px stretch;font-size:20px;min-height:66px}
 .btn:active{filter:drop-shadow(0 3px 5px rgba(40,15,0,.35)) brightness(1.08)}
 .icon-btn{width:52px;height:52px;display:grid;place-items:center;transition:transform .1s;filter:drop-shadow(0 5px 6px rgba(40,15,0,.35))}
 .icon-btn img{width:100%;height:100%;display:block}
