@@ -7,10 +7,22 @@ const $ = s => document.querySelector(s);
 const KEY = "woodblast.v1";
 
 /* ---------- datos guardados ---------- */
-const DEF = { lang: null, sound: true, vib: true, best: 0, level: 1, save: null, played: 0 };
+const DEF = { lang: null, sound: true, vib: true, best: 0, level: 1, save: null, played: 0, rec: {}, daily: {}, tab: "home" };
 let S;
 try { S = Object.assign({}, DEF, JSON.parse(localStorage.getItem(KEY) || "{}")); } catch (e) { S = Object.assign({}, DEF); }
 const store = () => { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) {} };
+
+/* ---------- récords por período (año, mes, semana, día) ---------- */
+function periodKeys(d = new Date()) {
+  const y = d.getFullYear(), m = d.getMonth() + 1, day = d.getDate();
+  const t0 = new Date(y, 0, 1), wk = Math.ceil(((d - t0) / 864e5 + t0.getDay() + 1) / 7);
+  return { y: "" + y, m: y + "-" + m, w: y + "-w" + wk, d: y + "-" + m + "-" + day };
+}
+function recGet(p) { const k = periodKeys()[p], r = S.rec[p]; return r && r.k === k ? r.v : 0; }
+function recPut(score) {
+  const K = periodKeys();
+  for (const p of ["y", "m", "w", "d"]) { const r = S.rec[p], cur = r && r.k === K[p] ? r.v : 0; if (score > cur) S.rec[p] = { k: K[p], v: score }; }
+}
 
 /* ---------- idioma ---------- */
 const TX = window.WB_TX, LANGS = window.WB_LANGS;
@@ -162,8 +174,13 @@ function startLevel(n) {
   G.tray = newTray(G.board, L.d);
   enterGame();
 }
+function startDaily() {
+  const d = new Date(), seed = d.getFullYear() * 400 + d.getMonth() * 32 + d.getDate();
+  const n = 9 + (seed % 25) * 3; // siempre un nivel de gemas de dificultad media
+  startLevel(n); G.daily = dayKey(); G.level = n;
+}
 function curDiff() { return G.mode === "classic" ? Math.min(1, G.score / 4000) : G.d; }
-function saveGame() { if (!G || G.over) { S.save = null; } else S.save = { mode: G.mode, level: G.level, board: G.board, tray: G.tray.map(s => s ? s.id : -1), score: G.score, streak: G.streak, moves: G.moves, target: G.target, goals: G.goals, goals0: G.goals0, d: G.d, lmode: G.lmode }; store(); }
+function saveGame() { if (!G || G.over) { S.save = null; } else S.save = { mode: G.mode, level: G.level, daily: G.daily, board: G.board, tray: G.tray.map(s => s ? s.id : -1), score: G.score, streak: G.streak, moves: G.moves, target: G.target, goals: G.goals, goals0: G.goals0, d: G.d, lmode: G.lmode }; store(); }
 function loadGame() {
   const v = S.save; if (!v) return false;
   R = v.mode === "level" ? rng((v.level || 1) * 31337 + 7 + v.moves) : Math.random;
@@ -172,11 +189,35 @@ function loadGame() {
 }
 
 /* ---------- pantallas ---------- */
-function show(id) { ["home", "map", "game"].forEach(s => $("#" + s).hidden = s !== id); if (id === "home") renderHome(); if (id === "map") renderMap(); }
+function show(id) {
+  ["home", "map", "daily", "game"].forEach(s => $("#" + s).hidden = s !== id);
+  $("#tabs").hidden = id === "game";
+  if (id !== "game") { S.tab = id; store(); document.querySelectorAll("#tabs button").forEach(b => b.classList.toggle("on", b.dataset.tab === id)); }
+  if (id === "home") renderHome(); if (id === "map") renderMap(); if (id === "daily") renderDaily();
+}
 function renderHome() {
-  $("#homeBest").textContent = S.best; $("#homeLevel").textContent = S.level;
-  $("#homeLevelSmall").textContent = t("level", { n: S.level });
-  $("#btnContinue").hidden = !S.save;
+  const box = $("#records"); while (box.firstChild) box.firstChild.remove();
+  const rows = [["main", "", "absolute", S.best], ["", "c-y", "yearly", recGet("y")], ["", "c-m", "monthly", recGet("m")], ["", "c-w", "weekly", recGet("w")], ["", "c-d", "dailyRec", recGet("d")]];
+  for (const [cls, cc, k, v] of rows) {
+    const r = document.createElement("div"); r.className = "rec-row " + cls;
+    const im = document.createElement("img"); im.src = "img/crown.png"; im.alt = ""; if (cc) im.className = cc; r.appendChild(im);
+    const sp = document.createElement("span"); sp.textContent = t(k); r.appendChild(sp);
+    const bb = document.createElement("b"); bb.textContent = v; r.appendChild(bb); box.appendChild(r);
+  }
+  $("#btnContinue").hidden = !(S.save && S.save.mode === "classic");
+}
+function dayKey(d = new Date()) { return periodKeys(d).d; }
+function dailyStreak() { let n = 0; const d = new Date(); if (!S.daily[dayKey(d)]) d.setDate(d.getDate() - 1); while (S.daily[dayKey(d)]) { n++; d.setDate(d.getDate() - 1); } return n; }
+function renderDaily() {
+  const c = $("#dailyCard"); while (c.firstChild) c.firstChild.remove();
+  const mk2 = (tag, cls, txt) => { const e = document.createElement(tag); if (cls) e.className = cls; if (txt != null) e.textContent = txt; return e; };
+  c.appendChild(mk2("h2", null, t("dailyTitle")));
+  c.appendChild(mk2("div", "date", new Date().toLocaleDateString(S.lang, { weekday: "long", day: "numeric", month: "long" })));
+  const done = !!S.daily[dayKey()];
+  { const bigI = document.createElement("img"); bigI.src = "img/tab-daily.png"; bigI.alt = ""; bigI.className = "big-ic" + (done ? " done" : ""); c.appendChild(bigI); }
+  c.appendChild(mk2("p", null, done ? t("dailyDone") + " " + t("dailyNext") : t("howto")));
+  c.appendChild(mk2("p", null, "🔥 " + t("streak", { n: dailyStreak() })));
+  if (!done) { const b = mk2("button", "btn orange", t("playDaily")); b.onclick = () => { sfx("tap"); startDaily(); }; c.appendChild(b); }
 }
 function renderMap() {
   const box = $("#mapPath"), sc = $("#mapScroll"), cur = S.level;
@@ -363,7 +404,7 @@ function place(i, r, c) {
     const won = G.lmode === "score" ? G.score >= G.target : Object.values(G.goals).every(v => v <= 0);
     if (won) { G.over = true; saveGame(); setTimeout(winLevel, 650); return; }
   }
-  if (G.mode === "classic" && G.score > S.best) { S.best = G.score; G.newBest = true; }
+  if (G.mode === "classic") { if (G.score > S.best) { S.best = G.score; G.newBest = true; } recPut(G.score); }
   if (!G.tray.some(sh => sh && anyFit(bd, sh))) { G.over = true; saveGame(); setTimeout(gameOver, 700); return; }
   saveGame();
 }
@@ -421,21 +462,22 @@ function gameOver() {
       p.appendChild(btn("orange", t("again"), () => { closePanel(); startClassic(); }));
       p.appendChild(btn("wood", t("home"), () => { closePanel(); show("home"); }));
     } else {
-      p.appendChild(btn("orange", t("retry"), () => { closePanel(); startLevel(G.level); }));
-      p.appendChild(btn("wood", t("map"), () => { closePanel(); show("map"); }));
+      p.appendChild(btn("orange", t("retry"), () => { closePanel(); if (G.daily) startDaily(); else startLevel(G.level); }));
+      p.appendChild(btn("wood", G.daily ? t("home") : t("map"), () => { closePanel(); show(G.daily ? "daily" : "map"); }));
     }
   });
 }
 function winLevel() {
   sfx("win"); vib([20, 40, 20, 40, 60]); S.played++;
-  if (G.level >= S.level) S.level = G.level + 1;
+  if (G.daily) S.daily[G.daily] = true; else if (G.level >= S.level) S.level = G.level + 1;
   S.save = null; store();
   panel(p => {
     p.appendChild(mk("h2", null, t("win")));
     p.appendChild(mk("div", "stars", "★★★"));
     p.appendChild(mk("p", null, t("level", { n: G.level }) + " · " + G.score + " " + t("score").toLowerCase()));
-    p.appendChild(btn("green", t("next"), () => { closePanel(); startLevel(G.level + 1); }));
-    p.appendChild(btn("wood", t("map"), () => { closePanel(); show("map"); }));
+    if (G.daily) p.appendChild(btn("green", t("home"), () => { closePanel(); show("daily"); }));
+    else { p.appendChild(btn("green", t("next"), () => { closePanel(); startLevel(G.level + 1); }));
+      p.appendChild(btn("wood", t("map"), () => { closePanel(); show("map"); })); }
   });
 }
 function pauseMenu() {
@@ -443,7 +485,7 @@ function pauseMenu() {
     p.appendChild(mk("h2", null, t("paused")));
     p.appendChild(mk("p", null, t("leaveSub")));
     p.appendChild(btn("green", t("resume"), closePanel));
-    p.appendChild(btn("wood", t("leave"), () => { closePanel(); saveGame(); show(G.mode === "level" ? "map" : "home"); }));
+    p.appendChild(btn("wood", t("leave"), () => { closePanel(); saveGame(); show(G.daily ? "daily" : G.mode === "level" ? "map" : "home"); }));
   });
 }
 function settings() {
@@ -455,7 +497,7 @@ function settings() {
     sw(t("sound"), "sound", "ic-sound"); sw(t("vibration"), "vib", "ic-vib");
     const row = mk("div", "set-row"); { const l = mk("span", "set-l"); const im = document.createElement("img"); im.src = "img/ic-lang.png"; l.appendChild(im); l.appendChild(document.createTextNode(t("language"))); row.appendChild(l); }
     const sel = document.createElement("select"); for (const k in LANGS) { const o = document.createElement("option"); o.value = k; o.textContent = LANGS[k]; if (k === S.lang) o.selected = true; sel.appendChild(o); }
-    sel.onchange = () => { S.lang = sel.value; store(); applyLang(); renderHud(); if (!$("#map").hidden) renderMap(); if (!$("#home").hidden) renderHome(); settings(); };
+    sel.onchange = () => { S.lang = sel.value; store(); applyLang(); renderHud(); if (!$("#map").hidden) renderMap(); if (!$("#home").hidden) renderHome(); if (!$("#daily").hidden) renderDaily(); settings(); };
     row.appendChild(sel); p.appendChild(row);
     p.appendChild(mk("p", null, t("howto")));
   });
@@ -505,11 +547,12 @@ document.addEventListener("click", e => {
   else if (a === "home") show("home");
   else if (a === "back") pauseMenu();
 });
-$("#btnPlayLevel").onclick = () => { sfx("tap"); startLevel(S.level); };
+$("#btnPlayLevel").onclick = () => { sfx("tap"); if (S.save && S.save.mode === "level" && S.save.level === S.level && !S.save.daily) loadGame(); else startLevel(S.level); };
+document.querySelectorAll("#tabs button").forEach(b => b.onclick = () => { sfx("tap"); vib(6); show(b.dataset.tab); });
 $("#modal").addEventListener("click", e => { if (e.target.id === "modal" && !(G && G.over)) closePanel(); });
 window.addEventListener("resize", () => { if (!$("#game").hidden) layout(); if (!$("#map").hidden) renderMap(); });
 document.addEventListener("visibilitychange", () => { if (document.hidden && G && !G.over) saveGame(); });
-applyLang(); show("home");
+applyLang(); show(["home", "map", "daily"].includes(S.tab) ? S.tab : "home");
 // prueba: ?nivel=30 abre ese nivel directo
 { const m = /[?&]nivel=(\d+)/.exec(location.search); if (m) startLevel(+m[1]); }
 // para pruebas desde la consola
