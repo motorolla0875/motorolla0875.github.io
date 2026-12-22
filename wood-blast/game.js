@@ -35,7 +35,7 @@ function applyLang() {
 
 /* ---------- imágenes ---------- */
 const IMG = {};
-["block", "gem1", "gem2", "gem3", "board"].forEach(n => { const i = new Image(); i.src = "img/" + n + (n === "board" ? ".jpg" : ".png"); i.onload = () => { i.ok = true; if (n === "board" || n === "tray") buildBoard(); redraw(); if (n !== "block" && G) renderHud(); }; IMG[n] = i; });
+["block", "gem1", "gem2", "gem3", "board"].forEach(n => { const i = new Image(); i.src = "img/" + n + (n === "board" ? ".jpg?v=2" : ".png"); i.onload = () => { i.ok = true; if (n === "board" || n === "tray") buildBoard(); redraw(); if (n !== "block" && G) renderHud(); }; IMG[n] = i; });
 
 /* ---------- piezas ---------- */
 // cada forma: celdas [fila, columna] y "nivel" (0 fácil, 1 medio, 2 difícil)
@@ -361,7 +361,9 @@ function moveDrag(p) {
   const s = cell; drag.x = p.x; drag.y = p.y - LIFT();
   const left = drag.x - drag.sh.w * s / 2, top = drag.y - drag.sh.h * s;
   const c = Math.round((left - BX) / s), r = Math.round((top - BY) / s);
+  const was = drag.ok ? drag.r * 100 + drag.c : null;
   drag.ok = fits(G.board, drag.sh, r, c); drag.r = r; drag.c = c; drag.clr = null;
+  if (drag.ok && r * 100 + c !== was) vib(6); // toquecito al encajar en un lugar nuevo
   if (drag.ok) { const bd = G.board.slice(); for (const [y, x] of drag.sh.cells) bd[(r + y) * N + c + x] = 1; const set = new Set(); fullGroups(bd).forEach(g => GROUPS[g].forEach(k => set.add(k))); drag.clr = set; }
 }
 
@@ -532,8 +534,8 @@ function sample(a, n, vol, delay, rate) { const b = BUF[n]; if (!b) return false
 document.addEventListener("pointerdown", () => loadSamples(), { once: true });
 function sfx(k, n, o) {
   if (!S.sound) return; const a = ac(); if (!a) return; const T = a.currentTime + .005; loadSamples(); o = o || {};
-  if (k === "pick") { if (!sample(a, "pick", .5)) knock(a, T, 520, .05, .12); }
-  else if (k === "place") { if (!sample(a, "pick", .3)) knock(a, T, 240, .09, .15); }
+  if (k === "pick") { if (!sample(a, "pick", .2)) knock(a, T, 520, .05, .12); }
+  else if (k === "place") { if (!sample(a, "pick", .1)) knock(a, T, 240, .09, .15); }
   else if (k === "back") { if (!sample(a, "back", .3)) knock(a, T, 300, .07, .15); }
   else if (k === "tap") { if (!sample(a, "tap", .35)) knock(a, T, 600, .04, .15); }
   else if (k === "clear") {
