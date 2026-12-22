@@ -211,23 +211,20 @@ function layout() {
   const r = cv.getBoundingClientRect(); DPR = Math.min(3, window.devicePixelRatio || 1);
   W = r.width; H = r.height; if (!W || !H) return;
   cv.width = W * DPR | 0; cv.height = H * DPR | 0;
-  BS = Math.min((W - 6) * (G1 - G0), H * 0.64); BS = Math.floor(BS / 9) * 9; cell = BS / 9;
-  BX = (W - BS) / 2; BY = Math.max(cell * .55, (H - BS - cell * 3.8) / 2);
-  TY = BY + BS + cell * 2.3;
-  const tw = Math.min(W - 8, BS / (G1 - G0)), th = tw * 211 / 700;
-  for (let i = 0; i < 3; i++) slots[i] = { x: W / 2 + (i - 1) * tw * 0.3, y: TY, w: tw * 0.3, h: th * 0.78 };
+  BS = Math.min(W, H * 0.66); BS = Math.floor(BS / 9) * 9; cell = BS / 9;
+  BX = (W - BS) / 2; BY = Math.max(4, (H - BS - cell * 4.2) * 0.18);
+  TY = BY + BS + Math.min(cell * 2.6, (H - BY - BS) / 2);
+  for (let i = 0; i < 3; i++) slots[i] = { x: W / 6 + i * W / 3, y: TY, w: W / 3, h: cell * 3.4 };
   buildBoard(); redraw();
 }
 const G0 = 0.0462, G1 = 0.9497; // dónde empieza y termina la cuadrícula dentro de board.png
 function buildBoard() {
   if (!W) return;
   if (IMG.board && IMG.board.ok) {
-    const sz = BS / (G1 - G0), pad = G0 * sz;
-    boardImg = document.createElement("canvas"); boardImg.width = (sz + 24) * DPR; boardImg.height = (sz + 24) * DPR;
-    const b = boardImg.getContext("2d"); b.scale(DPR, DPR);
-    b.shadowColor = "rgba(30,10,0,.5)"; b.shadowBlur = 18; b.shadowOffsetY = 8;
-    b.drawImage(IMG.board, 12, 12, sz, sz);
-    boardImg.pad = pad + 12; boardImg.sz = sz + 24; return;
+    const im = IMG.board, sx = G0 * im.width, sw = (G1 - G0) * im.width;
+    boardImg = document.createElement("canvas"); boardImg.width = BS * DPR; boardImg.height = BS * DPR;
+    const b = boardImg.getContext("2d"); b.drawImage(im, sx, sx, sw, sw, 0, 0, BS * DPR, BS * DPR);
+    boardImg.pad = 0; boardImg.sz = BS; return;
   }
   boardImg = document.createElement("canvas"); boardImg.width = (BS + 24) * DPR; boardImg.height = (BS + 24) * DPR;
   const b = boardImg.getContext("2d"); b.scale(DPR, DPR); b.translate(12, 12);
@@ -279,7 +276,6 @@ function frame(ts) {
   raf = 0; const dt = Math.min(50, ts - (lastT || ts)); lastT = ts;
   ctx.setTransform(DPR, 0, 0, DPR, 0, 0); ctx.clearRect(0, 0, W, H);
   if (boardImg) ctx.drawImage(boardImg, BX - boardImg.pad, BY - boardImg.pad, boardImg.sz, boardImg.sz);
-  if (IMG.tray && IMG.tray.ok) { const tw = Math.min(W - 8, BS / (G1 - G0)), th = tw * IMG.tray.height / IMG.tray.width; ctx.drawImage(IMG.tray, (W - tw) / 2, TY - th / 2, tw, th); }
   const bd = G.board, hl = drag && drag.ok ? drag.clr : null;
   for (let k = 0; k < 81; k++) if (bd[k]) drawBlock(BX + (k % 9) * cell, BY + (k / 9 | 0) * cell, cell, bd[k], 1, hl && hl.has(k));
   if (drag && drag.ok) for (const [y, x] of drag.sh.cells) drawBlock(BX + (drag.c + x) * cell, BY + (drag.r + y) * cell, cell, 1, .42);
@@ -298,7 +294,7 @@ function frame(ts) {
   // bandeja
   for (let i = 0; i < 3; i++) {
     const sh = G.tray[i]; if (!sh || (drag && drag.i === i)) continue;
-    const sc = Math.min(cell * .66, slots[i].w * .85 / sh.w, slots[i].h * .85 / sh.h);
+    const sc = Math.min(cell * .55, slots[i].w * .8 / sh.w, slots[i].h * .8 / sh.h);
     const can = anyFit(G.board, sh);
     drawShape(sh, slots[i].x - sh.w * sc / 2, slots[i].y - sh.h * sc / 2, sc, can ? 1 : .35);
   }
@@ -335,6 +331,8 @@ function place(i, r, c) {
   G.tray[i] = null; G.moves++;
   let gain = sh.cells.length;
   sfx("place"); vib(12);
+  { let mx = 0, my = 0; for (const [y, x] of sh.cells) { mx += c + x; my += r + y; } mx /= sh.cells.length; my /= sh.cells.length;
+    pops.push({ txt: "+" + sh.cells.length, x: BX + mx * cell + cell / 2, y: BY + my * cell + cell / 2, size: Math.min(30, cell * .7), t: 0 }); }
   const fg = fullGroups(bd);
   if (fg.length) {
     G.streak++;
@@ -377,28 +375,30 @@ function chips(x, y, gem) {
 
 /* ---------- marcador ---------- */
 function renderHud() {
-  const h = $("#hud"); if (!G) return;
-  while (h.firstChild) h.firstChild.remove();
+  const h = $("#hud"), top = $("#hudTop"); if (!G) return;
+  while (h.firstChild) h.firstChild.remove(); while (top.firstChild) top.firstChild.remove();
   const el = (tag, cls, txt) => { const e = document.createElement(tag); if (cls) e.className = cls; if (txt != null) e.textContent = txt; return e; };
   if (G.mode === "classic") {
-    h.appendChild(el("div", "hud-sub", "👑 " + Math.max(S.best, G.score)));
+    const cr = document.createElement("img"); cr.src = "img/crown.png"; cr.alt = ""; top.appendChild(cr);
+    top.appendChild(el("span", null, Math.max(S.best, G.score)));
     h.appendChild(el("div", "hud-score", G.score));
-  } else if (G.lmode === "score") {
-    h.appendChild(el("div", "hud-sub", t("level", { n: G.level })));
-    const row = el("div", "hud-goal"); const bar = el("div", "bar"); const fill = el("i"); fill.style.width = Math.min(100, G.score / G.target * 100) + "%";
-    bar.appendChild(fill); row.appendChild(el("span", null, G.score)); row.appendChild(bar); row.appendChild(el("span", null, G.target)); h.appendChild(row);
   } else {
-    h.appendChild(el("div", "hud-sub", t("level", { n: G.level })));
-    const row = el("div", "gem-goal");
-    for (const k in G.goals) { const s = el("span", G.goals[k] <= 0 ? "done" : ""); const c = document.createElement("canvas"); c.width = c.height = 60; c.style.width = c.style.height = "30px";
-      gemIcon(c, +k + 1); s.appendChild(c); s.appendChild(document.createTextNode(G.goals[k] <= 0 ? "✓" : G.goals[k])); row.appendChild(s); }
-    h.appendChild(row);
+    top.appendChild(el("span", null, t("level", { n: G.level })));
+    if (G.lmode === "score") {
+      const row = el("div", "hud-goal"); const bar = el("div", "bar"); const fill = el("i"); fill.style.width = Math.min(100, G.score / G.target * 100) + "%";
+      bar.appendChild(fill); row.appendChild(el("span", "hud-n", G.score)); row.appendChild(bar); row.appendChild(el("span", "hud-n", G.target)); h.appendChild(row);
+    } else {
+      const row = el("div", "gem-goal");
+      for (const k in G.goals) { const s = el("span", G.goals[k] <= 0 ? "done" : ""); const c = document.createElement("canvas"); c.width = c.height = 72; c.style.width = c.style.height = "36px";
+        gemIcon(c, +k + 1); s.appendChild(c); s.appendChild(document.createTextNode(G.goals[k] <= 0 ? "✓" : G.goals[k])); row.appendChild(s); }
+      h.appendChild(row);
+    }
   }
 }
 function gemIcon(c, v) { const x = c.getContext("2d"); // dibuja la gema en un canvas chico
   const im = IMG["gem" + (v - 1)];
-  if (im && im.ok) { x.drawImage(im, 0, 0, 60, 60); return; }
-  const [a, b] = GEMC[v]; x.translate(30, 30); x.beginPath(); for (let i = 0; i < 6; i++) { const an = Math.PI / 6 + i * Math.PI / 3; x[i ? "lineTo" : "moveTo"](Math.cos(an) * 26, Math.sin(an) * 26); } x.closePath();
+  if (im && im.ok) { x.drawImage(im, 0, 0, c.width, c.height); return; }
+  const [a, b] = GEMC[v]; x.scale(c.width / 60, c.width / 60); x.translate(30, 30); x.beginPath(); for (let i = 0; i < 6; i++) { const an = Math.PI / 6 + i * Math.PI / 3; x[i ? "lineTo" : "moveTo"](Math.cos(an) * 26, Math.sin(an) * 26); } x.closePath();
   const g = x.createLinearGradient(-26, -26, 26, 26); g.addColorStop(0, a); g.addColorStop(1, b); x.fillStyle = g; x.fill(); x.strokeStyle = "rgba(255,255,255,.8)"; x.lineWidth = 3; x.stroke(); }
 
 /* ---------- fin de partida ---------- */
