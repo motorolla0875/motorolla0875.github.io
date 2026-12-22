@@ -193,7 +193,7 @@ function show(id) {
   ["home", "map", "daily", "game"].forEach(s => $("#" + s).hidden = s !== id);
   $("#tabs").hidden = id === "game";
   if (id !== "game") { S.tab = id; store(); document.querySelectorAll("#tabs button").forEach(b => b.classList.toggle("on", b.dataset.tab === id)); }
-  if (id === "home") renderHome(); if (id === "map") renderMap(); if (id === "daily") renderDaily();
+  if (id === "home") { renderHome(); requestAnimationFrame(fitHome); } if (id === "map") renderMap(); if (id === "daily") renderDaily();
 }
 function renderHome() {
   const box = $("#records"); while (box.firstChild) box.firstChild.remove();
@@ -567,7 +567,18 @@ document.addEventListener("click", e => {
 $("#btnPlayLevel").onclick = () => { sfx("tap"); if (S.save && S.save.mode === "level" && S.save.level === S.level && !S.save.daily) loadGame(); else startLevel(S.level); };
 document.querySelectorAll("#tabs button").forEach(b => b.onclick = () => { sfx("tap"); vib(6); show(b.dataset.tab); });
 $("#modal").addEventListener("click", e => { if (e.target.id === "modal" && !(G && G.over)) closePanel(); });
-window.addEventListener("resize", () => { if (!$("#game").hidden) layout(); if (!$("#map").hidden) renderMap(); });
+/* altura real de la pantalla (sin la barra del navegador) y ajuste del inicio para que nunca quede tapado */
+function fitHome() { const h = $("#home"), inn = h && h.querySelector(".home-inner"); if (!inn || h.hidden) return;
+  inn.style.transform = ""; const cs = getComputedStyle(h);
+  const avail = h.clientHeight - parseFloat(cs.paddingTop) - parseFloat(cs.paddingBottom) - 50; // 50: lugar del engranaje
+  const k = Math.min(1, avail / inn.scrollHeight); inn.style.transform = k < 1 ? "scale(" + k.toFixed(3) + ")" : ""; inn.style.marginTop = k < 1 ? "40px" : ""; }
+let fitT = 0;
+function onResize() { const vv = window.visualViewport; document.documentElement.style.setProperty("--app-h", Math.round(vv ? vv.height : innerHeight) + "px");
+  if (!$("#game").hidden) layout(); if (!$("#map").hidden) renderMap(); fitHome(); clearTimeout(fitT); fitT = setTimeout(() => { if (!$("#game").hidden) layout(); fitHome(); }, 300); }
+window.addEventListener("resize", onResize); window.addEventListener("orientationchange", onResize);
+if (window.visualViewport) visualViewport.addEventListener("resize", onResize);
+onResize(); window.addEventListener("load", onResize);
+try { screen.orientation && screen.orientation.lock && screen.orientation.lock("portrait").catch(() => {}); } catch (e) {}
 document.addEventListener("visibilitychange", () => { if (document.hidden && G && !G.over) saveGame(); });
 applyLang(); show(["home", "map", "daily"].includes(S.tab) ? S.tab : "home");
 // prueba: ?nivel=30 abre ese nivel directo
