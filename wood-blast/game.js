@@ -394,7 +394,7 @@ function place(i, r, c) {
     else if (n >= 3) toast(t("amazing"));
     else if (n === 2) toast(t("great"));
     else if (G.streak >= 3) toast(t("combo", { n: G.streak }));
-    sfx("clear", n); vib(n > 1 ? [20, 40, 30] : 30);
+    sfx("clear", n, { streak: G.streak, gem: Object.keys(got).length > 0, perfect: bd.every(v => !v) }); vib(n > 1 ? [20, 40, 30] : 30);
   } else G.streak = 0;
   G.score += gain;
   if (!G.tray.some(Boolean)) G.tray = newTray(bd, curDiff());
@@ -404,7 +404,7 @@ function place(i, r, c) {
     const won = G.lmode === "score" ? G.score >= G.target : Object.values(G.goals).every(v => v <= 0);
     if (won) { G.over = true; saveGame(); setTimeout(winLevel, 650); return; }
   }
-  if (G.mode === "classic") { if (G.score > S.best) { S.best = G.score; G.newBest = true; } recPut(G.score); }
+  if (G.mode === "classic") { if (G.score > S.best) { if (!G.newBest && S.best > 0) sfx("record"); S.best = G.score; G.newBest = true; } recPut(G.score); }
   if (!G.tray.some(sh => sh && anyFit(bd, sh))) { G.over = true; saveGame(); setTimeout(gameOver, 700); return; }
   saveGame();
 }
@@ -468,7 +468,7 @@ function gameOver() {
   });
 }
 function winLevel() {
-  sfx("win"); vib([20, 40, 20, 40, 60]); S.played++;
+  sfx(G.daily ? "daily" : "win"); vib([20, 40, 20, 40, 60]); S.played++;
   if (G.daily) S.daily[G.daily] = true; else if (G.level >= S.level) S.level = G.level + 1;
   S.save = null; store();
   panel(p => {
@@ -527,23 +527,32 @@ function marimba(a, when, f, vol) {
 /* sonidos grabados: levantar y poner la pieza (recortados justo donde empieza el golpe) */
 const BUF = {};
 function loadSamples() { const a = ac(); if (!a || loadSamples.done) return; loadSamples.done = true;
-  ["pick", "place"].forEach(n => fetch("sfx/" + n + ".mp3").then(r => r.arrayBuffer()).then(b => a.decodeAudioData(b)).then(d => { BUF[n] = d; }).catch(() => {})); }
-function sample(a, n, vol) { const b = BUF[n]; if (!b) return false; const s = a.createBufferSource(), g = a.createGain(); s.buffer = b; g.gain.value = vol; s.connect(g).connect(a.destination); s.start(); return true; }
+  ["pick", "tap", "back", "clear1", "clear2", "clear3", "combo", "perfect", "gem", "win", "daily", "record", "over", "start"].forEach(n => fetch("sfx/" + n + ".mp3").then(r => r.arrayBuffer()).then(b => a.decodeAudioData(b)).then(d => { BUF[n] = d; }).catch(() => {})); }
+function sample(a, n, vol, delay, rate) { const b = BUF[n]; if (!b) return false; const s = a.createBufferSource(), g = a.createGain(); s.buffer = b; g.gain.value = vol; if (rate) s.playbackRate.value = rate; s.connect(g).connect(a.destination); s.start(a.currentTime + (delay || 0)); return true; }
 document.addEventListener("pointerdown", () => loadSamples(), { once: true });
-function sfx(k, n) {
-  if (!S.sound) return; const a = ac(); if (!a) return; const T = a.currentTime + .005; loadSamples();
+function sfx(k, n, o) {
+  if (!S.sound) return; const a = ac(); if (!a) return; const T = a.currentTime + .005; loadSamples(); o = o || {};
   if (k === "pick") { if (!sample(a, "pick", .5)) knock(a, T, 520, .05, .12); }
-  else if (k === "back") knock(a, T, 300, .07, .15);
-  else if (k === "tap") knock(a, T, 600, .04, .15);
   else if (k === "place") { if (!sample(a, "pick", .3)) knock(a, T, 240, .09, .15); }
-  else if (k === "clear") { const sc = [523, 659, 784, 1047, 1319, 1568]; for (let i = 0; i < Math.min(6, 2 + (n || 1) * 2); i++) marimba(a, T + i * .065, sc[i], .22); }
-  else if (k === "over") [392, 330, 262].forEach((f, i) => marimba(a, T + i * .16, f, .22));
-  else if (k === "win") [523, 659, 784, 1047, 784, 1047].forEach((f, i) => marimba(a, T + i * .1, f, .24));
+  else if (k === "back") { if (!sample(a, "back", .3)) knock(a, T, 300, .07, .15); }
+  else if (k === "tap") { if (!sample(a, "tap", .35)) knock(a, T, 600, .04, .15); }
+  else if (k === "clear") {
+    // 1, 2 o 3+ líneas: cada uno su marimba; las rachas suben el tono de a poco
+    const rate = 1 + .05 * Math.min(6, Math.max(0, (o.streak || 1) - 1));
+    if (!sample(a, "clear" + Math.min(3, n || 1), .6, 0, rate)) { const sc = [523, 659, 784, 1047, 1319, 1568]; for (let i = 0; i < Math.min(6, 2 + (n || 1) * 2); i++) marimba(a, T + i * .065, sc[i], .22); }
+    if (o.perfect) sample(a, "perfect", .6, .15);
+    else if ((n || 1) >= 3 || (o.streak || 0) >= 3) sample(a, "combo", .45, .12);
+    if (o.gem) sample(a, "gem", .4, .18);
+  }
+  else if (k === "record") sample(a, "record", .5);
+  else if (k === "start") sample(a, "start", .35);
+  else if (k === "over") { if (!sample(a, "over", .55)) [392, 330, 262].forEach((f, i) => marimba(a, T + i * .16, f, .22)); }
+  else if (k === "win" || k === "daily") { if (!sample(a, k, .65)) [523, 659, 784, 1047, 784, 1047].forEach((f, i) => marimba(a, T + i * .1, f, .24)); }
 }
 function vib(p) { if (!S.vib) return; try { navigator.vibrate && navigator.vibrate(p); } catch (e) {} }
 
 /* ---------- arranque ---------- */
-function enterGame() { closePanel(); show("game"); drag = null; anims = []; parts = []; pops = []; renderHud(); requestAnimationFrame(layout); saveGame(); }
+function enterGame() { closePanel(); show("game"); sfx("start"); drag = null; anims = []; parts = []; pops = []; renderHud(); requestAnimationFrame(layout); saveGame(); }
 document.addEventListener("click", e => {
   const b = e.target.closest("[data-act]"); if (!b) return; const a = b.dataset.act; sfx("tap"); vib(6);
   if (a === "settings") settings();
