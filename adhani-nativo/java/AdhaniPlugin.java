@@ -1,6 +1,13 @@
 package com.dmithbuilds.adhani;
 
 import android.Manifest;
+import android.content.Context;
+import android.hardware.Sensor;
+import android.hardware.SensorEvent;
+import android.hardware.SensorEventListener;
+import android.hardware.SensorManager;
+import android.view.Surface;
+import android.view.WindowManager;
 import android.content.Intent;
 import android.net.Uri;
 import android.os.Build;
@@ -89,4 +96,64 @@ public class AdhaniPlugin extends Plugin {
         getContext().startService(new Intent(getContext(), AzanService.class).setAction(AzanService.STOP));
         call.resolve();
     }
+
+    /* ---------- brújula nativa (la del navegador interno no anda en muchos Android) ---------- */
+    private SensorManager sm;
+    private SensorEventListener brujula;
+    private final float[] rot = new float[9], rot2 = new float[9], ori = new float[3], grav = new float[3], mag = new float[3];
+    private boolean hayGrav = false, hayMag = false;
+    private long ultimo = 0;
+    private int precision = 3;
+
+    @PluginMethod
+    public void compassStart(PluginCall call) {
+        if (brujula != null) { call.resolve(); return; }
+        sm = (SensorManager) getContext().getSystemService(Context.SENSOR_SERVICE);
+        Sensor rv = sm.getDefaultSensor(Sensor.TYPE_ROTATION_VECTOR);
+        Sensor acc = sm.getDefaultSensor(Sensor.TYPE_ACCELEROMETER), mg = sm.getDefaultSensor(Sensor.TYPE_MAGNETIC_FIELD);
+        if (rv == null && (acc == null || mg == null)) { call.reject("sin brujula"); return; }
+        brujula = new SensorEventListener() {
+            @Override public void onSensorChanged(SensorEvent e) {
+                int t = e.sensor.getType();
+                if (t == Sensor.TYPE_ROTATION_VECTOR) SensorManager.getRotationMatrixFromVector(rot, e.values);
+                else {
+                    if (t == Sensor.TYPE_ACCELEROMETER) { System.arraycopy(e.values, 0, grav, 0, 3); hayGrav = true; }
+                    if (t == Sensor.TYPE_MAGNETIC_FIELD) { System.arraycopy(e.values, 0, mag, 0, 3); hayMag = true; }
+                    if (!hayGrav || !hayMag || !SensorManager.getRotationMatrix(rot, null, grav, mag)) return;
+                }
+                long ahora = System.currentTimeMillis();
+                if (ahora - ultimo < 50) return;
+                ultimo = ahora;
+                int ax = SensorManager.AXIS_X, ay = SensorManager.AXIS_Y;
+                int giro = Surface.ROTATION_0;
+                try { giro = ((WindowManager) getContext().getSystemService(Context.WINDOW_SERVICE)).getDefaultDisplay().getRotation(); } catch (Exception ex) {}
+                if (giro == Surface.ROTATION_90) { ax = SensorManager.AXIS_Y; ay = SensorManager.AXIS_MINUS_X; }
+                else if (giro == Surface.ROTATION_180) { ax = SensorManager.AXIS_MINUS_X; ay = SensorManager.AXIS_MINUS_Y; }
+                else if (giro == Surface.ROTATION_270) { ax = SensorManager.AXIS_MINUS_Y; ay = SensorManager.AXIS_X; }
+                SensorManager.remapCoordinateSystem(rot, ax, ay, rot2);
+                SensorManager.getOrientation(rot2, ori);
+                double h = (Math.toDegrees(ori[0]) + 360) % 360;
+                JSObject r = new JSObject();
+                r.put("heading", h);
+                r.put("accuracy", precision);
+                notifyListeners("compass", r);
+            }
+            @Override public void onAccuracyChanged(Sensor sensor, int a) {
+                if (sensor.getType() == Sensor.TYPE_MAGNETIC_FIELD || sensor.getType() == Sensor.TYPE_ROTATION_VECTOR) precision = a;
+            }
+        };
+        if (rv != null) sm.registerListener(brujula, rv, SensorManager.SENSOR_DELAY_GAME);
+        else { sm.registerListener(brujula, acc, SensorManager.SENSOR_DELAY_GAME); sm.registerListener(brujula, mg, SensorManager.SENSOR_DELAY_GAME); }
+        if (mg != null && rv != null) sm.registerListener(brujula, mg, SensorManager.SENSOR_DELAY_UI); // solo para saber la precisión
+        call.resolve();
+    }
+
+    @PluginMethod
+    public void compassStop(PluginCall call) {
+        if (sm != null && brujula != null) sm.unregisterListener(brujula);
+        brujula = null; hayGrav = false; hayMag = false;
+        call.resolve();
+    }
+
+    @Override protected void handleOnPause() { if (sm != null && brujula != null) sm.unregisterListener(brujula); brujula = null; super.handleOnPause(); }
 }

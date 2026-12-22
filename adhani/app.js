@@ -282,7 +282,22 @@ function onOrient(e) {
   heading = (h + so + 360) % 360;
   updateQibla();
 }
+let nativeQ = false, lowAcc = false;
 function startCompass() {
+  const NC = window.AdhaniNative && AdhaniNative.compass;
+  if (NC && NC.ok()) { // Android: brújula del teléfono (la del navegador interno falla en muchos equipos)
+    NC.start((h, acc) => {
+      heading = h; lowAcc = acc < 2;
+      const hp = $("#qhelp"); if (hp && hp.textContent !== t("calib")) hp.textContent = t("calib");
+      updateQibla();
+    }).then(ok => { nativeQ = ok; if (!ok) webCompass(); });
+    setTimeout(() => { if (heading == null && $("#qhelp")) $("#qhelp").textContent = t("noCompass"); }, 2500);
+    return;
+  }
+  webCompass();
+}
+function stopCompass() { if (nativeQ && window.AdhaniNative) { AdhaniNative.compass.stop(); nativeQ = false; } }
+function webCompass() {
   if (qOn) return;
   const go = () => {
     qOn = true;
@@ -889,6 +904,7 @@ let tab = "home";
 const R = { home: renderHome, quran: renderQuran, qibla: renderQibla, prayers: renderPrayers, more: renderMore, tasbih: renderTasbih, duas: renderDuas, month: renderMonth, fix: renderFix, settings: renderSettings, ramadan: renderRamadan };
 const TAB_OF = { tasbih: "more", duas: "more", month: "more", fix: "more", settings: "more", ramadan: "home" };
 function show(name) {
+  if (name !== "qibla") stopCompass();
   tab = name;
   Object.keys(R).forEach(k => $("#s-" + k).hidden = k !== name);
   document.querySelectorAll(".tabs button").forEach(b => b.classList.toggle("on", b.dataset.tab === (TAB_OF[name] || name)));

@@ -98,21 +98,50 @@ function start() {
   })().catch(() => { started = null; return false; });
   return started;
 }
-function loadReward() { const M = AM(); if (!M || A.owned) return; M.prepareRewardVideoAd({ adId: ids().reward }).then(() => { rewardReady = true; }).catch(() => { rewardReady = false; setTimeout(loadReward, 60000); }); }
-async function rewarded() {
+let loadingAd = false;
+function loadReward() {
+  const M = AM(); if (!M || A.owned || loadingAd || rewardReady) return;
+  loadingAd = true;
+  wait(M.prepareRewardVideoAd({ adId: ids().reward }), 60000)
+    .then(() => { loadingAd = false; rewardReady = true; })
+    .catch(() => { loadingAd = false; rewardReady = false; setTimeout(loadReward, 30000); });
+}
+/* video con premio. onTick(n) recibe la cuenta regresiva 5, 4, 3, 2, 1.
+   Si en 5 segundos el video no aparece en pantalla, devuelve false y la app se destraba. */
+const sleep = ms => new Promise(r => setTimeout(r, ms));
+async function rewarded(onTick) {
   if (test) { await fakeAd("Video de prueba (recompensa)"); return true; }
   const M = AM(); if (!M) return false;
-  const until = Date.now() + LOAD_MS;
-  let ok = false; try { ok = await wait(start(), LOAD_MS); } catch (e) {}
-  if (!ok) return false;
-  while (!rewardReady && Date.now() < until) await new Promise(r => setTimeout(r, 250));
-  if (!rewardReady) { loadReward(); return false; }
-  rewardReady = false;
-  let got = false;
-  const h = await M.addListener("onRewardedVideoAdReward", () => { got = true; }).catch(() => null);
-  try { const r = await wait(M.showRewardVideoAd(), 180000); if (r) got = true; } catch (e) {}
-  try { h && h.remove(); } catch (e) {}
-  loadReward(); return got;
+  const deadline = Date.now() + LOAD_MS, left = () => deadline - Date.now();
+  const tickN = () => { if (onTick) onTick(Math.max(1, Math.ceil(left() / 1000))); };
+  tickN(); const iv = setInterval(tickN, 250);
+  const hs = [];
+  try {
+    let ok = false; try { ok = await wait(start(), Math.max(200, left())); } catch (e) {}
+    if (!ok) return false;
+    while (!rewardReady && left() > 0) await sleep(200);
+    if (!rewardReady) return false;
+    rewardReady = false;
+    let got = false, showed = false, ended = false, finish;
+    const end = new Promise(r => { finish = () => { ended = true; r(); }; });
+    const on = async (n, f) => { try { hs.push(await wait(M.addListener(n, f), 1500)); } catch (e) {} };
+    await on("onRewardedVideoAdReward", () => { got = true; });
+    await on("onRewardedVideoAdShowed", () => { showed = true; });
+    await on("onRewardedVideoAdFailedToShow", () => finish());
+    await on("onRewardedVideoAdDismissed", () => finish());
+    M.showRewardVideoAd().then(r => { if (r) got = true; finish(); }).catch(() => finish());
+    // tiene que aparecer en pantalla antes de que termine la cuenta (mínimo 2 s para darle tiempo)
+    const showBy = Math.max(deadline, Date.now() + 2000);
+    while (!showed && !ended && Date.now() < showBy) await sleep(150);
+    if (!showed && !ended) return false;
+    clearInterval(iv);
+    if (!ended) { try { await wait(end, 180000); } catch (e) {} }
+    return got;
+  } finally {
+    clearInterval(iv);
+    hs.forEach(h => { try { h.remove(); } catch (e) {} });
+    loadReward();
+  }
 }
 function fakeAd(txt) {
   return new Promise(res => {
@@ -178,8 +207,8 @@ function offer() {
     if (b.dataset.a === "vid") {
       if (busyVideo) return;
       busyVideo = true; b.classList.add("busy"); const html = b.innerHTML;
-      b.innerHTML = `<i class="ads-spin"></i>${T.loading}`;
-      const ok = await rewarded();
+      b.innerHTML = `<i class="ads-spin"></i>${T.loading} <b class="ads-n">5</b>`;
+      const ok = await rewarded(n => { const x = b.querySelector(".ads-n"); if (x) x.textContent = n; });
       busyVideo = false; b.classList.remove("busy"); b.innerHTML = html;
       if (ok) { A.freeUntil = Date.now() + REWARD; keep(); closeSheet(); toast(T.rewardOk); }
       else { A.freeUntil = Date.now() + NOFILL; keep(); closeSheet(); toast(T.noVideo); }

@@ -59,6 +59,21 @@
       const L = NT[S.lang] || NT.en, tt = window.__t || (x => x);
       return P.play({ title: tt(k), body: L[0].replace("{p}", tt(k)) + (S.place ? " · " + S.place : ""), file: S.azLen === "short" ? "azan-corto.mp3" : "azan.mp3" }).catch(() => {});
     },
-    stopAzan() { return P.stop().catch(() => {}); }
+    stopAzan() { return P.stop().catch(() => {}); },
+    /* brújula nativa de Android: cb(rumbo en grados, precisión 0-3). Devuelve false si no hay. */
+    compass: (function () {
+      let h = null;
+      return {
+        ok: () => C.getPlatform() === "android",
+        async start(cb) {
+          if (C.getPlatform() !== "android") return false;
+          try {
+            if (!h) h = await P.addListener("compass", d => cb(d.heading, d.accuracy));
+            await P.compassStart(); return true;
+          } catch (e) { return false; }
+        },
+        stop() { try { if (h) { h.remove(); h = null; } } catch (e) {} P.compassStop().catch(() => {}); }
+      };
+    })()
   };
 })();
