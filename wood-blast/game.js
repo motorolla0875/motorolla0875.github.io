@@ -462,7 +462,7 @@ function gameOver() {
     p.appendChild(mk("p", null, t("overSub")));
     p.appendChild(mk("div", "big-num", G.score));
     if (G.mode === "classic") {
-      if (G.newBest) p.appendChild(mk("p", null, "👑 " + t("newBest")));
+      if (G.newBest) { p.appendChild(mk("p", null, "👑 " + t("newBest"))); setTimeout(() => p.appendChild(rateLink()), 0); }
       else p.appendChild(mk("p", null, "👑 " + t("best") + ": " + S.best));
       p.appendChild(btn("orange", t("again"), () => { closePanel(); startClassic(); }));
       p.appendChild(btn("wood", t("home"), () => { closePanel(); show("home"); }));
@@ -484,6 +484,7 @@ function winLevel() {
     if (G.daily) p.appendChild(btn("green", t("home"), () => { closePanel(); show("daily"); }));
     else { p.appendChild(btn("green", t("next"), () => { closePanel(); startLevel(G.level + 1); }));
       p.appendChild(btn("wood", t("map"), () => { closePanel(); show("map"); })); }
+    p.appendChild(rateLink());
   });
 }
 function pauseMenu() {
@@ -736,6 +737,7 @@ function freePanel() {
   });
 }
 /* "¿Te gusta el juego?" — se muestra siempre, cada 3 partidas terminadas */
+function rateLink() { const r = mk("button", "link-btn rate-link", ax("rate")); r.onclick = () => { sfx("tap"); openPlay(); }; return r; }
 function openPlay() { try { window.open(PLAY_URL, "_blank"); } catch (e) { location.href = PLAY_URL; } }
 function ratePanel() {
   panel(p => {
@@ -757,6 +759,7 @@ closePanel = function () { _closePanel(); if (AD.rateNext) { AD.rateNext = false
 
 /* botón de 15 minutos (inicio y juego) */
 function paintFree() {
+  document.querySelectorAll(".rate-link").forEach(r => r.textContent = ax("rate"));
   document.querySelectorAll(".free-btn").forEach(b => {
     const show = adsOn(); b.hidden = !show; if (!show) return;
     const ms = freeLeft();
@@ -767,6 +770,7 @@ function paintFree() {
 (function () {
   const mkFree = where => { const b = mk("button", "free-btn"); b.innerHTML = "<i>▶</i><span></span>"; b.hidden = true; b.onclick = () => { sfx("tap"); vib(6); freePanel(); }; where.appendChild(b); };
   mkFree($("#home")); mkFree($("#game .gtop-l"));
+  { const f = $("#map .map-foot"); if (f) f.appendChild(rateLink()); }
   setInterval(paintFree, 1000); paintFree();
   billInit().finally(() => { if (!AD.owned && AM()) setTimeout(adStart, 1500); paintFree(); });
 })();
