@@ -399,6 +399,10 @@ function place(i, r, c) {
     logro("first_line"); if (n >= 2) logro("double"); if (n >= 3) logro("triple"); if (G.streak >= 5) logro("streak5"); if (bd.every(v => !v)) logro("perfect");
     { const ng = Object.values(got).reduce((a, b) => a + b, 0); if (ng) { S.gems = (S.gems || 0) + ng; if (S.gems >= 100) logro("gems100"); } }
     sfx("clear", n, { streak: G.streak, gem: Object.keys(got).length > 0, perfect: bd.every(v => !v) }); vib(n > 1 ? [20, 40, 30] : 30);
+    if (bd.every(v => !v)) voz("top", .35, true);
+    else if (n >= 3) voz("muy", .3, true);
+    else if (n === 2) voz("bien");
+    else if (G.streak === 4 || G.streak === 7 || (G.streak >= 10 && G.streak % 5 === 0)) voz("muy");
   } else G.streak = 0;
   G.score += gain;
   if (G.mode === "classic") { if (G.score >= 1000) logro("score1000"); if (G.score >= 5000) logro("score5000"); if (G.score >= 10000) logro("score10000"); }
@@ -409,7 +413,7 @@ function place(i, r, c) {
     const won = G.lmode === "score" ? G.score >= G.target : Object.values(G.goals).every(v => v <= 0);
     if (won) { G.over = true; saveGame(); setTimeout(winLevel, 650); return; }
   }
-  if (G.mode === "classic") { if (G.score > S.best) { if (!G.newBest && S.best > 0) sfx("record"); S.best = G.score; G.newBest = true; } recPut(G.score); }
+  if (G.mode === "classic") { if (G.score > S.best) { if (!G.newBest && S.best > 0) { sfx("record"); voz("record", .6, true); } S.best = G.score; G.newBest = true; } recPut(G.score); }
   if (!G.tray.some(sh => sh && anyFit(bd, sh))) { G.over = true; saveGame(); setTimeout(gameOver, 700); return; }
   saveGame();
 }
@@ -473,7 +477,7 @@ function gameOver() {
   });
 }
 function winLevel() {
-  sfx(G.daily ? "daily" : "win"); vib([20, 40, 20, 40, 60]); S.played++; afterGame();
+  sfx(G.daily ? "daily" : "win"); voz("nivel", .7, true); vib([20, 40, 20, 40, 60]); S.played++; afterGame();
   if (G.daily) S.daily[G.daily] = true; else if (G.level >= S.level) S.level = G.level + 1;
   if (G.daily) { logro("daily1"); if (dailyStreak() >= 7) logro("daily7"); } else for (const n of [5, 10, 25, 50, 100, 200]) if (G.level >= n) logro("lv" + n);
   S.save = null; store();
@@ -539,8 +543,20 @@ function marimba(a, when, f, vol) {
 const BUF = {};
 function loadSamples() { const a = ac(); if (!a || loadSamples.done) return; loadSamples.done = true;
   ["pick", "tap", "back", "clear1", "clear2", "clear3", "combo", "perfect", "gem", "win", "daily", "record", "over", "start"].forEach(n => fetch("sfx/" + n + ".mp3").then(r => r.arrayBuffer()).then(b => a.decodeAudioData(b)).then(d => { BUF[n] = d; }).catch(() => {})); }
+/* voces de festejo: solo en momentos especiales, con pausa entre una y otra y sin repetir la misma seguida */
+const VOZ = { bien: ["great", "awesome", "superb", "grand", "wicked"], muy: ["epic", "crazy", "insane", "thrilling"], top: ["unimaginable", "sublime", "magnificent"], record: ["memorable"], nivel: ["magnificent", "superb", "grand", "awesome"] };
+let vozLast = 0, vozPrev = "";
+function loadVoces() { const a = ac(); if (!a || loadVoces.done) return; loadVoces.done = true;
+  [...new Set(Object.values(VOZ).flat())].forEach(n => fetch("sfx/voz/" + n + ".mp3").then(r => r.arrayBuffer()).then(b => a.decodeAudioData(b)).then(d => { BUF["v_" + n] = d; }).catch(() => {})); }
+function voz(tipo, delay, force) {
+  if (!S.sound) return; const a = ac(); if (!a) return; loadVoces();
+  const now = Date.now(); if (!force && now - vozLast < 6000) return;
+  const opts = VOZ[tipo].filter(n => n !== vozPrev && BUF["v_" + n]); if (!opts.length) return;
+  const n = opts[Math.random() * opts.length | 0]; vozPrev = n; vozLast = now;
+  sample(a, "v_" + n, .75, delay == null ? .3 : delay);
+}
 function sample(a, n, vol, delay, rate) { const b = BUF[n]; if (!b) return false; const s = a.createBufferSource(), g = a.createGain(); s.buffer = b; g.gain.value = vol; if (rate) s.playbackRate.value = rate; s.connect(g).connect(a.destination); s.start(a.currentTime + (delay || 0)); return true; }
-document.addEventListener("pointerdown", () => loadSamples(), { once: true });
+document.addEventListener("pointerdown", () => { loadSamples(); loadVoces(); }, { once: true });
 function sfx(k, n, o) {
   if (!S.sound) return; const a = ac(); if (!a) return; const T = a.currentTime + .005; loadSamples(); o = o || {};
   if (k === "pick") { if (!sample(a, "pick", .2)) knock(a, T, 520, .05, .12); }
