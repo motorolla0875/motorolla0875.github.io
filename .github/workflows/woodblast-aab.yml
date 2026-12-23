@@ -1,7 +1,7 @@
 name: AAB para Google Play - Wood Blast
 
 # Solo a mano. Arma Wood Blast (la web de wood-blast/ + ícono de wood-blast-nativo/) con Capacitor,
-# con Google Play Juegos (logros y ranking), firmado con la clave de subida
+# con Google Play Juegos (logros y ranking), anuncios de AdMob y la compra única "Quitar anuncios" (Play Billing), firmado con la clave de subida
 # (secretos ANDROID_KEYSTORE_B64 y ANDROID_KEYSTORE_PASSWORD). El AAB queda como archivo descargable.
 on:
   workflow_dispatch:
@@ -26,7 +26,7 @@ jobs:
           VER=$(tr -dc '0-9' < wood-blast-nativo/version.txt); echo "VER=$VER" >> $GITHUB_ENV
           mkdir -p $RUNNER_TEMP/app && cd $RUNNER_TEMP/app
           npm init -y > /dev/null
-          npm install --no-audit --no-fund @capacitor/core@^8.5.2 @capacitor/cli@^8.5.2 @capacitor/android@^8.5.2 @capacitor/app@^8
+          npm install --no-audit --no-fund @capacitor/core@^8.5.2 @capacitor/cli@^8.5.2 @capacitor/android@^8.5.2 @capacitor/app@^8 @capacitor-community/admob@8.4.2
           mkdir www && cp -r $GITHUB_WORKSPACE/wood-blast/. www/
           rm -f www/img/icon-1024.png
           cat > capacitor.config.json <<JSON
@@ -54,6 +54,7 @@ jobs:
               @Override
               public void onCreate(Bundle savedInstanceState) {
                   registerPlugin(PlayGamesPlugin.class);
+                  registerPlugin(BillingPlugin.class);
                   super.onCreate(savedInstanceState);
                   PlayGamesSdk.initialize(this);
                   if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.P) {
@@ -144,6 +145,106 @@ jobs:
               }
           }
           J
+          cat > $JAVA/BillingPlugin.java <<'J'
+          package block.puzzle.game.wood.blast;
+
+          import com.android.billingclient.api.*;
+          import com.getcapacitor.JSObject;
+          import com.getcapacitor.Plugin;
+          import com.getcapacitor.PluginCall;
+          import com.getcapacitor.PluginMethod;
+          import com.getcapacitor.annotation.CapacitorPlugin;
+          import java.util.Collections;
+          import java.util.List;
+
+          /* Compra única "Quitar anuncios" con Google Play Billing */
+          @CapacitorPlugin(name = "Billing")
+          public class BillingPlugin extends Plugin {
+              private BillingClient client;
+              private ProductDetails details;
+              private PluginCall buyCall;
+
+              private void res(PluginCall c, boolean owned) {
+                  JSObject r = new JSObject();
+                  r.put("owned", owned);
+                  if (details != null && details.getOneTimePurchaseOfferDetails() != null) r.put("price", details.getOneTimePurchaseOfferDetails().getFormattedPrice());
+                  c.resolve(r);
+              }
+
+              private void onPurchases(BillingResult br, List<Purchase> list) {
+                  PluginCall c = buyCall; buyCall = null;
+                  boolean owned = false;
+                  if (list != null) for (Purchase p : list) if (handle(p)) owned = true;
+                  if (c == null) return;
+                  if (owned) res(c, true);
+                  else if (br.getResponseCode() == BillingClient.BillingResponseCode.USER_CANCELED) c.reject("cancel");
+                  else if (br.getResponseCode() == BillingClient.BillingResponseCode.ITEM_ALREADY_OWNED) res(c, true);
+                  else c.reject("error " + br.getResponseCode());
+              }
+
+              private boolean handle(Purchase p) {
+                  if (p.getPurchaseState() != Purchase.PurchaseState.PURCHASED) return false;
+                  if (!p.isAcknowledged()) client.acknowledgePurchase(AcknowledgePurchaseParams.newBuilder().setPurchaseToken(p.getPurchaseToken()).build(), r -> {});
+                  return true;
+              }
+
+              private void connect(Runnable ok, PluginCall c) {
+                  if (client == null) client = BillingClient.newBuilder(getContext())
+                      .setListener(this::onPurchases)
+                      .enablePendingPurchases(PendingPurchasesParams.newBuilder().enableOneTimeProducts().build())
+                      .build();
+                  if (client.isReady()) { ok.run(); return; }
+                  client.startConnection(new BillingClientStateListener() {
+                      @Override public void onBillingSetupFinished(BillingResult r) {
+                          if (r.getResponseCode() == BillingClient.BillingResponseCode.OK) ok.run(); else c.reject("billing " + r.getResponseCode());
+                      }
+                      @Override public void onBillingServiceDisconnected() {}
+                  });
+              }
+
+              private void load(String id, Runnable then) {
+                  QueryProductDetailsParams q = QueryProductDetailsParams.newBuilder().setProductList(Collections.singletonList(
+                      QueryProductDetailsParams.Product.newBuilder().setProductId(id).setProductType(BillingClient.ProductType.INAPP).build())).build();
+                  client.queryProductDetailsAsync(q, (br, result) -> {
+                      List<ProductDetails> l = result.getProductDetailsList();
+                      if (l != null && !l.isEmpty()) details = l.get(0);
+                      then.run();
+                  });
+              }
+
+              private void owned(PluginCall c) {
+                  client.queryPurchasesAsync(QueryPurchasesParams.newBuilder().setProductType(BillingClient.ProductType.INAPP).build(), (br, list) -> {
+                      boolean own = false;
+                      String id = c.getString("id");
+                      for (Purchase p : list) if (p.getProducts().contains(id) && handle(p)) own = true;
+                      res(c, own);
+                  });
+              }
+
+              @PluginMethod
+              public void init(PluginCall c) { connect(() -> load(c.getString("id"), () -> owned(c)), c); }
+
+              @PluginMethod
+              public void restore(PluginCall c) { connect(() -> owned(c), c); }
+
+              @PluginMethod
+              public void buy(PluginCall c) {
+                  connect(() -> load(c.getString("id"), () -> {
+                      if (details == null) { c.reject("sin producto"); return; }
+                      buyCall = c;
+                      BillingFlowParams f = BillingFlowParams.newBuilder().setProductDetailsParamsList(Collections.singletonList(
+                          BillingFlowParams.ProductDetailsParams.newBuilder().setProductDetails(details).build())).build();
+                      getActivity().runOnUiThread(() -> {
+                          BillingResult r = client.launchBillingFlow(getActivity(), f);
+                          if (r.getResponseCode() != BillingClient.BillingResponseCode.OK && buyCall != null) {
+                              buyCall = null;
+                              if (r.getResponseCode() == BillingClient.BillingResponseCode.ITEM_ALREADY_OWNED) res(c, true); else c.reject("error " + r.getResponseCode());
+                          }
+                      });
+                  }), c);
+              }
+          }
+          J
           printf '<?xml version="1.0" encoding="utf-8"?>\n<resources>\n    <string name="game_services_project_id" translatable="false">456466002781</string>\n</resources>\n' > $RES/values/games-ids.xml
           python3 - <<'PY'
           p='android/app/src/main/AndroidManifest.xml'; s=open(p).read()
@@ -151,13 +252,13 @@ jobs:
           add += '    <uses-feature android:name="android.hardware.screen.landscape" android:required="false" />\n'
           add += '    <uses-feature android:name="android.hardware.screen.portrait" android:required="false" />\n'
           s = s.replace('<application', add + '    <application', 1)
-          s = s.replace('</application>', '    <meta-data android:name="com.google.android.gms.games.APP_ID" android:value="@string/game_services_project_id"/>\n    </application>', 1)
+          s = s.replace('</application>', '    <meta-data android:name="com.google.android.gms.games.APP_ID" android:value="@string/game_services_project_id"/>\n        <meta-data android:name="com.google.android.gms.ads.APPLICATION_ID" android:value="ca-app-pub-2217401957684585~5605163277"/>\n    </application>', 1)
           s = s.replace('android:name=".MainActivity"', 'android:name=".MainActivity" android:screenOrientation="portrait"', 1)
           open(p,'w').write(s)
           PY
           cat android/app/src/main/AndroidManifest.xml
-          sed -i 's#^dependencies {#dependencies {\n    implementation "com.google.android.gms:play-services-games-v2:22.1.0"#' android/app/build.gradle
-          grep -n "games-v2" android/app/build.gradle
+          sed -i 's#^dependencies {#dependencies {\n    implementation "com.google.android.gms:play-services-games-v2:22.1.0"\n    implementation "com.android.billingclient:billing:8.0.0"#' android/app/build.gradle
+          grep -n "games-v2\|billing" android/app/build.gradle
           npx cap sync android
       - name: Firma y número de versión
         working-directory: ${{ runner.temp }}/app/android
