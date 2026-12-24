@@ -46,6 +46,7 @@ function applyLang() {
   document.documentElement.lang = S.lang;
   document.querySelectorAll("[data-t]").forEach(e => e.textContent = t(e.dataset.t));
   $("#lblPlay").textContent = t("play", { n: S.level });
+  requestAnimationFrame(() => fitText());
 }
 
 /* ---------- azar con semilla ---------- */
@@ -192,7 +193,7 @@ function findPair(tiles) {
 
 /* ---------- pantallas ---------- */
 let G = null;
-function show(id) { document.querySelectorAll(".screen").forEach(s => s.hidden = s.id !== id); if (id === "map") drawMap(); if (id === "home") applyLang(); }
+function show(id) { document.querySelectorAll(".screen").forEach(s => s.hidden = s.id !== id); if (id === "map") drawMap(); if (id === "home") applyLang(); requestAnimationFrame(() => fitText()); }
 
 /* ---------- mapa ---------- */
 function drawMap() {
@@ -404,7 +405,28 @@ startLevel = function (n) {
 };
 
 /* ---------- ventanas ---------- */
-function panel(build) { const p = $("#panel"); p.innerHTML = ""; p.className = ""; build(p); $("#modal").hidden = false; }
+function panel(build) { const p = $("#panel"); p.innerHTML = ""; p.className = ""; build(p); $("#modal").hidden = false; fitText(p); requestAnimationFrame(() => fitText(p)); }
+/* achica el texto que no entra en su botón o cinta (todos los idiomas y pantallas) */
+function fitText(root) {
+  const tw = k => { const r = document.createRange(); r.selectNodeContents(k); const rs = [...r.getClientRects()]; return rs.length ? Math.max(...rs.map(x => x.width)) : 0; };
+  (root || document).querySelectorAll(".pbtn, #panel h2").forEach(b => {
+    if (!b.offsetParent) return;
+    const isH = b.matches("h2");
+    const kids = isH ? [b] : [...b.children].filter(k => k.matches("span,small"));
+    kids.forEach(k => { k.style.fontSize = ""; k.style.whiteSpace = ""; k.style.lineHeight = ""; k.style.maxWidth = ""; });
+    const W = b.clientWidth * (isH ? .74 : .86), H = b.clientHeight * .88;
+    const f0 = kids.map(k => parseFloat(getComputedStyle(k).fontSize));
+    let wrapped = false;
+    for (let i = 0; i < 16; i++) {
+      const tooWide = kids.some(k => tw(k) > W + 1);
+      const tooTall = kids.reduce((a, k) => a + k.getBoundingClientRect().height, 0) > H;
+      if (!tooWide && !(tooTall && !isH)) break;
+      const cur = parseFloat(getComputedStyle(kids[0]).fontSize);
+      if (!isH && !wrapped && cur < f0[0] * .8) { wrapped = true; kids.forEach((k, j) => { k.style.fontSize = f0[j] * .8 + "px"; k.style.whiteSpace = "normal"; k.style.lineHeight = "1.05"; k.style.maxWidth = W + "px"; }); continue; }
+      kids.forEach(k => k.style.fontSize = (parseFloat(getComputedStyle(k).fontSize) * .94).toFixed(1) + "px");
+    }
+  });
+}
 let closePanel = () => { $("#modal").hidden = true; };
 function btn(cls, txt, fn) {
   if (cls === "wood") { const b = mk("button", "link-btn", txt); b.onclick = () => { sfx("tap"); fn(); }; return b; }
@@ -460,6 +482,7 @@ function onResize() {
   document.documentElement.style.setProperty("--app-h", h + "px");
   $("#rotate").hidden = !(innerWidth > innerHeight * 1.15 && innerHeight < 560);
   if (G && !$("#game").hidden) renderBoard(false);
+  fitText();
 }
 window.addEventListener("resize", onResize); window.visualViewport && visualViewport.addEventListener("resize", onResize);
 try { screen.orientation && screen.orientation.lock && screen.orientation.lock("portrait").catch(() => {}); } catch (e) {}
@@ -474,7 +497,7 @@ document.addEventListener("visibilitychange", () => { if (document.hidden) saveG
   list.forEach(src => { const im = new Image(); im.onload = im.onerror = () => { done++; fill.style.width = (done / list.length * 100) + "%"; if (done === list.length) fin(); }; im.src = src; });
   setTimeout(() => { if (!$("#intro").hidden) fin(); }, 6000);
 })();
-window.__mj = { makeBoard, levelSpec, SHAPES, buildLayout, findPair, freeTiles, get G() { return G; }, S };
+window.__mj = { makeBoard, levelSpec, SHAPES, buildLayout, findPair, freeTiles, get G() { return G; }, S, ui: () => ({ win, noMoves, settings, pauseMenu, freePanel, ratePanel, show, startLevel, applyLang }) };
 
 /* ---------- Google Play Juegos: logros y ranking (los ID se completan al crear los logros en Play Console) ---------- */
 const LOGROS = { first_match: "CgkIm5eD1_IDEAIQCA", combo5: "CgkIm5eD1_IDEAIQCQ", combo10: "CgkIm5eD1_IDEAIQDw", nohelp: "CgkIm5eD1_IDEAIQBw", lv5: "CgkIm5eD1_IDEAIQDQ", lv10: "CgkIm5eD1_IDEAIQAA", lv25: "CgkIm5eD1_IDEAIQAw", lv50: "CgkIm5eD1_IDEAIQBA",
@@ -556,13 +579,13 @@ const ADS = { app: "ca-app-pub-2217401957684585~9076051724", inter: "ca-app-pub-
 const GAP = 4 * 60000, FREE = 15 * 60000, PRODUCT = "mahjong_jungle_sin_anuncios";
 const PLAY_URL = "https://play.google.com/store/apps/details?id=mahjong.jungle.mahjong.puzzle";
 const AX = {
-  es: { free: "15 min sin anuncios", freeLeft: "Sin anuncios {n}", title: "Sin anuncios", sub: "Mira un video corto y juega 15 minutos sin anuncios.", video: "▶ Ver video", remove: "Quitar anuncios", once: "{p} · pago único, para siempre", restore: "Restaurar compra",
+  es: { free: "15 min sin anuncios", freeLeft: "Sin anuncios {n}", title: "Sin anuncios", sub: "Mira un video corto y juega 15 minutos sin anuncios.", video: "▶ Ver video", remove: "Quitar anuncios", once: "{p} · pago único", restore: "Restaurar compra",
     loading: "Cargando video…", ok: "¡Listo! 15 minutos sin anuncios", noVideo: "No hay video ahora, prueba en un rato", bought: "¡Gracias! Ya no verás anuncios", failed: "No se completó la compra", nothing: "No hay compras para restaurar", owned: "Sin anuncios ✓",
     likeT: "¿Te gusta el juego?", likeS: "Tu calificación en Google Play nos ayuda muchísimo a seguir mejorándolo.", rate: "⭐ Calificar en Google Play", later: "Ahora no", rateRow: "Calificar el juego", web: "Disponible en la app" },
-  en: { free: "15 min ad-free", freeLeft: "Ad-free {n}", title: "No ads", sub: "Watch a short video and play 15 minutes without ads.", video: "▶ Watch video", remove: "Remove ads", once: "{p} · one-time payment, forever", restore: "Restore purchase",
+  en: { free: "15 min ad-free", freeLeft: "Ad-free {n}", title: "No ads", sub: "Watch a short video and play 15 minutes without ads.", video: "▶ Watch video", remove: "Remove ads", once: "{p} · one-time", restore: "Restore purchase",
     loading: "Loading video…", ok: "Done! 15 minutes without ads", noVideo: "No video right now, try again soon", bought: "Thank you! No more ads", failed: "The purchase wasn't completed", nothing: "No purchases to restore", owned: "Ad-free ✓",
     likeT: "Enjoying the game?", likeS: "Your rating on Google Play helps us a lot to keep improving it.", rate: "⭐ Rate on Google Play", later: "Not now", rateRow: "Rate the game", web: "Available in the app" },
-  pt: { free: "15 min sem anúncios", freeLeft: "Sem anúncios {n}", title: "Sem anúncios", sub: "Assista a um vídeo curto e jogue 15 minutos sem anúncios.", video: "▶ Ver vídeo", remove: "Remover anúncios", once: "{p} · pagamento único, para sempre", restore: "Restaurar compra",
+  pt: { free: "15 min sem anúncios", freeLeft: "Sem anúncios {n}", title: "Sem anúncios", sub: "Assista a um vídeo curto e jogue 15 minutos sem anúncios.", video: "▶ Ver vídeo", remove: "Remover anúncios", once: "{p} · pagamento único", restore: "Restaurar compra",
     loading: "Carregando vídeo…", ok: "Pronto! 15 minutos sem anúncios", noVideo: "Sem vídeo agora, tente daqui a pouco", bought: "Obrigado! Você não verá mais anúncios", failed: "A compra não foi concluída", nothing: "Nenhuma compra para restaurar", owned: "Sem anúncios ✓",
     likeT: "Está gostando do jogo?", likeS: "Sua avaliação no Google Play nos ajuda muito a continuar melhorando.", rate: "⭐ Avaliar no Google Play", later: "Agora não", rateRow: "Avaliar o jogo", web: "Disponível no app" }
 };
@@ -647,8 +670,8 @@ function freePanel() {
     p.appendChild(mk("h2", null, ax("title")));
     p.appendChild(mk("p", null, ax("sub")));
     const v = btn("green", ax("video"), async () => {
-      if (v.disabled) return; v.disabled = true; v.textContent = ax("loading");
-      const ok = await rewardAd(); v.disabled = false; v.textContent = ax("video");
+      if (v.disabled) return; v.disabled = true; v.firstChild.textContent = ax("loading");
+      const ok = await rewardAd(); v.disabled = false; if (v.firstChild) v.firstChild.textContent = ax("video");
       if (ok) { AD.freeUntil = Date.now() + FREE; adSave(); closePanel(); paintFree(); toastL(ax("ok")); } else toastL(ax("noVideo"));
     }); p.appendChild(v);
     const b = btn("orange", ax("remove"), buyNoAds); b.appendChild(mk("small", null, ax("once", { p: price }))); p.appendChild(b);

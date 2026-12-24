@@ -20,7 +20,7 @@ img{-webkit-user-drag:none}
 .pbtn.big{height:min(22vw,96px);width:min(84vw,370px)}
 .pbtn span{font-weight:900;font-size:min(6.2vw,27px);letter-spacing:.3px;text-shadow:0 2px 0 rgba(0,0,0,.45),0 0 2px rgba(0,0,0,.5);-webkit-text-stroke:1px rgba(60,30,0,.35);padding:0 18px;white-space:nowrap}
 .pbtn.big span{font-size:min(7vw,31px)}
-.pbtn small{display:block;font-size:13px;font-weight:700;opacity:.95}
+.pbtn small{display:block;font-size:13px;font-weight:700;opacity:.95;white-space:nowrap;padding:0 14px}
 .pbtn:active,.rbtn:active,.booster:active,.chip:active{transform:scale(.94)}
 .rbtn{width:48px;height:48px;flex:none;transition:transform .08s;filter:drop-shadow(0 3px 4px rgba(0,0,0,.35))}
 .rbtn img{width:100%;height:100%}
@@ -87,7 +87,7 @@ img{-webkit-user-drag:none}
 #modal{position:fixed;inset:0;z-index:20;display:flex;align-items:center;justify-content:center;background:rgba(0,0,0,.55);animation:fade .2s}
 #modal[hidden]{display:none}
 @keyframes fade{from{opacity:0}}
-#panel{position:relative;width:min(90vw,400px);min-height:min(110vw,480px);background:url(img/ui/panel.webp) center/100% 100% no-repeat;padding:min(21vw,90px) min(15vw,64px) min(17vw,72px);display:flex;flex-direction:column;align-items:center;gap:12px;color:var(--ink);text-align:center;animation:pop .35s cubic-bezier(.2,1.4,.4,1)}
+#panel{position:relative;width:min(90vw,400px);min-height:min(110vw,480px);background:url(img/ui/panel.webp) center/100% 100% no-repeat;padding:min(25vw,104px) min(19vw,80px) min(17vw,72px);display:flex;flex-direction:column;align-items:center;gap:12px;color:var(--ink);text-align:center;animation:pop .35s cubic-bezier(.2,1.4,.4,1)}
 #panel h2{position:absolute;top:min(-2vw,-6px);left:50%;transform:translateX(-50%);width:min(84vw,370px);height:min(25vw,110px);background:url(img/ui/ribbon.webp) center/100% 100% no-repeat;display:flex;align-items:center;justify-content:center;padding-bottom:min(3vw,12px);font-size:min(6.4vw,27px);font-weight:900;color:#fff;text-shadow:0 2px 0 #6b0f0f;white-space:nowrap}
 #panel p{font-weight:700;font-size:17px;line-height:1.3}
 #panel .x{position:absolute;right:min(5vw,20px);top:min(14vw,58px);width:36px;height:36px;border-radius:50%;background:#8b4513;color:#fff;font-weight:900;font-size:18px;border:2px solid #ffd35a}
@@ -126,3 +126,15 @@ select{font:inherit;font-weight:800;padding:6px 8px;border-radius:10px;border:2p
 #panel.set .pbtn span{font-size:min(4.8vw,20px)}
 #panel{max-height:94vh;overflow:visible}
 #panel.set .pbtn{width:94%}
+
+#panel.set .howto{font-size:12.5px;padding:0 6px}
+@media (max-height:620px){
+ #panel{gap:7px;min-height:0;padding-top:min(19vw,80px);padding-bottom:min(19vw,80px)}
+ .link-btn{font-size:14px;margin-top:0}
+ .stars img{width:48px;height:48px}.stars img.mid{width:62px;height:62px}
+ .big-num{font-size:28px}
+ #panel p{font-size:15px}
+ #panel .pbtn{height:min(14vw,58px)}
+}
+@media (max-height:620px){#panel.set .howto{font-size:11.5px;line-height:1.2}#panel.set{padding-top:min(34vw,140px)}}
+#panel.set select{max-width:66%;font-size:14px}
