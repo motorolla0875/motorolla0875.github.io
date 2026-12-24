@@ -477,8 +477,9 @@ document.addEventListener("visibilitychange", () => { if (document.hidden) saveG
 window.__mj = { makeBoard, levelSpec, SHAPES, buildLayout, findPair, freeTiles, get G() { return G; }, S };
 
 /* ---------- Google Play Juegos: logros y ranking (los ID se completan al crear los logros en Play Console) ---------- */
-const LOGROS = { first_match: "", combo5: "", combo10: "", nohelp: "", lv5: "", lv10: "", lv25: "", lv50: "", lv100: "", lv200: "", daily1: "", daily7: "", matches500: "", matches2000: "", classic1: "", stars50: "" };
-const RANKING = "";
+const LOGROS = { first_match: "CgkIm5eD1_IDEAIQCA", combo5: "CgkIm5eD1_IDEAIQCQ", combo10: "CgkIm5eD1_IDEAIQDw", nohelp: "CgkIm5eD1_IDEAIQBw", lv5: "CgkIm5eD1_IDEAIQDQ", lv10: "CgkIm5eD1_IDEAIQAA", lv25: "CgkIm5eD1_IDEAIQAw", lv50: "CgkIm5eD1_IDEAIQBA",
+  lv100: "CgkIm5eD1_IDEAIQDg", lv200: "CgkIm5eD1_IDEAIQDA", daily1: "CgkIm5eD1_IDEAIQAg", daily7: "CgkIm5eD1_IDEAIQAQ", matches500: "CgkIm5eD1_IDEAIQBg", matches2000: "CgkIm5eD1_IDEAIQCg", classic1: "CgkIm5eD1_IDEAIQCw", stars50: "CgkIm5eD1_IDEAIQBQ" };
+const RANKING = "CgkIm5eD1_IDEAIQEA";
 const PGS = () => { try { const C = window.Capacitor; return C && C.isNativePlatform && C.isNativePlatform() && C.Plugins && C.Plugins.PlayGames ? C.Plugins.PlayGames : null; } catch (e) { return null; } };
 let pgsOk = false;
 function logro(k) { if (!S.ach) S.ach = {}; if (!S.ach[k]) { S.ach[k] = 1; store(); } const P = PGS(); if (P && pgsOk && LOGROS[k]) P.unlockAchievement({ id: LOGROS[k] }).catch(() => {}); }
@@ -551,7 +552,7 @@ function vib(p) { if (!S.vib) return; try { navigator.vibrate && navigator.vibra
    - Botón "15 min sin anuncios": video con premio. Ahí también se ofrece quitar los anuncios para siempre.
    - "¿Te gusta el juego?" con enlace para calificar en Google Play: aparece siempre, cada 3 partidas terminadas.
    En la web no hay anuncios; con ?anuncios=prueba se simula todo para probarlo. */
-const ADS = { app: "", inter: "", premio: "" }; // se completan al crear la app en AdMob
+const ADS = { app: "ca-app-pub-2217401957684585~9076051724", inter: "ca-app-pub-2217401957684585/8809467577", premio: "ca-app-pub-2217401957684585/6790643045" };
 const GAP = 4 * 60000, FREE = 15 * 60000, PRODUCT = "mahjong_jungle_sin_anuncios";
 const PLAY_URL = "https://play.google.com/store/apps/details?id=mahjong.jungle.mahjong.puzzle";
 const AX = {

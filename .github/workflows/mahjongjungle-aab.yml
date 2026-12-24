@@ -245,14 +245,14 @@ jobs:
               }
           }
           J
-          printf '<?xml version="1.0" encoding="utf-8"?>\n<resources>\n    <string name="game_services_project_id" translatable="false">PENDIENTE_PLAY_GAMES</string>\n</resources>\n' > $RES/values/games-ids.xml
+          printf '<?xml version="1.0" encoding="utf-8"?>\n<resources>\n    <string name="game_services_project_id" translatable="false">133863361435</string>\n</resources>\n' > $RES/values/games-ids.xml
           python3 - <<'PY'
           p='android/app/src/main/AndroidManifest.xml'; s=open(p).read()
           add = '    <uses-permission android:name="android.permission.VIBRATE" />\n'
           add += '    <uses-feature android:name="android.hardware.screen.landscape" android:required="false" />\n'
           add += '    <uses-feature android:name="android.hardware.screen.portrait" android:required="false" />\n'
           s = s.replace('<application', add + '    <application', 1)
-          s = s.replace('</application>', '    <meta-data android:name="com.google.android.gms.games.APP_ID" android:value="@string/game_services_project_id"/>\n        <meta-data android:name="com.google.android.gms.ads.APPLICATION_ID" android:value="PENDIENTE_ADMOB_APP_ID"/>\n    </application>', 1)
+          s = s.replace('</application>', '    <meta-data android:name="com.google.android.gms.games.APP_ID" android:value="@string/game_services_project_id"/>\n        <meta-data android:name="com.google.android.gms.ads.APPLICATION_ID" android:value="ca-app-pub-2217401957684585~9076051724"/>\n    </application>', 1)
           s = s.replace('android:name=".MainActivity"', 'android:name=".MainActivity" android:screenOrientation="portrait"', 1)
           open(p,'w').write(s)
           PY
