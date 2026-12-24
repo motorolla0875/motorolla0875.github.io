@@ -1,0 +1,9 @@
+{
+  "name": "capacitor-adhani-local",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Plugin propio (dmith.builds): avisos del Azan con notificaciones locales para iPhone.",
+  "main": "index.js",
+  "files": ["index.js", "ios/Sources", "Package.swift"],
+  "capacitor": { "ios": { "src": "ios" } }
+}

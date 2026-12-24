@@ -1,0 +1,141 @@
+name: iPhone - Adhani (TestFlight)
+
+# Toma motorolla0875.github.io/adhani, la envuelve con Capacitor para iPhone (con el plugin propio de avisos del Azan), la firma y la sube a TestFlight.
+# Se compila en este repo público (minutos gratis). Usa la clave de App Store Connect (secretos ASC_KEY_ID, ASC_ISSUER_ID, ASC_KEY_P8).
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  ios:
+    runs-on: macos-15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - name: Elegir la versión más nueva de Xcode
+        run: |
+          XC=$(ls -d /Applications/Xcode*.app | sort -V | tail -1)
+          sudo xcode-select -s "$XC"
+          xcodebuild -version
+
+      - name: Armar el proyecto
+        run: |
+          mkdir -p $RUNNER_TEMP/app && cd $RUNNER_TEMP/app
+          npm init -y > /dev/null
+          npm install --no-audit --no-fund @capacitor/core@^8.5.2 @capacitor/cli@^8.5.2 @capacitor/ios@^8.5.2 @capacitor/app@^8 @capacitor-community/admob@8.4.2 @revenuecat/purchases-capacitor@13.6.0
+          # avisos del Azan (plugin propio)
+          mkdir -p plugins && cp -r $GITHUB_WORKSPACE/plugins/adhani plugins/
+          npm install --no-audit --no-fund ./plugins/adhani
+          mkdir www && cp -r $GITHUB_WORKSPACE/adhani/. www/
+          rm -f www/img/icon-1024.png
+          # sonidos de aviso de 30 s (el plugin los copia a Library/Sounds)
+          cp $GITHUB_WORKSPACE/adhani-ios/azan-ios.caf $GITHUB_WORKSPACE/adhani-ios/azan-corto-ios.caf www/
+          cat > capacitor.config.json <<JSON
+          { "appId": "com.dmithbuilds.adhani", "appName": "Adhani", "webDir": "www", "backgroundColor": "#0b2a2a",
+            "ios": { "backgroundColor": "#0b2a2a", "contentInset": "never" },
+            "plugins": { "SystemBars": { "style": "DARK", "insetsHandling": "css" } } }
+          JSON
+          npx cap add ios
+          npx cap sync ios
+          grep -i "adhani" ios/App/CapApp-SPM/Package.swift || { echo "::error::El plugin Adhani no quedó en el proyecto"; exit 1; }
+          P=ios/App/App/Info.plist
+          B=/usr/libexec/PlistBuddy
+          # vertical
+          $B -c "Delete :UISupportedInterfaceOrientations" $P || true
+          $B -c "Add :UISupportedInterfaceOrientations array" $P
+          $B -c "Add :UISupportedInterfaceOrientations:0 string UIInterfaceOrientationPortrait" $P
+          $B -c "Delete :UISupportedInterfaceOrientations~ipad" $P || true
+          $B -c "Add :UISupportedInterfaceOrientations~ipad array" $P
+          $B -c "Add :UISupportedInterfaceOrientations~ipad:0 string UIInterfaceOrientationPortrait" $P
+          $B -c "Add :UISupportedInterfaceOrientations~ipad:1 string UIInterfaceOrientationPortraitUpsideDown" $P
+          $B -c "Add :UIRequiresFullScreen bool true" $P || true
+          $B -c "Add :ITSAppUsesNonExemptEncryption bool false" $P || true
+          # barra de la hora con letras claras (fondo oscuro)
+          $B -c "Add :UIStatusBarStyle string UIStatusBarStyleLightContent" $P || $B -c "Set :UIStatusBarStyle UIStatusBarStyleLightContent" $P
+          # permisos: ubicación (para los horarios) y brújula (Qibla)
+          plutil -insert NSLocationWhenInUseUsageDescription -string "Adhani uses your location to calculate accurate prayer times and the Qibla direction. It stays on your device." $P || true
+          plutil -insert NSMotionUsageDescription -string "Adhani uses the compass to show the Qibla direction." $P || true
+          # el Azan dentro de la app se escucha aunque la app pase a segundo plano
+          $B -c "Add :UIBackgroundModes array" $P || true
+          $B -c "Add :UIBackgroundModes:0 string audio" $P || true
+          # anuncios de Google AdMob: ID de la app, aviso de seguimiento de Apple y red de Google
+          $B -c "Add :GADApplicationIdentifier string ca-app-pub-2217401957684585~1321174031" $P
+          $B -c "Add :NSUserTrackingUsageDescription string This lets us show you more relevant ads. If you don't allow it, you'll still see ads, just less personalized." $P
+          $B -c "Add :SKAdNetworkItems array" $P || true
+          $B -c "Add :SKAdNetworkItems:0 dict" $P
+          $B -c "Add :SKAdNetworkItems:0:SKAdNetworkIdentifier string cstr6suwn9.skadnetwork" $P
+          # nombre del ícono
+          $B -c "Set :CFBundleDisplayName Adhani" $P || $B -c "Add :CFBundleDisplayName string Adhani" $P
+          # nombre del ícono en árabe y urdu
+          for L in "ar:أذاني" "ur:اذانی"; do mkdir -p ios/App/App/${L%%:*}.lproj; printf '"CFBundleDisplayName" = "%s";\n' "${L#*:}" > ios/App/App/${L%%:*}.lproj/InfoPlist.strings; done
+          ICON=$(ls ios/App/App/Assets.xcassets/AppIcon.appiconset/*.png | head -1)
+          cp $GITHUB_WORKSPACE/adhani-ios/ios-1024.png "$ICON"
+          ls ios/App
+
+      - name: Preparar la clave de App Store Connect
+        env:
+          ASC_KEY_P8: ${{ secrets.ASC_KEY_P8 }}
+          ASC_KEY_ID: ${{ secrets.ASC_KEY_ID }}
+        run: |
+          if [ -z "$ASC_KEY_ID" ] || [ -z "$ASC_KEY_P8" ]; then echo "::error::Faltan los secretos ASC_KEY_ID o ASC_KEY_P8 en este repo"; exit 1; fi
+          mkdir -p ~/private_keys
+          echo "$ASC_KEY_P8" > ~/private_keys/AuthKey_${ASC_KEY_ID}.p8
+
+      - name: Compilar y firmar
+        working-directory: ${{ runner.temp }}/app/ios/App
+        run: |
+          if [ -d App.xcworkspace ]; then SRC="-workspace App.xcworkspace"; else SRC="-project App.xcodeproj"; fi
+          VER=$(cat $GITHUB_WORKSPACE/adhani-ios/version.txt); VER=${VER:-1.0}
+          echo "Versión $VER (build $((${{ github.run_number }}+10)))"
+          xcodebuild $SRC -scheme App -configuration Release \
+            -destination 'generic/platform=iOS' -archivePath $RUNNER_TEMP/Adhani.xcarchive \
+            DEVELOPMENT_TEAM=Q677EFH8H6 CODE_SIGNING_ALLOWED=YES CODE_SIGNING_REQUIRED=NO CODE_SIGN_IDENTITY="-" \
+            CODE_SIGN_STYLE=Manual PROVISIONING_PROFILE_SPECIFIER="" AD_HOC_CODE_SIGNING_ALLOWED=YES CODE_SIGN_INJECT_BASE_ENTITLEMENTS=NO \
+            MARKETING_VERSION=$VER CURRENT_PROJECT_VERSION=$((${{ github.run_number }}+10)) \
+            archive > $RUNNER_TEMP/archive.log 2>&1 || {
+              grep -E "error:|Error |No profiles|No signing|No Account|requires a provisioning|Code Signing" $RUNNER_TEMP/archive.log | sort -u | head -15 | while read -r l; do echo "::error::$l"; done
+              tail -25 $RUNNER_TEMP/archive.log | while read -r l; do echo "::warning::$l"; done
+              exit 1; }
+          tail -5 $RUNNER_TEMP/archive.log
+
+      - name: Subir a TestFlight
+        working-directory: ${{ runner.temp }}/app/ios/App
+        env:
+          ASC_KEY_ID: ${{ secrets.ASC_KEY_ID }}
+          ASC_ISSUER_ID: ${{ secrets.ASC_ISSUER_ID }}
+        run: |
+          cat > $RUNNER_TEMP/export.plist <<PLIST
+          <?xml version="1.0" encoding="UTF-8"?>
+          <!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+          <plist version="1.0"><dict>
+            <key>method</key><string>app-store-connect</string>
+            <key>destination</key><string>upload</string>
+            <key>teamID</key><string>Q677EFH8H6</string>
+            <key>signingStyle</key><string>automatic</string>
+            <key>manageAppVersionAndBuildNumber</key><false/>
+          </dict></plist>
+          PLIST
+          xcodebuild -exportArchive -archivePath $RUNNER_TEMP/Adhani.xcarchive \
+            -exportOptionsPlist $RUNNER_TEMP/export.plist -exportPath $RUNNER_TEMP/export \
+            -allowProvisioningUpdates \
+            -authenticationKeyPath ~/private_keys/AuthKey_${ASC_KEY_ID}.p8 \
+            -authenticationKeyID "$ASC_KEY_ID" -authenticationKeyIssuerID "$ASC_ISSUER_ID" > $RUNNER_TEMP/export.log 2>&1 || {
+              grep -E "error:|Error |No profiles|No signing|No Account|upload|Upload" $RUNNER_TEMP/export.log | sort -u | head -15 | while read -r l; do echo "::error::$l"; done
+              tail -25 $RUNNER_TEMP/export.log | while read -r l; do echo "::warning::$l"; done
+              exit 1; }
+          tail -8 $RUNNER_TEMP/export.log
+
+      - name: Guardar el registro si falla
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: adhani-ios-registro
+          path: |
+            ${{ runner.temp }}/archive.log
+            ${{ runner.temp }}/export.log
+          retention-days: 3
