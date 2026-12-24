@@ -206,7 +206,7 @@ function drawMap() {
     const s = Math.floor((n - 1) / perSeg), i = (n - 1) % perSeg;
     const y = (segs - s) * segH - (i + .5) * segH / perSeg;
     const x = W * (.5 + .3 * Math.sin((n - 1) * .9));
-    const d = mk("button", "node" + (n < S.level ? " done" : n === S.level ? " cur" : ""), String(n));
+    const d = mk("button", "node" + (n < S.level ? " done" : n === S.level ? " cur" : " lock"), String(n));
     d.style.left = x + "px"; d.style.top = y + "px";
     if (n < S.level) { const st = mk("div", "st"); for (let k = 0; k < 3; k++) { const im = mk("img"); im.src = "img/ui/star.webp"; if (k >= (S.stars[n] || 1)) im.style.filter = "grayscale(1) brightness(.5)"; st.appendChild(im); } d.appendChild(st); }
     if (n <= S.level) d.onclick = () => { sfx("tap"); startLevel(n); };
@@ -404,7 +404,7 @@ startLevel = function (n) {
 };
 
 /* ---------- ventanas ---------- */
-function panel(build) { const p = $("#panel"); p.innerHTML = ""; build(p); $("#modal").hidden = false; }
+function panel(build) { const p = $("#panel"); p.innerHTML = ""; p.className = ""; build(p); $("#modal").hidden = false; }
 let closePanel = () => { $("#modal").hidden = true; };
 function btn(cls, txt, fn) {
   if (cls === "wood") { const b = mk("button", "link-btn", txt); b.onclick = () => { sfx("tap"); fn(); }; return b; }
@@ -414,16 +414,18 @@ function panelMsg(title, msg) { panel(p => { const x = mk("button", "x", "✕");
 function sw(label, key) { const r = mk("div", "row"); r.appendChild(mk("span", null, label)); const s = mk("button", "switch" + (S[key] ? " on" : "")); s.onclick = () => { S[key] = !S[key]; s.classList.toggle("on", S[key]); store(); sfx("tap"); }; r.appendChild(s); return r; }
 function settings() {
   panel(p => {
+    p.classList.add("set");
     const x = mk("button", "x", "✕"); x.onclick = closePanel; p.appendChild(x);
     p.appendChild(mk("h2", null, t("settings")));
-    p.appendChild(sw(t("sound"), "sound")); p.appendChild(sw(t("vibration"), "vib"));
     const r = mk("div", "row"); r.appendChild(mk("span", null, t("language"))); const sel = mk("select");
-    [["es", "Español"], ["en", "English"], ["pt", "Português"]].forEach(([v, l]) => { const o = mk("option", null, l); o.value = v; if (v === S.lang) o.selected = true; sel.appendChild(o); });
-    sel.onchange = () => { S.lang = sel.value; store(); applyLang(); settings(); paintFree(); if (G && !$("#game").hidden) hud(); }; r.appendChild(sel); p.appendChild(r);
-    p.appendChild(mk("p", null, t("howto")));
+    [["en", "English"], ["es", "Español"], ["pt", "Português"]].forEach(([v, l]) => { const o = mk("option", null, l); o.value = v; if (v === S.lang) o.selected = true; sel.appendChild(o); });
+    sel.onchange = () => { S.lang = sel.value; store(); applyLang(); settings(); paintFree(); if (G && !$("#game").hidden) hud(); if (!$("#map").hidden) drawMap(); }; r.appendChild(sel); p.appendChild(r);
+    p.appendChild(sw(t("sound"), "sound")); p.appendChild(sw(t("vibration"), "vib"));
+    p.appendChild(mk("div", "sep"));
     p.appendChild(btn("green", ax("rate"), openPlay));
     if (AD.owned) p.appendChild(mk("p", null, ax("owned")));
-    else if (BIL() || adTest) { const b = btn("orange", ax("remove"), buyNoAds); b.appendChild(mk("small", null, ax("once", { p: price }))); p.appendChild(b); const rr = mk("button", "link-btn", ax("restore")); rr.onclick = () => { sfx("tap"); restoreNoAds(); }; p.appendChild(rr); }
+    else if (BIL() || adTest) { const b = btn("orange", ax("remove") + " · " + price, buyNoAds); p.appendChild(b); const rr = mk("button", "link-btn", ax("restore")); rr.onclick = () => { sfx("tap"); restoreNoAds(); }; p.appendChild(rr); }
+    p.appendChild(mk("p", "howto", t("howto")));
   });
 }
 function pauseMenu() {
@@ -551,7 +553,7 @@ function vib(p) { if (!S.vib) return; try { navigator.vibrate && navigator.vibra
    En la web no hay anuncios; con ?anuncios=prueba se simula todo para probarlo. */
 const ADS = { app: "", inter: "", premio: "" }; // se completan al crear la app en AdMob
 const GAP = 4 * 60000, FREE = 15 * 60000, PRODUCT = "mahjong_jungle_sin_anuncios";
-const PLAY_URL = "https://play.google.com/store/apps/details?id=mahjong.puzzle.game.jungle";
+const PLAY_URL = "https://play.google.com/store/apps/details?id=mahjong.jungle.mahjong.puzzle";
 const AX = {
   es: { free: "15 min sin anuncios", freeLeft: "Sin anuncios {n}", title: "Sin anuncios", sub: "Mira un video corto y juega 15 minutos sin anuncios.", video: "▶ Ver video", remove: "Quitar anuncios", once: "{p} · pago único, para siempre", restore: "Restaurar compra",
     loading: "Cargando video…", ok: "¡Listo! 15 minutos sin anuncios", noVideo: "No hay video ahora, prueba en un rato", bought: "¡Gracias! Ya no verás anuncios", failed: "No se completó la compra", nothing: "No hay compras para restaurar", owned: "Sin anuncios ✓",

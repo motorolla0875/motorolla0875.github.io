@@ -30,16 +30,16 @@ jobs:
           mkdir www && cp -r $GITHUB_WORKSPACE/mahjong-jungle/. www/
           rm -f www/img/icon-1024.png
           cat > capacitor.config.json <<JSON
-          { "appId": "mahjong.puzzle.game.jungle", "appName": "Mahjong Jungle", "webDir": "www",
+          { "appId": "mahjong.jungle.mahjong.puzzle", "appName": "Mahjong Jungle", "webDir": "www",
             "backgroundColor": "#6b3c1c", "android": { "backgroundColor": "#6b3c1c" } }
           JSON
           npx cap add android
           RES=android/app/src/main/res
-          JAVA=android/app/src/main/java/mahjong/puzzle/game/jungle
+          JAVA=android/app/src/main/java/mahjong/jungle/mahjong/puzzle
           rm -rf $RES/mipmap-anydpi-v26
           cp -r $GITHUB_WORKSPACE/mahjong-jungle-nativo/icono/. $RES/
           cat > $JAVA/MainActivity.java <<'J'
-          package mahjong.puzzle.game.jungle;
+          package mahjong.jungle.mahjong.puzzle;
 
           import android.os.Build;
           import android.os.Bundle;
@@ -79,7 +79,7 @@ jobs:
           }
           J
           cat > $JAVA/PlayGamesPlugin.java <<'J'
-          package mahjong.puzzle.game.jungle;
+          package mahjong.jungle.mahjong.puzzle;
 
           import com.getcapacitor.JSObject;
           import com.getcapacitor.Plugin;
@@ -146,7 +146,7 @@ jobs:
           }
           J
           cat > $JAVA/BillingPlugin.java <<'J'
-          package mahjong.puzzle.game.jungle;
+          package mahjong.jungle.mahjong.puzzle;
 
           import com.android.billingclient.api.*;
           import com.getcapacitor.JSObject;
