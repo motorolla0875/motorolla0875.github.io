@@ -1,0 +1,73 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<meta name="theme-color" content="#0f3d24">
+<title>Mahjong Jungle: Mahjong Puzzle</title>
+<link rel="icon" href="img/icon.png"><link rel="apple-touch-icon" href="img/icon.png">
+<link rel="preload" as="image" href="img/bg.webp">
+<link rel="stylesheet" href="style.css?v=1">
+</head>
+<body>
+<div id="app">
+  <!-- intro -->
+  <section id="intro" class="screen">
+    <img class="intro-logo" src="img/ui/logo.webp" alt="Mahjong Jungle">
+    <div class="loadbar"><i id="loadFill"></i></div>
+  </section>
+
+  <!-- inicio -->
+  <section id="home" class="screen" hidden>
+    <button class="rbtn gear" data-act="settings" aria-label="Ajustes"><img src="img/ui/i-gear.webp" alt=""></button>
+    <div class="home-inner">
+      <img class="logo" src="img/ui/logo.webp" alt="Mahjong Jungle">
+      <div class="home-btns">
+        <button class="pbtn green big" data-act="journey"><span id="lblPlay">Nivel 1</span></button>
+        <button class="pbtn orange" data-act="daily"><span data-t="daily">Desafío diario</span></button>
+        <button class="pbtn orange" data-act="classic"><span data-t="classic">Clásico</span></button>
+      </div>
+      <div class="pgs-row" id="pgsRow" hidden>
+        <button class="chip" id="btnLogros"><img src="img/ui/i-star.webp" alt=""><span data-t="achievements">Logros</span></button>
+        <button class="chip" id="btnRanking"><img src="img/ui/star.webp" alt=""><span data-t="ranking">Ranking</span></button>
+      </div>
+    </div>
+  </section>
+
+  <!-- mapa -->
+  <section id="map" class="screen" hidden>
+    <div class="topbar">
+      <button class="rbtn" data-act="home" aria-label="Inicio"><img src="img/ui/i-home.webp" alt=""></button>
+      <div class="bar-title" data-t="journey">Viaje</div>
+      <button class="rbtn" data-act="settings" aria-label="Ajustes"><img src="img/ui/i-gear.webp" alt=""></button>
+    </div>
+    <div id="mapScroll"><div id="mapPath"></div></div>
+    <div class="map-foot"><button class="pbtn green" id="btnPlayLevel"><span></span></button></div>
+  </section>
+
+  <!-- juego -->
+  <section id="game" class="screen" hidden>
+    <div class="topbar">
+      <button class="rbtn" data-act="pause" aria-label="Pausa"><img src="img/ui/i-pause.webp" alt=""></button>
+      <div class="hud">
+        <div class="hud-title" id="hudTitle">Nivel 1</div>
+        <div class="hud-sub"><span id="hudLeft">0</span> · <span id="hudScore">0</span></div>
+      </div>
+      <div class="gtop-r"></div>
+    </div>
+    <div id="boardWrap"><div id="board"></div><div id="fx"></div></div>
+    <div class="bottombar">
+      <button class="booster" data-act="hint"><img src="img/ui/i-hint.webp" alt=""><b id="cHint">3</b></button>
+      <button class="booster" data-act="undo"><img src="img/ui/i-undo.webp" alt=""><b id="cUndo">3</b></button>
+      <button class="booster" data-act="shuffle"><img src="img/ui/i-shuffle.webp" alt=""><b id="cShuffle">2</b></button>
+    </div>
+    <div id="toast"></div>
+  </section>
+
+  <!-- ventanas -->
+  <div id="modal" hidden><div id="panel"></div></div>
+  <div id="rotate" hidden><img src="img/ui/logo.webp" alt=""><p data-t="rotate">Gira el teléfono</p></div>
+</div>
+<script src="game.js?v=1"></script>
+</body>
+</html>
