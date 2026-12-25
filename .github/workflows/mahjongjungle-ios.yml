@@ -4,6 +4,11 @@ name: iPhone - Mahjong Jungle (TestFlight)
 # Se compila en este repo público (minutos gratis). Usa la clave de App Store Connect (secretos ASC_KEY_ID, ASC_ISSUER_ID, ASC_KEY_P8).
 on:
   workflow_dispatch:
+    inputs:
+      prueba:
+        description: "Anuncios de PRUEBA de Google (solo para probar en TestFlight, NO enviar a revisión)"
+        type: boolean
+        default: false
 
 permissions:
   contents: read
@@ -75,6 +80,14 @@ jobs:
           sed -i '' 's#INFOPLIST_FILE = App/Info.plist;#INFOPLIST_FILE = App/Info.plist; CODE_SIGN_ENTITLEMENTS = App/App.entitlements;#' ios/App/App.xcodeproj/project.pbxproj
           grep -c "CODE_SIGN_ENTITLEMENTS" ios/App/App.xcodeproj/project.pbxproj
           # ícono (1024 sin transparencia)
+          # compilación de PRUEBA: anuncios de prueba de Google y sin la espera de 4 minutos
+          if [ "${{ github.event.inputs.prueba }}" = "true" ]; then
+            echo "::warning::COMPILACIÓN CON ANUNCIOS DE PRUEBA - no enviar a revisión"
+            G=ios/App/App/public/game.js
+            sed -i '' 's#ca-app-pub-2217401957684585~2825573807#ca-app-pub-3940256099942544~1458002511#; s#ca-app-pub-2217401957684585/7970089277#ca-app-pub-3940256099942544/4411468910#; s#ca-app-pub-2217401957684585/6239214361#ca-app-pub-3940256099942544/1712485313#; s#const GAP = 4 \* 60000#const GAP = 20000#' $G
+            grep -c "3940256099942544" $G
+            $B -c "Set :GADApplicationIdentifier ca-app-pub-3940256099942544~1458002511" $P
+          fi
           ICON=$(ls ios/App/App/Assets.xcassets/AppIcon.appiconset/*.png | head -1)
           cp $GITHUB_WORKSPACE/mahjong-jungle-ios/ios-1024.png "$ICON"
           ls ios/App
