@@ -146,6 +146,43 @@ def gamecenter():
             print("ranking", loc, "ok" if r else "fallo")
     print("ranking", L["id"], lid)
 
+
+# ---------------- capturas ----------------
+def upload_shot(set_id, path):
+    data = open(path, "rb").read()
+    r = call("POST", "/appScreenshots", {"data": {"type": "appScreenshots", "attributes": {"fileSize": len(data), "fileName": os.path.basename(path)},
+             "relationships": {"appScreenshotSet": rel("appScreenshotSets", set_id)}}})
+    if not r: return False
+    sh = r["data"]
+    for op in sh["attributes"]["uploadOperations"]:
+        hd = {h["name"]: h["value"] for h in op.get("requestHeaders", [])}
+        rr = requests.request(op["method"], op["url"], headers=hd, data=data[op["offset"]: op["offset"] + op["length"]], timeout=120)
+        if rr.status_code >= 300: print("ERROR subida", rr.status_code); return False
+    import hashlib
+    r = call("PATCH", f"/appScreenshots/{sh['id']}", {"data": {"type": "appScreenshots", "id": sh["id"], "attributes": {
+        "uploaded": True, "sourceFileChecksum": hashlib.md5(data).hexdigest()}}})
+    return r is not None
+
+def shots():
+    v = call("GET", f"/apps/{APP}/appStoreVersions?filter[platform]=IOS")["data"][0]["id"]
+    locs = {x["attributes"]["locale"]: x["id"] for x in call("GET", f"/appStoreVersions/{v}/appStoreVersionLocalizations")["data"]}
+    for loc, lg in LOC.items():
+        if loc not in locs: print("falta idioma", loc); continue
+        sets = {x["attributes"]["screenshotDisplayType"]: x["id"] for x in call("GET", f"/appStoreVersionLocalizations/{locs[loc]}/appScreenshotSets")["data"]}
+        for disp, dev in (("APP_IPHONE_67", "iphone"), ("APP_IPAD_PRO_3GEN_129", "ipad")):
+            sid = sets.get(disp)
+            if not sid:
+                r = call("POST", "/appScreenshotSets", {"data": {"type": "appScreenshotSets", "attributes": {"screenshotDisplayType": disp},
+                         "relationships": {"appStoreVersionLocalization": rel("appStoreVersionLocalizations", locs[loc])}}})
+                if not r: continue
+                sid = r["data"]["id"]
+            n = len((call("GET", f"/appScreenshotSets/{sid}/appScreenshots") or {"data": []})["data"])
+            if n: print(loc, disp, "ya tiene", n); continue
+            for i in range(1, 6):
+                ok = upload_shot(sid, os.path.join(HERE, "shots", f"{lg}-{dev}-{i}.jpg"))
+                print(loc, disp, i, "ok" if ok else "fallo")
+
 if ONLY in ("all", "listing"): listing()
+if ONLY in ("all", "shots"): shots()
 if ONLY in ("all", "gamecenter"): gamecenter()
 print("FIN")

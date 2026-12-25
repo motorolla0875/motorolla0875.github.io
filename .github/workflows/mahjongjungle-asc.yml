@@ -5,7 +5,7 @@ on:
   workflow_dispatch:
     inputs:
       que:
-        description: "all, listing o gamecenter"
+        description: "all, listing, shots o gamecenter"
         default: "all"
 
 permissions:
