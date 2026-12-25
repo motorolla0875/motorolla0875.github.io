@@ -1,0 +1,9 @@
+{
+  "name": "capacitor-mahjong-local",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Plugin propio (dmith.builds): Game Center (logros y ranking) y compra para quitar anuncios (StoreKit 2) en iPhone, con la misma interfaz que en Android (PlayGames y Billing).",
+  "main": "index.js",
+  "files": ["index.js", "ios/Sources", "Package.swift"],
+  "capacitor": { "ios": { "src": "ios" } }
+}

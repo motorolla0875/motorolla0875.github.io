@@ -503,13 +503,16 @@ window.__mj = { makeBoard, levelSpec, SHAPES, buildLayout, findPair, freeTiles, 
 const LOGROS = { first_match: "CgkIm5eD1_IDEAIQCA", combo5: "CgkIm5eD1_IDEAIQCQ", combo10: "CgkIm5eD1_IDEAIQDw", nohelp: "CgkIm5eD1_IDEAIQBw", lv5: "CgkIm5eD1_IDEAIQDQ", lv10: "CgkIm5eD1_IDEAIQAA", lv25: "CgkIm5eD1_IDEAIQAw", lv50: "CgkIm5eD1_IDEAIQBA",
   lv100: "CgkIm5eD1_IDEAIQDg", lv200: "CgkIm5eD1_IDEAIQDA", daily1: "CgkIm5eD1_IDEAIQAg", daily7: "CgkIm5eD1_IDEAIQAQ", matches500: "CgkIm5eD1_IDEAIQBg", matches2000: "CgkIm5eD1_IDEAIQCg", classic1: "CgkIm5eD1_IDEAIQCw", stars50: "CgkIm5eD1_IDEAIQBQ" };
 const RANKING = "CgkIm5eD1_IDEAIQEA";
+const IOS = (() => { try { const C = window.Capacitor; return !!(C && C.isNativePlatform && C.isNativePlatform() && C.getPlatform() === "ios"); } catch (e) { return false; } })();
+if (IOS) { for (const k in LOGROS) LOGROS[k] = "mjj_" + k; } // en iPhone: Game Center
+const RANK_ID = IOS ? "mjj_levels" : RANKING;
 const PGS = () => { try { const C = window.Capacitor; return C && C.isNativePlatform && C.isNativePlatform() && C.Plugins && C.Plugins.PlayGames ? C.Plugins.PlayGames : null; } catch (e) { return null; } };
 let pgsOk = false;
 function logro(k) { if (!S.ach) S.ach = {}; if (!S.ach[k]) { S.ach[k] = 1; store(); } const P = PGS(); if (P && pgsOk && LOGROS[k]) P.unlockAchievement({ id: LOGROS[k] }).catch(() => {}); }
-function subirRanking() { const P = PGS(); if (P && pgsOk && RANKING && S.level > 1) P.submitScore({ id: RANKING, score: S.level - 1 }).catch(() => {}); }
+function subirRanking() { const P = PGS(); if (P && pgsOk && RANKING && S.level > 1) P.submitScore({ id: RANK_ID, score: S.level - 1 }).catch(() => {}); }
 function subirTodo() { const P = PGS(); if (!P || !pgsOk) return; for (const k in (S.ach || {})) if (LOGROS[k]) P.unlockAchievement({ id: LOGROS[k] }).catch(() => {}); subirRanking(); }
 async function conectarPGS(forzar) { const P = PGS(); if (!P) return false; try { const r = forzar ? await P.signIn() : await P.check(); pgsOk = !!(r && r.signedIn); } catch (e) { pgsOk = false; } if (pgsOk) subirTodo(); return pgsOk; }
-async function abrirPGS(que) { const P = PGS(); if (!P) return; sfx("tap"); if (!pgsOk && !(await conectarPGS(true))) return; try { que === "ranking" ? await P.showLeaderboard() : await P.showAchievements(); } catch (e) {} }
+async function abrirPGS(que) { const P = PGS(); if (!P) return; sfx("tap"); if (!pgsOk && !(await conectarPGS(true))) return; try { que === "ranking" ? await P.showLeaderboard({ id: RANK_ID }) : await P.showAchievements(); } catch (e) {} }
 (function () { if (!PGS()) return; $("#pgsRow").hidden = false; $("#btnLogros").onclick = () => abrirPGS("logros"); $("#btnRanking").onclick = () => abrirPGS("ranking"); conectarPGS(false).then(ok => { if (!ok) conectarPGS(true); }); })();
 
 /* ---------- sonidos (los mismos de Wood Blast) ---------- */
@@ -575,9 +578,10 @@ function vib(p) { if (!S.vib) return; try { navigator.vibrate && navigator.vibra
    - Botón "15 min sin anuncios": video con premio. Ahí también se ofrece quitar los anuncios para siempre.
    - "¿Te gusta el juego?" con enlace para calificar en Google Play: aparece siempre, cada 3 partidas terminadas.
    En la web no hay anuncios; con ?anuncios=prueba se simula todo para probarlo. */
-const ADS = { app: "ca-app-pub-2217401957684585~9076051724", inter: "ca-app-pub-2217401957684585/8809467577", premio: "ca-app-pub-2217401957684585/6790643045" };
+const ADS = IOS ? { app: "ca-app-pub-2217401957684585~2825573807", inter: "ca-app-pub-2217401957684585/7970089277", premio: "ca-app-pub-2217401957684585/6239214361" }
+  : { app: "ca-app-pub-2217401957684585~9076051724", inter: "ca-app-pub-2217401957684585/8809467577", premio: "ca-app-pub-2217401957684585/6790643045" };
 const GAP = 4 * 60000, FREE = 15 * 60000, PRODUCT = "mahjong_jungle_sin_anuncios";
-const PLAY_URL = "https://play.google.com/store/apps/details?id=mahjong.jungle.mahjong.puzzle";
+const PLAY_URL = IOS ? "https://apps.apple.com/app/id6852130114?action=write-review" : "https://play.google.com/store/apps/details?id=mahjong.jungle.mahjong.puzzle";
 const AX = {
   es: { free: "15 min sin anuncios", freeLeft: "Sin anuncios {n}", title: "Sin anuncios", sub: "Mira un video corto y juega 15 minutos sin anuncios.", video: "▶ Ver video", remove: "Quitar anuncios", once: "{p} · pago único", restore: "Restaurar compra",
     loading: "Cargando video…", ok: "¡Listo! 15 minutos sin anuncios", noVideo: "No hay video ahora, prueba en un rato", bought: "¡Gracias! Ya no verás anuncios", failed: "No se completó la compra", nothing: "No hay compras para restaurar", owned: "Sin anuncios ✓",
@@ -606,6 +610,7 @@ let adReady = false, interOk = false, rewOk = false, price = "US$ 4.99";
 async function adStart() {
   const M = AM(); if (!M || AD.owned) return;
   try { const ci = await waitP(M.requestConsentInfo(), 6000); if (ci && ci.isConsentFormAvailable && ci.status === "REQUIRED") await M.showConsentForm(); } catch (e) {}
+  try { if (IOS) { const st = await waitP(M.trackingAuthorizationStatus(), 4000); if (st && st.status === "notDetermined") await M.requestTrackingAuthorization(); } } catch (e) {}
   try { await waitP(M.initialize({}), 8000); adReady = true; } catch (e) { return; }
   loadInter(); loadRew();
 }
@@ -646,7 +651,7 @@ async function rewardAd() {
 /* pago único con Google Play Billing (plugin propio "Billing") */
 async function billInit() {
   const B = BIL(); if (!B) return;
-  try { const r = await waitP(B.init({ id: PRODUCT }), 10000); if (r && r.price) price = r.price; if (r && r.owned) setOwned(true); } catch (e) {}
+  try { const r = await waitP((B.setup ? B.setup({ id: PRODUCT }) : B.init({ id: PRODUCT })), 10000); if (r && r.price) price = r.price; if (r && r.owned) setOwned(true); } catch (e) {}
 }
 function setOwned(v) {
   AD.owned = !!v; adSave(); paintFree();

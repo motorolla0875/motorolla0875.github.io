@@ -1,0 +1,143 @@
+name: iPhone - Mahjong Jungle (TestFlight)
+
+# Toma motorolla0875.github.io/mahjong-jungle, la envuelve con Capacitor para iPhone (Game Center + compra única con el plugin propio "mahjong" y anuncios de AdMob), la firma y la sube a TestFlight.
+# Se compila en este repo público (minutos gratis). Usa la clave de App Store Connect (secretos ASC_KEY_ID, ASC_ISSUER_ID, ASC_KEY_P8).
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  ios:
+    runs-on: macos-15-intel
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - name: Elegir la versión más nueva de Xcode
+        run: |
+          XC=$(ls -d /Applications/Xcode*.app | sort -V | tail -1)
+          sudo xcode-select -s "$XC"
+          xcodebuild -version
+
+      - name: Armar el proyecto
+        run: |
+          mkdir -p $RUNNER_TEMP/app && cd $RUNNER_TEMP/app
+          npm init -y > /dev/null
+          npm install --no-audit --no-fund @capacitor/core@^8.5.2 @capacitor/cli@^8.5.2 @capacitor/ios@^8.5.2 @capacitor/app@^8 @capacitor-community/admob@8.4.2
+          # Game Center + compra para quitar anuncios (plugin propio, misma interfaz que en Android)
+          mkdir -p plugins && cp -r $GITHUB_WORKSPACE/plugins/mahjong plugins/
+          npm install --no-audit --no-fund ./plugins/mahjong
+          mkdir www && cp -r $GITHUB_WORKSPACE/mahjong-jungle/. www/ && rm -rf www/privacy
+          cat > capacitor.config.json <<JSON
+          { "appId": "mahjong.jungle.mahjong.puzzle", "appName": "Mahjong Jungle", "webDir": "www", "backgroundColor": "#0f3d24",
+            "ios": { "backgroundColor": "#0f3d24", "contentInset": "never" } }
+          JSON
+          npx cap add ios
+          npx cap sync ios
+          grep -i "mahjong" ios/App/CapApp-SPM/Package.swift || { echo "::error::El plugin mahjong no quedó en el proyecto"; exit 1; }
+          P=ios/App/App/Info.plist
+          B=/usr/libexec/PlistBuddy
+          # vertical
+          $B -c "Delete :UISupportedInterfaceOrientations" $P || true
+          $B -c "Add :UISupportedInterfaceOrientations array" $P
+          $B -c "Add :UISupportedInterfaceOrientations:0 string UIInterfaceOrientationPortrait" $P
+          $B -c "Delete :UISupportedInterfaceOrientations~ipad" $P || true
+          $B -c "Add :UISupportedInterfaceOrientations~ipad array" $P
+          $B -c "Add :UISupportedInterfaceOrientations~ipad:0 string UIInterfaceOrientationPortrait" $P
+          $B -c "Add :UISupportedInterfaceOrientations~ipad:1 string UIInterfaceOrientationPortraitUpsideDown" $P
+          # pantalla completa: sin la barra de la hora
+          $B -c "Add :UIStatusBarHidden bool true" $P || $B -c "Set :UIStatusBarHidden true" $P
+          $B -c "Add :UIViewControllerBasedStatusBarAppearance bool false" $P || $B -c "Set :UIViewControllerBasedStatusBarAppearance false" $P
+          $B -c "Add :UIRequiresFullScreen bool true" $P || true
+          $B -c "Add :ITSAppUsesNonExemptEncryption bool false" $P || true
+          # nombre del ícono
+          $B -c "Set :CFBundleDisplayName Mahjong Jungle" $P || $B -c "Add :CFBundleDisplayName string Mahjong Jungle" $P
+          # AdMob: ID de la app Mahjong Jungle para iPhone (cuenta dmith.builds)
+          $B -c "Add :GADApplicationIdentifier string ca-app-pub-2217401957684585~2825573807" $P
+          plutil -insert NSUserTrackingUsageDescription -string "This lets us show you more relevant ads. If you don't allow it, you'll still see ads, just less personalized ones." $P || true
+          $B -c "Add :SKAdNetworkItems array" $P || true
+          i=0; for N in cstr6suwn9 4fzdc2evr5 2fnua5tdw4 ydx93a7ass p78axxw29g v72qych5uu ludvb6z3bs cp8zw746q7 3sh42y64q3 c6k4g5qg8m s39g8k73mm wg4vff78zm 3qy4746246 f38h382jlk hs6bdukanm mlmmfzh3r3 v4nxqhlyqp wzmmz9fp6w su67r6k2v3 yclnxrl5pm t38b2kh725 7ug5zh24hu gta9lk7p23 vutu7akeur y5ghdn5j9k v9wttpbfk9 n38lu8286q 47vhws6wlr kbd757ywx3 9t245vhmpl a2p9lx4jpn 22mmun2rn5 44jx6755aq k674qkevps 4468km3ulz 2u9pt9hc89 8s468mfl3y klf5c3l5u5 ppxm28t8ap kbmxgpxpgc uw77j35x4d 578prtvx9j 4dzt52r2t5 tl55sbb4fm c3frkrj4fj e5fvkxwrpn 8c4e2ghe7u 3rd42ekr43 97r2b46745 3qcr597p9d; do
+            $B -c "Add :SKAdNetworkItems:$i dict" $P
+            $B -c "Add :SKAdNetworkItems:$i:SKAdNetworkIdentifier string $N.skadnetwork" $P
+            i=$((i+1)); done
+          # Game Center: permiso en la firma
+          cat > ios/App/App/App.entitlements <<'XML'
+          <?xml version="1.0" encoding="UTF-8"?>
+          <!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+          <plist version="1.0"><dict>
+            <key>com.apple.developer.game-center</key><true/>
+          </dict></plist>
+          XML
+          sed -i '' 's#INFOPLIST_FILE = App/Info.plist;#INFOPLIST_FILE = App/Info.plist; CODE_SIGN_ENTITLEMENTS = App/App.entitlements;#' ios/App/App.xcodeproj/project.pbxproj
+          grep -c "CODE_SIGN_ENTITLEMENTS" ios/App/App.xcodeproj/project.pbxproj
+          # ícono (1024 sin transparencia)
+          ICON=$(ls ios/App/App/Assets.xcassets/AppIcon.appiconset/*.png | head -1)
+          cp $GITHUB_WORKSPACE/mahjong-jungle-ios/ios-1024.png "$ICON"
+          ls ios/App
+
+      - name: Preparar la clave de App Store Connect
+        env:
+          ASC_KEY_P8: ${{ secrets.ASC_KEY_P8 }}
+          ASC_KEY_ID: ${{ secrets.ASC_KEY_ID }}
+        run: |
+          if [ -z "$ASC_KEY_ID" ] || [ -z "$ASC_KEY_P8" ]; then echo "::error::Faltan los secretos ASC_KEY_ID o ASC_KEY_P8 en este repo"; exit 1; fi
+          mkdir -p ~/private_keys
+          echo "$ASC_KEY_P8" > ~/private_keys/AuthKey_${ASC_KEY_ID}.p8
+
+      - name: Compilar y firmar
+        working-directory: ${{ runner.temp }}/app/ios/App
+        run: |
+          if [ -d App.xcworkspace ]; then SRC="-workspace App.xcworkspace"; else SRC="-project App.xcodeproj"; fi
+          VER=$(cat $GITHUB_WORKSPACE/mahjong-jungle-ios/version.txt); VER=${VER:-1.0}
+          echo "Versión $VER (build $((${{ github.run_number }}+10)))"
+          xcodebuild $SRC -scheme App -configuration Release \
+            -destination 'generic/platform=iOS' -archivePath $RUNNER_TEMP/MahjongJungle.xcarchive \
+            DEVELOPMENT_TEAM=Q677EFH8H6 CODE_SIGNING_ALLOWED=YES CODE_SIGNING_REQUIRED=NO CODE_SIGN_IDENTITY="-" \
+            CODE_SIGN_STYLE=Manual PROVISIONING_PROFILE_SPECIFIER="" AD_HOC_CODE_SIGNING_ALLOWED=YES CODE_SIGN_INJECT_BASE_ENTITLEMENTS=NO \
+            MARKETING_VERSION=$VER CURRENT_PROJECT_VERSION=$((${{ github.run_number }}+10)) \
+            archive > $RUNNER_TEMP/archive.log 2>&1 || {
+              grep -E "error:|Error |No profiles|No signing|No Account|requires a provisioning|Code Signing" $RUNNER_TEMP/archive.log | sort -u | head -15 | while read -r l; do echo "::error::$l"; done
+              tail -25 $RUNNER_TEMP/archive.log | while read -r l; do echo "::warning::$l"; done
+              exit 1; }
+          tail -5 $RUNNER_TEMP/archive.log
+
+      - name: Subir a TestFlight
+        working-directory: ${{ runner.temp }}/app/ios/App
+        env:
+          ASC_KEY_ID: ${{ secrets.ASC_KEY_ID }}
+          ASC_ISSUER_ID: ${{ secrets.ASC_ISSUER_ID }}
+        run: |
+          cat > $RUNNER_TEMP/export.plist <<PLIST
+          <?xml version="1.0" encoding="UTF-8"?>
+          <!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+          <plist version="1.0"><dict>
+            <key>method</key><string>app-store-connect</string>
+            <key>destination</key><string>upload</string>
+            <key>teamID</key><string>Q677EFH8H6</string>
+            <key>signingStyle</key><string>automatic</string>
+            <key>manageAppVersionAndBuildNumber</key><false/>
+          </dict></plist>
+          PLIST
+          xcodebuild -exportArchive -archivePath $RUNNER_TEMP/MahjongJungle.xcarchive \
+            -exportOptionsPlist $RUNNER_TEMP/export.plist -exportPath $RUNNER_TEMP/export \
+            -allowProvisioningUpdates \
+            -authenticationKeyPath ~/private_keys/AuthKey_${ASC_KEY_ID}.p8 \
+            -authenticationKeyID "$ASC_KEY_ID" -authenticationKeyIssuerID "$ASC_ISSUER_ID" > $RUNNER_TEMP/export.log 2>&1 || {
+              grep -E "error:|Error |No profiles|No signing|No Account|upload|Upload" $RUNNER_TEMP/export.log | sort -u | head -15 | while read -r l; do echo "::error::$l"; done
+              tail -25 $RUNNER_TEMP/export.log | while read -r l; do echo "::warning::$l"; done
+              exit 1; }
+          tail -8 $RUNNER_TEMP/export.log
+
+      - name: Guardar el registro si falla
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: mahjongjungle-ios-registro
+          path: |
+            ${{ runner.temp }}/archive.log
+            ${{ runner.temp }}/export.log
+          retention-days: 3
