@@ -41,9 +41,7 @@ def listing():
     r = call("PATCH", f"/appInfos/{info}", {"data": {"type": "appInfos", "id": info, "relationships": {
         "primaryCategory": rel("appCategories", "GAMES"),
         "primarySubcategoryOne": rel("appCategories", "GAMES_PUZZLE"),
-        "primarySubcategoryTwo": rel("appCategories", "GAMES_BOARD"),
-        "secondaryCategory": rel("appCategories", "GAMES"),
-        "secondarySubcategoryOne": rel("appCategories", "GAMES_CASUAL")}}})
+        "primarySubcategoryTwo": rel("appCategories", "GAMES_BOARD")}}})
     print("categoria", "ok" if r is not None else "fallo")
     have = {x["attributes"]["locale"]: x["id"] for x in call("GET", f"/appInfos/{info}/appInfoLocalizations")["data"]}
     for loc, lg in LOC.items():
