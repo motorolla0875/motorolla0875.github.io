@@ -180,7 +180,43 @@ def shots():
                 ok = upload_shot(sid, os.path.join(HERE, "shots", f"{lg}-{dev}-{i}.jpg"))
                 print(loc, disp, i, "ok" if ok else "fallo")
 
+# ---------------- datos para la revisión (contacto copiado de Adhani) ----------------
+NOTES = ("Mahjong Jungle is a tile-matching solitaire puzzle. No account or login is needed and the game works fully offline.\n\n"
+         "Ads: Google AdMob interstitials (never in the first minutes of a session) and an optional rewarded video that gives 15 ad-free minutes. "
+         "App Tracking Transparency permission is requested before ads are loaded.\n\n"
+         "In-app purchase: 'Remove Ads' (non-consumable, mahjong_jungle_sin_anuncios). Open Settings (gear icon) and tap 'Remove ads'; "
+         "'Restore purchase' is right below it.\n\n"
+         "Game Center: 16 achievements and the 'Levels Cleared' leaderboard, opened from the Achievements and Ranking buttons on the home screen.")
+
+def review():
+    src = None
+    for x in call("GET", "/apps/6850282811/appStoreVersions?filter[platform]=IOS&limit=5")["data"]:
+        r = call("GET", f"/appStoreVersions/{x['id']}/appStoreReviewDetail", ok=(200, 404))
+        if r and r.get("data"):
+            a = r["data"]["attributes"]
+            if a.get("contactEmail"): src = a; break
+    if not src: print("no encontré contacto"); return
+    v = call("GET", f"/apps/{APP}/appStoreVersions?filter[platform]=IOS")["data"][0]["id"]
+    att = {k: src.get(k) for k in ("contactFirstName", "contactLastName", "contactPhone", "contactEmail")}
+    att.update({"demoAccountRequired": False, "notes": NOTES})
+    r = call("GET", f"/appStoreVersions/{v}/appStoreReviewDetail", ok=(200, 404))
+    if r and r.get("data"):
+        rid = r["data"]["id"]
+        r = call("PATCH", f"/appStoreReviewDetails/{rid}", {"data": {"type": "appStoreReviewDetails", "id": rid, "attributes": att}})
+    else:
+        r = call("POST", "/appStoreReviewDetails", {"data": {"type": "appStoreReviewDetails", "attributes": att,
+                 "relationships": {"appStoreVersion": rel("appStoreVersions", v)}}})
+    print("revision", "ok" if r is not None else "fallo")
+    # compilación más nueva, si ya está procesada
+    b = call("GET", f"/builds?filter[app]={APP}&sort=-uploadedDate&limit=1")
+    if b and b["data"]:
+        bd = b["data"][0]; print("build", bd["attributes"].get("version"), bd["attributes"].get("processingState"))
+        if bd["attributes"].get("processingState") == "VALID":
+            r = call("PATCH", f"/appStoreVersions/{v}/relationships/build", {"data": {"type": "builds", "id": bd["id"]}})
+            print("build asignada", "ok" if r is not None else "fallo")
+
 if ONLY in ("all", "listing"): listing()
+if ONLY == "review": review()
 if ONLY in ("all", "shots"): shots()
 if ONLY in ("all", "gamecenter"): gamecenter()
 print("FIN")
