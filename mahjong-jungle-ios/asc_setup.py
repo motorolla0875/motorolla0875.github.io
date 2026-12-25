@@ -215,7 +215,26 @@ def review():
             r = call("PATCH", f"/appStoreVersions/{v}/relationships/build", {"data": {"type": "builds", "id": bd["id"]}})
             print("build asignada", "ok" if r is not None else "fallo")
 
+def iapshot():
+    iap = "6852131236"
+    r = call("GET", f"/inAppPurchasesV2/{iap}/appStoreReviewScreenshot", ok=(200, 404))
+    if r and r.get("data"): print("captura compra ya está"); return
+    path = os.path.join(HERE, "iap-review.png"); data = open(path, "rb").read()
+    r = call("POST", "/inAppPurchaseAppStoreReviewScreenshots", {"data": {"type": "inAppPurchaseAppStoreReviewScreenshots",
+             "attributes": {"fileSize": len(data), "fileName": "iap-review.png"},
+             "relationships": {"inAppPurchaseV2": rel("inAppPurchases", iap)}}})
+    if not r: return
+    sh = r["data"]
+    for op in sh["attributes"]["uploadOperations"]:
+        hd = {h["name"]: h["value"] for h in op.get("requestHeaders", [])}
+        requests.request(op["method"], op["url"], headers=hd, data=data[op["offset"]: op["offset"] + op["length"]], timeout=120)
+    import hashlib
+    r = call("PATCH", f"/inAppPurchaseAppStoreReviewScreenshots/{sh['id']}", {"data": {"type": "inAppPurchaseAppStoreReviewScreenshots", "id": sh["id"],
+             "attributes": {"uploaded": True, "sourceFileChecksum": hashlib.md5(data).hexdigest()}}})
+    print("captura compra", "ok" if r is not None else "fallo")
+
 if ONLY in ("all", "listing"): listing()
+if ONLY == "iap": iapshot()
 if ONLY == "review": review()
 if ONLY in ("all", "shots"): shots()
 if ONLY in ("all", "gamecenter"): gamecenter()

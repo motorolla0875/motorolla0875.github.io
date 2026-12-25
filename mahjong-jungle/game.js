@@ -593,6 +593,7 @@ const AX = {
     loading: "Carregando vídeo…", ok: "Pronto! 15 minutos sem anúncios", noVideo: "Sem vídeo agora, tente daqui a pouco", bought: "Obrigado! Você não verá mais anúncios", failed: "A compra não foi concluída", nothing: "Nenhuma compra para restaurar", owned: "Sem anúncios ✓",
     likeT: "Está gostando do jogo?", likeS: "Sua avaliação no Google Play nos ajuda muito a continuar melhorando.", rate: "⭐ Avaliar no Google Play", later: "Agora não", rateRow: "Avaliar o jogo", web: "Disponível no app" }
 };
+if (IOS) for (const l in AX) for (const k in AX[l]) AX[l][k] = AX[l][k].replace(/Google Play/g, "App Store"); // en iPhone no se nombra Google Play
 const ax = (k, v) => { let s = (AX[S.lang] || AX.en)[k] || AX.en[k]; if (v) for (const x in v) s = s.replace("{" + x + "}", v[x]); return s; };
 const ADK = "mahjongjungle.ads";
 let AD = {}; try { AD = JSON.parse(localStorage.getItem(ADK) || "{}"); } catch (e) {}
