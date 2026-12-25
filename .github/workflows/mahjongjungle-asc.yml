@@ -1,0 +1,25 @@
+name: App Store Connect - Mahjong Jungle (ficha y Game Center)
+
+# Carga por la API de App Store Connect la ficha (EN/ES/PT), la categoría y los logros + ranking de Game Center.
+on:
+  workflow_dispatch:
+    inputs:
+      que:
+        description: "all, listing o gamecenter"
+        default: "all"
+
+permissions:
+  contents: read
+
+jobs:
+  asc:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: pip install pyjwt cryptography requests
+      - name: Cargar en App Store Connect
+        env:
+          ASC_KEY_ID: ${{ secrets.ASC_KEY_ID }}
+          ASC_ISSUER_ID: ${{ secrets.ASC_ISSUER_ID }}
+          ASC_KEY_P8: ${{ secrets.ASC_KEY_P8 }}
+        run: python3 mahjong-jungle-ios/asc_setup.py "${{ github.event.inputs.que }}"

@@ -1,0 +1,266 @@
+{
+ "achievements": [
+  {
+   "key": "first_match",
+   "points": 10,
+   "en": [
+    "First Match",
+    "Match your first pair of tiles"
+   ],
+   "es": [
+    "Primer par",
+    "Junta tu primer par de fichas"
+   ],
+   "pt": [
+    "Primeiro par",
+    "Junte seu primeiro par de peças"
+   ]
+  },
+  {
+   "key": "combo5",
+   "points": 20,
+   "en": [
+    "Combo x5",
+    "Make a 5x combo"
+   ],
+   "es": [
+    "Combo x5",
+    "Haz un combo x5"
+   ],
+   "pt": [
+    "Combo x5",
+    "Faça um combo x5"
+   ]
+  },
+  {
+   "key": "combo10",
+   "points": 40,
+   "en": [
+    "Combo x10",
+    "Make a 10x combo"
+   ],
+   "es": [
+    "Combo x10",
+    "Haz un combo x10"
+   ],
+   "pt": [
+    "Combo x10",
+    "Faça um combo x10"
+   ]
+  },
+  {
+   "key": "nohelp",
+   "points": 20,
+   "en": [
+    "No Help Needed",
+    "Clear a level without boosters"
+   ],
+   "es": [
+    "Sin ayuda",
+    "Supera un nivel sin usar ayudas"
+   ],
+   "pt": [
+    "Sem ajuda",
+    "Conclua um nível sem usar ajudas"
+   ]
+  },
+  {
+   "key": "lv5",
+   "points": 10,
+   "en": [
+    "Explorer",
+    "Clear level 5"
+   ],
+   "es": [
+    "Explorador",
+    "Supera el nivel 5"
+   ],
+   "pt": [
+    "Explorador",
+    "Conclua o nível 5"
+   ]
+  },
+  {
+   "key": "lv10",
+   "points": 20,
+   "en": [
+    "Jungle Walker",
+    "Clear level 10"
+   ],
+   "es": [
+    "Caminante de la selva",
+    "Supera el nivel 10"
+   ],
+   "pt": [
+    "Andarilho da selva",
+    "Conclua o nível 10"
+   ]
+  },
+  {
+   "key": "lv25",
+   "points": 30,
+   "en": [
+    "Temple Seeker",
+    "Clear level 25"
+   ],
+   "es": [
+    "Buscador del templo",
+    "Supera el nivel 25"
+   ],
+   "pt": [
+    "Buscador do templo",
+    "Conclua o nível 25"
+   ]
+  },
+  {
+   "key": "lv50",
+   "points": 50,
+   "en": [
+    "Tile Master",
+    "Clear level 50"
+   ],
+   "es": [
+    "Maestro de fichas",
+    "Supera el nivel 50"
+   ],
+   "pt": [
+    "Mestre das peças",
+    "Conclua o nível 50"
+   ]
+  },
+  {
+   "key": "lv100",
+   "points": 100,
+   "en": [
+    "Jungle Legend",
+    "Clear level 100"
+   ],
+   "es": [
+    "Leyenda de la selva",
+    "Supera el nivel 100"
+   ],
+   "pt": [
+    "Lenda da selva",
+    "Conclua o nível 100"
+   ]
+  },
+  {
+   "key": "lv200",
+   "points": 150,
+   "en": [
+    "Mahjong King",
+    "Clear level 200"
+   ],
+   "es": [
+    "Rey del Mahjong",
+    "Supera el nivel 200"
+   ],
+   "pt": [
+    "Rei do Mahjong",
+    "Conclua o nível 200"
+   ]
+  },
+  {
+   "key": "daily1",
+   "points": 10,
+   "en": [
+    "Daily Player",
+    "Complete a daily challenge"
+   ],
+   "es": [
+    "Jugador diario",
+    "Completa un desafío diario"
+   ],
+   "pt": [
+    "Jogador diário",
+    "Complete um desafio diário"
+   ]
+  },
+  {
+   "key": "daily7",
+   "points": 50,
+   "en": [
+    "Weekly Streak",
+    "Complete daily challenges 7 days in a row"
+   ],
+   "es": [
+    "Racha semanal",
+    "Completa desafíos diarios 7 días seguidos"
+   ],
+   "pt": [
+    "Sequência semanal",
+    "Complete desafios diários 7 dias seguidos"
+   ]
+  },
+  {
+   "key": "matches500",
+   "points": 30,
+   "en": [
+    "500 Pairs",
+    "Match 500 pairs in total"
+   ],
+   "es": [
+    "500 pares",
+    "Junta 500 pares en total"
+   ],
+   "pt": [
+    "500 pares",
+    "Junte 500 pares no total"
+   ]
+  },
+  {
+   "key": "matches2000",
+   "points": 60,
+   "en": [
+    "2000 Pairs",
+    "Match 2000 pairs in total"
+   ],
+   "es": [
+    "2000 pares",
+    "Junta 2000 pares en total"
+   ],
+   "pt": [
+    "2000 pares",
+    "Junte 2000 pares no total"
+   ]
+  },
+  {
+   "key": "classic1",
+   "points": 20,
+   "en": [
+    "Classic Winner",
+    "Clear a Classic board"
+   ],
+   "es": [
+    "Ganador clásico",
+    "Limpia un tablero Clásico"
+   ],
+   "pt": [
+    "Vencedor clássico",
+    "Limpe um tabuleiro Clássico"
+   ]
+  },
+  {
+   "key": "stars50",
+   "points": 40,
+   "en": [
+    "Star Collector",
+    "Collect 50 stars"
+   ],
+   "es": [
+    "Coleccionista de estrellas",
+    "Junta 50 estrellas"
+   ],
+   "pt": [
+    "Colecionador de estrelas",
+    "Junte 50 estrelas"
+   ]
+  }
+ ],
+ "leaderboard": {
+  "id": "mjj_levels",
+  "en": "Levels Cleared",
+  "es": "Niveles superados",
+  "pt": "Níveis concluídos"
+ }
+}

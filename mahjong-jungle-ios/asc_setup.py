@@ -1,0 +1,151 @@
+# Configura Mahjong Jungle en App Store Connect por la API:
+# ficha (EN principal + ES + PT), categoria, Game Center (16 logros + ranking).
+# Usa la clave ASC (secretos del repo). No imprime ningun secreto.
+import os, sys, time, json, jwt, requests
+
+APP = "6852130114"
+BASE = "https://api.appstoreconnect.apple.com/v1"
+HERE = os.path.dirname(os.path.abspath(__file__))
+ONLY = sys.argv[1] if len(sys.argv) > 1 else "all"
+
+def token():
+    k = os.environ["ASC_KEY_P8"]
+    return jwt.encode({"iss": os.environ["ASC_ISSUER_ID"], "iat": int(time.time()), "exp": int(time.time()) + 1100,
+                       "aud": "appstoreconnect-v1"}, k, algorithm="ES256",
+                      headers={"kid": os.environ["ASC_KEY_ID"], "typ": "JWT"})
+
+TOK = [token(), time.time()]
+def H():
+    if time.time() - TOK[1] > 900: TOK[0], TOK[1] = token(), time.time()
+    return {"Authorization": "Bearer " + TOK[0], "Content-Type": "application/json"}
+
+def call(m, path, body=None, ok=(200, 201, 204)):
+    url = path if path.startswith("http") else BASE + path
+    for i in range(4):
+        r = requests.request(m, url, headers=H(), data=json.dumps(body) if body else None, timeout=60)
+        if r.status_code == 429 or r.status_code >= 500: time.sleep(5 * (i + 1)); continue
+        break
+    if r.status_code not in ok:
+        print("ERROR", m, path, r.status_code, r.text[:800]); return None
+    return r.json() if r.text else {}
+
+def rel(t, i): return {"data": {"type": t, "id": i}}
+
+# ---------------- textos ----------------
+T = json.load(open(os.path.join(HERE, "listing.json"), encoding="utf-8"))
+LOC = {"en-US": "en", "es-MX": "es", "es-ES": "es", "pt-BR": "pt", "pt-PT": "pt"}
+
+def listing():
+    infos = call("GET", f"/apps/{APP}/appInfos")["data"]
+    info = [x for x in infos if x["attributes"].get("appStoreState") != "READY_FOR_SALE"][0]["id"]
+    r = call("PATCH", f"/appInfos/{info}", {"data": {"type": "appInfos", "id": info, "relationships": {
+        "primaryCategory": rel("appCategories", "GAMES"),
+        "primarySubcategoryOne": rel("appCategories", "GAMES_PUZZLE"),
+        "primarySubcategoryTwo": rel("appCategories", "GAMES_BOARD"),
+        "secondaryCategory": rel("appCategories", "GAMES"),
+        "secondarySubcategoryOne": rel("appCategories", "GAMES_CASUAL")}}})
+    print("categoria", "ok" if r is not None else "fallo")
+    have = {x["attributes"]["locale"]: x["id"] for x in call("GET", f"/appInfos/{info}/appInfoLocalizations")["data"]}
+    for loc, lg in LOC.items():
+        a = {"name": T["name"], "subtitle": T[lg]["subtitle"], "privacyPolicyUrl": T["privacy"]}
+        if loc in have:
+            r = call("PATCH", f"/appInfoLocalizations/{have[loc]}", {"data": {"type": "appInfoLocalizations", "id": have[loc], "attributes": a}})
+        else:
+            a["locale"] = loc
+            r = call("POST", "/appInfoLocalizations", {"data": {"type": "appInfoLocalizations", "attributes": a, "relationships": {"appInfo": rel("appInfos", info)}}})
+        print("info", loc, "ok" if r is not None else "fallo")
+    vers = call("GET", f"/apps/{APP}/appStoreVersions?filter[platform]=IOS")["data"]
+    v = vers[0]["id"]
+    call("PATCH", f"/appStoreVersions/{v}", {"data": {"type": "appStoreVersions", "id": v, "attributes": {"copyright": T["copyright"]}}})
+    have = {x["attributes"]["locale"]: x["id"] for x in call("GET", f"/appStoreVersions/{v}/appStoreVersionLocalizations")["data"]}
+    for loc, lg in LOC.items():
+        kw = T[lg]["keywords"]
+        assert len(kw) <= 100, (loc, len(kw))
+        a = {"description": T[lg]["description"], "keywords": kw, "promotionalText": T[lg]["promo"],
+             "supportUrl": T["support"], "marketingUrl": T["marketing"]}
+        if loc in have:
+            r = call("PATCH", f"/appStoreVersionLocalizations/{have[loc]}", {"data": {"type": "appStoreVersionLocalizations", "id": have[loc], "attributes": a}})
+        else:
+            a["locale"] = loc
+            r = call("POST", "/appStoreVersionLocalizations", {"data": {"type": "appStoreVersionLocalizations", "attributes": a, "relationships": {"appStoreVersion": rel("appStoreVersions", v)}}})
+        print("version", loc, "ok" if r is not None else "fallo")
+
+# ---------------- Game Center ----------------
+G = json.load(open(os.path.join(HERE, "gamecenter.json"), encoding="utf-8"))
+GC_LOCS = ["en-US", "es-MX", "es-ES", "pt-BR"]
+
+def upload_image(kind, loc_rel_type, loc_id, path):
+    data = open(path, "rb").read()
+    r = call("POST", f"/{kind}", {"data": {"type": kind, "attributes": {"fileSize": len(data), "fileName": os.path.basename(path)},
+             "relationships": {loc_rel_type[0]: rel(loc_rel_type[1], loc_id)}}})
+    if not r: return False
+    img = r["data"]
+    for op in img["attributes"]["uploadOperations"]:
+        hd = {h["name"]: h["value"] for h in op.get("requestHeaders", [])}
+        chunk = data[op["offset"]: op["offset"] + op["length"]]
+        rr = requests.request(op["method"], op["url"], headers=hd, data=chunk, timeout=120)
+        if rr.status_code >= 300: print("ERROR subida", rr.status_code); return False
+    r = call("PATCH", f"/{kind}/{img['id']}", {"data": {"type": kind, "id": img["id"], "attributes": {"uploaded": True}}})
+    return r is not None
+
+def gamecenter():
+    r = call("GET", f"/apps/{APP}/gameCenterDetail", ok=(200, 404))
+    det = r["data"]["id"] if r and r.get("data") else None
+    if not det:
+        r = call("POST", "/gameCenterDetails", {"data": {"type": "gameCenterDetails", "relationships": {"app": rel("apps", APP)}}})
+        det = r["data"]["id"]
+    print("game center", det)
+    have = {}
+    url = f"/gameCenterDetails/{det}/gameCenterAchievements?limit=200"
+    for x in (call("GET", url) or {"data": []})["data"]:
+        have[x["attributes"]["vendorIdentifier"]] = x["id"]
+    for a in G["achievements"]:
+        vid = "mjj_" + a["key"]
+        aid = have.get(vid)
+        if not aid:
+            r = call("POST", "/gameCenterAchievements", {"data": {"type": "gameCenterAchievements", "attributes": {
+                "referenceName": a["en"][0], "vendorIdentifier": vid, "points": a["points"], "showBeforeEarned": True, "repeatable": False},
+                "relationships": {"gameCenterDetail": rel("gameCenterDetails", det)}}})
+            if not r: continue
+            aid = r["data"]["id"]
+        locs = {x["attributes"]["locale"]: x for x in (call("GET", f"/gameCenterAchievements/{aid}/localizations") or {"data": []})["data"]}
+        for loc in GC_LOCS:
+            nm, ds = a[loc[:2]]
+            x = locs.get(loc)
+            if not x:
+                r = call("POST", "/gameCenterAchievementLocalizations", {"data": {"type": "gameCenterAchievementLocalizations", "attributes": {
+                    "locale": loc, "name": nm, "beforeEarnedDescription": ds, "afterEarnedDescription": ds},
+                    "relationships": {"gameCenterAchievement": rel("gameCenterAchievements", aid)}}})
+                if not r: continue
+                lid, hasimg = r["data"]["id"], False
+            else:
+                lid = x["id"]
+                im = call("GET", f"/gameCenterAchievementLocalizations/{lid}/gameCenterAchievementImage", ok=(200, 404))
+                hasimg = bool(im and im.get("data"))
+            if not hasimg:
+                ok = upload_image("gameCenterAchievementImages", ("gameCenterAchievementLocalization", "gameCenterAchievementLocalizations"), lid,
+                                  os.path.join(HERE, "ach", a["key"] + ".png"))
+                print(" ", vid, loc, "imagen", "ok" if ok else "fallo")
+        print("logro", vid, "listo")
+    # ranking
+    lbs = {x["attributes"]["vendorIdentifier"]: x["id"] for x in (call("GET", f"/gameCenterDetails/{det}/gameCenterLeaderboards?limit=50") or {"data": []})["data"]}
+    L = G["leaderboard"]
+    lid = lbs.get(L["id"])
+    if not lid:
+        r = call("POST", "/gameCenterLeaderboards", {"data": {"type": "gameCenterLeaderboards", "attributes": {
+            "defaultFormatter": "INTEGER", "referenceName": L["en"], "vendorIdentifier": L["id"],
+            "submissionType": "BEST_SCORE", "scoreSortType": "DESC"},
+            "relationships": {"gameCenterDetail": rel("gameCenterDetails", det)}}})
+        lid = r["data"]["id"] if r else None
+    if lid:
+        locs = {x["attributes"]["locale"] for x in (call("GET", f"/gameCenterLeaderboards/{lid}/localizations") or {"data": []})["data"]}
+        for loc in GC_LOCS:
+            if loc in locs: continue
+            r = call("POST", "/gameCenterLeaderboardLocalizations", {"data": {"type": "gameCenterLeaderboardLocalizations", "attributes": {
+                "locale": loc, "name": L[loc[:2]]}, "relationships": {"gameCenterLeaderboard": rel("gameCenterLeaderboards", lid)}}})
+            print("ranking", loc, "ok" if r else "fallo")
+    print("ranking", L["id"], lid)
+
+if ONLY in ("all", "listing"): listing()
+if ONLY in ("all", "gamecenter"): gamecenter()
+print("FIN")
