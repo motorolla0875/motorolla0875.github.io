@@ -64,3 +64,6 @@ html, body { margin: 0; height: 100%; overflow: hidden; background: #07031a; col
   background: linear-gradient(180deg, #ff9df3, #ff3df0); box-shadow: 0 5px 0 #a3168f, 0 0 22px rgba(255,61,240,.6); }
 .big.alt { background: linear-gradient(180deg, #8ffcff, #3cf0ff); box-shadow: 0 5px 0 #1b9fb0, 0 0 22px rgba(60,240,255,.5); }
 .big:active { transform: translateY(4px); }
+/* en pantallas anchas (PC) el juego se ve como en un celular */
+.screen { left: 50%; right: auto; width: min(100vw, 60vh); transform: translateX(-50%); }
+body { background: #030110; }

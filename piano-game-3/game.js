@@ -149,7 +149,7 @@
     if (drums) { drums.k.volume.value = -6; drums.s.volume.value = -20; drums.h.volume.value = -34; }
     const t0 = Tone.now() + 0.15 + LEAD;
     song.acc.forEach(a => acc.triggerAttackRelease(a[1], a[2] * song.unit + 0.2, t0 + a[0] * song.unit, 0.75));
-    if (drums) song.drums.forEach(d => {
+    if (drums) song.drums.slice().sort((a, b) => a[0] - b[0]).forEach(d => {
       const t = t0 + d[0] * song.unit;
       if (d[1] === 'k') drums.k.triggerAttackRelease('C1', 0.2, t);
       else if (d[1] === 's') drums.s.triggerAttackRelease(0.12, t);
