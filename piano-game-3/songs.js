@@ -147,7 +147,7 @@
       if (bar >= 17) break;
     }
     for (let k = 0; k < 8; k++) { if (k % 2 === 0) drums.push([k, 'k']); drums.push([k, 'h']); }
-    S.push({ id: 'neon', title: 'Neon Rush', titles: {}, author: 'Piano Game 3', unit: 60 / 128 / 2, notes, acc, drums, level: 3, color: '#a35bff' });
+    S.push({ id: 'neon', title: 'Neon Rush', titles: {}, author: 'Piano Game 3', unit: 60 / 128 / 2, notes, acc, drums, level: 3, color: '#a35bff', cover: 'img/c_w_neon_2.jpg' });
   })();
 
   function up(n, semis) { return window.PG3_mn(window.PG3_nm(n) + semis); }
