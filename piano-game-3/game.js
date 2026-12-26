@@ -552,7 +552,7 @@
       const st = songTime();
       // pulso del ritmo
       const beat = G.song.unit * (G.song.unit < 0.3 ? 4 : 1);
-      if (st > 0) { const ph = (st % beat) / beat; pulse = Math.exp(-ph * 5); }
+      if (st > 0 && beat > 0) { const ph = (st % beat) / beat; pulse = Math.exp(-ph * 5); }
       if (AUTO) for (const n of G.notes) {
         if (n.t - st > 0.02) break;
         if (!n.judged && st >= n.t) press('a' + n.lane, mode === 1 ? (n.lane + 0.5) * W / 4 : laneX2(n.lane, 1));
