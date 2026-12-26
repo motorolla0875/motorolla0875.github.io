@@ -72,3 +72,9 @@ body { background: #030110; }
 .diffs b { flex: 1; text-align: center; font-size: 12px; font-weight: 800; padding: 6px 0; border-radius: 10px; color: #cfc6ff;
   background: rgba(255,255,255,.06); border: 1px solid rgba(255,255,255,.14); cursor: pointer; }
 .diffs b.on { color: #160733; background: linear-gradient(180deg, #ffe58a, #ffd24a); border-color: #ffd24a; box-shadow: 0 0 12px rgba(255,210,74,.6); }
+#btnPower { position: fixed; right: max(14px, calc(50% - 30vh + 14px)); top: 38%; z-index: 5; border: none; border-radius: 18px; padding: 14px 14px; font: inherit; font-weight: 900; font-size: 15px;
+  color: #160733; background: linear-gradient(180deg, #fff3a8, #ffb300); box-shadow: 0 0 0 3px rgba(255,255,255,.6), 0 0 30px #ffb300, 0 6px 0 #a86b00;
+  animation: pw .6s ease-in-out infinite alternate; writing-mode: vertical-rl; letter-spacing: 2px; }
+@keyframes pw { from { transform: scale(1); filter: brightness(1); } to { transform: scale(1.08); filter: brightness(1.25); } }
+#resStars span.drop { animation: sdrop .45s cubic-bezier(.2,1.8,.4,1); display: inline-block; }
+@keyframes sdrop { from { transform: translateY(-80px) scale(2.2) rotate(-30deg); opacity: 0; } to { transform: none; opacity: 1; } }

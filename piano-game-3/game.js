@@ -16,13 +16,13 @@
   const TX = {
     es: { mode1: 'Modo 1 · Teclas', mode2: 'Modo 2 · Pista', play: 'JUGAR', loading: 'Cargando piano…', retry: 'Otra vez', menu: 'Canciones',
       perfect: 'PERFECTO', great: 'GENIAL', good: 'BIEN', miss: 'FALLO', combo: 'COMBO', fail: '¡Casi! Probá otra vez', clear: '¡Canción completada!',
-      maxc: 'Combo máximo', credit: 'Piano: Salamander Grand Piano (Alexander Holm, CC BY 3.0)', tap: 'Tocá para empezar', d: ['Fácil', 'Normal', 'Difícil'] },
+      maxc: 'Combo máximo', credit: 'Piano: Salamander Grand Piano (Alexander Holm, CC BY 3.0)', tap: 'Tocá para empezar', d: ['Fácil', 'Normal', 'Difícil'], power: 'PODER', fever: 'FEVER' },
     en: { mode1: 'Mode 1 · Tiles', mode2: 'Mode 2 · Track', play: 'PLAY', loading: 'Loading piano…', retry: 'Retry', menu: 'Songs',
       perfect: 'PERFECT', great: 'GREAT', good: 'GOOD', miss: 'MISS', combo: 'COMBO', fail: 'So close! Try again', clear: 'Song cleared!',
-      maxc: 'Max combo', credit: 'Piano: Salamander Grand Piano (Alexander Holm, CC BY 3.0)', tap: 'Tap to start', d: ['Easy', 'Normal', 'Hard'] },
+      maxc: 'Max combo', credit: 'Piano: Salamander Grand Piano (Alexander Holm, CC BY 3.0)', tap: 'Tap to start', d: ['Easy', 'Normal', 'Hard'], power: 'POWER', fever: 'FEVER' },
     pt: { mode1: 'Modo 1 · Teclas', mode2: 'Modo 2 · Pista', play: 'JOGAR', loading: 'Carregando piano…', retry: 'De novo', menu: 'Músicas',
       perfect: 'PERFEITO', great: 'ÓTIMO', good: 'BOM', miss: 'ERROU', combo: 'COMBO', fail: 'Quase! Tente de novo', clear: 'Música concluída!',
-      maxc: 'Combo máximo', credit: 'Piano: Salamander Grand Piano (Alexander Holm, CC BY 3.0)', tap: 'Toque para começar', d: ['Fácil', 'Normal', 'Difícil'] }
+      maxc: 'Combo máximo', credit: 'Piano: Salamander Grand Piano (Alexander Holm, CC BY 3.0)', tap: 'Toque para começar', d: ['Fácil', 'Normal', 'Difícil'], power: 'PODER', fever: 'FEVER' }
   }[L];
   document.querySelectorAll('[data-t]').forEach(e => { if (TX[e.dataset.t]) e.textContent = TX[e.dataset.t]; });
 
@@ -69,13 +69,24 @@
   }
 
   // ---------- vibración ----------
-  function buzz(ms) {
+  const HAP_WEB = { perfect: 22, great: 12, good: 7, miss: [35, 40, 35], fever: [25, 35, 25, 35, 70], milestone: [15, 45, 15], hold: 6, power: [60, 40, 90], star: 25, lost: [50, 30, 20] };
+  function hap(kind) {
     try {
       const H_ = window.Capacitor && window.Capacitor.Plugins && window.Capacitor.Plugins.Haptics;
-      if (H_) { H_.impact({ style: ms > 14 ? 'MEDIUM' : 'LIGHT' }); return; }
-      if (navigator.vibrate) navigator.vibrate(ms);
+      if (H_) {
+        if (kind === 'perfect') H_.impact({ style: 'HEAVY' });
+        else if (kind === 'great') H_.impact({ style: 'MEDIUM' });
+        else if (kind === 'good' || kind === 'star') H_.impact({ style: 'LIGHT' });
+        else if (kind === 'hold') H_.selectionChanged();
+        else if (kind === 'miss' || kind === 'lost') H_.notification({ type: 'ERROR' });
+        else if (kind === 'milestone') H_.notification({ type: 'WARNING' });
+        else H_.notification({ type: 'SUCCESS' });
+        return;
+      }
+      if (navigator.vibrate) navigator.vibrate(HAP_WEB[kind] || 10);
     } catch (e) {}
   }
+  function buzz(ms) { hap(ms > 14 ? 'perfect' : 'great'); }
 
   // ---------- menú ----------
   function songTitle(s) { return (s.titles && s.titles[L]) || s.title; }
@@ -181,7 +192,9 @@
     const end = Math.max(song.dur || 0, ...notes.map(n => n.t + n.dur)) + 1.6;
     G = { song, notes, t0, end, acc, drums, player, music, score: 0, combo: 0, maxCombo: 0, health: 100,
       cnt: { perfect: 0, great: 0, good: 0, miss: 0 }, fx: [], pops: [], keyGlow: [0, 0, 0, 0], laneErr: [0, 0, 0, 0],
-      travel: travelFor(notes), gap: minGap(notes), over: false, pulse: 0, lastBeat: -1, shake: 0 };
+      travel: travelFor(notes), gap: minGap(notes), over: false, pulse: 0, lastBeat: -1, shake: 0,
+      energy: 0, power: 0, fever: false, punch: 0, beams: [], banner: null, flash: 0, holdTick: 0, lastPulseBeat: -1 };
+    updatePowerBtn();
     updateHud();
     $('#hud').classList.remove('hidden');
   }
@@ -195,6 +208,7 @@
 
   function endSong(failed) {
     if (!G || G.over) return; G.over = true;
+    updatePowerBtn();
     stopAudio();
     const total = G.notes.length;
     const acc = (G.cnt.perfect + G.cnt.great * 0.7 + G.cnt.good * 0.4) / total;
@@ -209,8 +223,16 @@
       $('#resTitle').textContent = (failed ? TX.fail : TX.clear) + ' — ' + songTitle(G.song);
       $('#resGrade').textContent = grade;
       $('#resGrade').style.animation = 'none'; void $('#resGrade').offsetWidth; $('#resGrade').style.animation = '';
-      [...$('#resStars').children].forEach((s, i) => s.classList.toggle('on', i < stars));
-      $('#resScore').textContent = G.score.toLocaleString();
+      [...$('#resStars').children].forEach(s => s.classList.remove('on', 'drop'));
+      // estrellas una por una con sonido y vibración
+      for (let i = 0; i < stars; i++) setTimeout(() => {
+        if (G !== g) return; const el = $('#resStars').children[i]; el.classList.add('on', 'drop');
+        arp([['A5'], ['C#6'], ['E6']][i], 0); hap('star');
+      }, 450 + i * 380);
+      // puntaje que sube contando
+      const target = G.score, t0c = performance.now();
+      (function count() { if (G !== g) return; const k = Math.min(1, (performance.now() - t0c) / 1300);
+        $('#resScore').textContent = Math.round(target * (1 - Math.pow(1 - k, 3))).toLocaleString(); if (k < 1) requestAnimationFrame(count); })();
       $('#resStats').innerHTML = [['perfect', G.cnt.perfect], ['great', G.cnt.great], ['good', G.cnt.good], ['miss', G.cnt.miss], ['maxc', G.maxCombo]]
         .map(([k, v]) => `<div class="k">${TX[k]}</div><div class="v">${v}</div>`).join('');
       $('#result').classList.remove('hidden');
@@ -218,7 +240,8 @@
   }
   $('#btnRetry').onclick = () => { const s = G.song; G = null; startSong(s); };
   $('#btnMenu').onclick = () => { G = null; $('#result').classList.add('hidden'); buildMenu(); $('#menu').classList.remove('hidden'); };
-  $('#btnExit').onclick = () => { stopAudio(); G = null; $('#hud').classList.add('hidden'); buildMenu(); $('#menu').classList.remove('hidden'); };
+  $('#btnPower').onclick = () => activatePower();
+  $('#btnExit').onclick = () => { stopAudio(); G = null; updatePowerBtn(); $('#hud').classList.add('hidden'); buildMenu(); $('#menu').classList.remove('hidden'); };
 
   function updateHud() {
     $('#score').textContent = G.score.toLocaleString();
@@ -266,12 +289,12 @@
       const j = bd <= WIN.perfect ? 'perfect' : bd <= WIN.great ? 'great' : 'good';
       judge(best, j);
       if (best.name) lead.triggerAttackRelease(best.name, Math.max(best.dur, 0.35) + 0.4, Tone.now(), j === 'good' ? 0.7 : 0.95);
-      else tick(j);
+      
       if (best.hold) { best.holding = id; touches.set(id, best); }
-      buzz(j === 'perfect' ? 18 : 10);
     } else {
       // toque en el vacío: corta el combo y suena una nota apagada
       G.laneErr[lane] = 1; if (G.combo >= 10) G.shake = 0.25;
+      if (G.combo >= 30) feverLost(); else { missSound(); hap('good'); }
       G.combo = 0; G.health -= 3; updateHud();
       if (!G.song.audio) lead.triggerAttackRelease(['C3', 'D3', 'E3', 'F3'][lane], 0.15, Tone.now(), 0.25);
       if (G.health <= 0) endSong(true);
@@ -286,6 +309,7 @@
     G.cnt[j]++;
     if (j === 'miss') {
       if (G.combo >= 10) G.shake = 0.3;
+      if (G.combo >= 30) feverLost(); else { missSound(); hap('miss'); }
       G.combo = 0; G.health -= 6;
       duck();
       G.laneErr[n.lane] = 1;
@@ -293,11 +317,18 @@
       if (G.health <= 0) endSong(true);
     } else {
       G.combo++; G.maxCombo = Math.max(G.maxCombo, G.combo);
-      const mult = Math.min(4, 1 + Math.floor(G.combo / 10));
+      const mult = Math.min(4, 1 + Math.floor(G.combo / 10)) * (G.power > 0 ? 2 : 1);
       G.score += { perfect: 300, great: 200, good: 100 }[j] * mult;
+      G.energy = Math.min(1, G.energy + (j === 'perfect' ? 0.022 : j === 'great' ? 0.012 : 0.004));
+      G.punch = Math.max(G.punch, j === 'perfect' ? 1 : j === 'great' ? 0.55 : 0.25);
+      G.beams.push({ lane: n.lane, t: 0, j });
+      shards(n.lane, j === 'perfect' ? 14 : 8);
+      hitSound(j, n.lane); hap(j);
+      if (G.combo === 30) feverOn();
+      else if (G.combo % 10 === 0) { milestoneSound(G.combo / 10); hap('milestone'); G.banner = { text: G.combo + '!', t: 0, small: true }; }
       G.health = Math.min(100, G.health + (j === 'perfect' ? 2 : 1));
       pop(TX[j], n.lane, j === 'perfect' ? '#fff35c' : j === 'great' ? '#5cf6ff' : '#b9ff8a');
-      burst(n.lane, j === 'perfect' ? 26 : 16);
+      burst(n.lane, j === 'perfect' ? 30 : 16);
     }
     updateHud();
   }
@@ -312,7 +343,87 @@
     const g = G.music.gain, now = Tone.now();
     try { g.cancelScheduledValues(now); g.setValueAtTime(g.value, now); g.linearRampToValueAtTime(0.35, now + 0.04); g.linearRampToValueAtTime(1, now + 0.45); } catch (e) {}
   }
+  // ---------- efectos de sonido (poder) ----------
+  let SFX = null;
+  const LANE_TONES = ['A4', 'D5', 'E5', 'A5'];
+  function sfx() {
+    if (SFX) return SFX;
+    const bus = new Tone.Gain(0.9).connect(master);
+    const bell = new Tone.PolySynth(Tone.FMSynth, { harmonicity: 3.01, modulationIndex: 7,
+      envelope: { attack: 0.001, decay: 0.35, sustain: 0, release: 0.4 }, modulationEnvelope: { attack: 0.001, decay: 0.2, sustain: 0, release: 0.2 } });
+    bell.connect(reverb); bell.volume.value = -15;
+    const clap = new Tone.NoiseSynth({ noise: { type: 'white' }, envelope: { attack: 0.001, decay: 0.09, sustain: 0 } });
+    const clapF = new Tone.Filter(1600, 'bandpass'); clap.chain(clapF, bus); clap.volume.value = -16;
+    const spark = new Tone.MetalSynth({ envelope: { attack: 0.001, decay: 0.15, release: 0.05 }, harmonicity: 12, resonance: 7000, octaves: 1 }).connect(bus); spark.volume.value = -31;
+    const boom = new Tone.MembraneSynth({ pitchDecay: 0.09, octaves: 7, envelope: { attack: 0.001, decay: 0.7, sustain: 0 } }).connect(bus); boom.volume.value = -6;
+    const nf = new Tone.Filter(400, 'lowpass'), ng = new Tone.Gain(0); const noise = new Tone.Noise('pink'); noise.chain(nf, ng, bus); noise.start();
+    SFX = { bus, bell, clap, spark, boom, nf, ng, last: {} };
+    return SFX;
+  }
+  function at(name) { // los sintes monofónicos no aceptan dos golpes en el mismo instante
+    const S = sfx(), now = Tone.now(); const t = Math.max(now, (S.last[name] || 0) + 0.012); S.last[name] = t; return t;
+  }
+  function hitSound(j, lane) {
+    try {
+      const S = sfx(), v = j === 'perfect' ? 1 : j === 'great' ? 0.7 : 0.4;
+      if (G.song.audio) {
+        S.bell.triggerAttackRelease(LANE_TONES[lane], 0.2, Tone.now(), v);
+        if (j !== 'good') S.clap.triggerAttackRelease(0.06, at('clap'), v);
+      }
+      if (j === 'perfect') S.spark.triggerAttackRelease('C7', 0.05, at('spark'), 0.6);
+    } catch (e) {}
+  }
+  function sweep(from, to, dur, vol) {
+    try { const S = sfx(), t = Tone.now();
+      S.nf.frequency.cancelScheduledValues(t); S.ng.gain.cancelScheduledValues(t);
+      S.nf.frequency.setValueAtTime(from, t); S.nf.frequency.exponentialRampToValueAtTime(to, t + dur);
+      S.ng.gain.setValueAtTime(0, t); S.ng.gain.linearRampToValueAtTime(vol, t + dur * 0.6); S.ng.gain.linearRampToValueAtTime(0, t + dur);
+    } catch (e) {}
+  }
+  function arp(notes, step) { try { const S = sfx(), t = Tone.now(); notes.forEach((n, i) => S.bell.triggerAttackRelease(n, 0.3, t + i * step, 0.9)); } catch (e) {} }
+  function milestoneSound(level) { sweep(300, 2500 + level * 600, 0.35, 0.22); }
+  function feverOnSound() {
+    try { const S = sfx(); S.boom.triggerAttackRelease('A1', 0.5, at('boom')); } catch (e) {}
+    sweep(200, 9000, 0.5, 0.35); arp(['A5', 'C#6', 'E6', 'A6'], 0.06);
+    if (G.music) { try { G.music.gain.rampTo(1.25, 0.2); } catch (e) {} }
+  }
+  function feverOffSound() {
+    try { const S = sfx(); for (let i = 0; i < 5; i++) S.spark.triggerAttackRelease('C7', 0.05, at('spark') + i * 0.03, 0.9); } catch (e) {}
+    sweep(6000, 300, 0.35, 0.25);
+    if (G.music) { try { G.music.gain.rampTo(1, 0.3); } catch (e) {} }
+  }
+  function missSound() { sweep(3500, 180, 0.2, 0.3); }
+  function powerSound() { try { const S = sfx(); S.boom.triggerAttackRelease('E1', 0.6, at('boom')); } catch (e) {} sweep(150, 12000, 0.7, 0.4); arp(['E5', 'A5', 'C#6', 'E6', 'A6'], 0.05); }
+
   function pop(text, lane, color) { G.pops.push({ text, lane, color, t: 0 }); if (G.pops.length > 4) G.pops.shift(); }
+  function feverOn() {
+    G.fever = true; G.banner = { text: TX.fever + ' ×4', t: 0 }; G.flash = 1;
+    feverOnSound(); hap('fever');
+    for (let i = 0; i < 4; i++) burst(i, 18);
+  }
+  function feverLost() {
+    G.fever = false; feverOffSound(); hap('lost'); G.flash = 0.6;
+    for (let i = 0; i < 60; i++) G.fx.push({ shard: true, x: Math.random() * W, y: Math.random() * H * 0.8, vx: (Math.random() - 0.5) * 500, vy: -100 - Math.random() * 300,
+      life: 0.7 + Math.random() * 0.5, t: 0, c: '#dff6ff', r: 4 + Math.random() * 9, rot: Math.random() * 6, vr: (Math.random() - 0.5) * 20 });
+  }
+  function shards(lane, k) {
+    const p = hitPoint(lane), c = COLORS[lane];
+    for (let i = 0; i < k; i++) {
+      const a = -Math.PI / 2 + (Math.random() - 0.5) * Math.PI * 1.6, v = 250 + Math.random() * 550;
+      G.fx.push({ shard: true, x: p.x + (Math.random() - 0.5) * 30, y: p.y, vx: Math.cos(a) * v, vy: Math.sin(a) * v, life: 0.45 + Math.random() * 0.35, t: 0,
+        c: Math.random() < 0.3 ? '#ffffff' : c, r: 3 + Math.random() * 6, rot: Math.random() * 6, vr: (Math.random() - 0.5) * 30 });
+    }
+  }
+  function activatePower() {
+    if (!G || G.over || G.energy < 1 || G.power > 0) return;
+    G.energy = 0; G.power = 10; G.flash = 1; G.banner = { text: '⚡ ' + TX.power + ' ×2', t: 0 };
+    powerSound(); hap('power'); updatePowerBtn();
+    for (let i = 0; i < 4; i++) burst(i, 24);
+  }
+  function updatePowerBtn() {
+    const b = document.getElementById('btnPower'); if (!b) return;
+    b.classList.toggle('hidden', !(G && !G.over && G.energy >= 1 && !(G.power > 0)));
+  }
   function burst(lane, k) {
     const p = hitPoint(lane), c = COLORS[lane];
     for (let i = 0; i < k; i++) {
@@ -350,6 +461,13 @@
       ctx.drawImage(img, c.x, c.y, c.w, c.h);
       ctx.fillStyle = `rgba(6,2,18,${mode === 1 ? 0.42 - beatPulse * 0.12 : 0.12 - beatPulse * 0.08})`; ctx.fillRect(0, 0, W, H);
       if (G && G.combo >= 30) { ctx.fillStyle = 'rgba(255,80,40,0.08)'; ctx.fillRect(0, 0, W, H); }
+      if (G && beatPulse > 0.01) {
+        ctx.save(); ctx.globalCompositeOperation = 'lighter';
+        const hy = mode === 2 ? P.horizon() : H * 0.05, warm = G.fever ? '255,110,40' : G.power > 0 ? '80,150,255' : '255,60,220';
+        const rg2 = ctx.createRadialGradient(W / 2, hy, 0, W / 2, hy, W * 0.9);
+        rg2.addColorStop(0, `rgba(${warm},${beatPulse * (G.fever || G.power > 0 ? 0.45 : 0.28)})`); rg2.addColorStop(1, 'rgba(0,0,0,0)');
+        ctx.fillStyle = rg2; ctx.fillRect(0, 0, W, H); ctx.restore();
+      }
       drawStars(dt, 0.5); return;
     }
     const g = ctx.createLinearGradient(0, 0, 0, H);
@@ -487,10 +605,11 @@
       }
       if (z < -0.15) { ctx.globalAlpha = 1; continue; }
       const p = proj(z), x = laneX2(n.lane, p.s), w = (hw / 2) * p.s * 0.86, h = Math.max(8, 38 * p.s);
+      const cc = G.power > 0 ? '#9fd4ff' : G.fever ? '#ffcf4a' : c;
       // gema
-      ctx.fillStyle = hexA(c, 0.25); rr(x - w / 2 - 6 * p.s, p.y - h / 2 - 6 * p.s, w + 12 * p.s, h + 12 * p.s, 10 * p.s); ctx.fill();
+      ctx.fillStyle = hexA(cc, 0.25); rr(x - w / 2 - 6 * p.s, p.y - h / 2 - 6 * p.s, w + 12 * p.s, h + 12 * p.s, 10 * p.s); ctx.fill();
       const g = ctx.createLinearGradient(0, p.y - h / 2, 0, p.y + h / 2);
-      g.addColorStop(0, '#ffffff'); g.addColorStop(0.35, c); g.addColorStop(1, hexA(c, 0.6));
+      g.addColorStop(0, '#ffffff'); g.addColorStop(0.35, cc); g.addColorStop(1, hexA(cc, 0.6));
       ctx.fillStyle = g; rr(x - w / 2, p.y - h / 2, w, h, 8 * p.s); ctx.fill();
       ctx.globalAlpha = 1;
     }
@@ -513,7 +632,11 @@
         ctx.strokeStyle = hexA(f.c, 1 - k); ctx.lineWidth = 4 * (1 - k) + 1;
         ctx.beginPath(); ctx.ellipse(f.x, f.y, 20 + k * 90, (20 + k * 90) * (mode === 2 ? 0.45 : 0.7), 0, 0, Math.PI * 2); ctx.stroke(); continue;
       }
-      f.vy += 900 * dt; f.x += f.vx * dt; f.y += f.vy * dt;
+      f.vy += (f.up ? -60 : 900) * dt; f.x += f.vx * dt; f.y += f.vy * dt;
+      if (f.shard) { // pedacitos que giran
+        f.rot += f.vr * dt; ctx.save(); ctx.translate(f.x, f.y); ctx.rotate(f.rot); ctx.fillStyle = hexA(f.c, 1 - k);
+        ctx.fillRect(-f.r / 2, -f.r / 4, f.r, f.r / 2); ctx.restore(); continue;
+      }
       ctx.fillStyle = hexA(f.c, 1 - k); ctx.beginPath(); ctx.arc(f.x, f.y, f.r * (1 - k * 0.5), 0, Math.PI * 2); ctx.fill();
     }
     ctx.restore();
@@ -538,6 +661,61 @@
     }
   }
 
+  function drawBeams() {
+    ctx.save(); ctx.globalCompositeOperation = 'lighter';
+    for (const b of G.beams) {
+      const k = b.t / 0.32, a = (1 - k) * (b.j === 'perfect' ? 0.85 : 0.5), c = COLORS[b.lane];
+      if (mode === 1) {
+        const lw = W / 4, x = b.lane * lw, hy = hitY1();
+        const g = ctx.createLinearGradient(0, hy, 0, 0); g.addColorStop(0, hexA(c, a)); g.addColorStop(1, hexA(c, 0));
+        ctx.fillStyle = g; ctx.fillRect(x + lw * 0.2 * k, 0, lw * (1 - 0.4 * k), hy);
+      } else {
+        const top = proj(1), hw = P.half(), w0 = hw / 2 * 0.5 * (1 - k * 0.6), w1 = w0 * top.s;
+        const x0 = laneX2(b.lane, 1), x1 = laneX2(b.lane, top.s);
+        const g = ctx.createLinearGradient(0, P.hitY(), 0, top.y); g.addColorStop(0, hexA(c, a)); g.addColorStop(1, hexA(c, 0));
+        ctx.fillStyle = g; ctx.beginPath(); ctx.moveTo(x0 - w0, P.hitY()); ctx.lineTo(x1 - w1, top.y); ctx.lineTo(x1 + w1, top.y); ctx.lineTo(x0 + w0, P.hitY()); ctx.closePath(); ctx.fill();
+      }
+    }
+    ctx.restore();
+  }
+  function drawOverlay(dt) {
+    const t = performance.now() / 1000;
+    // fiebre: llamas en los bordes
+    if (G.fever || G.power > 0) {
+      ctx.save(); ctx.globalCompositeOperation = 'lighter';
+      const col = G.power > 0 ? [80, 160, 255] : [255, 120, 30];
+      for (const side of [0, 1]) {
+        const x = side ? W : 0, g = ctx.createLinearGradient(x, 0, side ? W - 70 : 70, 0);
+        const fl = 0.35 + 0.15 * Math.sin(t * 13 + side) + 0.25 * (G.pulse || 0);
+        g.addColorStop(0, `rgba(${col},${fl})`); g.addColorStop(1, `rgba(${col},0)`);
+        ctx.fillStyle = g; ctx.fillRect(side ? W - 70 : 0, 0, 70, H);
+      }
+      for (let i = 0; i < 3; i++) if (Math.random() < 0.6) {
+        const side = Math.random() < 0.5; G.fx.push({ x: side ? Math.random() * 30 : W - Math.random() * 30, y: H * (0.3 + Math.random() * 0.7), vx: (side ? 1 : -1) * 20, vy: -260 - Math.random() * 200,
+          life: 0.6, t: 0, c: G.power > 0 ? '#7fc4ff' : '#ff9a3c', r: 2 + Math.random() * 3, up: true });
+      }
+      ctx.restore();
+    }
+    // destello de pantalla
+    if (G.flash > 0) { ctx.fillStyle = `rgba(255,255,255,${G.flash * 0.35})`; ctx.fillRect(0, 0, W, H); }
+    // medidor de energía (derecha)
+    const mx = W - 12, my0 = H * 0.32, mh = H * 0.36, e = G.power > 0 ? G.power / 10 : G.energy;
+    ctx.fillStyle = 'rgba(255,255,255,0.12)'; rr(mx - 4, my0, 8, mh, 4); ctx.fill();
+    const full = G.energy >= 1 && !(G.power > 0);
+    const eg = ctx.createLinearGradient(0, my0 + mh, 0, my0); eg.addColorStop(0, '#3cf0ff'); eg.addColorStop(1, G.power > 0 ? '#7fc4ff' : '#ff3df0');
+    ctx.fillStyle = eg; rr(mx - 4, my0 + mh * (1 - e), 8, mh * e, 4); ctx.fill();
+    if (full || G.power > 0) { ctx.save(); ctx.globalAlpha = 0.35 + 0.35 * Math.sin(t * 8); ctx.fillStyle = '#ffffff'; rr(mx - 7, my0 - 3, 14, mh + 6, 7); ctx.fill(); ctx.restore(); }
+    // letrero
+    if (G.banner) {
+      const b = G.banner, dur = b.small ? 0.8 : 1.6, k = b.t / dur;
+      const sc = k < 0.15 ? 0.4 + k / 0.15 * 0.9 : 1.3 - Math.min(0.3, (k - 0.15) * 0.6);
+      ctx.save(); ctx.translate(W / 2, H * (b.small ? 0.34 : 0.4)); ctx.scale(sc, sc); ctx.globalAlpha = k > 0.75 ? (1 - k) / 0.25 : 1;
+      ctx.textAlign = 'center'; ctx.font = `900 ${b.small ? 44 : Math.min(64, W * 0.15)}px "Avenir Next", system-ui, sans-serif`;
+      const grd = ctx.createLinearGradient(0, -40, 0, 10); grd.addColorStop(0, '#fff7c2'); grd.addColorStop(1, G.power > 0 ? '#5ab8ff' : '#ff7a1a');
+      ctx.fillStyle = grd; ctx.shadowColor = G.power > 0 ? '#3c8cff' : '#ff3d00'; ctx.shadowBlur = 30; ctx.fillText(b.text, 0, 0);
+      ctx.lineWidth = 2; ctx.strokeStyle = 'rgba(255,255,255,0.7)'; ctx.shadowBlur = 0; ctx.strokeText(b.text, 0, 0); ctx.restore();
+    }
+  }
   function hexA(hex, a) {
     const n = parseInt(hex.slice(1), 16);
     return `rgba(${n >> 16},${(n >> 8) & 255},${n & 255},${Math.max(0, Math.min(1, a))})`;
@@ -552,7 +730,19 @@
       const st = songTime();
       // pulso del ritmo
       const beat = G.song.unit * (G.song.unit < 0.3 ? 4 : 1);
-      if (st > 0 && beat > 0) { const ph = (st % beat) / beat; pulse = Math.exp(-ph * 5); }
+      const sp = st - (G.song.phase || 0);
+      if (sp > 0 && beat > 0) {
+        const ph = (sp % beat) / beat; pulse = Math.exp(-ph * 5);
+        const bi = Math.floor(sp / beat);
+        if (bi !== G.lastPulseBeat) { G.lastPulseBeat = bi; if (G.fever || G.power > 0) G.punch = Math.max(G.punch, 0.35); }
+      }
+      G.pulse = pulse;
+      // poder, golpe de cámara, destello
+      if (G.power > 0) { G.power -= dt; if (G.power <= 0) { G.power = 0; updatePowerBtn(); } }
+      G.punch = Math.max(0, G.punch - dt * 6); G.flash = Math.max(0, G.flash - dt * 2.5);
+      if (G.banner) { G.banner.t += dt; if (G.banner.t > (G.banner.small ? 0.8 : 1.6)) G.banner = null; }
+      G.beams = G.beams.filter(b => (b.t += dt) < 0.32);
+      if (G.energy >= 1 && !(G.power > 0)) updatePowerBtn();
       if (AUTO) for (const n of G.notes) {
         if (n.t - st > 0.02) break;
         if (!n.judged && st >= n.t) press('a' + n.lane, mode === 1 ? (n.lane + 0.5) * W / 4 : laneX2(n.lane, 1));
@@ -565,8 +755,9 @@
         if (n.hold && n.judged && n.judged !== 'miss' && !n.holdDone) {
           if (n.holding != null) {
             G.score += Math.round(dt * 400); G.keyGlow[n.lane] = Math.max(G.keyGlow[n.lane], 0.8);
+            G.holdTick -= dt; if (G.holdTick <= 0) { G.holdTick = 0.09; hap('hold'); }
             if (Math.random() < dt * 30) burst(n.lane, 2);
-            if (st >= n.t + n.dur) { n.holdDone = true; burst(n.lane, 18); buzz(12); updateHud(); }
+            if (st >= n.t + n.dur) { n.holdDone = true; burst(n.lane, 22); shards(n.lane, 10); hitSound('perfect', n.lane); hap('great'); G.punch = 0.7; updateHud(); }
           } else if (st > n.t + 0.2) n.holdDone = true;
         }
       }
@@ -579,8 +770,13 @@
     drawBg(dt, pulse);
     if (G) {
       const st = songTime();
+      const hy = mode === 1 ? hitY1() : P.hitY(), z = 1 + (G.punch || 0) * 0.028;
+      ctx.save(); ctx.translate(W / 2, hy); ctx.scale(z, z); ctx.translate(-W / 2, -hy);
       if (mode === 1) drawMode1(st); else drawMode2(st);
+      drawBeams();
       drawFx(dt);
+      ctx.restore();
+      drawOverlay(dt);
       if (st < 0 && !G.over) { // cuenta regresiva
         const n = Math.ceil(-st);
         if (n <= 3) {
