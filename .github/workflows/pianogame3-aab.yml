@@ -1,7 +1,7 @@
 name: AAB para Google Play - Piano Game 3
 
 # Solo a mano. Arma Piano Game 3: Music Game (la web de piano-game-3/ + ícono de piano-game-3-nativo/) con Capacitor,
-# con vibración profesional (plugin propio HapticsPro) y el piano incluido dentro de la app (funciona sin internet).
+# con Google Play Juegos (logros y marcadores), vibración profesional (plugin propio HapticsPro) y el piano incluido dentro de la app (funciona sin internet).
 # Firmado con la clave de subida (secretos ANDROID_KEYSTORE_B64 y ANDROID_KEYSTORE_PASSWORD). El AAB queda como archivo descargable.
 on:
   workflow_dispatch:
@@ -61,12 +61,15 @@ jobs:
           import androidx.core.view.WindowInsetsCompat;
           import androidx.core.view.WindowInsetsControllerCompat;
           import com.getcapacitor.BridgeActivity;
+          import com.google.android.gms.games.PlayGamesSdk;
 
           public class MainActivity extends BridgeActivity {
               @Override
               public void onCreate(Bundle savedInstanceState) {
                   registerPlugin(HapticsProPlugin.class);
+                  registerPlugin(PlayGamesPlugin.class);
                   super.onCreate(savedInstanceState);
+                  PlayGamesSdk.initialize(this);
                   if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.P) {
                       getWindow().getAttributes().layoutInDisplayCutoutMode = WindowManager.LayoutParams.LAYOUT_IN_DISPLAY_CUTOUT_MODE_SHORT_EDGES;
                   }
@@ -85,6 +88,73 @@ jobs:
                   WindowInsetsControllerCompat c = WindowCompat.getInsetsController(getWindow(), getWindow().getDecorView());
                   c.hide(WindowInsetsCompat.Type.systemBars());
                   c.setSystemBarsBehavior(WindowInsetsControllerCompat.BEHAVIOR_SHOW_TRANSIENT_BARS_BY_SWIPE);
+              }
+          }
+          J
+          cat > $JAVA/PlayGamesPlugin.java <<'J'
+          package music.games.piano3;
+
+          import com.getcapacitor.JSObject;
+          import com.getcapacitor.Plugin;
+          import com.getcapacitor.PluginCall;
+          import com.getcapacitor.PluginMethod;
+          import com.getcapacitor.annotation.CapacitorPlugin;
+          import com.google.android.gms.games.GamesSignInClient;
+          import com.google.android.gms.games.PlayGames;
+
+          @CapacitorPlugin(name = "PlayGames")
+          public class PlayGamesPlugin extends Plugin {
+              private void done(PluginCall call, boolean ok) {
+                  JSObject r = new JSObject();
+                  r.put("signedIn", ok);
+                  call.resolve(r);
+              }
+
+              @PluginMethod
+              public void signIn(PluginCall call) {
+                  GamesSignInClient c = PlayGames.getGamesSignInClient(getActivity());
+                  c.isAuthenticated().addOnCompleteListener(t -> {
+                      boolean ok = t.isSuccessful() && t.getResult() != null && t.getResult().isAuthenticated();
+                      if (ok) { done(call, true); return; }
+                      c.signIn().addOnCompleteListener(t2 -> done(call, t2.isSuccessful() && t2.getResult() != null && t2.getResult().isAuthenticated()));
+                  });
+              }
+
+              @PluginMethod
+              public void check(PluginCall call) {
+                  PlayGames.getGamesSignInClient(getActivity()).isAuthenticated().addOnCompleteListener(t ->
+                      done(call, t.isSuccessful() && t.getResult() != null && t.getResult().isAuthenticated()));
+              }
+
+              @PluginMethod
+              public void unlockAchievement(PluginCall call) {
+                  String id = call.getString("id");
+                  if (id == null || id.isEmpty()) { call.reject("sin id"); return; }
+                  PlayGames.getAchievementsClient(getActivity()).unlock(id);
+                  call.resolve();
+              }
+
+              @PluginMethod
+              public void submitScore(PluginCall call) {
+                  String id = call.getString("id");
+                  Long score = call.getLong("score", 0L);
+                  if (id == null || id.isEmpty()) { call.reject("sin id"); return; }
+                  PlayGames.getLeaderboardsClient(getActivity()).submitScore(id, score);
+                  call.resolve();
+              }
+
+              @PluginMethod
+              public void showAchievements(PluginCall call) {
+                  PlayGames.getAchievementsClient(getActivity()).getAchievementsIntent()
+                      .addOnSuccessListener(i -> { getActivity().startActivityForResult(i, 9001); call.resolve(); })
+                      .addOnFailureListener(e -> call.reject(e.getMessage()));
+              }
+
+              @PluginMethod
+              public void showLeaderboard(PluginCall call) {
+                  PlayGames.getLeaderboardsClient(getActivity()).getAllLeaderboardsIntent()
+                      .addOnSuccessListener(i -> { getActivity().startActivityForResult(i, 9002); call.resolve(); })
+                      .addOnFailureListener(e -> call.reject(e.getMessage()));
               }
           }
           J
@@ -204,10 +274,14 @@ jobs:
           p='android/app/src/main/AndroidManifest.xml'; s=open(p).read()
           add = '    <uses-permission android:name="android.permission.VIBRATE" />\n'
           s = s.replace('<application', add + '    <application', 1)
+          s = s.replace('</application>', '    <meta-data android:name="com.google.android.gms.games.APP_ID" android:value="@string/game_services_project_id"/>\n    </application>', 1)
           s = s.replace('android:name=".MainActivity"', 'android:name=".MainActivity" android:screenOrientation="portrait"', 1)
           open(p,'w').write(s)
           PY
-          grep -n "VIBRATE\|screenOrientation" android/app/src/main/AndroidManifest.xml
+          grep -n "VIBRATE\|screenOrientation\|games.APP_ID" android/app/src/main/AndroidManifest.xml
+          printf '<?xml version="1.0" encoding="utf-8"?>\n<resources>\n    <string name="game_services_project_id" translatable="false">301092773098</string>\n</resources>\n' > $RES/values/games-ids.xml
+          sed -i 's#^dependencies {#dependencies {\n    implementation "com.google.android.gms:play-services-games-v2:22.1.0"#' android/app/build.gradle
+          grep -n "games-v2" android/app/build.gradle
           npx cap sync android
       - name: Firma y número de versión
         working-directory: ${{ runner.temp }}/app/android

@@ -206,3 +206,10 @@ body { background: #030110; }
 #confetti i { position: absolute; top: -20px; width: 8px; height: 14px; border-radius: 2px; animation: conf linear forwards; }
 @keyframes conf { to { transform: translateY(110vh) rotate(720deg); } }
 @media (max-height: 700px) { .rmedal { height: 110px; } #resMedal { max-height: 100px; } #resScore { font-size: 34px; } .rround img { width: 64px; height: 64px; } }
+
+/* Google Play Juegos: botones de ranking y logros */
+.pgsb { margin-left: 0; filter: drop-shadow(0 0 6px rgba(255,200,80,.45)); }
+.pgsb + .pgsb { margin-left: 0; }
+#btnRank:not(.hidden) { margin-left: auto; }
+#btnRank:not(.hidden) ~ #btnSettings { margin-left: 0; }
+.pgsb:active { transform: scale(.92); }

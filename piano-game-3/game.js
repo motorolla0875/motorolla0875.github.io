@@ -383,6 +383,82 @@
     clearInterval(G.revTimer); $('#revive').classList.add('hidden'); G.paused = false; endSong(true, true);
   }
 
+  /* ---------- Google Play Juegos: logros y marcadores (solo en la app de Android) ---------- */
+  const PGS_ACH = {"first_song": "CgkI6rmc1OEIEAIQFA", "three_stars": "CgkI6rmc1OEIEAIQFw", "full_combo": "CgkI6rmc1OEIEAIQBQ", "grade_s": "CgkI6rmc1OEIEAIQAw", "combo50": "CgkI6rmc1OEIEAIQCQ", "combo100": "CgkI6rmc1OEIEAIQAg", "combo250": "CgkI6rmc1OEIEAIQDQ", "combo500": "CgkI6rmc1OEIEAIQGQ", "stars25": "CgkI6rmc1OEIEAIQDg", "stars100": "CgkI6rmc1OEIEAIQBg", "stars250": "CgkI6rmc1OEIEAIQDw", "stars500": "CgkI6rmc1OEIEAIQEA", "songs25": "CgkI6rmc1OEIEAIQAA", "songs100": "CgkI6rmc1OEIEAIQFg", "worlds5": "CgkI6rmc1OEIEAIQGw", "worlds10": "CgkI6rmc1OEIEAIQHA", "worlds_all": "CgkI6rmc1OEIEAIQDA", "piano_first": "CgkI6rmc1OEIEAIQEw", "piano10": "CgkI6rmc1OEIEAIQGg", "virtuoso": "CgkI6rmc1OEIEAIQHQ", "daily3": "CgkI6rmc1OEIEAIQEQ", "daily7": "CgkI6rmc1OEIEAIQBw", "daily30": "CgkI6rmc1OEIEAIQFQ", "power10": "CgkI6rmc1OEIEAIQCA", "fever50": "CgkI6rmc1OEIEAIQCg", "hard_clear": "CgkI6rmc1OEIEAIQGA", "coins1000": "CgkI6rmc1OEIEAIQBA", "coins10000": "CgkI6rmc1OEIEAIQCw", "perfect100": "CgkI6rmc1OEIEAIQEg", "tiles_mode": "CgkI6rmc1OEIEAIQAQ"};
+  const PGS_LB = {"total": "CgkI6rmc1OEIEAIQHg", "stars": "CgkI6rmc1OEIEAIQHw", "combo": "CgkI6rmc1OEIEAIQIA", "piano": "CgkI6rmc1OEIEAIQIQ", "neon": "CgkI6rmc1OEIEAIQIg", "popave": "CgkI6rmc1OEIEAIQIw", "club": "CgkI6rmc1OEIEAIQJA", "latina": "CgkI6rmc1OEIEAIQJQ", "garaje": "CgkI6rmc1OEIEAIQJg", "festival": "CgkI6rmc1OEIEAIQJw", "verano": "CgkI6rmc1OEIEAIQKA", "calle": "CgkI6rmc1OEIEAIQKQ", "carnaval": "CgkI6rmc1OEIEAIQKg", "arena": "CgkI6rmc1OEIEAIQKw", "forja": "CgkI6rmc1OEIEAIQLA", "galaxia": "CgkI6rmc1OEIEAIQLQ", "popstar": "CgkI6rmc1OEIEAIQLg", "azotea": "CgkI6rmc1OEIEAIQLw", "volcan": "CgkI6rmc1OEIEAIQMA", "trueno": "CgkI6rmc1OEIEAIQMQ", "playa": "CgkI6rmc1OEIEAIQMg", "dragon": "CgkI6rmc1OEIEAIQMw", "p_inicio": "CgkI6rmc1OEIEAIQNA", "p_peques": "CgkI6rmc1OEIEAIQNQ", "p_clasicos": "CgkI6rmc1OEIEAIQNg", "p_romanticos": "CgkI6rmc1OEIEAIQNw", "p_virtuoso": "CgkI6rmc1OEIEAIQOA"};
+  const st = Object.assign({ power: 0, fever: 0, daily: 0, coinsWon: 0, bestCombo: 0, ach: {} }, store.get('stats', {}));
+  function saveStats() { store.set('stats', st); }
+  const PGS = () => { try { const C = window.Capacitor; return C && C.isNativePlatform && C.isNativePlatform() && C.Plugins && C.Plugins.PlayGames ? C.Plugins.PlayGames : null; } catch (e) { return null; } };
+  let pgsOk = false;
+  function logro(k) {
+    if (!PGS_ACH[k]) return;
+    if (!st.ach[k]) { st.ach[k] = 1; saveStats(); }
+    const P = PGS(); if (P && pgsOk) P.unlockAchievement({ id: PGS_ACH[k] }).catch(() => {});
+  }
+  function bestScore(id) { const p = prog.songs[id] || {}; return Math.max(0, ...['easy', 'normal', 'hard'].map(d => (p[d] && p[d].score) || 0)); }
+  function worldScore(w) { return w.songs.reduce((a, id) => a + bestScore(id), 0); }
+  function boards(onlyWorld) {
+    const out = [], ws = WORLDS.filter(w => w.songs.length);
+    out.push(['total', SONGS.reduce((a, s) => a + bestScore(s.id), 0)]);
+    out.push(['stars', totalStars()]);
+    out.push(['combo', st.bestCombo]);
+    out.push(['piano', ws.filter(w => w.section === 'piano').reduce((a, w) => a + worldScore(w), 0)]);
+    ws.forEach(w => { if (!onlyWorld || w.id === onlyWorld) out.push([w.id, worldScore(w)]); });
+    return out;
+  }
+  function subirMarcadores(onlyWorld) {
+    const P = PGS(); if (!P || !pgsOk) return;
+    boards(onlyWorld).forEach(([k, v]) => { if (PGS_LB[k] && v > 0) P.submitScore({ id: PGS_LB[k], score: Math.round(v) }).catch(() => {}); });
+  }
+  function revisarLogros() {
+    const played = SONGS.filter(s => bestScore(s.id) > 0), ts = totalStars();
+    const ws = WORLDS.filter(w => w.songs.length), open = ws.filter(worldOpen).length;
+    const pianoIds = new Set(ws.filter(w => w.section === 'piano').flatMap(w => w.songs));
+    const virt = ws.find(w => w.id === 'p_virtuoso');
+    if (played.length >= 1) logro('first_song');
+    if (SONGS.some(s => songStars(s.id) >= 3)) logro('three_stars');
+    if (SONGS.some(s => songCrown(s.id))) logro('full_combo');
+    [[50, 'combo50'], [100, 'combo100'], [250, 'combo250'], [500, 'combo500']].forEach(([n, k]) => { if (st.bestCombo >= n) logro(k); });
+    [[25, 'stars25'], [100, 'stars100'], [250, 'stars250'], [500, 'stars500']].forEach(([n, k]) => { if (ts >= n) logro(k); });
+    [[25, 'songs25'], [100, 'songs100']].forEach(([n, k]) => { if (played.length >= n) logro(k); });
+    if (open >= 5) logro('worlds5'); if (open >= 10) logro('worlds10'); if (open >= ws.length) logro('worlds_all');
+    const pn = played.filter(s => pianoIds.has(s.id)).length;
+    if (pn >= 1) logro('piano_first'); if (pn >= 10) logro('piano10');
+    if (virt && virt.songs.some(id => songStars(id) >= 3)) logro('virtuoso');
+    [[3, 'daily3'], [7, 'daily7'], [30, 'daily30']].forEach(([n, k]) => { if (st.daily >= n) logro(k); });
+    if (st.power >= 10) logro('power10'); if (st.fever >= 50) logro('fever50');
+    if (st.coinsWon >= 1000) logro('coins1000'); if (st.coinsWon >= 10000) logro('coins10000');
+  }
+  function subirTodo() { const P = PGS(); if (!P || !pgsOk) return; revisarLogros(); for (const k in st.ach) if (PGS_ACH[k]) P.unlockAchievement({ id: PGS_ACH[k] }).catch(() => {}); subirMarcadores(); }
+  function contar(k) { st[k] = (st[k] || 0) + 1; saveStats(); if (k === 'power' && st.power >= 10) logro('power10'); if (k === 'fever' && st.fever >= 50) logro('fever50'); }
+  function pgsTrasCancion(r) {
+    st.bestCombo = Math.max(st.bestCombo, r.maxCombo); st.coinsWon += r.coins; if (r.dailyWon) st.daily++;
+    saveStats();
+    if (r.grade === 'S') logro('grade_s');
+    if (!r.failed && r.diff === 'hard') logro('hard_clear');
+    if (!r.failed && r.mode === 1) logro('tiles_mode');
+    if (r.perfect >= 100) logro('perfect100');
+    revisarLogros();
+    const w = WORLDS.find(w => w.songs.includes(r.id));
+    subirMarcadores(w ? w.id : '__none');
+  }
+  async function conectarPGS(forzar) {
+    const P = PGS(); if (!P) return false;
+    try { const r = forzar ? await P.signIn() : await P.check(); pgsOk = !!(r && r.signedIn); } catch (e) { pgsOk = false; }
+    if (pgsOk) subirTodo(); return pgsOk;
+  }
+  async function abrirPGS(que) {
+    const P = PGS(); if (!P) return; click();
+    if (!pgsOk && !(await conectarPGS(true))) return;
+    try { que === 'ranking' ? await P.showLeaderboard() : await P.showAchievements(); } catch (e) {}
+  }
+  if (PGS()) {
+    $('#btnRank').classList.remove('hidden'); $('#btnAch').classList.remove('hidden');
+    $('#btnRank').onclick = () => abrirPGS('ranking');
+    $('#btnAch').onclick = () => abrirPGS('logros');
+    setTimeout(() => conectarPGS(false).then(ok => { if (!ok) conectarPGS(true); }), 1200);
+  }
+
   function endSong(failed, final) {
     if (!G || G.over) return;
     if (failed && !final && tryRevive()) return;
@@ -404,6 +480,7 @@
     let dailyWon = false;
     if (G.daily && !failed) { const d = dailyInfo(); if (!d.done && stars >= d.goal) { prog.daily = d.key; coins += 100; dailyWon = true; } }
     prog.coins += coins; saveProg();
+    try { pgsTrasCancion({ id: G.song.id, failed, stars, crown, dailyWon, coins, grade, diff: G.diff, mode, maxCombo: G.maxCombo, perfect: G.cnt.perfect }); } catch (e) {}
     const newWorld = WORLDS.filter(w => w.songs.length && worldOpen(w)).length > openBefore ? WORLDS.filter(w => w.songs.length && worldOpen(w)).pop() : null;
     const g = G;
     setTimeout(() => {
@@ -661,6 +738,7 @@
   function feverOn() {
     G.fever = true; G.banner = { text: TX.fever + ' ×4', t: 0 }; G.flash = 1;
     feverOnSound(); hap('fever'); voice('epic', true);
+    contar('fever');
     for (let i = 0; i < 4; i++) burst(i, 18);
   }
   function feverLost() {
@@ -681,6 +759,7 @@
     if (!G || G.over || G.energy < 1 || G.power > 0) return;
     G.energy = 0; G.power = 10; G.flash = 1; G.banner = { text: '⚡ ' + TX.power + ' ×2', t: 0 };
     powerSound(); hap('power'); voice('crazy', true); updatePowerBtn();
+    contar('power');
     for (let i = 0; i < 4; i++) burst(i, 24);
   }
   function updatePowerBtn() {
@@ -1082,5 +1161,6 @@
 
   // para pruebas automáticas
   window.__pg3 = { get G() { return G; }, startSong, songs: SONGS, setMode: m => { mode = m; buildMenu(); },
+    pgs: { boards, st, revisar: revisarLogros, ach: () => st.ach },
     demoResult: (id, p) => { const song = songById(id || 'dance'); hideAll(); G = { song, diff: 'normal', notes: new Array(100).fill(0), cnt: { perfect: p || 95, great: 4, good: 1, miss: 100 - (p || 95) - 5 > 0 ? 100 - (p || 95) - 5 : 0 }, score: 123456, maxCombo: 88, fx: [], over: false, daily: false, health: 100 }; endSong(false); } };
 })();
