@@ -31,7 +31,7 @@
     get(k, d) { try { const v = localStorage.getItem('pg3_' + k); return v == null ? d : JSON.parse(v); } catch (e) { return d; } },
     set(k, v) { try { localStorage.setItem('pg3_' + k, JSON.stringify(v)); } catch (e) {} }
   };
-  let mode = store.get('mode', 1);
+  let mode = store.get('mode', 2);
 
   // ---------- canvas ----------
   let W = 0, H = 0, DPR = 1, OX = 0;
