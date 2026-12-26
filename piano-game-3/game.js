@@ -55,17 +55,19 @@
   }
 
   // ---------- canvas ----------
-  let W = 0, H = 0, DPR = 1, OX = 0;
+  let W = 0, H = 0, DPR = 1, OX = 0, LOWQ = false;
   function resize() {
-    DPR = Math.min(window.devicePixelRatio || 1, 2);
+    DPR = Math.min(window.devicePixelRatio || 1, LOWQ ? 1.25 : 2);
     H = window.innerHeight; W = Math.min(window.innerWidth, Math.round(H * 0.6));
     OX = Math.round((window.innerWidth - W) / 2);
     cv.style.width = W + 'px'; cv.style.left = OX + 'px';
     const hud = document.getElementById('hud'); hud.style.left = OX + 'px'; hud.style.right = OX + 'px';
     cv.width = Math.round(W * DPR); cv.height = Math.round(H * DPR);
     ctx.setTransform(DPR, 0, 0, DPR, 0, 0);
+    bgCache = null; kick();
   }
-  window.addEventListener('resize', resize); resize();
+  let bgCache = null, bgKey = '';
+  window.addEventListener('resize', resize);
 
   // ---------- audio ----------
   let buffers = null, lead = null, reverb = null, master = null;
@@ -137,7 +139,7 @@
     el.querySelector('.a').textContent = songAuthor(s) + ' · ' + '♪'.repeat(s.level || 1);
     if (!locked) {
       el.querySelector('.play').onclick = () => { click(); startSong(s, store.get('diff_' + s.id, 'normal')); };
-      el.querySelectorAll('.diffs b').forEach(b => b.onclick = () => { click(); store.set('diff_' + s.id, b.dataset.d); buildMenu(); });
+      el.querySelectorAll('.diffs b').forEach(b => b.onclick = () => { click(); store.set('diff_' + s.id, b.dataset.d); el.replaceWith(songCard(s, false)); });
     }
     return el;
   }
@@ -170,9 +172,13 @@
       box.appendChild(sec);
     });
   }
-  function showMenu() { hideAll(); buildMenu(); $('#menu').classList.remove('hidden'); }
+  function showMenu() { hideAll(); buildMenu(); $('#menu').classList.remove('hidden'); idleAudio(); }
+  // el audio se duerme en el menú (el reverb consume batería aunque no suene nada)
+  let idleT = 0;
+  function idleAudio() { clearTimeout(idleT); idleT = setTimeout(() => { if (!G || G.over || G.paused) { try { Tone.getContext().rawContext.suspend(); } catch (e) {} } }, 5000); }
+  function wakeAudio() { try { const c = Tone.getContext().rawContext; if (c.state === 'suspended') c.resume(); } catch (e) {} }
   function hideAll() { ['#menu', '#result', '#pause', '#revive', '#settings', '#adSim'].forEach(q => $(q).classList.add('hidden')); $('#hud').classList.add('hidden'); }
-  function click() { try { if (Tone.context.state !== 'running') Tone.start(); loadSnd(); } catch (e) {} play('button', 0.8); hap('good'); }
+  function click() { try { wakeAudio(); if (Tone.context.state !== 'running') Tone.start(); loadSnd(); } catch (e) {} play('button', 0.8); hap('good'); idleAudio(); }
   function feverSoundMenu() { arp(['A5', 'C#6', 'E6', 'A6'], 0.06); }
   // ajustes
   function buildSettings() {
@@ -276,6 +282,7 @@
     diff = diff || store.get('diff_' + song.id, 'normal');
     store.set('diff_' + song.id, diff);
     hideAll(); hapLevel(); loadSnd();
+    clearTimeout(idleT); wakeAudio();
     try { await Tone.start(); } catch (e) {}
     if (!buffers) {
       $('#loading').classList.remove('hidden'); $('#loadTxt').textContent = TX.loading;
@@ -313,6 +320,7 @@
       energy: 0, power: 0, fever: false, punch: 0, beams: [], banner: null, flash: 0, holdTick: 0, lastPulseBeat: -1,
       paused: false, resumeAt: -1e9, revived: false };
     scheduleMusic(G, -LEAD);
+    kick();
     updatePowerBtn();
     updateHud();
     $('#hud').classList.remove('hidden');
@@ -327,9 +335,10 @@
   }
   function resumeGame() {
     if (!G || !G.paused) return;
+    clearTimeout(idleT); wakeAudio();
     const from = Math.max(-1, G.pauseSt - 3); // vuelve 3 segundos para que veas lo que viene
     G.t0 = Tone.now() + 0.12 - from; G.resumeAt = G.pauseSt; G.paused = false;
-    scheduleMusic(G, from);
+    scheduleMusic(G, from); kick();
     $('#pause').classList.add('hidden'); $('#revive').classList.add('hidden');
   }
   function tryRevive() {
@@ -405,12 +414,13 @@
         (newWorld ? `<span class="nb">🔓 ${newWorld.name[L] || newWorld.name.en}</span>` : '') +
         `<span class="coinwin"><img src="img/ic_coin.png"> +${coins}</span>` + (dailyWon ? `<span class="nb">${TX.dailyDone}</span>` : '');
       $('#result').classList.remove('hidden');
+      setTimeout(idleAudio, 4000);
     }, failed ? 700 : 1100);
   }
   $('#btnRetry').onclick = () => { const s = G.song, d = G.diff, daily = G.daily; G = null; startSong(s, d, { daily }); };
   $('#btnMenu').onclick = () => { G = null; showMenu(); };
   $('#btnPower').onclick = () => activatePower();
-  $('#btnExit').onclick = () => pauseGame();
+  $('#btnExit').onclick = () => { pauseGame(); idleAudio(); };
   $('#pContinue').onclick = () => resumeGame();
   $('#pRetry').onclick = () => { const s = G.song, d = G.diff, daily = G.daily; stopMusic(G); G = null; startSong(s, d, { daily }); };
   $('#pMenu').onclick = () => { stopMusic(G); G = null; updatePowerBtn(); showMenu(); };
@@ -420,7 +430,7 @@
   };
   $('#revCoins').onclick = () => { if (prog.coins < 50) return; prog.coins -= 50; saveProg(); doRevive(); };
   $('#revNo').onclick = () => declineRevive();
-  document.addEventListener('visibilitychange', () => { if (document.hidden) pauseGame(); });
+  document.addEventListener('visibilitychange', () => { if (document.hidden) { pauseGame(); try { Tone.getContext().rawContext.suspend(); } catch (e) {} } });
 
   function updateHud() {
     $('#score').textContent = G.score.toLocaleString();
@@ -612,6 +622,7 @@
       life: 0.7 + Math.random() * 0.5, t: 0, c: '#dff6ff', r: 4 + Math.random() * 9, rot: Math.random() * 6, vr: (Math.random() - 0.5) * 20 });
   }
   function shards(lane, k) {
+    if (LOWQ) k = Math.ceil(k / 2); if (G.fx.length > 240) k = Math.min(k, 3);
     const p = hitPoint(lane), c = COLORS[lane];
     for (let i = 0; i < k; i++) {
       const a = -Math.PI / 2 + (Math.random() - 0.5) * Math.PI * 1.6, v = 250 + Math.random() * 550;
@@ -630,6 +641,7 @@
     b.classList.toggle('hidden', !(G && !G.over && G.energy >= 1 && !(G.power > 0)));
   }
   function burst(lane, k) {
+    if (LOWQ) k = Math.ceil(k / 2); if (G.fx.length > 240) k = Math.min(k, 4);
     const p = hitPoint(lane), c = COLORS[lane];
     for (let i = 0; i < k; i++) {
       const a = -Math.PI / 2 + (Math.random() - 0.5) * Math.PI * 1.3, v = 180 + Math.random() * 420;
@@ -662,8 +674,13 @@
   function drawBg(dt, beatPulse) {
     const img = G ? (mode === 1 ? IMG.bg1 : IMG.bg2) : null;
     if (img && img.complete && img.naturalWidth) {
-      const c = cover(img, mode === 2);
-      ctx.drawImage(img, c.x, c.y, c.w, c.h);
+      const key = mode + ':' + W + 'x' + H + ':' + DPR;
+      if (!bgCache || bgKey !== key) { // escalar la imagen una sola vez (no en cada cuadro)
+        const c = cover(img, mode === 2); bgCache = document.createElement('canvas');
+        bgCache.width = Math.round(W * DPR); bgCache.height = Math.round(H * DPR);
+        const bx = bgCache.getContext('2d'); bx.setTransform(DPR, 0, 0, DPR, 0, 0); bx.drawImage(img, c.x, c.y, c.w, c.h); bgKey = key;
+      }
+      ctx.save(); ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.drawImage(bgCache, 0, 0); ctx.restore();
       ctx.fillStyle = `rgba(6,2,18,${mode === 1 ? 0.42 - beatPulse * 0.12 : 0.12 - beatPulse * 0.08})`; ctx.fillRect(0, 0, W, H);
       if (G && G.combo >= 30) { ctx.fillStyle = 'rgba(255,80,40,0.08)'; ctx.fillRect(0, 0, W, H); }
       if (G && beatPulse > 0.01) {
@@ -837,7 +854,7 @@
   // ---------- efectos ----------
   function drawFx(dt) {
     ctx.save(); ctx.globalCompositeOperation = 'lighter';
-    G.fx = G.fx.filter(f => (f.t += dt) < f.life);
+    G.fx = G.fx.filter(f => (f.t += dt) < f.life); if (G.fx.length > 300) G.fx.splice(0, G.fx.length - 300);
     for (const f of G.fx) {
       const k = f.t / f.life;
       if (f.ring) {
@@ -858,7 +875,7 @@
       const hp = hitPoint(p.lane), k = p.t / 0.6, s = k < 0.15 ? 0.6 + k / 0.15 * 0.6 : 1.2 - (k - 0.15) * 0.3;
       ctx.save(); ctx.translate(hp.x, hp.y - 70 - k * 40); ctx.scale(s, s); ctx.globalAlpha = 1 - Math.max(0, k - 0.5) * 2;
       ctx.font = '900 22px "Avenir Next", system-ui, sans-serif'; ctx.textAlign = 'center';
-      ctx.fillStyle = p.color; ctx.shadowColor = p.color; ctx.shadowBlur = 14; ctx.fillText(p.text, 0, 0); ctx.restore();
+      ctx.fillStyle = p.color; ctx.shadowColor = p.color; ctx.shadowBlur = LOWQ ? 0 : 14; ctx.fillText(p.text, 0, 0); ctx.restore();
     }
     // combo
     if (G.combo >= 5) {
@@ -866,9 +883,9 @@
       const y = mode === 1 ? H * 0.22 : H * 0.13;
       ctx.save(); ctx.textAlign = 'center';
       ctx.font = `900 ${Math.min(64, W * 0.15)}px "Avenir Next", system-ui, sans-serif`;
-      ctx.fillStyle = fire ? '#ffb347' : '#ffffff'; ctx.shadowColor = fire ? '#ff5a1f' : '#9b5cff'; ctx.shadowBlur = 22;
+      ctx.fillStyle = fire ? '#ffb347' : '#ffffff'; ctx.shadowColor = fire ? '#ff5a1f' : '#9b5cff'; ctx.shadowBlur = LOWQ ? 0 : 22;
       ctx.globalAlpha = 0.9; ctx.fillText(G.combo, W / 2, y);
-      ctx.font = '800 15px "Avenir Next", system-ui, sans-serif'; ctx.shadowBlur = 8;
+      ctx.font = '800 15px "Avenir Next", system-ui, sans-serif'; ctx.shadowBlur = LOWQ ? 0 : 8;
       ctx.fillText(TX.combo + (mult > 1 ? '  ×' + mult : ''), W / 2, y + 24); ctx.restore();
     }
   }
@@ -924,7 +941,7 @@
       ctx.save(); ctx.translate(W / 2, H * (b.small ? 0.34 : 0.4)); ctx.scale(sc, sc); ctx.globalAlpha = k > 0.75 ? (1 - k) / 0.25 : 1;
       ctx.textAlign = 'center'; ctx.font = `900 ${b.small ? 44 : Math.min(64, W * 0.15)}px "Avenir Next", system-ui, sans-serif`;
       const grd = ctx.createLinearGradient(0, -40, 0, 10); grd.addColorStop(0, '#fff7c2'); grd.addColorStop(1, G.power > 0 ? '#5ab8ff' : '#ff7a1a');
-      ctx.fillStyle = grd; ctx.shadowColor = G.power > 0 ? '#3c8cff' : '#ff3d00'; ctx.shadowBlur = 30; ctx.fillText(b.text, 0, 0);
+      ctx.fillStyle = grd; ctx.shadowColor = G.power > 0 ? '#3c8cff' : '#ff3d00'; ctx.shadowBlur = LOWQ ? 0 : 30; ctx.fillText(b.text, 0, 0);
       ctx.lineWidth = 2; ctx.strokeStyle = 'rgba(255,255,255,0.7)'; ctx.shadowBlur = 0; ctx.strokeText(b.text, 0, 0); ctx.restore();
     }
   }
@@ -934,9 +951,20 @@
   }
 
   // ---------- bucle ----------
-  let last = performance.now();
+  let last = performance.now(), looping = false, slow = 0, fast = 0;
+  // el dibujo corre solo durante la partida: en el menú, en pausa o en resultados no gasta batería
+  function kick() { if (!looping) { looping = true; last = performance.now(); requestAnimationFrame(frame); } }
   function frame(now) {
-    const dt = Math.min(0.05, (now - last) / 1000); last = now;
+    const raw = now - last;
+    const dt = Math.min(0.05, raw / 1000); last = now;
+    const active = G && !G.paused && !(G.over && !$('#result').classList.contains('hidden'));
+    if (!active) { looping = false; if (G) drawFrame(0); return; }
+    // calidad automática: si el celu no llega a ~45 cuadros por segundo, bajar resolución y efectos
+    if (!LOWQ && raw > 22 && raw < 200) { if (++slow > 90) { LOWQ = true; resize(); } } else if (raw < 18) slow = Math.max(0, slow - 1);
+    drawFrame(dt);
+    requestAnimationFrame(frame);
+  }
+  function drawFrame(dt) {
     let pulse = 0;
     if (G && !G.over && !G.paused) {
       const st = songTime();
@@ -995,15 +1023,14 @@
         if (n <= 3) {
           const k = 1 - ((-st_) % 1);
           ctx.save(); ctx.textAlign = 'center'; ctx.font = `900 ${90 + k * 40}px "Avenir Next", system-ui, sans-serif`;
-          ctx.globalAlpha = 1 - k * 0.6; ctx.fillStyle = '#fff'; ctx.shadowColor = '#ff3df0'; ctx.shadowBlur = 30;
+          ctx.globalAlpha = 1 - k * 0.6; ctx.fillStyle = '#fff'; ctx.shadowColor = '#ff3df0'; ctx.shadowBlur = LOWQ ? 0 : 30;
           ctx.fillText(n, W / 2, H * 0.45); ctx.restore();
         }
       }
     }
     ctx.restore();
-    requestAnimationFrame(frame);
   }
-  requestAnimationFrame(frame);
+  resize();
 
   // para pruebas automáticas
   window.__pg3 = { get G() { return G; }, startSong, songs: SONGS, setMode: m => { mode = m; buildMenu(); } };

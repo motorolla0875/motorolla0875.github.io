@@ -7,7 +7,7 @@ on:
   workflow_dispatch:
 
 permissions:
-  contents: read
+  contents: write
 
 jobs:
   build:
@@ -249,3 +249,9 @@ jobs:
         with:
           name: PianoGame3-1.0.${{ env.VER }}
           path: ${{ runner.temp }}/out/*.aab
+      - name: Guardar el AAB en la rama aab-piano3 (para subirlo a Play Console)
+        run: |
+          cd $RUNNER_TEMP/out
+          git init -q -b aab-piano3 && git config user.name "github-actions" && git config user.email "actions@github.com"
+          git add *.aab && git commit -qm "AAB Piano Game 3 1.0.$VER"
+          git push -qf https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git aab-piano3
