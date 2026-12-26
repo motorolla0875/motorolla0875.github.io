@@ -336,7 +336,7 @@
   window.addEventListener('keyup', e => release('k' + e.key));
 
   // ---------- fondo ----------
-  const IMG = {}; ['bg1', 'bg2'].forEach(k => { const i = new Image(); i.src = 'img/' + k + '.jpg'; IMG[k] = i; });
+  const IMG = {}; ['bg1', 'bg2'].forEach(k => { const i = new Image(); let tries = 0; i.onerror = () => { if (tries++ < 3) setTimeout(() => { i.src = 'img/' + k + '.jpg?r=' + Date.now(); }, 1500); }; i.src = 'img/' + k + '.jpg'; IMG[k] = i; });
   const BG2_HORIZON = 410 / 1456; // altura del horizonte en bg2
   function cover(img, alignTop) {
     const s = Math.max(W / img.naturalWidth, H / img.naturalHeight), w = img.naturalWidth * s, h = img.naturalHeight * s;
