@@ -18,13 +18,13 @@
   const LANG = (navigator.language || 'es').slice(0, 2);
   const L = ['es', 'en', 'pt'].includes(LANG) ? LANG : 'en';
   const TX = {
-    es: { mode1: 'Modo 1 · Teclas', mode2: 'Modo 2 · Pista', play: 'JUGAR', loading: 'Cargando piano…', download: 'Descargando canción', music: 'Música', secRitmo: '🎵 RITMO', secPiano: '🎹 PIANO', noNet: 'No se pudo descargar. Revisá tu conexión a internet.', retry: 'Otra vez', menu: 'Canciones',
+    es: { mode1: 'Modo 1 · Teclas', mode2: 'Modo 2 · Pista', play: 'JUGAR', loading: 'Cargando piano…', download: 'Descargando canción', clearShort: '¡CANCIÓN COMPLETADA!', failShort: '¡CASI! PROBÁ OTRA VEZ', next: 'Siguiente', music: 'Música', secRitmo: '🎵 RITMO', secPiano: '🎹 PIANO', noNet: 'No se pudo descargar. Revisá tu conexión a internet.', retry: 'Otra vez', menu: 'Canciones',
       perfect: 'PERFECTO', great: 'GENIAL', good: 'BIEN', miss: 'FALLO', combo: 'COMBO', fail: '¡Casi! Probá otra vez', clear: '¡Canción completada!',
       maxc: 'Combo máximo', credit: 'Piano: Salamander Grand Piano (Alexander Holm, CC BY 3.0)', tap: 'Tocá para empezar', d: ['Fácil', 'Normal', 'Difícil'], power: 'PODER', fever: 'FEVER', worlds: 'Mundos', soon: 'Próximamente', need: 'Necesitás {n} ★', daily: 'Desafío del día', dailyGoal: 'Conseguí {n} ★ en', dailyDone: '¡Desafío cumplido! +100', reward: 'Premio', fullCombo: '¡Sin fallos!', newBest: '¡Nuevo récord!', pause: 'Pausa', cont: 'Seguir', revive: '¿Seguir jugando?', video: 'Ver video', coins50: '50 monedas', noThanks: 'No, gracias', ad: 'Anuncio…', settings: 'Configuración', vib: 'Vibración', vibOpts: ['Apagada', 'Baja', 'Media', 'Alta'], sfxVol: 'Efectos', musVol: 'Música', modeL: 'Estilo de juego', close: 'Listo', unlockFor: 'Abrir por {n}' },
-    en: { mode1: 'Mode 1 · Tiles', mode2: 'Mode 2 · Track', play: 'PLAY', loading: 'Loading piano…', download: 'Downloading song', music: 'Music', secRitmo: '🎵 RHYTHM', secPiano: '🎹 PIANO', noNet: 'Could not download. Check your internet connection.', retry: 'Retry', menu: 'Songs',
+    en: { mode1: 'Mode 1 · Tiles', mode2: 'Mode 2 · Track', play: 'PLAY', loading: 'Loading piano…', download: 'Downloading song', clearShort: 'SONG COMPLETE!', failShort: 'SO CLOSE! TRY AGAIN', next: 'Next', music: 'Music', secRitmo: '🎵 RHYTHM', secPiano: '🎹 PIANO', noNet: 'Could not download. Check your internet connection.', retry: 'Retry', menu: 'Songs',
       perfect: 'PERFECT', great: 'GREAT', good: 'GOOD', miss: 'MISS', combo: 'COMBO', fail: 'So close! Try again', clear: 'Song cleared!',
       maxc: 'Max combo', credit: 'Piano: Salamander Grand Piano (Alexander Holm, CC BY 3.0)', tap: 'Tap to start', d: ['Easy', 'Normal', 'Hard'], power: 'POWER', fever: 'FEVER', worlds: 'Worlds', soon: 'Coming soon', need: 'Need {n} ★', daily: 'Daily challenge', dailyGoal: 'Get {n} ★ on', dailyDone: 'Challenge done! +100', reward: 'Reward', fullCombo: 'Full combo!', newBest: 'New record!', pause: 'Paused', cont: 'Continue', revive: 'Keep playing?', video: 'Watch video', coins50: '50 coins', noThanks: 'No, thanks', ad: 'Ad…', settings: 'Settings', vib: 'Vibration', vibOpts: ['Off', 'Low', 'Medium', 'High'], sfxVol: 'Effects', musVol: 'Music', modeL: 'Game style', close: 'Done', unlockFor: 'Unlock for {n}' },
-    pt: { mode1: 'Modo 1 · Teclas', mode2: 'Modo 2 · Pista', play: 'JOGAR', loading: 'Carregando piano…', download: 'Baixando música', music: 'Música', secRitmo: '🎵 RITMO', secPiano: '🎹 PIANO', noNet: 'Não foi possível baixar. Verifique sua conexão com a internet.', retry: 'De novo', menu: 'Músicas',
+    pt: { mode1: 'Modo 1 · Teclas', mode2: 'Modo 2 · Pista', play: 'JOGAR', loading: 'Carregando piano…', download: 'Baixando música', clearShort: 'MÚSICA COMPLETA!', failShort: 'QUASE! TENTE DE NOVO', next: 'Próxima', music: 'Música', secRitmo: '🎵 RITMO', secPiano: '🎹 PIANO', noNet: 'Não foi possível baixar. Verifique sua conexão com a internet.', retry: 'De novo', menu: 'Músicas',
       perfect: 'PERFEITO', great: 'ÓTIMO', good: 'BOM', miss: 'ERROU', combo: 'COMBO', fail: 'Quase! Tente de novo', clear: 'Música concluída!',
       maxc: 'Combo máximo', credit: 'Piano: Salamander Grand Piano (Alexander Holm, CC BY 3.0)', tap: 'Toque para começar', d: ['Fácil', 'Normal', 'Difícil'], power: 'PODER', fever: 'FEVER', worlds: 'Mundos', soon: 'Em breve', need: 'Precisa de {n} ★', daily: 'Desafio do dia', dailyGoal: 'Consiga {n} ★ em', dailyDone: 'Desafio cumprido! +100', reward: 'Prêmio', fullCombo: 'Sem erros!', newBest: 'Novo recorde!', pause: 'Pausa', cont: 'Continuar', revive: 'Continuar jogando?', video: 'Ver vídeo', coins50: '50 moedas', noThanks: 'Não, obrigado', ad: 'Anúncio…', settings: 'Configurações', vib: 'Vibração', vibOpts: ['Desligada', 'Baixa', 'Média', 'Alta'], sfxVol: 'Efeitos', musVol: 'Música', modeL: 'Estilo de jogo', close: 'Pronto', unlockFor: 'Abrir por {n}' }
   }[L];
@@ -409,9 +409,14 @@
     setTimeout(() => {
       if (G !== g) return; // ya empezó otra partida o salió al menú
       $('#hud').classList.add('hidden');
-      $('#resTitle').textContent = (failed ? TX.fail : TX.clear) + ' — ' + songTitle(G.song);
+      $('#resTitle').textContent = failed ? TX.failShort : TX.clearShort;
+      $('#resSong').textContent = songTitle(G.song); $('#resAuthor').textContent = songAuthor(G.song);
+      const disc = $('#resDisc'); disc.style.backgroundImage = `url(${coverOf(G.song)})`; disc.style.filter = G.song.hue ? `hue-rotate(${G.song.hue}deg)` : '';
       $('#resGrade').textContent = grade;
-      $('#resGrade').style.animation = 'none'; void $('#resGrade').offsetWidth; $('#resGrade').style.animation = '';
+      const med = $('#resMedal'); med.src = 'img/medal_' + ({ S: 's', A: 'a', B: 'b', C: 'c' }[grade] || 'c') + '.png'; med.classList.toggle('fail', failed);
+      ['#resGrade', '#resMedal', '.rbanner'].forEach(q => { const e = $(q); e.style.animation = 'none'; void e.offsetWidth; e.style.animation = ''; });
+      const nx = nextSong(G.song); $('#btnNext').classList.toggle('hidden', !nx || failed); $('#btnNext').dataset.id = nx ? nx.id : '';
+      if (!failed && stars >= 2) confetti(stars === 3 ? 90 : 45);
       [...$('#resStars').children].forEach(s => s.classList.remove('on', 'drop'));
       // estrellas una por una con sonido y vibración
       for (let i = 0; i < stars; i++) setTimeout(() => {
@@ -444,6 +449,21 @@
   }
   $('#btnRetry').onclick = () => { const s = G.song, d = G.diff, daily = G.daily; G = null; startSong(s, d, { daily }); };
   $('#btnMenu').onclick = () => { G = null; showMenu(); };
+  $('#btnNext').onclick = () => { const s = songById($('#btnNext').dataset.id); if (!s) return; G = null; click(); startSong(s, store.get('diff_' + s.id, 'normal')); };
+  function nextSong(song) { // la siguiente canción abierta del mismo mundo, o la primera del mundo siguiente
+    const ws = WORLDS.filter(w => w.section === (song.piano ? 'piano' : 'ritmo'));
+    const wi = ws.findIndex(w => w.songs.includes(song.id)); if (wi < 0) return null;
+    const list = ws.slice(wi).filter(worldOpen).flatMap(w => w.songs).map(songById).filter(Boolean);
+    const i = list.findIndex(s => s.id === song.id); return list[i + 1] || null;
+  }
+  function confetti(n) {
+    const box = $('#confetti'); box.innerHTML = ''; const cols = ['#ff3df0', '#3cf0ff', '#ffd24a', '#7dff6b', '#ffffff'];
+    for (let i = 0; i < (LOWQ ? n / 2 : n); i++) { const e = document.createElement('i');
+      e.style.left = Math.random() * 100 + '%'; e.style.background = cols[i % cols.length];
+      e.style.animationDuration = (2.2 + Math.random() * 2.2) + 's'; e.style.animationDelay = (Math.random() * 1.2) + 's';
+      e.style.transform = `rotate(${Math.random() * 360}deg)`; box.appendChild(e); }
+    setTimeout(() => { box.innerHTML = ''; }, 5500);
+  }
   $('#btnPower').onclick = () => activatePower();
   $('#btnExit').onclick = () => { pauseGame(); idleAudio(); };
   $('#pContinue').onclick = () => resumeGame();
@@ -1061,5 +1081,6 @@
   resize();
 
   // para pruebas automáticas
-  window.__pg3 = { get G() { return G; }, startSong, songs: SONGS, setMode: m => { mode = m; buildMenu(); } };
+  window.__pg3 = { get G() { return G; }, startSong, songs: SONGS, setMode: m => { mode = m; buildMenu(); },
+    demoResult: (id, p) => { const song = songById(id || 'dance'); hideAll(); G = { song, diff: 'normal', notes: new Array(100).fill(0), cnt: { perfect: p || 95, great: 4, good: 1, miss: 100 - (p || 95) - 5 > 0 ? 100 - (p || 95) - 5 : 0 }, score: 123456, maxCombo: 88, fx: [], over: false, daily: false, health: 100 }; endSong(false); } };
 })();

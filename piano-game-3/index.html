@@ -7,7 +7,7 @@
 <title>Piano Game 3: Music Game</title>
 <link rel="icon" href="img/icon-180.png">
 <link rel="apple-touch-icon" href="img/icon-180.png">
-<link rel="stylesheet" href="style.css?v=11">
+<link rel="stylesheet" href="style.css?v=12">
 </head>
 <body>
 <canvas id="cv"></canvas>
@@ -67,15 +67,18 @@
 </div>
 
 <div id="result" class="screen hidden">
-  <div id="resTitle"></div>
-  <div id="resGrade">S</div>
+  <div id="confetti"></div>
+  <div class="rbanner"><img src="img/ribbon.png" alt=""><span id="resTitle"></span></div>
+  <div class="rsong"><div id="resDisc"></div><div><div id="resSong"></div><div id="resAuthor"></div></div></div>
+  <div class="rmedal"><img id="resMedal" src="img/medal_s.png" alt=""><div id="resGrade">S</div></div>
   <div id="resStars"><span><img src="img/ic_star.png" alt=""></span><span><img src="img/ic_star.png" alt=""></span><span><img src="img/ic_star.png" alt=""></span></div>
   <div id="resScore">0</div>
-  <div id="resStats"></div>
   <div id="resExtra"></div>
-  <div class="rbtns">
-    <button id="btnRetry" class="big" data-t="retry">Otra vez</button>
-    <button id="btnMenu" class="big alt" data-t="menu">Canciones</button>
+  <div id="resStats"></div>
+  <div class="rbtns2">
+    <button id="btnRetry" class="rround"><img src="img/rbtn_retry.png" alt=""><span data-t="retry">Otra vez</span></button>
+    <button id="btnMenu" class="rround"><img src="img/rbtn_home.png" alt=""><span data-t="menu">Canciones</span></button>
+    <button id="btnNext" class="rround"><img src="img/rbtn_next.png" alt=""><span data-t="next">Siguiente</span></button>
   </div>
 </div>
 
@@ -84,6 +87,6 @@
 <script src="songs-audio.js?v=3"></script>
 <script src="songs-pack.js?v=4"></script>
 <script src="songs-piano.js?v=1"></script>
-<script src="game.js?v=19"></script>
+<script src="game.js?v=20"></script>
 </body>
 </html>
