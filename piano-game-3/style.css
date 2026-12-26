@@ -24,8 +24,8 @@ html, body { margin: 0; height: 100%; overflow: hidden; background: #07031a; col
 .song { position: relative; display: flex; align-items: center; gap: 14px; padding: 14px 16px; border-radius: 18px;
   background: linear-gradient(100deg, rgba(255,255,255,.09), rgba(255,255,255,.03)); border: 1px solid rgba(255,255,255,.12); overflow: hidden; }
 .song::before { content: ""; position: absolute; left: 0; top: 0; bottom: 0; width: 5px; background: var(--c); box-shadow: 0 0 14px var(--c); }
-.song .disc { width: 50px; height: 50px; border-radius: 50%; flex: none; display: grid; place-items: center; font-size: 22px;
-  background: radial-gradient(circle, #fff 0 9%, #111 10% 30%, var(--c) 31% 34%, #1a1030 35%); box-shadow: 0 0 16px var(--c); }
+.song .disc { width: 62px; height: 62px; border-radius: 14px; flex: none; background: #1a1030 center / cover no-repeat;
+  box-shadow: 0 0 0 2px var(--c), 0 0 18px var(--c); }
 .song .info { flex: 1; min-width: 0; }
 .song .t { font-weight: 800; font-size: 17px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .song .a { font-size: 13px; color: #b9b0e8; margin-top: 2px; }

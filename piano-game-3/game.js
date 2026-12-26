@@ -89,6 +89,7 @@
       el.innerHTML = `<div class="disc"></div><div class="info"><div class="t"></div><div class="a"></div>
         <div class="st">${[0, 1, 2].map(i => i < stars ? '<i>★</i>' : '★').join('')}${best ? ' &nbsp;' + best.score.toLocaleString() : ''}</div></div>
         <button class="play">${TX.play}</button>`;
+      el.querySelector('.disc').style.backgroundImage = `url(img/c_${s.id}.jpg)`;
       el.querySelector('.t').textContent = songTitle(s);
       el.querySelector('.a').textContent = songAuthor(s) + ' · ' + '♪'.repeat(s.level);
       el.querySelector('.play').onclick = () => startSong(s);
