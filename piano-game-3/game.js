@@ -18,13 +18,13 @@
   const LANG = (navigator.language || 'es').slice(0, 2);
   const L = ['es', 'en', 'pt'].includes(LANG) ? LANG : 'en';
   const TX = {
-    es: { mode1: 'Modo 1 · Teclas', mode2: 'Modo 2 · Pista', play: 'JUGAR', loading: 'Cargando piano…', download: 'Descargando canción', music: 'Música', noNet: 'No se pudo descargar. Revisá tu conexión a internet.', retry: 'Otra vez', menu: 'Canciones',
+    es: { mode1: 'Modo 1 · Teclas', mode2: 'Modo 2 · Pista', play: 'JUGAR', loading: 'Cargando piano…', download: 'Descargando canción', music: 'Música', secRitmo: '🎵 RITMO', secPiano: '🎹 PIANO', noNet: 'No se pudo descargar. Revisá tu conexión a internet.', retry: 'Otra vez', menu: 'Canciones',
       perfect: 'PERFECTO', great: 'GENIAL', good: 'BIEN', miss: 'FALLO', combo: 'COMBO', fail: '¡Casi! Probá otra vez', clear: '¡Canción completada!',
       maxc: 'Combo máximo', credit: 'Piano: Salamander Grand Piano (Alexander Holm, CC BY 3.0)', tap: 'Tocá para empezar', d: ['Fácil', 'Normal', 'Difícil'], power: 'PODER', fever: 'FEVER', worlds: 'Mundos', soon: 'Próximamente', need: 'Necesitás {n} ★', daily: 'Desafío del día', dailyGoal: 'Conseguí {n} ★ en', dailyDone: '¡Desafío cumplido! +100', reward: 'Premio', fullCombo: '¡Sin fallos!', newBest: '¡Nuevo récord!', pause: 'Pausa', cont: 'Seguir', revive: '¿Seguir jugando?', video: 'Ver video', coins50: '50 monedas', noThanks: 'No, gracias', ad: 'Anuncio…', settings: 'Configuración', vib: 'Vibración', vibOpts: ['Apagada', 'Baja', 'Media', 'Alta'], sfxVol: 'Efectos', musVol: 'Música', modeL: 'Estilo de juego', close: 'Listo', unlockFor: 'Abrir por {n}' },
-    en: { mode1: 'Mode 1 · Tiles', mode2: 'Mode 2 · Track', play: 'PLAY', loading: 'Loading piano…', download: 'Downloading song', music: 'Music', noNet: 'Could not download. Check your internet connection.', retry: 'Retry', menu: 'Songs',
+    en: { mode1: 'Mode 1 · Tiles', mode2: 'Mode 2 · Track', play: 'PLAY', loading: 'Loading piano…', download: 'Downloading song', music: 'Music', secRitmo: '🎵 RHYTHM', secPiano: '🎹 PIANO', noNet: 'Could not download. Check your internet connection.', retry: 'Retry', menu: 'Songs',
       perfect: 'PERFECT', great: 'GREAT', good: 'GOOD', miss: 'MISS', combo: 'COMBO', fail: 'So close! Try again', clear: 'Song cleared!',
       maxc: 'Max combo', credit: 'Piano: Salamander Grand Piano (Alexander Holm, CC BY 3.0)', tap: 'Tap to start', d: ['Easy', 'Normal', 'Hard'], power: 'POWER', fever: 'FEVER', worlds: 'Worlds', soon: 'Coming soon', need: 'Need {n} ★', daily: 'Daily challenge', dailyGoal: 'Get {n} ★ on', dailyDone: 'Challenge done! +100', reward: 'Reward', fullCombo: 'Full combo!', newBest: 'New record!', pause: 'Paused', cont: 'Continue', revive: 'Keep playing?', video: 'Watch video', coins50: '50 coins', noThanks: 'No, thanks', ad: 'Ad…', settings: 'Settings', vib: 'Vibration', vibOpts: ['Off', 'Low', 'Medium', 'High'], sfxVol: 'Effects', musVol: 'Music', modeL: 'Game style', close: 'Done', unlockFor: 'Unlock for {n}' },
-    pt: { mode1: 'Modo 1 · Teclas', mode2: 'Modo 2 · Pista', play: 'JOGAR', loading: 'Carregando piano…', download: 'Baixando música', music: 'Música', noNet: 'Não foi possível baixar. Verifique sua conexão com a internet.', retry: 'De novo', menu: 'Músicas',
+    pt: { mode1: 'Modo 1 · Teclas', mode2: 'Modo 2 · Pista', play: 'JOGAR', loading: 'Carregando piano…', download: 'Baixando música', music: 'Música', secRitmo: '🎵 RITMO', secPiano: '🎹 PIANO', noNet: 'Não foi possível baixar. Verifique sua conexão com a internet.', retry: 'De novo', menu: 'Músicas',
       perfect: 'PERFEITO', great: 'ÓTIMO', good: 'BOM', miss: 'ERROU', combo: 'COMBO', fail: 'Quase! Tente de novo', clear: 'Música concluída!',
       maxc: 'Combo máximo', credit: 'Piano: Salamander Grand Piano (Alexander Holm, CC BY 3.0)', tap: 'Toque para começar', d: ['Fácil', 'Normal', 'Difícil'], power: 'PODER', fever: 'FEVER', worlds: 'Mundos', soon: 'Em breve', need: 'Precisa de {n} ★', daily: 'Desafio do dia', dailyGoal: 'Consiga {n} ★ em', dailyDone: 'Desafio cumprido! +100', reward: 'Prêmio', fullCombo: 'Sem erros!', newBest: 'Novo recorde!', pause: 'Pausa', cont: 'Continuar', revive: 'Continuar jogando?', video: 'Ver vídeo', coins50: '50 moedas', noThanks: 'Não, obrigado', ad: 'Anúncio…', settings: 'Configurações', vib: 'Vibração', vibOpts: ['Desligada', 'Baixa', 'Média', 'Alta'], sfxVol: 'Efeitos', musVol: 'Música', modeL: 'Estilo de jogo', close: 'Pronto', unlockFor: 'Abrir por {n}' }
   }[L];
@@ -43,14 +43,16 @@
   const WORLDS = (window.PG3_WORLDS || [
     { id: 'neon', name: { es: 'Ciudad Neón', en: 'Neon City', pt: 'Cidade Neon' }, need: 0, cost: 0, songs: ['dance', 'neon'], color: '#ff3df0' },
     { id: 'cristal', name: { es: 'Clásicos de Cristal', en: 'Crystal Classics', pt: 'Clássicos de Cristal' }, need: 4, cost: 300, songs: ['estrellita', 'alegria', 'elisa', 'canon'], color: '#3cf0ff' }
-  ]).filter(w => w.songs.some(id => SONGS.some(s => s.id === id)));
+  ]).filter(w => w.id !== 'cristal').map(w => Object.assign({ section: 'ritmo' }, w)).concat(window.PG3_PIANO_WORLDS || [])
+    .filter(w => w.songs.some(id => SONGS.some(s => s.id === id)));
+  let section = store.get('section', 'ritmo');
   function songStars(id) { const p = prog.songs[id] || {}; return Math.max(0, ...['easy', 'normal', 'hard'].map(d => (p[d] && p[d].stars) || 0)); }
   function songCrown(id) { const p = prog.songs[id] || {}; return ['normal', 'hard'].some(d => p[d] && p[d].crown); }
   function totalStars() { return SONGS.reduce((a, s) => a + songStars(s.id), 0); }
   function worldOpen(w) { return w.need <= totalStars() || !!prog.unlocked[w.id]; }
   function dailyInfo() {
     const d = new Date(), key = d.getFullYear() + '-' + (d.getMonth() + 1) + '-' + d.getDate();
-    const pool = WORLDS.filter(worldOpen).flatMap(w => w.songs).filter(id => SONGS.some(s => s.id === id));
+    const pool = WORLDS.filter(w => w.section === 'ritmo' && worldOpen(w)).flatMap(w => w.songs).filter(id => SONGS.some(s => s.id === id));
     let h = 0; for (const c of key) h = (h * 31 + c.charCodeAt(0)) >>> 0;
     const id = pool[h % pool.length], diff = ['easy', 'normal', 'normal', 'hard'][(h >> 3) % 4];
     return { key, id, diff, goal: diff === 'hard' ? 2 : 3, done: prog.daily === key };
@@ -154,7 +156,9 @@
     if (ds) { dbox.querySelector('.dg b').textContent = songTitle(ds); const b = dbox.querySelector('button'); if (b) b.onclick = () => { click(); startSong(ds, d.diff, { daily: true }); }; }
     // mundos
     const box = $('#worlds'); box.innerHTML = '';
-    WORLDS.forEach(w => {
+    document.querySelectorAll('#secTabs b').forEach(b => b.classList.toggle('on', b.dataset.s === section));
+    $('#daily').classList.toggle('hidden', section !== 'ritmo');
+    WORLDS.filter(w => w.section === section).forEach(w => {
       const open = worldOpen(w), soon = !w.songs.length;
       const sec = document.createElement('div'); sec.className = 'world' + (open ? '' : ' closed'); sec.style.setProperty('--c', w.color);
       const got = w.songs.reduce((a, id) => a + songStars(id), 0), max = w.songs.length * 3;
@@ -174,6 +178,7 @@
       box.appendChild(sec);
     });
   }
+  document.querySelectorAll('#secTabs b').forEach(b => b.onclick = () => { click(); section = b.dataset.s; store.set('section', section); buildMenu(); $('#menu').scrollTop = 0; });
   function showMenu() { hideAll(); buildMenu(); $('#menu').classList.remove('hidden'); idleAudio(); }
   // el audio se duerme en el menú (el reverb consume batería aunque no suene nada)
   let idleT = 0;
@@ -258,8 +263,11 @@
       h: new Tone.MetalSynth({ envelope: { attack: 0.001, decay: 0.05, release: 0.01 }, harmonicity: 5.1, resonance: 4000, octaves: 1.5 }).connect(master)
     } : null;
     if (g.drums) { g.drums.k.volume.value = -6; g.drums.s.volume.value = -20; g.drums.h.volume.value = -34; }
-    (song.acc || []).forEach(a => { const t = a[0] * song.unit; if (t >= from - 0.01) g.acc.triggerAttackRelease(a[1], a[2] * song.unit + 0.2, g.t0 + t, 0.75); });
-    (g.notes.auto || []).forEach(n => { if (n.t >= from - 0.01) g.acc.triggerAttackRelease(n.name, n.dur + 0.15, g.t0 + n.t, 0.85); });
+    // el acompañamiento se programa de a poco (1,5 s adelante), no todo junto: así no se traba en obras largas
+    if (!g.accList) g.accList = (song.acc || []).map(a => [a[0] * song.unit, a[1], a[2] * song.unit + 0.2, a[3] || 0.75])
+      .concat((g.notes.auto || []).map(n => [n.t, n.name, n.dur + 0.15, 0.85])).sort((a, b) => a[0] - b[0]);
+    g.accIdx = 0; while (g.accIdx < g.accList.length && g.accList[g.accIdx][0] < from - 0.01) g.accIdx++;
+    pumpAcc(g);
     if (g.drums) song.drums.slice().sort((a, b) => a[0] - b[0]).forEach(d => {
       const tt = d[0] * song.unit; if (tt < from - 0.01) return; const t = g.t0 + tt;
       if (d[1] === 'k') g.drums.k.triggerAttackRelease('C1', 0.2, t);
@@ -272,6 +280,14 @@
       const off = Math.max(0, from); g.player.start(g.t0 + off, off);
     }
     if (g.acc) g.acc.volume.value = -11 + 20 * Math.log10(Math.max(0.05, settings.music));
+  }
+  function pumpAcc(g) {
+    if (!g || !g.acc || !g.accList) return;
+    const lim = Tone.now() + 1.5;
+    while (g.accIdx < g.accList.length && g.t0 + g.accList[g.accIdx][0] < lim) {
+      const a = g.accList[g.accIdx++]; const t = Math.max(Tone.now(), g.t0 + a[0]);
+      try { g.acc.triggerAttackRelease(a[1], a[2], t, a[3]); } catch (e) {}
+    }
   }
   function stopMusic(g) {
     if (!g) return;
@@ -291,6 +307,12 @@
       try { await loadAudio(); } catch (e) { $('#loadTxt').textContent = 'Error: ' + e; return; }
       try { await reverb.ready; } catch (e) {}
       try { await renderFx(); } catch (e) {}
+      $('#loading').classList.add('hidden');
+    }
+    if (song.dataUrl && !song.notes) {
+      $('#loading').classList.remove('hidden'); $('#loadTxt').textContent = TX.loading;
+      try { const d = await fetch(song.dataUrl).then(r => r.json()); song.notes = d.notes; song.acc = d.acc; }
+      catch (e) { $('#loadTxt').textContent = TX.noNet; setTimeout(() => { $('#loading').classList.add('hidden'); showMenu(); }, 2200); return; }
       $('#loading').classList.add('hidden');
     }
     if (song.audio && !songBufs[song.id]) {
@@ -973,6 +995,7 @@
     let pulse = 0;
     if (G && !G.over && !G.paused) {
       const st = songTime();
+      pumpAcc(G);
       // pulso del ritmo
       const beat = G.song.unit * (G.song.unit < 0.3 ? 4 : 1);
       const sp = st - (G.song.phase || 0);
