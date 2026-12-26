@@ -34,10 +34,13 @@
   let mode = store.get('mode', 1);
 
   // ---------- canvas ----------
-  let W = 0, H = 0, DPR = 1;
+  let W = 0, H = 0, DPR = 1, OX = 0;
   function resize() {
     DPR = Math.min(window.devicePixelRatio || 1, 2);
-    W = window.innerWidth; H = window.innerHeight;
+    H = window.innerHeight; W = Math.min(window.innerWidth, Math.round(H * 0.6));
+    OX = Math.round((window.innerWidth - W) / 2);
+    cv.style.width = W + 'px'; cv.style.left = OX + 'px';
+    const hud = document.getElementById('hud'); hud.style.left = OX + 'px'; hud.style.right = OX + 'px';
     cv.width = Math.round(W * DPR); cv.height = Math.round(H * DPR);
     ctx.setTransform(DPR, 0, 0, DPR, 0, 0);
   }
@@ -117,6 +120,17 @@
     return notes;
   }
 
+  function minGap(notes) {
+    const gaps = []; for (let i = 1; i < notes.length; i++) { const g = notes[i].t - notes[i - 1].t; if (g > 0.01) gaps.push(g); }
+    gaps.sort((a, b) => a - b); return gaps[Math.floor(gaps.length * 0.05)] || 0.4;
+  }
+  function travelFor(notes) {
+    const gaps = []; for (let i = 1; i < notes.length; i++) { const g = notes[i].t - notes[i - 1].t; if (g > 0.01) gaps.push(g); }
+    gaps.sort((a, b) => a - b); const gap = gaps[Math.floor(gaps.length * 0.2)] || 0.4;
+    // que dos notas seguidas queden separadas ~13% de la pantalla (modo 1) o algo menos (modo 2)
+    const T = (mode === 1 ? 0.8 : 1) * gap / (mode === 1 ? 0.13 : 0.1);
+    return Math.max(0.95, Math.min(2.1, T));
+  }
   async function startSong(song) {
     $('#menu').classList.add('hidden'); $('#result').classList.add('hidden');
     try { await Tone.start(); } catch (e) {}
@@ -145,7 +159,7 @@
     const end = Math.max(...notes.map(n => n.t + n.dur)) + 1.6;
     G = { song, notes, t0, end, acc, drums, score: 0, combo: 0, maxCombo: 0, health: 100,
       cnt: { perfect: 0, great: 0, good: 0, miss: 0 }, fx: [], pops: [], keyGlow: [0, 0, 0, 0], laneErr: [0, 0, 0, 0],
-      travel: mode === 1 ? 1.55 : 1.75, over: false, pulse: 0, lastBeat: -1, shake: 0 };
+      travel: travelFor(notes), gap: minGap(notes), over: false, pulse: 0, lastBeat: -1, shake: 0 };
     updateHud();
     $('#hud').classList.remove('hidden');
   }
@@ -189,7 +203,7 @@
   // ---------- geometría ----------
   const P = { // modo 2
     K: 6.5,
-    horizon: () => H * 0.2, hitY: () => H * 0.84, half: () => Math.min(W * 0.47, H * 0.32)
+    horizon: () => { const i = IMG.bg2; if (i && i.naturalWidth) { const c = cover(i, true); return c.y + c.h * BG2_HORIZON; } return H * 0.24; }, hitY: () => H * 0.84, half: () => Math.min(W * 0.47, H * 0.32)
   };
   function proj(z) { // z: 0 en la línea de golpe, 1 en el horizonte → {y, s}
     const p = 1 / (1 + P.K * Math.max(-0.2, z)), pmin = 1 / (1 + P.K);
@@ -270,10 +284,10 @@
     G.fx.push({ ring: true, x: p.x, y: p.y, t: 0, life: 0.35, c });
   }
 
-  cv.addEventListener('touchstart', e => { e.preventDefault(); for (const t of e.changedTouches) press(t.identifier, t.clientX); }, { passive: false });
+  cv.addEventListener('touchstart', e => { e.preventDefault(); for (const t of e.changedTouches) press(t.identifier, t.clientX - OX); }, { passive: false });
   cv.addEventListener('touchend', e => { e.preventDefault(); for (const t of e.changedTouches) release(t.identifier); }, { passive: false });
   cv.addEventListener('touchcancel', e => { for (const t of e.changedTouches) release(t.identifier); });
-  cv.addEventListener('mousedown', e => press('m', e.clientX));
+  cv.addEventListener('mousedown', e => press('m', e.clientX - OX));
   window.addEventListener('mouseup', () => release('m'));
   const KEYS = { d: 0, f: 1, j: 2, k: 3, ArrowLeft: 0, ArrowDown: 1, ArrowUp: 2, ArrowRight: 3, '1': 0, '2': 1, '3': 2, '4': 3 };
   window.addEventListener('keydown', e => {
@@ -284,8 +298,22 @@
   window.addEventListener('keyup', e => release('k' + e.key));
 
   // ---------- fondo ----------
+  const IMG = {}; ['bg1', 'bg2'].forEach(k => { const i = new Image(); i.src = 'img/' + k + '.jpg'; IMG[k] = i; });
+  const BG2_HORIZON = 410 / 1456; // altura del horizonte en bg2
+  function cover(img, alignTop) {
+    const s = Math.max(W / img.naturalWidth, H / img.naturalHeight), w = img.naturalWidth * s, h = img.naturalHeight * s;
+    return { x: (W - w) / 2, y: alignTop ? 0 : (H - h) / 2, w, h, s };
+  }
   const stars = Array.from({ length: 90 }, () => ({ x: Math.random(), y: Math.random(), z: Math.random() }));
   function drawBg(dt, beatPulse) {
+    const img = G ? (mode === 1 ? IMG.bg1 : IMG.bg2) : null;
+    if (img && img.complete && img.naturalWidth) {
+      const c = cover(img, mode === 2);
+      ctx.drawImage(img, c.x, c.y, c.w, c.h);
+      ctx.fillStyle = `rgba(6,2,18,${mode === 1 ? 0.42 - beatPulse * 0.12 : 0.12 - beatPulse * 0.08})`; ctx.fillRect(0, 0, W, H);
+      if (G && G.combo >= 30) { ctx.fillStyle = 'rgba(255,80,40,0.08)'; ctx.fillRect(0, 0, W, H); }
+      drawStars(dt, 0.5); return;
+    }
     const g = ctx.createLinearGradient(0, 0, 0, H);
     const fire = G && G.combo >= 30;
     g.addColorStop(0, fire ? '#2a0636' : '#0b0526'); g.addColorStop(0.55, fire ? '#3b0a2a' : '#1a0844'); g.addColorStop(1, '#05020f');
@@ -295,11 +323,14 @@
     const a = 0.12 + beatPulse * 0.18;
     rg.addColorStop(0, `rgba(${fire ? '255,90,60' : '155,60,255'},${a})`); rg.addColorStop(1, 'rgba(0,0,0,0)');
     ctx.fillStyle = rg; ctx.fillRect(0, 0, W, H);
+    drawStars(dt, 1);
+  }
+  function drawStars(dt, alpha) {
     const speed = G && !G.over ? 0.06 + Math.min(G.combo, 60) * 0.002 : 0.02;
     ctx.fillStyle = '#fff';
     stars.forEach(s => {
       s.y += dt * speed * (0.4 + s.z); if (s.y > 1) { s.y -= 1; s.x = Math.random(); }
-      ctx.globalAlpha = 0.25 + s.z * 0.6; ctx.fillRect(s.x * W, s.y * H, 1 + s.z * 1.6, 1 + s.z * 1.6);
+      ctx.globalAlpha = (0.25 + s.z * 0.6) * alpha; ctx.fillRect(s.x * W, s.y * H, 1 + s.z * 1.6, 1 + s.z * 1.6);
     });
     ctx.globalAlpha = 1;
   }
@@ -307,7 +338,7 @@
   // ---------- dibujo modo 1 ----------
   function rr(x, y, w, h, r) { ctx.beginPath(); ctx.roundRect ? ctx.roundRect(x, y, w, h, r) : ctx.rect(x, y, w, h); }
   function drawMode1(st) {
-    const lw = W / 4, hy = hitY1(), T = G.travel, pxs = hy / T, tileH = Math.max(H * 0.15, 90);
+    const lw = W / 4, hy = hitY1(), T = G.travel, pxs = hy / T, tileH = Math.max(60, Math.min(H * 0.15, (G.gap || 0.4) * pxs * 0.92));
     // columnas
     for (let i = 0; i < 4; i++) {
       const gg = ctx.createLinearGradient(0, 0, 0, H);
