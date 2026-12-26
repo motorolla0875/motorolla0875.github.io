@@ -67,3 +67,8 @@ html, body { margin: 0; height: 100%; overflow: hidden; background: #07031a; col
 /* en pantallas anchas (PC) el juego se ve como en un celular */
 .screen { left: 50%; right: auto; width: min(100vw, 60vh); transform: translateX(-50%); }
 body { background: #030110; }
+.song { flex-wrap: wrap; }
+.diffs { flex-basis: 100%; display: flex; gap: 8px; padding-left: 76px; margin-top: -2px; }
+.diffs b { flex: 1; text-align: center; font-size: 12px; font-weight: 800; padding: 6px 0; border-radius: 10px; color: #cfc6ff;
+  background: rgba(255,255,255,.06); border: 1px solid rgba(255,255,255,.14); cursor: pointer; }
+.diffs b.on { color: #160733; background: linear-gradient(180deg, #ffe58a, #ffd24a); border-color: #ffd24a; box-shadow: 0 0 12px rgba(255,210,74,.6); }

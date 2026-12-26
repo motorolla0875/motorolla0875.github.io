@@ -16,13 +16,13 @@
   const TX = {
     es: { mode1: 'Modo 1 · Teclas', mode2: 'Modo 2 · Pista', play: 'JUGAR', loading: 'Cargando piano…', retry: 'Otra vez', menu: 'Canciones',
       perfect: 'PERFECTO', great: 'GENIAL', good: 'BIEN', miss: 'FALLO', combo: 'COMBO', fail: '¡Casi! Probá otra vez', clear: '¡Canción completada!',
-      maxc: 'Combo máximo', credit: 'Piano: Salamander Grand Piano (Alexander Holm, CC BY 3.0)', tap: 'Tocá para empezar' },
+      maxc: 'Combo máximo', credit: 'Piano: Salamander Grand Piano (Alexander Holm, CC BY 3.0)', tap: 'Tocá para empezar', d: ['Fácil', 'Normal', 'Difícil'] },
     en: { mode1: 'Mode 1 · Tiles', mode2: 'Mode 2 · Track', play: 'PLAY', loading: 'Loading piano…', retry: 'Retry', menu: 'Songs',
       perfect: 'PERFECT', great: 'GREAT', good: 'GOOD', miss: 'MISS', combo: 'COMBO', fail: 'So close! Try again', clear: 'Song cleared!',
-      maxc: 'Max combo', credit: 'Piano: Salamander Grand Piano (Alexander Holm, CC BY 3.0)', tap: 'Tap to start' },
+      maxc: 'Max combo', credit: 'Piano: Salamander Grand Piano (Alexander Holm, CC BY 3.0)', tap: 'Tap to start', d: ['Easy', 'Normal', 'Hard'] },
     pt: { mode1: 'Modo 1 · Teclas', mode2: 'Modo 2 · Pista', play: 'JOGAR', loading: 'Carregando piano…', retry: 'De novo', menu: 'Músicas',
       perfect: 'PERFEITO', great: 'ÓTIMO', good: 'BOM', miss: 'ERROU', combo: 'COMBO', fail: 'Quase! Tente de novo', clear: 'Música concluída!',
-      maxc: 'Combo máximo', credit: 'Piano: Salamander Grand Piano (Alexander Holm, CC BY 3.0)', tap: 'Toque para começar' }
+      maxc: 'Combo máximo', credit: 'Piano: Salamander Grand Piano (Alexander Holm, CC BY 3.0)', tap: 'Toque para começar', d: ['Fácil', 'Normal', 'Difícil'] }
   }[L];
   document.querySelectorAll('[data-t]').forEach(e => { if (TX[e.dataset.t]) e.textContent = TX[e.dataset.t]; });
 
@@ -83,16 +83,18 @@
   function buildMenu() {
     const box = $('#songs'); box.innerHTML = '';
     SONGS.forEach(s => {
-      const best = store.get('best_' + mode + '_' + s.id, null);
+      const diff = s.charts ? store.get('diff_' + s.id, 'normal') : '';
+      const best = store.get('best_' + mode + '_' + s.id + (diff ? '_' + diff : ''), null);
       const stars = best ? best.stars : 0;
       const el = document.createElement('div'); el.className = 'song'; el.style.setProperty('--c', s.color);
       el.innerHTML = `<div class="disc"></div><div class="info"><div class="t"></div><div class="a"></div>
         <div class="st">${[0, 1, 2].map(i => i < stars ? '<i>★</i>' : '★').join('')}${best ? ' &nbsp;' + best.score.toLocaleString() : ''}</div></div>
-        <button class="play">${TX.play}</button>`;
+        <button class="play">${TX.play}</button>${s.charts ? '<div class="diffs">' + ['easy', 'normal', 'hard'].map((d, i) => `<b data-d="${d}" class="${d === diff ? 'on' : ''}">${TX.d[i]}</b>`).join('') + '</div>' : ''}`;
       el.querySelector('.disc').style.backgroundImage = `url(img/c_${s.id}.jpg)`;
       el.querySelector('.t').textContent = songTitle(s);
       el.querySelector('.a').textContent = songAuthor(s) + ' · ' + '♪'.repeat(s.level);
       el.querySelector('.play').onclick = () => startSong(s);
+      el.querySelectorAll('.diffs b').forEach(b => b.onclick = () => { store.set('diff_' + s.id, b.dataset.d); buildMenu(); });
       box.appendChild(el);
     });
     document.querySelectorAll('.mode').forEach(b => b.classList.toggle('on', +b.dataset.mode === mode));
@@ -102,7 +104,14 @@
 
   // ---------- partida ----------
   let G = null; // estado de la partida
+  const songBufs = {};
+  let hitSfx = null;
   function chart(song) {
+    if (song.charts) {
+      const diff = store.get('diff_' + song.id, 'normal');
+      return song.charts[diff].map(n => ({ t: n[0], dur: n[2], lane: n[1], hold: n[2] > 0, name: null, judged: null, holding: null, holdDone: false, hitAt: 0 }))
+        .sort((a, b) => a.t - b.t);
+    }
     const nm = window.PG3_nm;
     const notes = song.notes.map(n => ({ t: n[0] * song.unit, dur: n[2] * song.unit, name: n[1], midi: nm(n[1]) }))
       .sort((a, b) => a.t - b.t);
@@ -148,17 +157,29 @@
       h: new Tone.MetalSynth({ envelope: { attack: 0.001, decay: 0.05, release: 0.01 }, harmonicity: 5.1, resonance: 4000, octaves: 1.5 }).connect(master)
     } : null;
     if (drums) { drums.k.volume.value = -6; drums.s.volume.value = -20; drums.h.volume.value = -34; }
-    const t0 = Tone.now() + 0.15 + LEAD;
-    song.acc.forEach(a => acc.triggerAttackRelease(a[1], a[2] * song.unit + 0.2, t0 + a[0] * song.unit, 0.75));
+    let t0 = Tone.now() + 0.15 + LEAD;
+    (song.acc || []).forEach(a => acc.triggerAttackRelease(a[1], a[2] * song.unit + 0.2, t0 + a[0] * song.unit, 0.75));
     if (drums) song.drums.slice().sort((a, b) => a[0] - b[0]).forEach(d => {
       const t = t0 + d[0] * song.unit;
       if (d[1] === 'k') drums.k.triggerAttackRelease('C1', 0.2, t);
       else if (d[1] === 's') drums.s.triggerAttackRelease(0.12, t);
       else drums.h.triggerAttackRelease('C6', 0.03, t, 0.5);
     });
+    let player = null, music = null;
+    if (song.audio) {
+      if (!songBufs[song.id]) {
+        $('#loading').classList.remove('hidden'); $('#loadTxt').textContent = TX.loading;
+        songBufs[song.id] = await new Promise((res, rej) => { const b = new Tone.ToneAudioBuffer(song.audio, () => res(b), rej); });
+        $('#loading').classList.add('hidden');
+      }
+      music = new Tone.Gain(1).connect(master);
+      player = new Tone.Player(songBufs[song.id]).connect(music);
+      t0 = Tone.now() + 0.15 + LEAD;
+      player.start(t0);
+    }
     const notes = chart(song);
-    const end = Math.max(...notes.map(n => n.t + n.dur)) + 1.6;
-    G = { song, notes, t0, end, acc, drums, score: 0, combo: 0, maxCombo: 0, health: 100,
+    const end = Math.max(song.dur || 0, ...notes.map(n => n.t + n.dur)) + 1.6;
+    G = { song, notes, t0, end, acc, drums, player, music, score: 0, combo: 0, maxCombo: 0, health: 100,
       cnt: { perfect: 0, great: 0, good: 0, miss: 0 }, fx: [], pops: [], keyGlow: [0, 0, 0, 0], laneErr: [0, 0, 0, 0],
       travel: travelFor(notes), gap: minGap(notes), over: false, pulse: 0, lastBeat: -1, shake: 0 };
     updateHud();
@@ -167,6 +188,7 @@
 
   function stopAudio() {
     if (!G) return;
+    if (G.player) { try { G.player.stop(); G.player.dispose(); G.music.dispose(); } catch (e) {} }
     try { G.acc.releaseAll(); G.acc.dispose(); } catch (e) {}
     if (G.drums) Object.values(G.drums).forEach(d => { try { d.dispose(); } catch (e) {} });
   }
@@ -178,7 +200,7 @@
     const acc = (G.cnt.perfect + G.cnt.great * 0.7 + G.cnt.good * 0.4) / total;
     const stars = failed ? 0 : acc >= 0.93 ? 3 : acc >= 0.8 ? 2 : acc >= 0.6 ? 1 : 0;
     const grade = failed ? 'F' : acc >= 0.95 ? 'S' : acc >= 0.85 ? 'A' : acc >= 0.7 ? 'B' : 'C';
-    const key = 'best_' + mode + '_' + G.song.id, best = store.get(key, null);
+    const key = 'best_' + mode + '_' + G.song.id + (G.song.charts ? '_' + store.get('diff_' + G.song.id, 'normal') : ''), best = store.get(key, null);
     if (!failed && (!best || G.score > best.score)) store.set(key, { score: G.score, stars: Math.max(stars, best ? best.stars : 0) });
     const g = G;
     setTimeout(() => {
@@ -243,14 +265,15 @@
     if (best && bd <= WIN.good) {
       const j = bd <= WIN.perfect ? 'perfect' : bd <= WIN.great ? 'great' : 'good';
       judge(best, j);
-      lead.triggerAttackRelease(best.name, Math.max(best.dur, 0.35) + 0.4, Tone.now(), j === 'good' ? 0.7 : 0.95);
+      if (best.name) lead.triggerAttackRelease(best.name, Math.max(best.dur, 0.35) + 0.4, Tone.now(), j === 'good' ? 0.7 : 0.95);
+      else tick(j);
       if (best.hold) { best.holding = id; touches.set(id, best); }
       buzz(j === 'perfect' ? 18 : 10);
     } else {
       // toque en el vacío: corta el combo y suena una nota apagada
       G.laneErr[lane] = 1; if (G.combo >= 10) G.shake = 0.25;
       G.combo = 0; G.health -= 3; updateHud();
-      lead.triggerAttackRelease(['C3', 'D3', 'E3', 'F3'][lane], 0.15, Tone.now(), 0.25);
+      if (!G.song.audio) lead.triggerAttackRelease(['C3', 'D3', 'E3', 'F3'][lane], 0.15, Tone.now(), 0.25);
       if (G.health <= 0) endSong(true);
     }
   }
@@ -264,6 +287,7 @@
     if (j === 'miss') {
       if (G.combo >= 10) G.shake = 0.3;
       G.combo = 0; G.health -= 6;
+      duck();
       G.laneErr[n.lane] = 1;
       pop(TX.miss, n.lane, '#ff4d6d');
       if (G.health <= 0) endSong(true);
@@ -276,6 +300,17 @@
       burst(n.lane, j === 'perfect' ? 26 : 16);
     }
     updateHud();
+  }
+  function tick(j) { // golpecito suave al acertar en canciones con audio
+    try {
+      if (!hitSfx) { hitSfx = new Tone.MembraneSynth({ pitchDecay: 0.008, octaves: 2, envelope: { attack: 0.001, decay: 0.06, sustain: 0 } }).connect(master); hitSfx.volume.value = -22; }
+      hitSfx.triggerAttackRelease(j === 'perfect' ? 'G5' : 'D5', 0.03, Tone.now());
+    } catch (e) {}
+  }
+  function duck() { // al fallar, la música se apaga un instante
+    if (!G || !G.music) return;
+    const g = G.music.gain, now = Tone.now();
+    try { g.cancelScheduledValues(now); g.setValueAtTime(g.value, now); g.linearRampToValueAtTime(0.35, now + 0.04); g.linearRampToValueAtTime(1, now + 0.45); } catch (e) {}
   }
   function pop(text, lane, color) { G.pops.push({ text, lane, color, t: 0 }); if (G.pops.length > 4) G.pops.shift(); }
   function burst(lane, k) {
