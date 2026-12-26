@@ -1,0 +1,244 @@
+name: AAB para Google Play - Piano Game 3
+
+# Solo a mano. Arma Piano Game 3: Music Game (la web de piano-game-3/ + ícono de piano-game-3-nativo/) con Capacitor,
+# con vibración profesional (plugin propio HapticsPro) y el piano incluido dentro de la app (funciona sin internet).
+# Firmado con la clave de subida (secretos ANDROID_KEYSTORE_B64 y ANDROID_KEYSTORE_PASSWORD). El AAB queda como archivo descargable.
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 21
+      - name: Armar el proyecto
+        run: |
+          VER=$(tr -dc '0-9' < piano-game-3-nativo/version.txt); echo "VER=$VER" >> $GITHUB_ENV
+          mkdir -p $RUNNER_TEMP/app && cd $RUNNER_TEMP/app
+          npm init -y > /dev/null
+          npm install --no-audit --no-fund @capacitor/core@^8.5.2 @capacitor/cli@^8.5.2 @capacitor/android@^8.5.2 @capacitor/app@^8
+          mkdir www && cp -r $GITHUB_WORKSPACE/piano-game-3/. www/
+          rm -f www/img/icon-1024.png
+          # piano Salamander (CC BY 3.0) dentro de la app
+          mkdir -p www/samples
+          for n in A0 C1 Ds1 Fs1 A1 C2 Ds2 Fs2 A2 C3 Ds3 Fs3 A3 C4 Ds4 Fs4 A4 C5 Ds5 Fs5 A5 C6 Ds6 Fs6 A6 C7; do
+            curl -sfL -o www/samples/$n.mp3 https://tonejs.github.io/audio/salamander/$n.mp3 || { echo "::error::no se pudo bajar $n"; exit 1; }
+          done
+          ls www/samples | wc -l
+          cat > capacitor.config.json <<JSON
+          { "appId": "music.games.piano3", "appName": "Piano Game 3", "webDir": "www",
+            "backgroundColor": "#07031a", "android": { "backgroundColor": "#07031a" } }
+          JSON
+          npx cap add android
+          RES=android/app/src/main/res
+          JAVA=android/app/src/main/java/music/games/piano3
+          rm -rf $RES/mipmap-anydpi-v26
+          cp -r $GITHUB_WORKSPACE/piano-game-3-nativo/icono/. $RES/
+          cat > $JAVA/MainActivity.java <<'J'
+          package music.games.piano3;
+
+          import android.os.Build;
+          import android.os.Bundle;
+          import android.view.WindowManager;
+          import androidx.core.view.WindowCompat;
+          import androidx.core.view.WindowInsetsCompat;
+          import androidx.core.view.WindowInsetsControllerCompat;
+          import com.getcapacitor.BridgeActivity;
+
+          public class MainActivity extends BridgeActivity {
+              @Override
+              public void onCreate(Bundle savedInstanceState) {
+                  registerPlugin(HapticsProPlugin.class);
+                  super.onCreate(savedInstanceState);
+                  if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.P) {
+                      getWindow().getAttributes().layoutInDisplayCutoutMode = WindowManager.LayoutParams.LAYOUT_IN_DISPLAY_CUTOUT_MODE_SHORT_EDGES;
+                  }
+                  getWindow().addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON);
+                  pantallaCompleta();
+              }
+
+              @Override
+              public void onWindowFocusChanged(boolean hasFocus) {
+                  super.onWindowFocusChanged(hasFocus);
+                  if (hasFocus) pantallaCompleta();
+              }
+
+              private void pantallaCompleta() {
+                  WindowCompat.setDecorFitsSystemWindows(getWindow(), false);
+                  WindowInsetsControllerCompat c = WindowCompat.getInsetsController(getWindow(), getWindow().getDecorView());
+                  c.hide(WindowInsetsCompat.Type.systemBars());
+                  c.setSystemBarsBehavior(WindowInsetsControllerCompat.BEHAVIOR_SHOW_TRANSIENT_BARS_BY_SWIPE);
+              }
+          }
+          J
+          cat > $JAVA/HapticsProPlugin.java <<'J'
+          package music.games.piano3;
+
+          import android.content.Context;
+          import android.os.Build;
+          import android.os.VibrationEffect;
+          import android.os.Vibrator;
+          import android.os.VibratorManager;
+          import com.getcapacitor.JSObject;
+          import com.getcapacitor.Plugin;
+          import com.getcapacitor.PluginCall;
+          import com.getcapacitor.PluginMethod;
+          import com.getcapacitor.annotation.CapacitorPlugin;
+
+          /* Vibración profesional: en Android 11+ usa los "primitivos" del motor (click, tick, thud, subida)
+             con intensidad; en celulares más viejos usa pulsos con fuerza variable. Nivel 0 = apagada. */
+          @CapacitorPlugin(name = "HapticsPro")
+          public class HapticsProPlugin extends Plugin {
+              private Vibrator vib;
+              private float level = 0.75f;
+              private boolean prims = false, amp = false;
+
+              @Override
+              public void load() {
+                  if (Build.VERSION.SDK_INT >= 31) {
+                      VibratorManager vm = (VibratorManager) getContext().getSystemService(Context.VIBRATOR_MANAGER_SERVICE);
+                      vib = vm != null ? vm.getDefaultVibrator() : null;
+                  } else {
+                      vib = (Vibrator) getContext().getSystemService(Context.VIBRATOR_SERVICE);
+                  }
+                  if (vib == null || !vib.hasVibrator()) { vib = null; return; }
+                  amp = Build.VERSION.SDK_INT >= 26 && vib.hasAmplitudeControl();
+                  if (Build.VERSION.SDK_INT >= 30) {
+                      prims = vib.areAllPrimitivesSupported(VibrationEffect.Composition.PRIMITIVE_CLICK, VibrationEffect.Composition.PRIMITIVE_TICK);
+                  }
+              }
+
+              @PluginMethod
+              public void info(PluginCall call) {
+                  JSObject r = new JSObject();
+                  r.put("available", vib != null); r.put("primitives", prims); r.put("amplitude", amp);
+                  call.resolve(r);
+              }
+
+              @PluginMethod
+              public void setLevel(PluginCall call) {
+                  level = Math.max(0f, Math.min(1f, call.getFloat("level", 0.75f)));
+                  call.resolve();
+              }
+
+              @PluginMethod
+              public void play(PluginCall call) {
+                  String t = call.getString("type", "great");
+                  if (vib == null || level <= 0f) { call.resolve(); return; }
+                  try {
+                      if (prims && Build.VERSION.SDK_INT >= 30) vib.vibrate(composition(t));
+                      else if (Build.VERSION.SDK_INT >= 26) vib.vibrate(waveform(t));
+                      else vib.vibrate(legacyMs(t));
+                  } catch (Exception e) { /* nada */ }
+                  call.resolve();
+              }
+
+              private boolean has(int p) { return Build.VERSION.SDK_INT >= 30 && vib.areAllPrimitivesSupported(p); }
+
+              private VibrationEffect composition(String t) {
+                  VibrationEffect.Composition c = VibrationEffect.startComposition();
+                  float L = level;
+                  int THUD = Build.VERSION.SDK_INT >= 31 && has(VibrationEffect.Composition.PRIMITIVE_THUD) ? VibrationEffect.Composition.PRIMITIVE_THUD : VibrationEffect.Composition.PRIMITIVE_CLICK;
+                  int RISE = has(VibrationEffect.Composition.PRIMITIVE_QUICK_RISE) ? VibrationEffect.Composition.PRIMITIVE_QUICK_RISE : VibrationEffect.Composition.PRIMITIVE_CLICK;
+                  int FALL = has(VibrationEffect.Composition.PRIMITIVE_QUICK_FALL) ? VibrationEffect.Composition.PRIMITIVE_QUICK_FALL : VibrationEffect.Composition.PRIMITIVE_TICK;
+                  int SLOW = has(VibrationEffect.Composition.PRIMITIVE_SLOW_RISE) ? VibrationEffect.Composition.PRIMITIVE_SLOW_RISE : RISE;
+                  int LOWTICK = Build.VERSION.SDK_INT >= 31 && has(VibrationEffect.Composition.PRIMITIVE_LOW_TICK) ? VibrationEffect.Composition.PRIMITIVE_LOW_TICK : VibrationEffect.Composition.PRIMITIVE_TICK;
+                  switch (t) {
+                      case "perfect": c.addPrimitive(VibrationEffect.Composition.PRIMITIVE_CLICK, 1.0f * L); break;
+                      case "great": c.addPrimitive(VibrationEffect.Composition.PRIMITIVE_CLICK, 0.65f * L); break;
+                      case "good": c.addPrimitive(VibrationEffect.Composition.PRIMITIVE_TICK, 0.6f * L); break;
+                      case "hold": c.addPrimitive(LOWTICK, 0.45f * L); break;
+                      case "star": c.addPrimitive(VibrationEffect.Composition.PRIMITIVE_CLICK, 0.8f * L); break;
+                      case "milestone": c.addPrimitive(VibrationEffect.Composition.PRIMITIVE_CLICK, 0.7f * L).addPrimitive(VibrationEffect.Composition.PRIMITIVE_CLICK, 0.9f * L, 60); break;
+                      case "miss": c.addPrimitive(THUD, 0.9f * L).addPrimitive(VibrationEffect.Composition.PRIMITIVE_TICK, 0.5f * L, 40); break;
+                      case "lost": c.addPrimitive(FALL, 1.0f * L).addPrimitive(THUD, 0.8f * L, 30); break;
+                      case "fever": c.addPrimitive(RISE, 0.9f * L).addPrimitive(VibrationEffect.Composition.PRIMITIVE_CLICK, 1.0f * L, 40).addPrimitive(THUD, 1.0f * L, 60); break;
+                      case "power": c.addPrimitive(SLOW, 1.0f * L).addPrimitive(VibrationEffect.Composition.PRIMITIVE_CLICK, 1.0f * L, 20).addPrimitive(VibrationEffect.Composition.PRIMITIVE_CLICK, 1.0f * L, 80); break;
+                      default: c.addPrimitive(VibrationEffect.Composition.PRIMITIVE_CLICK, 0.6f * L);
+                  }
+                  return c.compose();
+              }
+
+              private int a(double x) { return Math.max(1, Math.min(255, (int) Math.round(x * 255 * level))); }
+
+              private VibrationEffect waveform(String t) {
+                  if (!amp) return VibrationEffect.createOneShot(legacyMs(t), VibrationEffect.DEFAULT_AMPLITUDE);
+                  switch (t) {
+                      case "perfect": return VibrationEffect.createOneShot(18, a(1.0));
+                      case "great": return VibrationEffect.createOneShot(14, a(0.65));
+                      case "good": return VibrationEffect.createOneShot(10, a(0.45));
+                      case "hold": return VibrationEffect.createOneShot(7, a(0.3));
+                      case "star": return VibrationEffect.createOneShot(20, a(0.8));
+                      case "milestone": return VibrationEffect.createWaveform(new long[]{0, 15, 45, 18}, new int[]{0, a(0.7), 0, a(0.9)}, -1);
+                      case "miss": return VibrationEffect.createWaveform(new long[]{0, 35, 30, 25}, new int[]{0, a(0.9), 0, a(0.5)}, -1);
+                      case "lost": return VibrationEffect.createWaveform(new long[]{0, 60, 20, 40}, new int[]{0, a(1.0), 0, a(0.6)}, -1);
+                      case "fever": return VibrationEffect.createWaveform(new long[]{0, 25, 30, 25, 30, 70}, new int[]{0, a(0.6), 0, a(0.8), 0, a(1.0)}, -1);
+                      case "power": return VibrationEffect.createWaveform(new long[]{0, 80, 30, 40, 30, 90}, new int[]{0, a(0.5), 0, a(1.0), 0, a(1.0)}, -1);
+                      default: return VibrationEffect.createOneShot(12, a(0.6));
+                  }
+              }
+
+              private long legacyMs(String t) {
+                  switch (t) { case "perfect": return 18; case "good": return 8; case "hold": return 5; case "miss": case "lost": return 45; case "fever": case "power": return 90; default: return 12; }
+              }
+          }
+          J
+          python3 - <<'PY'
+          p='android/app/src/main/AndroidManifest.xml'; s=open(p).read()
+          add = '    <uses-permission android:name="android.permission.VIBRATE" />\n'
+          s = s.replace('<application', add + '    <application', 1)
+          s = s.replace('android:name=".MainActivity"', 'android:name=".MainActivity" android:screenOrientation="portrait"', 1)
+          open(p,'w').write(s)
+          PY
+          grep -n "VIBRATE\|screenOrientation" android/app/src/main/AndroidManifest.xml
+          npx cap sync android
+      - name: Firma y número de versión
+        working-directory: ${{ runner.temp }}/app/android
+        env:
+          KS: ${{ secrets.ANDROID_KEYSTORE_B64 }}
+          KP: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+        run: |
+          if [ -z "$KS" ] || [ -z "$KP" ]; then echo "::error::Faltan los secretos ANDROID_KEYSTORE_B64 o ANDROID_KEYSTORE_PASSWORD"; exit 1; fi
+          echo "$KS" | base64 -d > app/upload.jks
+          ALIAS=$(keytool -list -keystore app/upload.jks -storepass "$KP" 2>/dev/null | grep -i "PrivateKeyEntry" | head -1 | cut -d, -f1)
+          printf 'BR_STORE=upload.jks\nBR_PASS=%s\nBR_ALIAS=%s\n' "$KP" "${ALIAS:-upload}" >> gradle.properties
+          python3 - <<'PY'
+          import re, os
+          v=os.environ["VER"]
+          p='app/build.gradle'; s=open(p).read()
+          s=re.sub(r'versionCode \d+', 'versionCode '+v, s)
+          s=re.sub(r'versionName "[^"]*"', 'versionName "1.0.'+v+'"', s)
+          s=s.replace('buildTypes {', '''signingConfigs {
+                  release {
+                      storeFile file(BR_STORE)
+                      storePassword BR_PASS
+                      keyAlias BR_ALIAS
+                      keyPassword BR_PASS
+                  }
+              }
+              buildTypes {''', 1)
+          s=s.replace('release {\n            minifyEnabled false', 'release {\n            signingConfig signingConfigs.release\n            minifyEnabled false', 1)
+          open(p,'w').write(s)
+          PY
+          grep -n "versionCode\|versionName\|signingConfig" app/build.gradle
+      - name: Compilar el AAB
+        working-directory: ${{ runner.temp }}/app/android
+        run: |
+          chmod +x gradlew
+          ./gradlew bundleRelease --no-daemon > $RUNNER_TEMP/g.log 2>&1 || { grep -E "error:|FAILURE|What went wrong" -A6 $RUNNER_TEMP/g.log | head -60; exit 1; }
+          mkdir -p $RUNNER_TEMP/out
+          cp app/build/outputs/bundle/release/*.aab $RUNNER_TEMP/out/PianoGame3-1.0.$VER.aab
+      - uses: actions/upload-artifact@v4
+        with:
+          name: PianoGame3-1.0.${{ env.VER }}
+          path: ${{ runner.temp }}/out/*.aab

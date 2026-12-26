@@ -7,30 +7,58 @@
 <title>Piano Game 3: Music Game</title>
 <link rel="icon" href="img/icon-180.png">
 <link rel="apple-touch-icon" href="img/icon-180.png">
-<link rel="stylesheet" href="style.css?v=6">
+<link rel="stylesheet" href="style.css?v=7">
 </head>
 <body>
 <canvas id="cv"></canvas>
 
 <div id="hud" class="hidden">
-  <button id="btnExit" aria-label="Salir">✕</button>
+  <button id="btnExit" aria-label="Pausa"><img src="img/ic_pause.png" alt=""></button>
   <div id="score">0</div>
   <div id="health"><i></i></div>
 </div>
 <button id="btnPower" class="hidden">⚡ <span data-t="power">PODER</span></button>
 
 <div id="menu" class="screen">
-  <div class="logo">
-    <div class="l1">PIANO GAME <b>3</b></div>
-    <div class="l2">MUSIC GAME</div>
+  <div class="topbar">
+    <div class="pill"><img src="img/ic_star.png" alt=""><span id="totStars">0</span></div>
+    <div class="pill"><img src="img/ic_coin.png" alt=""><span id="totCoins">0</span></div>
+    <button id="btnSettings" class="gear" aria-label="Configuración"><img src="img/ic_gear.png" alt=""></button>
   </div>
-  <div class="modes">
-    <button class="mode on" data-mode="1"><span class="mi">▮▮▮▮</span><span class="mt" data-t="mode1">Modo 1 · Teclas</span></button>
-    <button class="mode" data-mode="2"><span class="mi">◢◣</span><span class="mt" data-t="mode2">Modo 2 · Pista</span></button>
-  </div>
-  <div id="songs"></div>
-  <div class="credit"><span data-t="credit">Piano: Salamander Grand Piano (Alexander Holm, CC BY 3.0)</span><br>Dance Club: Monume (Pixabay)</div>
+  <img class="logoimg" src="img/logo.png" alt="Piano Game 3: Music Game">
+  <div id="daily"></div>
+  <div id="worlds"></div>
 </div>
+
+<div id="settings" class="screen modal hidden">
+  <div class="panel">
+    <div class="ptitle" data-t="settings">Configuración</div>
+    <div id="setBody"></div>
+    <button id="setClose" class="btnimg cyan" data-t="close">Listo</button>
+  </div>
+</div>
+
+<div id="pause" class="screen modal hidden">
+  <div class="panel">
+    <div class="ptitle" data-t="pause">Pausa</div>
+    <button id="pContinue" class="btnimg cyan" data-t="cont">Seguir</button>
+    <button id="pRetry" class="btnimg pink" data-t="retry">Otra vez</button>
+    <button id="pMenu" class="btnimg gold" data-t="menu">Canciones</button>
+  </div>
+</div>
+
+<div id="revive" class="screen modal hidden">
+  <div class="panel">
+    <img class="revheart" src="img/ic_heart.png" alt="">
+    <div class="ptitle" data-t="revive">¿Seguir jugando?</div>
+    <div id="revTime" class="revtime">8</div>
+    <button id="revVideo" class="btnimg gold">▶ <span data-t="video">Ver video</span></button>
+    <button id="revCoins" class="btnimg cyan"><img src="img/ic_coin.png" alt=""> <span data-t="coins50">50 monedas</span></button>
+    <button id="revNo" class="link" data-t="noThanks">No, gracias</button>
+  </div>
+</div>
+
+<div id="adSim" class="screen modal hidden"><div class="panel"><div class="spin"></div><div data-t="ad">Anuncio…</div></div></div>
 
 <div id="loading" class="screen hidden">
   <div class="spin"></div>
@@ -43,6 +71,7 @@
   <div id="resStars"><span>★</span><span>★</span><span>★</span></div>
   <div id="resScore">0</div>
   <div id="resStats"></div>
+  <div id="resExtra"></div>
   <div class="rbtns">
     <button id="btnRetry" class="big" data-t="retry">Otra vez</button>
     <button id="btnMenu" class="big alt" data-t="menu">Canciones</button>
@@ -52,6 +81,6 @@
 <script src="lib/Tone.js"></script>
 <script src="songs.js?v=1"></script>
 <script src="songs-audio.js?v=3"></script>
-<script src="game.js?v=11"></script>
+<script src="game.js?v=12"></script>
 </body>
 </html>

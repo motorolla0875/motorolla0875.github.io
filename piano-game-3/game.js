@@ -16,13 +16,13 @@
   const TX = {
     es: { mode1: 'Modo 1 · Teclas', mode2: 'Modo 2 · Pista', play: 'JUGAR', loading: 'Cargando piano…', retry: 'Otra vez', menu: 'Canciones',
       perfect: 'PERFECTO', great: 'GENIAL', good: 'BIEN', miss: 'FALLO', combo: 'COMBO', fail: '¡Casi! Probá otra vez', clear: '¡Canción completada!',
-      maxc: 'Combo máximo', credit: 'Piano: Salamander Grand Piano (Alexander Holm, CC BY 3.0)', tap: 'Tocá para empezar', d: ['Fácil', 'Normal', 'Difícil'], power: 'PODER', fever: 'FEVER' },
+      maxc: 'Combo máximo', credit: 'Piano: Salamander Grand Piano (Alexander Holm, CC BY 3.0)', tap: 'Tocá para empezar', d: ['Fácil', 'Normal', 'Difícil'], power: 'PODER', fever: 'FEVER', worlds: 'Mundos', soon: 'Próximamente', need: 'Necesitás {n} ★', daily: 'Desafío del día', dailyGoal: 'Conseguí {n} ★ en', dailyDone: '¡Desafío cumplido! +100', reward: 'Premio', fullCombo: '¡Sin fallos!', newBest: '¡Nuevo récord!', pause: 'Pausa', cont: 'Seguir', revive: '¿Seguir jugando?', video: 'Ver video', coins50: '50 monedas', noThanks: 'No, gracias', ad: 'Anuncio…', settings: 'Configuración', vib: 'Vibración', vibOpts: ['Apagada', 'Baja', 'Media', 'Alta'], sfxVol: 'Efectos', musVol: 'Música', modeL: 'Estilo de juego', close: 'Listo', unlockFor: 'Abrir por {n}' },
     en: { mode1: 'Mode 1 · Tiles', mode2: 'Mode 2 · Track', play: 'PLAY', loading: 'Loading piano…', retry: 'Retry', menu: 'Songs',
       perfect: 'PERFECT', great: 'GREAT', good: 'GOOD', miss: 'MISS', combo: 'COMBO', fail: 'So close! Try again', clear: 'Song cleared!',
-      maxc: 'Max combo', credit: 'Piano: Salamander Grand Piano (Alexander Holm, CC BY 3.0)', tap: 'Tap to start', d: ['Easy', 'Normal', 'Hard'], power: 'POWER', fever: 'FEVER' },
+      maxc: 'Max combo', credit: 'Piano: Salamander Grand Piano (Alexander Holm, CC BY 3.0)', tap: 'Tap to start', d: ['Easy', 'Normal', 'Hard'], power: 'POWER', fever: 'FEVER', worlds: 'Worlds', soon: 'Coming soon', need: 'Need {n} ★', daily: 'Daily challenge', dailyGoal: 'Get {n} ★ on', dailyDone: 'Challenge done! +100', reward: 'Reward', fullCombo: 'Full combo!', newBest: 'New record!', pause: 'Paused', cont: 'Continue', revive: 'Keep playing?', video: 'Watch video', coins50: '50 coins', noThanks: 'No, thanks', ad: 'Ad…', settings: 'Settings', vib: 'Vibration', vibOpts: ['Off', 'Low', 'Medium', 'High'], sfxVol: 'Effects', musVol: 'Music', modeL: 'Game style', close: 'Done', unlockFor: 'Unlock for {n}' },
     pt: { mode1: 'Modo 1 · Teclas', mode2: 'Modo 2 · Pista', play: 'JOGAR', loading: 'Carregando piano…', retry: 'De novo', menu: 'Músicas',
       perfect: 'PERFEITO', great: 'ÓTIMO', good: 'BOM', miss: 'ERROU', combo: 'COMBO', fail: 'Quase! Tente de novo', clear: 'Música concluída!',
-      maxc: 'Combo máximo', credit: 'Piano: Salamander Grand Piano (Alexander Holm, CC BY 3.0)', tap: 'Toque para começar', d: ['Fácil', 'Normal', 'Difícil'], power: 'PODER', fever: 'FEVER' }
+      maxc: 'Combo máximo', credit: 'Piano: Salamander Grand Piano (Alexander Holm, CC BY 3.0)', tap: 'Toque para começar', d: ['Fácil', 'Normal', 'Difícil'], power: 'PODER', fever: 'FEVER', worlds: 'Mundos', soon: 'Em breve', need: 'Precisa de {n} ★', daily: 'Desafio do dia', dailyGoal: 'Consiga {n} ★ em', dailyDone: 'Desafio cumprido! +100', reward: 'Prêmio', fullCombo: 'Sem erros!', newBest: 'Novo recorde!', pause: 'Pausa', cont: 'Continuar', revive: 'Continuar jogando?', video: 'Ver vídeo', coins50: '50 moedas', noThanks: 'Não, obrigado', ad: 'Anúncio…', settings: 'Configurações', vib: 'Vibração', vibOpts: ['Desligada', 'Baixa', 'Média', 'Alta'], sfxVol: 'Efeitos', musVol: 'Música', modeL: 'Estilo de jogo', close: 'Pronto', unlockFor: 'Abrir por {n}' }
   }[L];
   document.querySelectorAll('[data-t]').forEach(e => { if (TX[e.dataset.t]) e.textContent = TX[e.dataset.t]; });
 
@@ -32,6 +32,27 @@
     set(k, v) { try { localStorage.setItem('pg3_' + k, JSON.stringify(v)); } catch (e) {} }
   };
   let mode = store.get('mode', 2);
+  const settings = Object.assign({ vib: 2, sfx: 0.9, music: 1 }, store.get('settings', {}));
+  function saveSettings() { store.set('settings', settings); }
+  const prog = Object.assign({ coins: 0, songs: {}, daily: '', unlocked: {} }, store.get('prog', {}));
+  function saveProg() { store.set('prog', prog); }
+  const WORLDS = [
+    { id: 'neon', name: { es: 'Ciudad Neón', en: 'Neon City', pt: 'Cidade Neon' }, need: 0, cost: 0, songs: ['dance', 'neon'], color: '#ff3df0' },
+    { id: 'cristal', name: { es: 'Clásicos de Cristal', en: 'Crystal Classics', pt: 'Clássicos de Cristal' }, need: 4, cost: 300, songs: ['estrellita', 'alegria', 'elisa', 'canon'], color: '#3cf0ff' },
+    { id: 'galaxia', name: { es: 'Galaxia', en: 'Galaxy', pt: 'Galáxia' }, need: 14, cost: 900, songs: [], color: '#a35bff' },
+    { id: 'playa', name: { es: 'Playa de Noche', en: 'Night Beach', pt: 'Praia à Noite' }, need: 26, cost: 1500, songs: [], color: '#ffd24a' }
+  ];
+  function songStars(id) { const p = prog.songs[id] || {}; return Math.max(0, ...['easy', 'normal', 'hard'].map(d => (p[d] && p[d].stars) || 0)); }
+  function songCrown(id) { const p = prog.songs[id] || {}; return ['normal', 'hard'].some(d => p[d] && p[d].crown); }
+  function totalStars() { return SONGS.reduce((a, s) => a + songStars(s.id), 0); }
+  function worldOpen(w) { return w.need <= totalStars() || !!prog.unlocked[w.id]; }
+  function dailyInfo() {
+    const d = new Date(), key = d.getFullYear() + '-' + (d.getMonth() + 1) + '-' + d.getDate();
+    const pool = WORLDS.filter(worldOpen).flatMap(w => w.songs).filter(id => SONGS.some(s => s.id === id));
+    let h = 0; for (const c of key) h = (h * 31 + c.charCodeAt(0)) >>> 0;
+    const id = pool[h % pool.length], diff = ['easy', 'normal', 'normal', 'hard'][(h >> 3) % 4];
+    return { key, id, diff, goal: diff === 'hard' ? 2 : 3, done: prog.daily === key };
+  }
 
   // ---------- canvas ----------
   let W = 0, H = 0, DPR = 1, OX = 0;
@@ -50,7 +71,8 @@
   let buffers = null, lead = null, reverb = null, master = null;
   const SAMPLE_NOTES = ['A0', 'C1', 'D#1', 'F#1', 'A1', 'C2', 'D#2', 'F#2', 'A2', 'C3', 'D#3', 'F#3', 'A3', 'C4', 'D#4', 'F#4', 'A4',
     'C5', 'D#5', 'F#5', 'A5', 'C6', 'D#6', 'F#6', 'A6', 'C7'];
-  const BASE = 'https://tonejs.github.io/audio/salamander/';
+  const NATIVE = !!(window.Capacitor && window.Capacitor.isNativePlatform && window.Capacitor.isNativePlatform());
+  const BASE = NATIVE ? 'samples/' : 'https://tonejs.github.io/audio/salamander/';
   function loadAudio() {
     if (buffers) return Promise.resolve();
     return new Promise((res, rej) => {
@@ -58,7 +80,7 @@
       master = new Tone.Gain(0.9).toDestination();
       reverb = new Tone.Reverb({ decay: 2.4, wet: 0.22 }).connect(master);
       buffers = new Tone.ToneAudioBuffers({ urls, baseUrl: BASE, onload: () => {
-        lead = makeSampler(-2);
+        lead = makeSampler(-2); setTimeout(applyVolumes, 0);
         res();
       }, onerror: rej });
     });
@@ -70,8 +92,14 @@
 
   // ---------- vibración ----------
   const HAP_WEB = { perfect: 22, great: 12, good: 7, miss: [35, 40, 35], fever: [25, 35, 25, 35, 70], milestone: [15, 45, 15], hold: 6, power: [60, 40, 90], star: 25, lost: [50, 30, 20] };
+  function hapLevel() {
+    try { const HP = window.Capacitor && window.Capacitor.Plugins && window.Capacitor.Plugins.HapticsPro; if (HP) HP.setLevel({ level: [0, 0.45, 0.75, 1][settings.vib] }); } catch (e) {}
+  }
   function hap(kind) {
+    if (!settings.vib) return;
     try {
+      const HP = window.Capacitor && window.Capacitor.Plugins && window.Capacitor.Plugins.HapticsPro;
+      if (HP) { HP.play({ type: kind }); return; }
       const H_ = window.Capacitor && window.Capacitor.Plugins && window.Capacitor.Plugins.Haptics;
       if (H_) {
         if (kind === 'perfect') H_.impact({ style: 'HEAVY' });
@@ -91,35 +119,84 @@
   // ---------- menú ----------
   function songTitle(s) { return (s.titles && s.titles[L]) || s.title; }
   function songAuthor(s) { return (s.authors && s.authors[L]) || s.author; }
-  function buildMenu() {
-    const box = $('#songs'); box.innerHTML = '';
-    SONGS.forEach(s => {
-      const diff = s.charts ? store.get('diff_' + s.id, 'normal') : '';
-      const best = store.get('best_' + mode + '_' + s.id + (diff ? '_' + diff : ''), null);
-      const stars = best ? best.stars : 0;
-      const el = document.createElement('div'); el.className = 'song'; el.style.setProperty('--c', s.color);
-      el.innerHTML = `<div class="disc"></div><div class="info"><div class="t"></div><div class="a"></div>
-        <div class="st">${[0, 1, 2].map(i => i < stars ? '<i>★</i>' : '★').join('')}${best ? ' &nbsp;' + best.score.toLocaleString() : ''}</div></div>
-        <button class="play">${TX.play}</button>${s.charts ? '<div class="diffs">' + ['easy', 'normal', 'hard'].map((d, i) => `<b data-d="${d}" class="${d === diff ? 'on' : ''}">${TX.d[i]}</b>`).join('') + '</div>' : ''}`;
-      el.querySelector('.disc').style.backgroundImage = `url(img/c_${s.id}.jpg)`;
-      el.querySelector('.t').textContent = songTitle(s);
-      el.querySelector('.a').textContent = songAuthor(s) + ' · ' + '♪'.repeat(s.level);
-      el.querySelector('.play').onclick = () => startSong(s);
-      el.querySelectorAll('.diffs b').forEach(b => b.onclick = () => { store.set('diff_' + s.id, b.dataset.d); buildMenu(); });
-      box.appendChild(el);
-    });
-    document.querySelectorAll('.mode').forEach(b => b.classList.toggle('on', +b.dataset.mode === mode));
+  const DIFFS = ['easy', 'normal', 'hard'];
+  function songById(id) { return SONGS.find(s => s.id === id); }
+  function starsHtml(n, crown) { return [0, 1, 2].map(i => `<img class="${i < n ? 'on' : ''}" src="img/ic_star.png">`).join('') + (crown ? '<img class="crown" src="img/ic_crown.png">' : ''); }
+  function songCard(s, locked) {
+    const diff = store.get('diff_' + s.id, 'normal');
+    const best = (prog.songs[s.id] || {})[diff];
+    const el = document.createElement('div'); el.className = 'song' + (locked ? ' locked' : ''); el.style.setProperty('--c', s.color);
+    el.innerHTML = `<div class="disc"></div><div class="info"><div class="t"></div><div class="a"></div>
+      <div class="st">${starsHtml(songStars(s.id), songCrown(s.id))}<span class="sc">${best && best.score ? best.score.toLocaleString() : ''}</span></div></div>
+      ${locked ? '<img class="lk" src="img/ic_lock.png">' : `<button class="play btnimg cyan">${TX.play}</button>`}
+      ${locked ? '' : '<div class="diffs">' + DIFFS.map((d, i) => `<b data-d="${d}" class="${d === diff ? 'on' : ''}">${TX.d[i]}</b>`).join('') + '</div>'}`;
+    el.querySelector('.disc').style.backgroundImage = `url(img/c_${s.id}.jpg)`;
+    el.querySelector('.t').textContent = songTitle(s);
+    el.querySelector('.a').textContent = songAuthor(s) + ' · ' + '♪'.repeat(s.level || 1);
+    if (!locked) {
+      el.querySelector('.play').onclick = () => { click(); startSong(s, store.get('diff_' + s.id, 'normal')); };
+      el.querySelectorAll('.diffs b').forEach(b => b.onclick = () => { click(); store.set('diff_' + s.id, b.dataset.d); buildMenu(); });
+    }
+    return el;
   }
-  document.querySelectorAll('.mode').forEach(b => b.onclick = () => { mode = +b.dataset.mode; store.set('mode', mode); buildMenu(); });
+  function buildMenu() {
+    $('#totStars').textContent = totalStars(); $('#totCoins').textContent = prog.coins.toLocaleString();
+    // desafío del día
+    const d = dailyInfo(), ds = songById(d.id), dbox = $('#daily');
+    dbox.innerHTML = ds ? `<div class="dl"><div class="dt">${TX.daily}</div><div class="dg">${TX.dailyGoal.replace('{n}', d.goal)} <b></b> · ${TX.d[DIFFS.indexOf(d.diff)]}</div>
+      <div class="dr">${TX.reward}: <img src="img/ic_coin.png"> 100</div></div>${d.done ? '<div class="ddone">✔</div>' : `<button class="btnimg gold">${TX.play}</button>`}` : '';
+    if (ds) { dbox.querySelector('.dg b').textContent = songTitle(ds); const b = dbox.querySelector('button'); if (b) b.onclick = () => { click(); startSong(ds, d.diff, { daily: true }); }; }
+    // mundos
+    const box = $('#worlds'); box.innerHTML = '';
+    WORLDS.forEach(w => {
+      const open = worldOpen(w), soon = !w.songs.length;
+      const sec = document.createElement('div'); sec.className = 'world' + (open ? '' : ' closed'); sec.style.setProperty('--c', w.color);
+      const got = w.songs.reduce((a, id) => a + songStars(id), 0), max = w.songs.length * 3;
+      sec.innerHTML = `<div class="wh"><div class="wn"></div><div class="wst">${soon ? TX.soon : `<img src="img/ic_star.png"> ${got}/${max}`}</div></div>`;
+      sec.querySelector('.wn').textContent = w.name[L] || w.name.en;
+      if (!open && !soon) {
+        const lock = document.createElement('div'); lock.className = 'wlock';
+        lock.innerHTML = `<img src="img/ic_lock.png"><span>${TX.need.replace('{n}', w.need)}</span><button class="btnimg pink">${TX.unlockFor.replace('{n}', w.cost)} <img src="img/ic_coin.png"></button>`;
+        const btn = lock.querySelector('button'); if (prog.coins < w.cost) btn.classList.add('off');
+        btn.onclick = () => { if (prog.coins < w.cost) return; prog.coins -= w.cost; prog.unlocked[w.id] = true; saveProg(); hap('fever'); try { feverSoundMenu(); } catch (e) {} buildMenu(); };
+        sec.appendChild(lock);
+      }
+      w.songs.forEach(id => { const s = songById(id); if (s) sec.appendChild(songCard(s, !open)); });
+      box.appendChild(sec);
+    });
+  }
+  function showMenu() { hideAll(); buildMenu(); $('#menu').classList.remove('hidden'); }
+  function hideAll() { ['#menu', '#result', '#pause', '#revive', '#settings', '#adSim'].forEach(q => $(q).classList.add('hidden')); $('#hud').classList.add('hidden'); }
+  function click() { try { if (Tone.context.state !== 'running') Tone.start(); sfx().spark.triggerAttackRelease('C7', 0.03, at('spark'), 0.4); } catch (e) {} hap('good'); }
+  function feverSoundMenu() { arp(['A5', 'C#6', 'E6', 'A6'], 0.06); }
+  // ajustes
+  function buildSettings() {
+    const box = $('#setBody');
+    box.innerHTML = `<div class="row"><div class="lb">${TX.modeL}</div><div class="seg" id="segMode"><b data-v="2">${TX.mode2}</b><b data-v="1">${TX.mode1}</b></div></div>
+      <div class="row"><div class="lb">${TX.vib}</div><div class="seg" id="segVib">${TX.vibOpts.map((o, i) => `<b data-v="${i}">${o}</b>`).join('')}</div></div>
+      <div class="row"><div class="lb">${TX.sfxVol}</div><input type="range" id="rgSfx" min="0" max="1" step="0.05"></div>
+      <div class="row"><div class="lb">${TX.musVol}</div><input type="range" id="rgMus" min="0" max="1" step="0.05"></div>
+      <div class="credit2">${TX.credit}<br>Dance Club: Monume (Pixabay)</div>`;
+    const seg = (id, val, fn) => { const el = $(id); el.querySelectorAll('b').forEach(b => { b.classList.toggle('on', +b.dataset.v === val); b.onclick = () => { fn(+b.dataset.v); buildSettings(); }; }); };
+    seg('#segMode', mode, v => { mode = v; store.set('mode', v); });
+    seg('#segVib', settings.vib, v => { settings.vib = v; saveSettings(); hapLevel(); hap('perfect'); });
+    $('#rgSfx').value = settings.sfx; $('#rgSfx').oninput = e => { settings.sfx = +e.target.value; saveSettings(); applyVolumes(); };
+    $('#rgSfx').onchange = () => click();
+    $('#rgMus').value = settings.music; $('#rgMus').oninput = e => { settings.music = +e.target.value; saveSettings(); applyVolumes(); };
+  }
+  function applyVolumes() { try { if (SFX) SFX.bus.gain.value = 0.9 * settings.sfx; if (lead) lead.volume.value = -2 + 20 * Math.log10(Math.max(0.05, settings.music)); } catch (e) {} }
+  $('#btnSettings').onclick = () => { click(); buildSettings(); $('#settings').classList.remove('hidden'); };
+  $('#setClose').onclick = () => { click(); $('#settings').classList.add('hidden'); buildMenu(); };
+  document.querySelectorAll('[data-t]').forEach(e => { if (TX[e.dataset.t]) e.textContent = TX[e.dataset.t]; });
   buildMenu();
 
   // ---------- partida ----------
   let G = null; // estado de la partida
   const songBufs = {};
   let hitSfx = null;
-  function chart(song) {
+  function chart(song, diff) {
+    diff = diff || 'normal';
     if (song.charts) {
-      const diff = store.get('diff_' + song.id, 'normal');
       return song.charts[diff].map(n => ({ t: n[0], dur: n[2], lane: n[1], hold: n[2] > 0, name: null, judged: null, holding: null, holdDone: false, hitAt: 0 }))
         .sort((a, b) => a.t - b.t);
     }
@@ -138,7 +215,13 @@
       n.lane = lane; n.judged = null; n.holding = null; n.holdDone = false; n.hitAt = 0;
       prev = n;
     });
-    return notes;
+    // fácil: las notas muy seguidas las toca el piano solo; normal: igual pero con menos separación
+    const gapMin = diff === 'easy' ? 0.45 : diff === 'normal' ? 0.2 : 0;
+    if (!gapMin) return notes;
+    const keep = [], auto = []; let last = -9;
+    notes.forEach(n => { if (n.t - last >= gapMin) { keep.push(n); last = n.t; } else auto.push(n); });
+    keep.auto = auto;
+    return keep;
   }
 
   function minGap(notes) {
@@ -152,8 +235,42 @@
     const T = (mode === 1 ? 0.8 : 1) * gap / (mode === 1 ? 0.13 : 0.1);
     return Math.max(0.95, Math.min(2.1, T));
   }
-  async function startSong(song) {
-    $('#menu').classList.add('hidden'); $('#result').classList.add('hidden');
+  // programa la música desde el segundo "from" de la canción (para empezar, seguir después de pausa o revivir)
+  function scheduleMusic(g, from) {
+    const song = g.song;
+    g.acc = makeSampler(-11);
+    g.drums = song.drums ? {
+      k: new Tone.MembraneSynth({ pitchDecay: 0.03, octaves: 6, envelope: { attack: 0.001, decay: 0.35, sustain: 0, release: 0.1 } }).connect(master),
+      s: new Tone.NoiseSynth({ noise: { type: 'white' }, envelope: { attack: 0.001, decay: 0.16, sustain: 0 } }).connect(master),
+      h: new Tone.MetalSynth({ envelope: { attack: 0.001, decay: 0.05, release: 0.01 }, harmonicity: 5.1, resonance: 4000, octaves: 1.5 }).connect(master)
+    } : null;
+    if (g.drums) { g.drums.k.volume.value = -6; g.drums.s.volume.value = -20; g.drums.h.volume.value = -34; }
+    (song.acc || []).forEach(a => { const t = a[0] * song.unit; if (t >= from - 0.01) g.acc.triggerAttackRelease(a[1], a[2] * song.unit + 0.2, g.t0 + t, 0.75); });
+    (g.notes.auto || []).forEach(n => { if (n.t >= from - 0.01) g.acc.triggerAttackRelease(n.name, n.dur + 0.15, g.t0 + n.t, 0.85); });
+    if (g.drums) song.drums.slice().sort((a, b) => a[0] - b[0]).forEach(d => {
+      const tt = d[0] * song.unit; if (tt < from - 0.01) return; const t = g.t0 + tt;
+      if (d[1] === 'k') g.drums.k.triggerAttackRelease('C1', 0.2, t);
+      else if (d[1] === 's') g.drums.s.triggerAttackRelease(0.12, t);
+      else g.drums.h.triggerAttackRelease('C6', 0.03, t, 0.5);
+    });
+    if (song.audio) {
+      g.music = new Tone.Gain(settings.music).connect(master);
+      g.player = new Tone.Player(songBufs[song.id]).connect(g.music);
+      const off = Math.max(0, from); g.player.start(g.t0 + off, off);
+    }
+    if (g.acc) g.acc.volume.value = -11 + 20 * Math.log10(Math.max(0.05, settings.music));
+  }
+  function stopMusic(g) {
+    if (!g) return;
+    if (g.player) { try { g.player.stop(); g.player.dispose(); g.music.dispose(); } catch (e) {} g.player = null; }
+    if (g.acc) { try { g.acc.releaseAll(); g.acc.dispose(); } catch (e) {} g.acc = null; }
+    if (g.drums) { Object.values(g.drums).forEach(d => { try { d.dispose(); } catch (e) {} }); g.drums = null; }
+  }
+
+  async function startSong(song, diff, opts) {
+    diff = diff || store.get('diff_' + song.id, 'normal');
+    store.set('diff_' + song.id, diff);
+    hideAll(); hapLevel();
     try { await Tone.start(); } catch (e) {}
     if (!buffers) {
       $('#loading').classList.remove('hidden'); $('#loadTxt').textContent = TX.loading;
@@ -161,61 +278,75 @@
       try { await reverb.ready; } catch (e) {}
       $('#loading').classList.add('hidden');
     }
-    const acc = makeSampler(-11);
-    const drums = song.drums ? {
-      k: new Tone.MembraneSynth({ pitchDecay: 0.03, octaves: 6, envelope: { attack: 0.001, decay: 0.35, sustain: 0, release: 0.1 } }).connect(master),
-      s: new Tone.NoiseSynth({ noise: { type: 'white' }, envelope: { attack: 0.001, decay: 0.16, sustain: 0 } }).connect(master),
-      h: new Tone.MetalSynth({ envelope: { attack: 0.001, decay: 0.05, release: 0.01 }, harmonicity: 5.1, resonance: 4000, octaves: 1.5 }).connect(master)
-    } : null;
-    if (drums) { drums.k.volume.value = -6; drums.s.volume.value = -20; drums.h.volume.value = -34; }
-    let t0 = Tone.now() + 0.15 + LEAD;
-    (song.acc || []).forEach(a => acc.triggerAttackRelease(a[1], a[2] * song.unit + 0.2, t0 + a[0] * song.unit, 0.75));
-    if (drums) song.drums.slice().sort((a, b) => a[0] - b[0]).forEach(d => {
-      const t = t0 + d[0] * song.unit;
-      if (d[1] === 'k') drums.k.triggerAttackRelease('C1', 0.2, t);
-      else if (d[1] === 's') drums.s.triggerAttackRelease(0.12, t);
-      else drums.h.triggerAttackRelease('C6', 0.03, t, 0.5);
-    });
-    let player = null, music = null;
-    if (song.audio) {
-      if (!songBufs[song.id]) {
-        $('#loading').classList.remove('hidden'); $('#loadTxt').textContent = TX.loading;
-        songBufs[song.id] = await new Promise((res, rej) => { const b = new Tone.ToneAudioBuffer(song.audio, () => res(b), rej); });
-        $('#loading').classList.add('hidden');
-      }
-      music = new Tone.Gain(1).connect(master);
-      player = new Tone.Player(songBufs[song.id]).connect(music);
-      t0 = Tone.now() + 0.15 + LEAD;
-      player.start(t0);
+    if (song.audio && !songBufs[song.id]) {
+      $('#loading').classList.remove('hidden'); $('#loadTxt').textContent = TX.loading;
+      songBufs[song.id] = await new Promise((res, rej) => { const b = new Tone.ToneAudioBuffer(song.audio, () => res(b), rej); });
+      $('#loading').classList.add('hidden');
     }
-    const notes = chart(song);
+    const notes = chart(song, diff);
     const end = Math.max(song.dur || 0, ...notes.map(n => n.t + n.dur)) + 1.6;
-    G = { song, notes, t0, end, acc, drums, player, music, score: 0, combo: 0, maxCombo: 0, health: 100,
+    G = { song, diff, daily: !!(opts && opts.daily), notes, t0: Tone.now() + 0.15 + LEAD, end, score: 0, combo: 0, maxCombo: 0, health: 100,
       cnt: { perfect: 0, great: 0, good: 0, miss: 0 }, fx: [], pops: [], keyGlow: [0, 0, 0, 0], laneErr: [0, 0, 0, 0],
-      travel: travelFor(notes), gap: minGap(notes), over: false, pulse: 0, lastBeat: -1, shake: 0,
-      energy: 0, power: 0, fever: false, punch: 0, beams: [], banner: null, flash: 0, holdTick: 0, lastPulseBeat: -1 };
+      travel: travelFor(notes) * (diff === 'hard' ? 0.85 : diff === 'easy' ? 1.12 : 1), gap: minGap(notes), over: false, pulse: 0, lastBeat: -1, shake: 0,
+      energy: 0, power: 0, fever: false, punch: 0, beams: [], banner: null, flash: 0, holdTick: 0, lastPulseBeat: -1,
+      paused: false, resumeAt: -1e9, revived: false };
+    scheduleMusic(G, -LEAD);
     updatePowerBtn();
     updateHud();
     $('#hud').classList.remove('hidden');
   }
 
-  function stopAudio() {
-    if (!G) return;
-    if (G.player) { try { G.player.stop(); G.player.dispose(); G.music.dispose(); } catch (e) {} }
-    try { G.acc.releaseAll(); G.acc.dispose(); } catch (e) {}
-    if (G.drums) Object.values(G.drums).forEach(d => { try { d.dispose(); } catch (e) {} });
+  // ---------- pausa, seguir y revivir ----------
+  function pauseGame(reason) {
+    if (!G || G.over || G.paused) return;
+    G.paused = true; G.pauseSt = songTime(); stopMusic(G);
+    touches.clear(); G.notes.forEach(n => { if (n.holding) { n.holding = null; n.holdDone = true; } });
+    if (reason !== 'revive') $('#pause').classList.remove('hidden');
+  }
+  function resumeGame() {
+    if (!G || !G.paused) return;
+    const from = Math.max(-1, G.pauseSt - 3); // vuelve 3 segundos para que veas lo que viene
+    G.t0 = Tone.now() + 0.12 - from; G.resumeAt = G.pauseSt; G.paused = false;
+    scheduleMusic(G, from);
+    $('#pause').classList.add('hidden'); $('#revive').classList.add('hidden');
+  }
+  function tryRevive() {
+    if (G.revived) return false;
+    pauseGame('revive');
+    const r = $('#revive'); r.classList.remove('hidden');
+    $('#revCoins').classList.toggle('off', prog.coins < 50);
+    let left = 8; $('#revTime').textContent = left;
+    clearInterval(G.revTimer);
+    G.revTimer = setInterval(() => { left--; $('#revTime').textContent = left; if (left <= 0) { clearInterval(G.revTimer); declineRevive(); } }, 1000);
+    return true;
+  }
+  function doRevive() {
+    clearInterval(G.revTimer); G.revived = true; G.health = 60; updateHud(); hap('power'); resumeGame();
+  }
+  function declineRevive() {
+    clearInterval(G.revTimer); $('#revive').classList.add('hidden'); G.paused = false; endSong(true, true);
   }
 
-  function endSong(failed) {
-    if (!G || G.over) return; G.over = true;
+  function endSong(failed, final) {
+    if (!G || G.over) return;
+    if (failed && !final && tryRevive()) return;
+    G.over = true;
     updatePowerBtn();
-    stopAudio();
+    stopMusic(G);
     const total = G.notes.length;
     const acc = (G.cnt.perfect + G.cnt.great * 0.7 + G.cnt.good * 0.4) / total;
     const stars = failed ? 0 : acc >= 0.93 ? 3 : acc >= 0.8 ? 2 : acc >= 0.6 ? 1 : 0;
     const grade = failed ? 'F' : acc >= 0.95 ? 'S' : acc >= 0.85 ? 'A' : acc >= 0.7 ? 'B' : 'C';
-    const key = 'best_' + mode + '_' + G.song.id + (G.song.charts ? '_' + store.get('diff_' + G.song.id, 'normal') : ''), best = store.get(key, null);
-    if (!failed && (!best || G.score > best.score)) store.set(key, { score: G.score, stars: Math.max(stars, best ? best.stars : 0) });
+    // progreso, corona, monedas y desafío diario
+    const crown = !failed && G.cnt.miss === 0 && G.diff !== 'easy';
+    const ps = prog.songs[G.song.id] || (prog.songs[G.song.id] = {});
+    const pb = ps[G.diff] || { score: 0, stars: 0, crown: false };
+    const newBest = !failed && G.score > pb.score;
+    ps[G.diff] = { score: Math.max(pb.score, failed ? 0 : G.score), stars: Math.max(pb.stars, stars), crown: pb.crown || crown };
+    let coins = failed ? Math.floor(G.score / 4000) : Math.floor(G.score / 2000) + stars * 10 + (crown ? 25 : 0);
+    let dailyWon = false;
+    if (G.daily && !failed) { const d = dailyInfo(); if (!d.done && stars >= d.goal) { prog.daily = d.key; coins += 100; dailyWon = true; } }
+    prog.coins += coins; saveProg();
     const g = G;
     setTimeout(() => {
       if (G !== g) return; // ya empezó otra partida o salió al menú
@@ -235,13 +366,26 @@
         $('#resScore').textContent = Math.round(target * (1 - Math.pow(1 - k, 3))).toLocaleString(); if (k < 1) requestAnimationFrame(count); })();
       $('#resStats').innerHTML = [['perfect', G.cnt.perfect], ['great', G.cnt.great], ['good', G.cnt.good], ['miss', G.cnt.miss], ['maxc', G.maxCombo]]
         .map(([k, v]) => `<div class="k">${TX[k]}</div><div class="v">${v}</div>`).join('');
+      $('#resExtra').innerHTML = (crown ? `<span class="crownwin"><img src="img/ic_crown.png"> ${TX.fullCombo}</span>` : '') +
+        (newBest ? `<span class="nb">${TX.newBest}</span>` : '') +
+        `<span class="coinwin"><img src="img/ic_coin.png"> +${coins}</span>` + (dailyWon ? `<span class="nb">${TX.dailyDone}</span>` : '');
       $('#result').classList.remove('hidden');
     }, failed ? 700 : 1100);
   }
-  $('#btnRetry').onclick = () => { const s = G.song; G = null; startSong(s); };
-  $('#btnMenu').onclick = () => { G = null; $('#result').classList.add('hidden'); buildMenu(); $('#menu').classList.remove('hidden'); };
+  $('#btnRetry').onclick = () => { const s = G.song, d = G.diff, daily = G.daily; G = null; startSong(s, d, { daily }); };
+  $('#btnMenu').onclick = () => { G = null; showMenu(); };
   $('#btnPower').onclick = () => activatePower();
-  $('#btnExit').onclick = () => { stopAudio(); G = null; updatePowerBtn(); $('#hud').classList.add('hidden'); buildMenu(); $('#menu').classList.remove('hidden'); };
+  $('#btnExit').onclick = () => pauseGame();
+  $('#pContinue').onclick = () => resumeGame();
+  $('#pRetry').onclick = () => { const s = G.song, d = G.diff, daily = G.daily; stopMusic(G); G = null; startSong(s, d, { daily }); };
+  $('#pMenu').onclick = () => { stopMusic(G); G = null; updatePowerBtn(); showMenu(); };
+  $('#revVideo').onclick = () => { // por ahora simula el anuncio; con AdMob será un video con premio
+    clearInterval(G.revTimer); $('#revive').classList.add('hidden'); $('#adSim').classList.remove('hidden');
+    setTimeout(() => { $('#adSim').classList.add('hidden'); doRevive(); }, 1800);
+  };
+  $('#revCoins').onclick = () => { if (prog.coins < 50) return; prog.coins -= 50; saveProg(); doRevive(); };
+  $('#revNo').onclick = () => declineRevive();
+  document.addEventListener('visibilitychange', () => { if (document.hidden) pauseGame(); });
 
   function updateHud() {
     $('#score').textContent = G.score.toLocaleString();
@@ -273,10 +417,11 @@
 
   // ---------- toques ----------
   const touches = new Map();
-  function songTime() { return Tone.now() - G.t0; }
+  function songTime() { return G.paused ? G.pauseSt : Tone.now() - G.t0; }
   function press(id, x) {
-    if (!G || G.over) return;
+    if (!G || G.over || G.paused) return;
     const lane = laneFromX(x), st = songTime();
+    if (st < G.resumeAt - 0.15) return; // después de una pausa, los 3 segundos de repaso no cuentan
     G.keyGlow[lane] = 1;
     let best = null, bd = 1e9;
     for (const n of G.notes) {
@@ -348,7 +493,7 @@
   const LANE_TONES = ['A4', 'D5', 'E5', 'A5'];
   function sfx() {
     if (SFX) return SFX;
-    const bus = new Tone.Gain(0.9).connect(master);
+    const bus = new Tone.Gain(0.9 * settings.sfx).connect(master);
     const bell = new Tone.PolySynth(Tone.FMSynth, { harmonicity: 3.01, modulationIndex: 7,
       envelope: { attack: 0.001, decay: 0.35, sustain: 0, release: 0.4 }, modulationEnvelope: { attack: 0.001, decay: 0.2, sustain: 0, release: 0.2 } });
     bell.connect(reverb); bell.volume.value = -15;
@@ -726,7 +871,7 @@
   function frame(now) {
     const dt = Math.min(0.05, (now - last) / 1000); last = now;
     let pulse = 0;
-    if (G && !G.over) {
+    if (G && !G.over && !G.paused) {
       const st = songTime();
       // pulso del ritmo
       const beat = G.song.unit * (G.song.unit < 0.3 ? 4 : 1);
@@ -777,10 +922,11 @@
       drawFx(dt);
       ctx.restore();
       drawOverlay(dt);
-      if (st < 0 && !G.over) { // cuenta regresiva
-        const n = Math.ceil(-st);
+      const cd = st < 0 ? -st : (!G.paused && st < G.resumeAt) ? G.resumeAt - st : 0;
+      if (cd > 0 && !G.over) { // cuenta regresiva (al empezar y al volver de una pausa)
+        const n = Math.ceil(cd), st_ = -cd;
         if (n <= 3) {
-          const k = 1 - ((-st) % 1);
+          const k = 1 - ((-st_) % 1);
           ctx.save(); ctx.textAlign = 'center'; ctx.font = `900 ${90 + k * 40}px "Avenir Next", system-ui, sans-serif`;
           ctx.globalAlpha = 1 - k * 0.6; ctx.fillStyle = '#fff'; ctx.shadowColor = '#ff3df0'; ctx.shadowBlur = 30;
           ctx.fillText(n, W / 2, H * 0.45); ctx.restore();
