@@ -180,7 +180,9 @@
     const grade = failed ? 'F' : acc >= 0.95 ? 'S' : acc >= 0.85 ? 'A' : acc >= 0.7 ? 'B' : 'C';
     const key = 'best_' + mode + '_' + G.song.id, best = store.get(key, null);
     if (!failed && (!best || G.score > best.score)) store.set(key, { score: G.score, stars: Math.max(stars, best ? best.stars : 0) });
+    const g = G;
     setTimeout(() => {
+      if (G !== g) return; // ya empezó otra partida o salió al menú
       $('#hud').classList.add('hidden');
       $('#resTitle').textContent = (failed ? TX.fail : TX.clear) + ' — ' + songTitle(G.song);
       $('#resGrade').textContent = grade;
@@ -449,7 +451,7 @@
         if (n.judged && n.judged !== 'miss') { ctx.globalAlpha = 1; continue; }
       }
       if (z < -0.15) { ctx.globalAlpha = 1; continue; }
-      const p = proj(z), x = laneX2(n.lane, p.s), w = (hw / 2) * p.s * 0.86, h = Math.max(6, 26 * p.s);
+      const p = proj(z), x = laneX2(n.lane, p.s), w = (hw / 2) * p.s * 0.86, h = Math.max(8, 38 * p.s);
       // gema
       ctx.fillStyle = hexA(c, 0.25); rr(x - w / 2 - 6 * p.s, p.y - h / 2 - 6 * p.s, w + 12 * p.s, h + 12 * p.s, 10 * p.s); ctx.fill();
       const g = ctx.createLinearGradient(0, p.y - h / 2, 0, p.y + h / 2);
