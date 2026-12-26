@@ -16,13 +16,13 @@
   const LANG = (navigator.language || 'es').slice(0, 2);
   const L = ['es', 'en', 'pt'].includes(LANG) ? LANG : 'en';
   const TX = {
-    es: { mode1: 'Modo 1 · Teclas', mode2: 'Modo 2 · Pista', play: 'JUGAR', loading: 'Cargando piano…', retry: 'Otra vez', menu: 'Canciones',
+    es: { mode1: 'Modo 1 · Teclas', mode2: 'Modo 2 · Pista', play: 'JUGAR', loading: 'Cargando piano…', download: 'Descargando canción', music: 'Música', noNet: 'No se pudo descargar. Revisá tu conexión a internet.', retry: 'Otra vez', menu: 'Canciones',
       perfect: 'PERFECTO', great: 'GENIAL', good: 'BIEN', miss: 'FALLO', combo: 'COMBO', fail: '¡Casi! Probá otra vez', clear: '¡Canción completada!',
       maxc: 'Combo máximo', credit: 'Piano: Salamander Grand Piano (Alexander Holm, CC BY 3.0)', tap: 'Tocá para empezar', d: ['Fácil', 'Normal', 'Difícil'], power: 'PODER', fever: 'FEVER', worlds: 'Mundos', soon: 'Próximamente', need: 'Necesitás {n} ★', daily: 'Desafío del día', dailyGoal: 'Conseguí {n} ★ en', dailyDone: '¡Desafío cumplido! +100', reward: 'Premio', fullCombo: '¡Sin fallos!', newBest: '¡Nuevo récord!', pause: 'Pausa', cont: 'Seguir', revive: '¿Seguir jugando?', video: 'Ver video', coins50: '50 monedas', noThanks: 'No, gracias', ad: 'Anuncio…', settings: 'Configuración', vib: 'Vibración', vibOpts: ['Apagada', 'Baja', 'Media', 'Alta'], sfxVol: 'Efectos', musVol: 'Música', modeL: 'Estilo de juego', close: 'Listo', unlockFor: 'Abrir por {n}' },
-    en: { mode1: 'Mode 1 · Tiles', mode2: 'Mode 2 · Track', play: 'PLAY', loading: 'Loading piano…', retry: 'Retry', menu: 'Songs',
+    en: { mode1: 'Mode 1 · Tiles', mode2: 'Mode 2 · Track', play: 'PLAY', loading: 'Loading piano…', download: 'Downloading song', music: 'Music', noNet: 'Could not download. Check your internet connection.', retry: 'Retry', menu: 'Songs',
       perfect: 'PERFECT', great: 'GREAT', good: 'GOOD', miss: 'MISS', combo: 'COMBO', fail: 'So close! Try again', clear: 'Song cleared!',
       maxc: 'Max combo', credit: 'Piano: Salamander Grand Piano (Alexander Holm, CC BY 3.0)', tap: 'Tap to start', d: ['Easy', 'Normal', 'Hard'], power: 'POWER', fever: 'FEVER', worlds: 'Worlds', soon: 'Coming soon', need: 'Need {n} ★', daily: 'Daily challenge', dailyGoal: 'Get {n} ★ on', dailyDone: 'Challenge done! +100', reward: 'Reward', fullCombo: 'Full combo!', newBest: 'New record!', pause: 'Paused', cont: 'Continue', revive: 'Keep playing?', video: 'Watch video', coins50: '50 coins', noThanks: 'No, thanks', ad: 'Ad…', settings: 'Settings', vib: 'Vibration', vibOpts: ['Off', 'Low', 'Medium', 'High'], sfxVol: 'Effects', musVol: 'Music', modeL: 'Game style', close: 'Done', unlockFor: 'Unlock for {n}' },
-    pt: { mode1: 'Modo 1 · Teclas', mode2: 'Modo 2 · Pista', play: 'JOGAR', loading: 'Carregando piano…', retry: 'De novo', menu: 'Músicas',
+    pt: { mode1: 'Modo 1 · Teclas', mode2: 'Modo 2 · Pista', play: 'JOGAR', loading: 'Carregando piano…', download: 'Baixando música', music: 'Música', noNet: 'Não foi possível baixar. Verifique sua conexão com a internet.', retry: 'De novo', menu: 'Músicas',
       perfect: 'PERFEITO', great: 'ÓTIMO', good: 'BOM', miss: 'ERROU', combo: 'COMBO', fail: 'Quase! Tente de novo', clear: 'Música concluída!',
       maxc: 'Combo máximo', credit: 'Piano: Salamander Grand Piano (Alexander Holm, CC BY 3.0)', tap: 'Toque para começar', d: ['Fácil', 'Normal', 'Difícil'], power: 'PODER', fever: 'FEVER', worlds: 'Mundos', soon: 'Em breve', need: 'Precisa de {n} ★', daily: 'Desafio do dia', dailyGoal: 'Consiga {n} ★ em', dailyDone: 'Desafio cumprido! +100', reward: 'Prêmio', fullCombo: 'Sem erros!', newBest: 'Novo recorde!', pause: 'Pausa', cont: 'Continuar', revive: 'Continuar jogando?', video: 'Ver vídeo', coins50: '50 moedas', noThanks: 'Não, obrigado', ad: 'Anúncio…', settings: 'Configurações', vib: 'Vibração', vibOpts: ['Desligada', 'Baixa', 'Média', 'Alta'], sfxVol: 'Efeitos', musVol: 'Música', modeL: 'Estilo de jogo', close: 'Pronto', unlockFor: 'Abrir por {n}' }
   }[L];
@@ -38,12 +38,10 @@
   function saveSettings() { store.set('settings', settings); }
   const prog = Object.assign({ coins: 0, songs: {}, daily: '', unlocked: {} }, store.get('prog', {}));
   function saveProg() { store.set('prog', prog); }
-  const WORLDS = [
+  const WORLDS = (window.PG3_WORLDS || [
     { id: 'neon', name: { es: 'Ciudad Neón', en: 'Neon City', pt: 'Cidade Neon' }, need: 0, cost: 0, songs: ['dance', 'neon'], color: '#ff3df0' },
-    { id: 'cristal', name: { es: 'Clásicos de Cristal', en: 'Crystal Classics', pt: 'Clássicos de Cristal' }, need: 4, cost: 300, songs: ['estrellita', 'alegria', 'elisa', 'canon'], color: '#3cf0ff' },
-    { id: 'galaxia', name: { es: 'Galaxia', en: 'Galaxy', pt: 'Galáxia' }, need: 14, cost: 900, songs: [], color: '#a35bff' },
-    { id: 'playa', name: { es: 'Playa de Noche', en: 'Night Beach', pt: 'Praia à Noite' }, need: 26, cost: 1500, songs: [], color: '#ffd24a' }
-  ];
+    { id: 'cristal', name: { es: 'Clásicos de Cristal', en: 'Crystal Classics', pt: 'Clássicos de Cristal' }, need: 4, cost: 300, songs: ['estrellita', 'alegria', 'elisa', 'canon'], color: '#3cf0ff' }
+  ]).filter(w => w.songs.some(id => SONGS.some(s => s.id === id)));
   function songStars(id) { const p = prog.songs[id] || {}; return Math.max(0, ...['easy', 'normal', 'hard'].map(d => (p[d] && p[d].stars) || 0)); }
   function songCrown(id) { const p = prog.songs[id] || {}; return ['normal', 'hard'].some(d => p[d] && p[d].crown); }
   function totalStars() { return SONGS.reduce((a, s) => a + songStars(s.id), 0); }
@@ -122,6 +120,8 @@
   function songTitle(s) { return (s.titles && s.titles[L]) || s.title; }
   function songAuthor(s) { return (s.authors && s.authors[L]) || s.author; }
   const DIFFS = ['easy', 'normal', 'hard'];
+  function audioUrl(s) { return s.remote && !(NATIVE && s.bundled) ? 'https://dmith.app/piano3/' + s.audio : s.audio; }
+  function coverOf(s) { return s.cover || ('img/c_' + s.id + '.jpg'); }
   function songById(id) { return SONGS.find(s => s.id === id); }
   function starsHtml(n, crown) { return [0, 1, 2].map(i => `<img class="${i < n ? 'on' : ''}" src="img/ic_star.png">`).join('') + (crown ? '<img class="crown" src="img/ic_crown.png">' : ''); }
   function songCard(s, locked) {
@@ -132,7 +132,7 @@
       <div class="st">${starsHtml(songStars(s.id), songCrown(s.id))}<span class="sc">${best && best.score ? best.score.toLocaleString() : ''}</span></div></div>
       ${locked ? '<img class="lk" src="img/ic_lock.png">' : `<button class="play btnimg cyan">${TX.play}</button>`}
       ${locked ? '' : '<div class="diffs">' + DIFFS.map((d, i) => `<b data-d="${d}" class="${d === diff ? 'on' : ''}">${TX.d[i]}</b>`).join('') + '</div>'}`;
-    el.querySelector('.disc').style.backgroundImage = `url(img/c_${s.id}.jpg)`;
+    const disc = el.querySelector('.disc'); disc.style.backgroundImage = `url(${coverOf(s)})`; if (s.hue) disc.style.filter = `hue-rotate(${s.hue}deg) saturate(1.15)`;
     el.querySelector('.t').textContent = songTitle(s);
     el.querySelector('.a').textContent = songAuthor(s) + ' · ' + '♪'.repeat(s.level || 1);
     if (!locked) {
@@ -163,7 +163,10 @@
         btn.onclick = () => { if (prog.coins < w.cost) return; prog.coins -= w.cost; prog.unlocked[w.id] = true; saveProg(); hap('fever'); play('bonus'); buildMenu(); };
         sec.appendChild(lock);
       }
-      w.songs.forEach(id => { const s = songById(id); if (s) sec.appendChild(songCard(s, !open)); });
+      if (open) w.songs.forEach(id => { const s = songById(id); if (s) sec.appendChild(songCard(s, false)); });
+      else { const pv = document.createElement('div'); pv.className = 'wprev';
+        w.songs.slice(0, 5).forEach(id => { const s = songById(id); if (!s) return; const d = document.createElement('i'); d.style.backgroundImage = `url(${coverOf(s)})`; if (s.hue) d.style.filter = `hue-rotate(${s.hue}deg) grayscale(.6) brightness(.6)`; pv.appendChild(d); });
+        const c = document.createElement('span'); c.textContent = w.songs.length + ' ♪'; pv.appendChild(c); sec.appendChild(pv); }
       box.appendChild(sec);
     });
   }
@@ -178,7 +181,7 @@
       <div class="row"><div class="lb">${TX.vib}</div><div class="seg" id="segVib">${TX.vibOpts.map((o, i) => `<b data-v="${i}">${o}</b>`).join('')}</div></div>
       <div class="row"><div class="lb">${TX.sfxVol}</div><input type="range" id="rgSfx" min="0" max="1" step="0.05"></div>
       <div class="row"><div class="lb">${TX.musVol}</div><input type="range" id="rgMus" min="0" max="1" step="0.05"></div>
-      <div class="credit2">${TX.credit}<br>Dance Club: Monume (Pixabay)</div>`;
+      <div class="credit2">${TX.credit}<br>${TX.music}: Pixabay — ${[...new Set(SONGS.filter(x => x.audio).map(x => x.author))].join(', ')}</div>`;
     const seg = (id, val, fn) => { const el = $(id); el.querySelectorAll('b').forEach(b => { b.classList.toggle('on', +b.dataset.v === val); b.onclick = () => { fn(+b.dataset.v); buildSettings(); }; }); };
     seg('#segMode', mode, v => { mode = v; store.set('mode', v); });
     seg('#segVib', settings.vib, v => { settings.vib = v; saveSettings(); hapLevel(); hap('perfect'); });
@@ -281,8 +284,25 @@
       $('#loading').classList.add('hidden');
     }
     if (song.audio && !songBufs[song.id]) {
-      $('#loading').classList.remove('hidden'); $('#loadTxt').textContent = TX.loading;
-      songBufs[song.id] = await new Promise((res, rej) => { const b = new Tone.ToneAudioBuffer(song.audio, () => res(b), rej); });
+      $('#loading').classList.remove('hidden'); $('#loadTxt').textContent = TX.download + '…';
+      // solo guardamos en memoria la canción actual (cada canción ocupa mucha memoria)
+      Object.keys(songBufs).forEach(k => { try { songBufs[k].dispose(); } catch (e) {} delete songBufs[k]; });
+      try {
+        if (song.chartUrl && !song.charts) song.charts = await fetch(song.chartUrl).then(r => r.json());
+        const r = await fetch(audioUrl(song)); if (!r.ok) throw new Error(r.status);
+        const total = +r.headers.get('content-length') || 0, reader = r.body && r.body.getReader ? r.body.getReader() : null;
+        let ab;
+        if (reader && total) {
+          const parts = []; let got = 0;
+          for (;;) { const { done, value } = await reader.read(); if (done) break; parts.push(value); got += value.length; $('#loadTxt').textContent = TX.download + ' ' + Math.min(99, Math.round(got / total * 100)) + '%'; }
+          const all = new Uint8Array(got); let o = 0; parts.forEach(p => { all.set(p, o); o += p.length; }); ab = all.buffer;
+        } else ab = await r.arrayBuffer();
+        $('#loadTxt').textContent = TX.loading;
+        const dec = await Tone.getContext().rawContext.decodeAudioData(ab);
+        songBufs[song.id] = new Tone.ToneAudioBuffer(dec);
+      } catch (e) {
+        $('#loadTxt').textContent = TX.noNet; setTimeout(() => { $('#loading').classList.add('hidden'); showMenu(); }, 2200); return;
+      }
       $('#loading').classList.add('hidden');
     }
     const notes = chart(song, diff);

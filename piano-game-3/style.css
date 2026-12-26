@@ -161,3 +161,7 @@ body { background: #030110; }
 #resStars { display: flex; gap: 8px; }
 #resStars span img { width: 58px; height: 58px; filter: grayscale(1) brightness(.4); opacity: .5; }
 #resStars span.on img { filter: drop-shadow(0 0 12px #ffb300); opacity: 1; }
+
+.wprev { display: flex; align-items: center; gap: 8px; padding: 0 4px; }
+.wprev i { width: 46px; height: 46px; border-radius: 12px; background: #1a1030 center / cover; filter: grayscale(.6) brightness(.6); border: 1px solid rgba(255,255,255,.15); }
+.wprev span { margin-left: auto; font-weight: 900; color: #b9b0e8; }

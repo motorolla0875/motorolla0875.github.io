@@ -35,6 +35,13 @@ jobs:
             curl -sfL -o www/samples/$n.mp3 https://tonejs.github.io/audio/salamander/$n.mp3 || { echo "::error::no se pudo bajar $n"; exit 1; }
           done
           ls www/samples | wc -l
+          # canciones del primer mundo dentro de la app (las demás se descargan de dmith.app al jugarlas)
+          mkdir -p www/music
+          for id in $(cat $GITHUB_WORKSPACE/piano-game-3-nativo/bundled.txt); do
+            [ "$id" = dance ] || [ "$id" = neon ] && continue
+            curl -sfL -o www/music/$id.mp3 https://dmith.app/piano3/music/$id.mp3 || { echo "::error::no se pudo bajar la canción $id de dmith.app"; exit 1; }
+          done
+          ls www/music | wc -l
           cat > capacitor.config.json <<JSON
           { "appId": "music.games.piano3", "appName": "Piano Game 3", "webDir": "www",
             "backgroundColor": "#07031a", "android": { "backgroundColor": "#07031a" } }
