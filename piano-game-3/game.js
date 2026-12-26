@@ -8,6 +8,8 @@
   const COLORS = ['#ff3df0', '#3cf0ff', '#ffd24a', '#7dff6b'];
   const GEM_LANE = ['pink', 'cyan', 'amber', 'lime'], GEM = {};
   ['pink', 'cyan', 'amber', 'lime', 'gold'].forEach(k => { const im = new Image(); im.src = 'img/gem_' + k + '.png'; GEM[k] = im; });
+  // margen de audio más grande: evita que la música se corte en tablets y celus lentos
+  try { Tone.setContext(new Tone.Context({ latencyHint: 'balanced', lookAhead: 0.12 })); } catch (e) {}
   const LEAD = 2.4;                       // segundos antes de la primera nota
   const WIN = { perfect: 0.055, great: 0.1, good: 0.16 };
   const AUTO = /[?&]auto=1/.test(location.search); // juega solo (para capturas y pruebas)
@@ -80,7 +82,7 @@
     return new Promise((res, rej) => {
       const urls = {}; SAMPLE_NOTES.forEach(n => urls[n] = n.replace('#', 's') + '.mp3');
       master = new Tone.Gain(0.9).toDestination();
-      reverb = new Tone.Reverb({ decay: 2.4, wet: 0.22 }).connect(master);
+      reverb = new Tone.Reverb({ decay: 1.8, wet: 0.22 }).connect(master);
       buffers = new Tone.ToneAudioBuffers({ urls, baseUrl: BASE, onload: () => {
         lead = makeSampler(-2); setTimeout(applyVolumes, 0);
         res();
@@ -195,7 +197,7 @@
     $('#rgSfx').onchange = () => click();
     $('#rgMus').value = settings.music; $('#rgMus').oninput = e => { settings.music = +e.target.value; saveSettings(); applyVolumes(); };
   }
-  function applyVolumes() { try { if (sndGain) sndGain.gain.value = settings.sfx; if (SFX) SFX.bus.gain.value = 0.9 * settings.sfx; if (lead) lead.volume.value = -2 + 20 * Math.log10(Math.max(0.05, settings.music)); } catch (e) {} }
+  function applyVolumes() { try { if (sndGain) sndGain.gain.value = settings.sfx; if (fxBus) fxBus.gain.value = 0.9 * settings.sfx; if (lead) lead.volume.value = -2 + 20 * Math.log10(Math.max(0.05, settings.music)); } catch (e) {} }
   $('#btnSettings').onclick = () => { click(); buildSettings(); $('#settings').classList.remove('hidden'); };
   $('#setClose').onclick = () => { click(); $('#settings').classList.add('hidden'); buildMenu(); };
   document.querySelectorAll('[data-t]').forEach(e => { if (TX[e.dataset.t]) e.textContent = TX[e.dataset.t]; });
@@ -288,6 +290,7 @@
       $('#loading').classList.remove('hidden'); $('#loadTxt').textContent = TX.loading;
       try { await loadAudio(); } catch (e) { $('#loadTxt').textContent = 'Error: ' + e; return; }
       try { await reverb.ready; } catch (e) {}
+      try { await renderFx(); } catch (e) {}
       $('#loading').classList.add('hidden');
     }
     if (song.audio && !songBufs[song.id]) {
@@ -462,7 +465,10 @@
 
   // ---------- toques ----------
   const touches = new Map();
-  function songTime() { return G.paused ? G.pauseSt : Tone.now() - G.t0; }
+  function heardNow() { // el momento que realmente se está escuchando (descuenta la demora del parlante)
+    const r = Tone.getContext().rawContext; return r.currentTime - (r.outputLatency || r.baseLatency || 0);
+  }
+  function songTime() { return G.paused ? G.pauseSt : heardNow() - G.t0; }
   function press(id, x) {
     if (!G || G.over || G.paused) return;
     const lane = laneFromX(x), st = songTime();
@@ -535,56 +541,55 @@
     try { g.cancelScheduledValues(now); g.setValueAtTime(g.value, now); g.linearRampToValueAtTime(0.35, now + 0.04); g.linearRampToValueAtTime(1, now + 0.45); } catch (e) {}
   }
   // ---------- efectos de sonido (poder) ----------
-  let SFX = null;
+  // ---------- efectos: se graban UNA vez al cargar y después se reproducen como sonidos cortos ----------
+  // (antes eran sintetizadores en vivo: en tablets y celus lentos trababan la música)
   const LANE_TONES = ['A4', 'D5', 'E5', 'A5'];
-  function sfx() {
-    if (SFX) return SFX;
-    const bus = new Tone.Gain(0.9 * settings.sfx).connect(master);
-    const bell = new Tone.PolySynth(Tone.FMSynth, { harmonicity: 3.01, modulationIndex: 7,
-      envelope: { attack: 0.001, decay: 0.35, sustain: 0, release: 0.4 }, modulationEnvelope: { attack: 0.001, decay: 0.2, sustain: 0, release: 0.2 } });
-    bell.connect(reverb); bell.volume.value = -15;
-    const clap = new Tone.NoiseSynth({ noise: { type: 'white' }, envelope: { attack: 0.001, decay: 0.09, sustain: 0 } });
-    const clapF = new Tone.Filter(1600, 'bandpass'); clap.chain(clapF, bus); clap.volume.value = -16;
-    const spark = new Tone.MetalSynth({ envelope: { attack: 0.001, decay: 0.15, release: 0.05 }, harmonicity: 12, resonance: 7000, octaves: 1 }).connect(bus); spark.volume.value = -31;
-    const boom = new Tone.MembraneSynth({ pitchDecay: 0.09, octaves: 7, envelope: { attack: 0.001, decay: 0.7, sustain: 0 } }).connect(bus); boom.volume.value = -6;
-    const nf = new Tone.Filter(400, 'lowpass'), ng = new Tone.Gain(0); const noise = new Tone.Noise('pink'); noise.chain(nf, ng, bus); noise.start();
-    SFX = { bus, bell, clap, spark, boom, nf, ng, last: {} };
-    return SFX;
+  const FX = {}; let fxBus = null, fxReady = null;
+  function renderFx() {
+    if (fxReady) return fxReady;
+    const jobs = [];
+    const rec = (name, dur, fn) => jobs.push([name, dur, fn]);
+    const bellSynth = () => { const verb = new Tone.Freeverb({ roomSize: 0.6, dampening: 3000, wet: 0.2 }).toDestination(); const b = new Tone.FMSynth({ harmonicity: 3.01, modulationIndex: 7,
+      envelope: { attack: 0.001, decay: 0.35, sustain: 0, release: 0.4 }, modulationEnvelope: { attack: 0.001, decay: 0.2, sustain: 0, release: 0.2 } }).connect(verb); b.volume.value = -15; return b; };
+    ['A4', 'D5', 'E5', 'A5', 'C#6', 'E6', 'A6', 'E5'].filter((v, k, a) => a.indexOf(v) === k).forEach(n => rec('bell_' + n, 1.3, () => bellSynth().triggerAttackRelease(n, 0.2, 0.01, 1)));
+    rec('clap', 0.25, () => { const c = new Tone.NoiseSynth({ noise: { type: 'white' }, envelope: { attack: 0.001, decay: 0.09, sustain: 0 } }); const f = new Tone.Filter(1600, 'bandpass').toDestination(); c.chain(f); c.volume.value = -16; c.triggerAttackRelease(0.06, 0.005); });
+    rec('spark', 0.3, () => { const m = new Tone.MetalSynth({ envelope: { attack: 0.001, decay: 0.15, release: 0.05 }, harmonicity: 12, resonance: 7000, octaves: 1 }).toDestination(); m.volume.value = -31; m.triggerAttackRelease('C7', 0.05, 0.005, 0.6); });
+    ['A1', 'E1'].forEach(n => rec('boom_' + n, 1.0, () => { const b = new Tone.MembraneSynth({ pitchDecay: 0.09, octaves: 7, envelope: { attack: 0.001, decay: 0.7, sustain: 0 } }).toDestination(); b.volume.value = -6; b.triggerAttackRelease(n, 0.5, 0.005); }));
+    const sw = (name, from, to, dur, vol) => rec(name, dur + 0.05, () => { const nf = new Tone.Filter(from, 'lowpass').toDestination(), g = new Tone.Gain(0); const nz = new Tone.Noise('pink').chain(g, nf); nz.start(0);
+      nf.frequency.setValueAtTime(from, 0); nf.frequency.exponentialRampToValueAtTime(to, dur); g.gain.setValueAtTime(0, 0); g.gain.linearRampToValueAtTime(vol, dur * 0.6); g.gain.linearRampToValueAtTime(0, dur); });
+    for (let l = 1; l <= 6; l++) sw('mile' + l, 300, 2500 + l * 600, 0.35, 0.22);
+    sw('swFever', 200, 9000, 0.5, 0.35); sw('swOff', 6000, 300, 0.35, 0.25); sw('swMiss', 3500, 180, 0.2, 0.3); sw('swPower', 150, 12000, 0.7, 0.4);
+    // de a uno (Tone.Offline cambia el contexto de audio mientras graba)
+    fxReady = (async () => { for (const [name, dur, fn] of jobs) { try { FX[name] = (await Tone.Offline(fn, dur)).get(); } catch (e) {} } })();
+    return fxReady;
   }
-  function at(name) { // los sintes monofónicos no aceptan dos golpes en el mismo instante
-    const S = sfx(), now = Tone.now(); const t = Math.max(now, (S.last[name] || 0) + 0.012); S.last[name] = t; return t;
+  function fx(name, vol, delay) {
+    const b = FX[name]; if (!b) return;
+    try {
+      const raw = Tone.getContext().rawContext;
+      if (!fxBus) { fxBus = raw.createGain(); fxBus.gain.value = 0.9 * settings.sfx; fxBus.connect(master ? master.input : raw.destination); }
+      const src = raw.createBufferSource(); src.buffer = b;
+      if (vol != null && vol !== 1) { const g = raw.createGain(); g.gain.value = vol; src.connect(g); g.connect(fxBus); } else src.connect(fxBus);
+      src.start(raw.currentTime + (delay || 0));
+    } catch (e) {}
   }
   function hitSound(j, lane) {
-    try {
-      const S = sfx(), v = j === 'perfect' ? 1 : j === 'great' ? 0.7 : 0.4;
-      if (G.song.audio) {
-        S.bell.triggerAttackRelease(LANE_TONES[lane], 0.2, Tone.now(), v);
-        if (j !== 'good') S.clap.triggerAttackRelease(0.06, at('clap'), v);
-      }
-      if (j === 'perfect') S.spark.triggerAttackRelease('C7', 0.05, at('spark'), 0.6);
-    } catch (e) {}
+    const v = j === 'perfect' ? 1 : j === 'great' ? 0.7 : 0.4;
+    if (G.song.audio) { fx('bell_' + LANE_TONES[lane], v); if (j !== 'good') fx('clap', v); }
+    if (j === 'perfect') fx('spark', 0.9);
   }
-  function sweep(from, to, dur, vol) {
-    try { const S = sfx(), t = Tone.now();
-      S.nf.frequency.cancelScheduledValues(t); S.ng.gain.cancelScheduledValues(t);
-      S.nf.frequency.setValueAtTime(from, t); S.nf.frequency.exponentialRampToValueAtTime(to, t + dur);
-      S.ng.gain.setValueAtTime(0, t); S.ng.gain.linearRampToValueAtTime(vol, t + dur * 0.6); S.ng.gain.linearRampToValueAtTime(0, t + dur);
-    } catch (e) {}
-  }
-  function arp(notes, step) { try { const S = sfx(), t = Tone.now(); notes.forEach((n, i) => S.bell.triggerAttackRelease(n, 0.3, t + i * step, 0.9)); } catch (e) {} }
-  function milestoneSound(level) { sweep(300, 2500 + level * 600, 0.35, 0.22); }
+  function arp(notes, step) { notes.forEach((n, i) => fx('bell_' + n, 0.9, i * step)); }
+  function milestoneSound(level) { fx('mile' + Math.min(6, Math.max(1, level))); }
   function feverOnSound() {
-    try { const S = sfx(); S.boom.triggerAttackRelease('A1', 0.5, at('boom')); } catch (e) {}
-    sweep(200, 9000, 0.5, 0.35); arp(['A5', 'C#6', 'E6', 'A6'], 0.06);
-    if (G.music) { try { G.music.gain.rampTo(1.25, 0.2); } catch (e) {} }
+    fx('boom_A1'); fx('swFever'); arp(['A5', 'C#6', 'E6', 'A6'], 0.06);
+    if (G.music) { try { G.music.gain.rampTo(1.25 * settings.music, 0.2); } catch (e) {} }
   }
   function feverOffSound() {
-    try { const S = sfx(); for (let i = 0; i < 5; i++) S.spark.triggerAttackRelease('C7', 0.05, at('spark') + i * 0.03, 0.9); } catch (e) {}
-    sweep(6000, 300, 0.35, 0.25);
-    if (G.music) { try { G.music.gain.rampTo(1, 0.3); } catch (e) {} }
+    for (let i = 0; i < 5; i++) fx('spark', 1, i * 0.03); fx('swOff');
+    if (G.music) { try { G.music.gain.rampTo(settings.music, 0.3); } catch (e) {} }
   }
-  function missSound() { sweep(3500, 180, 0.2, 0.3); }
-  function powerSound() { try { const S = sfx(); S.boom.triggerAttackRelease('E1', 0.6, at('boom')); } catch (e) {} sweep(150, 12000, 0.7, 0.4); arp(['E5', 'A5', 'C#6', 'E6', 'A6'], 0.05); }
+  function missSound() { fx('swMiss'); }
+  function powerSound() { fx('boom_E1'); fx('swPower'); arp(['E5', 'A5', 'C#6', 'E6', 'A6'], 0.05); }
 
   // ---------- sonidos grabados y voces (Pixabay) ----------
   const SND = {}, SND_LIST = ['button', 'record', 'levelup', 'bonus', 'daily', 'coins', 'voz/great', 'voz/awesome', 'voz/insane', 'voz/superb', 'voz/epic', 'voz/crazy', 'voz/magnificent', 'voz/unimaginable'];
