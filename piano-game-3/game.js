@@ -160,7 +160,7 @@
         const lock = document.createElement('div'); lock.className = 'wlock';
         lock.innerHTML = `<img src="img/ic_lock.png"><span>${TX.need.replace('{n}', w.need)}</span><button class="btnimg pink">${TX.unlockFor.replace('{n}', w.cost)} <img src="img/ic_coin.png"></button>`;
         const btn = lock.querySelector('button'); if (prog.coins < w.cost) btn.classList.add('off');
-        btn.onclick = () => { if (prog.coins < w.cost) return; prog.coins -= w.cost; prog.unlocked[w.id] = true; saveProg(); hap('fever'); try { feverSoundMenu(); } catch (e) {} buildMenu(); };
+        btn.onclick = () => { if (prog.coins < w.cost) return; prog.coins -= w.cost; prog.unlocked[w.id] = true; saveProg(); hap('fever'); play('bonus'); buildMenu(); };
         sec.appendChild(lock);
       }
       w.songs.forEach(id => { const s = songById(id); if (s) sec.appendChild(songCard(s, !open)); });
@@ -169,7 +169,7 @@
   }
   function showMenu() { hideAll(); buildMenu(); $('#menu').classList.remove('hidden'); }
   function hideAll() { ['#menu', '#result', '#pause', '#revive', '#settings', '#adSim'].forEach(q => $(q).classList.add('hidden')); $('#hud').classList.add('hidden'); }
-  function click() { try { if (Tone.context.state !== 'running') Tone.start(); sfx().spark.triggerAttackRelease('C7', 0.03, at('spark'), 0.4); } catch (e) {} hap('good'); }
+  function click() { try { if (Tone.context.state !== 'running') Tone.start(); loadSnd(); } catch (e) {} play('button', 0.8); hap('good'); }
   function feverSoundMenu() { arp(['A5', 'C#6', 'E6', 'A6'], 0.06); }
   // ajustes
   function buildSettings() {
@@ -186,7 +186,7 @@
     $('#rgSfx').onchange = () => click();
     $('#rgMus').value = settings.music; $('#rgMus').oninput = e => { settings.music = +e.target.value; saveSettings(); applyVolumes(); };
   }
-  function applyVolumes() { try { if (SFX) SFX.bus.gain.value = 0.9 * settings.sfx; if (lead) lead.volume.value = -2 + 20 * Math.log10(Math.max(0.05, settings.music)); } catch (e) {} }
+  function applyVolumes() { try { if (sndGain) sndGain.gain.value = settings.sfx; if (SFX) SFX.bus.gain.value = 0.9 * settings.sfx; if (lead) lead.volume.value = -2 + 20 * Math.log10(Math.max(0.05, settings.music)); } catch (e) {} }
   $('#btnSettings').onclick = () => { click(); buildSettings(); $('#settings').classList.remove('hidden'); };
   $('#setClose').onclick = () => { click(); $('#settings').classList.add('hidden'); buildMenu(); };
   document.querySelectorAll('[data-t]').forEach(e => { if (TX[e.dataset.t]) e.textContent = TX[e.dataset.t]; });
@@ -272,7 +272,7 @@
   async function startSong(song, diff, opts) {
     diff = diff || store.get('diff_' + song.id, 'normal');
     store.set('diff_' + song.id, diff);
-    hideAll(); hapLevel();
+    hideAll(); hapLevel(); loadSnd();
     try { await Tone.start(); } catch (e) {}
     if (!buffers) {
       $('#loading').classList.remove('hidden'); $('#loadTxt').textContent = TX.loading;
@@ -340,6 +340,7 @@
     const stars = failed ? 0 : acc >= 0.93 ? 3 : acc >= 0.8 ? 2 : acc >= 0.6 ? 1 : 0;
     const grade = failed ? 'F' : acc >= 0.95 ? 'S' : acc >= 0.85 ? 'A' : acc >= 0.7 ? 'B' : 'C';
     // progreso, corona, monedas y desafío diario
+    const openBefore = WORLDS.filter(w => w.songs.length && worldOpen(w)).length;
     const crown = !failed && G.cnt.miss === 0 && G.diff !== 'easy';
     const ps = prog.songs[G.song.id] || (prog.songs[G.song.id] = {});
     const pb = ps[G.diff] || { score: 0, stars: 0, crown: false };
@@ -349,6 +350,7 @@
     let dailyWon = false;
     if (G.daily && !failed) { const d = dailyInfo(); if (!d.done && stars >= d.goal) { prog.daily = d.key; coins += 100; dailyWon = true; } }
     prog.coins += coins; saveProg();
+    const newWorld = WORLDS.filter(w => w.songs.length && worldOpen(w)).length > openBefore ? WORLDS.filter(w => w.songs.length && worldOpen(w)).pop() : null;
     const g = G;
     setTimeout(() => {
       if (G !== g) return; // ya empezó otra partida o salió al menú
@@ -362,6 +364,16 @@
         if (G !== g) return; const el = $('#resStars').children[i]; el.classList.add('on', 'drop');
         arp([['A5'], ['C#6'], ['E6']][i], 0); hap('star');
       }, 450 + i * 380);
+      // voz y festejo después de las estrellas
+      const tEnd = 450 + stars * 380 + 250;
+      setTimeout(() => {
+        if (G !== g) return;
+        if (crown) voice('unimaginable', true); else if (stars === 3) voice('magnificent', true);
+      }, tEnd);
+      setTimeout(() => {
+        if (G !== g) return;
+        if (newWorld) play('levelup'); else if (dailyWon) play('daily'); else if (newBest) play('record', 0.9); else if (coins > 0) play('coins', 0.7);
+      }, tEnd + (crown || stars === 3 ? 1300 : 0));
       // puntaje que sube contando
       const target = G.score, t0c = performance.now();
       (function count() { if (G !== g) return; const k = Math.min(1, (performance.now() - t0c) / 1300);
@@ -370,6 +382,7 @@
         .map(([k, v]) => `<div class="k">${TX[k]}</div><div class="v">${v}</div>`).join('');
       $('#resExtra').innerHTML = (crown ? `<span class="crownwin"><img src="img/ic_crown.png"> ${TX.fullCombo}</span>` : '') +
         (newBest ? `<span class="nb">${TX.newBest}</span>` : '') +
+        (newWorld ? `<span class="nb">🔓 ${newWorld.name[L] || newWorld.name.en}</span>` : '') +
         `<span class="coinwin"><img src="img/ic_coin.png"> +${coins}</span>` + (dailyWon ? `<span class="nb">${TX.dailyDone}</span>` : '');
       $('#result').classList.remove('hidden');
     }, failed ? 700 : 1100);
@@ -473,6 +486,7 @@
       hitSound(j, n.lane); hap(j);
       if (G.combo === 30) feverOn();
       else if (G.combo % 10 === 0) { milestoneSound(G.combo / 10); hap('milestone'); G.banner = { text: G.combo + '!', t: 0, small: true }; }
+      if (VOICE_AT[G.combo]) voice(VOICE_AT[G.combo]);
       G.health = Math.min(100, G.health + (j === 'perfect' ? 2 : 1));
       pop(TX[j], n.lane, j === 'perfect' ? '#fff35c' : j === 'great' ? '#5cf6ff' : '#b9ff8a');
       burst(n.lane, j === 'perfect' ? 30 : 16);
@@ -542,10 +556,34 @@
   function missSound() { sweep(3500, 180, 0.2, 0.3); }
   function powerSound() { try { const S = sfx(); S.boom.triggerAttackRelease('E1', 0.6, at('boom')); } catch (e) {} sweep(150, 12000, 0.7, 0.4); arp(['E5', 'A5', 'C#6', 'E6', 'A6'], 0.05); }
 
+  // ---------- sonidos grabados y voces (Pixabay) ----------
+  const SND = {}, SND_LIST = ['button', 'record', 'levelup', 'bonus', 'daily', 'coins', 'voz/great', 'voz/awesome', 'voz/insane', 'voz/superb', 'voz/epic', 'voz/crazy', 'voz/magnificent', 'voz/unimaginable'];
+  let sndGain = null, lastVoice = 0;
+  function loadSnd() {
+    if (sndGain) return;
+    try {
+      sndGain = new Tone.Gain(settings.sfx).toDestination();
+      const raw = Tone.getContext().rawContext;
+      SND_LIST.forEach(n => fetch('sfx/' + n + '.mp3').then(r => r.arrayBuffer()).then(b => raw.decodeAudioData(b)).then(d => { SND[n] = d; }).catch(() => {}));
+    } catch (e) {}
+  }
+  function play(n, vol, delay) {
+    const d = SND[n]; if (!d || !sndGain) return;
+    try {
+      const raw = Tone.getContext().rawContext, src = raw.createBufferSource(), g = raw.createGain();
+      src.buffer = d; g.gain.value = vol == null ? 1 : vol; src.connect(g); g.connect(sndGain.input);
+      src.start(raw.currentTime + (delay || 0));
+    } catch (e) {}
+  }
+  function voice(n, force) { // las voces no se pisan entre ellas
+    const now = performance.now(); if (!force && now - lastVoice < 1300) return; lastVoice = now; play('voz/' + n, 1.1);
+  }
+  const VOICE_AT = { 25: 'great', 50: 'awesome', 100: 'insane', 200: 'superb' };
+
   function pop(text, lane, color) { G.pops.push({ text, lane, color, t: 0 }); if (G.pops.length > 4) G.pops.shift(); }
   function feverOn() {
     G.fever = true; G.banner = { text: TX.fever + ' ×4', t: 0 }; G.flash = 1;
-    feverOnSound(); hap('fever');
+    feverOnSound(); hap('fever'); voice('epic', true);
     for (let i = 0; i < 4; i++) burst(i, 18);
   }
   function feverLost() {
@@ -564,7 +602,7 @@
   function activatePower() {
     if (!G || G.over || G.energy < 1 || G.power > 0) return;
     G.energy = 0; G.power = 10; G.flash = 1; G.banner = { text: '⚡ ' + TX.power + ' ×2', t: 0 };
-    powerSound(); hap('power'); updatePowerBtn();
+    powerSound(); hap('power'); voice('crazy', true); updatePowerBtn();
     for (let i = 0; i < 4; i++) burst(i, 24);
   }
   function updatePowerBtn() {
