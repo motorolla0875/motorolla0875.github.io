@@ -8,6 +8,7 @@
   const COLORS = ['#ff3df0', '#3cf0ff', '#ffd24a', '#7dff6b'];
   const LEAD = 2.4;                       // segundos antes de la primera nota
   const WIN = { perfect: 0.055, great: 0.1, good: 0.16 };
+  const AUTO = /[?&]auto=1/.test(location.search); // juega solo (para capturas y pruebas)
 
   // ---------- idioma ----------
   const LANG = (navigator.language || 'es').slice(0, 2);
@@ -245,7 +246,7 @@
     G.cnt[j]++;
     if (j === 'miss') {
       if (G.combo >= 10) G.shake = 0.3;
-      G.combo = 0; G.health -= 9;
+      G.combo = 0; G.health -= 6;
       G.laneErr[n.lane] = 1;
       pop(TX.miss, n.lane, '#ff4d6d');
       if (G.health <= 0) endSong(true);
@@ -483,6 +484,11 @@
       // pulso del ritmo
       const beat = G.song.unit * (G.song.unit < 0.3 ? 4 : 1);
       if (st > 0) { const ph = (st % beat) / beat; pulse = Math.exp(-ph * 5); }
+      if (AUTO) for (const n of G.notes) {
+        if (n.t - st > 0.02) break;
+        if (!n.judged && st >= n.t) press('a' + n.lane, mode === 1 ? (n.lane + 0.5) * W / 4 : laneX2(n.lane, 1));
+        if (n.hold && n.holding && st >= n.t + n.dur - 0.02) release(n.holding);
+      }
       // notas que pasaron sin tocar
       for (const n of G.notes) {
         if (n.t - st > 0.2) break;
