@@ -6,6 +6,8 @@
   const cv = $('#cv'), ctx = cv.getContext('2d');
   const SONGS = window.PG3_SONGS;
   const COLORS = ['#ff3df0', '#3cf0ff', '#ffd24a', '#7dff6b'];
+  const GEM_LANE = ['pink', 'cyan', 'amber', 'lime'], GEM = {};
+  ['pink', 'cyan', 'amber', 'lime', 'gold'].forEach(k => { const im = new Image(); im.src = 'img/gem_' + k + '.png'; GEM[k] = im; });
   const LEAD = 2.4;                       // segundos antes de la primera nota
   const WIN = { perfect: 0.055, great: 0.1, good: 0.16 };
   const AUTO = /[?&]auto=1/.test(location.search); // juega solo (para capturas y pruebas)
@@ -752,10 +754,17 @@
       const p = proj(z), x = laneX2(n.lane, p.s), w = (hw / 2) * p.s * 0.86, h = Math.max(8, 38 * p.s);
       const cc = G.power > 0 ? '#9fd4ff' : G.fever ? '#ffcf4a' : c;
       // gema
-      ctx.fillStyle = hexA(cc, 0.25); rr(x - w / 2 - 6 * p.s, p.y - h / 2 - 6 * p.s, w + 12 * p.s, h + 12 * p.s, 10 * p.s); ctx.fill();
-      const g = ctx.createLinearGradient(0, p.y - h / 2, 0, p.y + h / 2);
-      g.addColorStop(0, '#ffffff'); g.addColorStop(0.35, cc); g.addColorStop(1, hexA(cc, 0.6));
-      ctx.fillStyle = g; rr(x - w / 2, p.y - h / 2, w, h, 8 * p.s); ctx.fill();
+      const gi = GEM[G.power > 0 ? 'cyan' : G.fever ? 'gold' : GEM_LANE[n.lane]];
+      if (gi.complete && gi.naturalWidth) {
+        const gh = w * 0.52;
+        ctx.fillStyle = hexA(cc, 0.22); rr(x - w / 2 - 5 * p.s, p.y - gh / 2 - 5 * p.s, w + 10 * p.s, gh + 10 * p.s, 12 * p.s); ctx.fill();
+        ctx.drawImage(gi, x - w / 2, p.y - gh / 2, w, gh);
+      } else {
+        ctx.fillStyle = hexA(cc, 0.25); rr(x - w / 2 - 6 * p.s, p.y - h / 2 - 6 * p.s, w + 12 * p.s, h + 12 * p.s, 10 * p.s); ctx.fill();
+        const g = ctx.createLinearGradient(0, p.y - h / 2, 0, p.y + h / 2);
+        g.addColorStop(0, '#ffffff'); g.addColorStop(0.35, cc); g.addColorStop(1, hexA(cc, 0.6));
+        ctx.fillStyle = g; rr(x - w / 2, p.y - h / 2, w, h, 8 * p.s); ctx.fill();
+      }
       ctx.globalAlpha = 1;
     }
     // teclas de golpe
