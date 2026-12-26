@@ -1,0 +1,65 @@
+* { box-sizing: border-box; -webkit-tap-highlight-color: transparent; user-select: none; -webkit-user-select: none; }
+html, body { margin: 0; height: 100%; overflow: hidden; background: #07031a; color: #fff;
+  font-family: "Avenir Next", "Segoe UI", Roboto, system-ui, sans-serif; touch-action: none; }
+#cv { position: fixed; inset: 0; width: 100%; height: 100%; display: block; }
+.hidden { display: none !important; }
+.screen { position: fixed; inset: 0; display: flex; flex-direction: column; align-items: center;
+  padding: max(28px, env(safe-area-inset-top)) 18px max(18px, env(safe-area-inset-bottom)); overflow-y: auto; touch-action: pan-y; }
+
+/* ---------- menú ---------- */
+#menu { background: radial-gradient(120% 70% at 50% 0%, #3a0f6e 0%, #12062e 45%, #07031a 100%); }
+.logo { text-align: center; margin: 14px 0 18px; }
+.logo .l1 { font-size: clamp(34px, 11vw, 54px); font-weight: 900; letter-spacing: 1px; line-height: 1;
+  color: #fff; text-shadow: 0 0 10px #ff3df0, 0 0 26px #ff3df0, 0 0 50px #9b2cff; }
+.logo .l1 b { color: #3cf0ff; text-shadow: 0 0 10px #3cf0ff, 0 0 30px #3cf0ff; }
+.logo .l2 { font-size: clamp(15px, 4.6vw, 20px); font-weight: 800; letter-spacing: 9px; margin-top: 6px; color: #ffd24a;
+  text-shadow: 0 0 12px rgba(255, 210, 74, .8); }
+.modes { display: flex; gap: 10px; width: min(460px, 100%); margin-bottom: 16px; }
+.mode { flex: 1; border: 2px solid rgba(255,255,255,.16); background: rgba(255,255,255,.05); color: #cfc6ff;
+  border-radius: 16px; padding: 10px 6px; font: inherit; font-weight: 800; font-size: 14px; display: flex; flex-direction: column; align-items: center; gap: 4px; }
+.mode .mi { font-size: 16px; letter-spacing: 2px; opacity: .8; }
+.mode.on { border-color: #3cf0ff; color: #fff; background: rgba(60,240,255,.12); box-shadow: 0 0 18px rgba(60,240,255,.45), inset 0 0 14px rgba(60,240,255,.2); }
+#songs { width: min(460px, 100%); display: flex; flex-direction: column; gap: 12px; }
+.song { position: relative; display: flex; align-items: center; gap: 14px; padding: 14px 16px; border-radius: 18px;
+  background: linear-gradient(100deg, rgba(255,255,255,.09), rgba(255,255,255,.03)); border: 1px solid rgba(255,255,255,.12); overflow: hidden; }
+.song::before { content: ""; position: absolute; left: 0; top: 0; bottom: 0; width: 5px; background: var(--c); box-shadow: 0 0 14px var(--c); }
+.song .disc { width: 50px; height: 50px; border-radius: 50%; flex: none; display: grid; place-items: center; font-size: 22px;
+  background: radial-gradient(circle, #fff 0 9%, #111 10% 30%, var(--c) 31% 34%, #1a1030 35%); box-shadow: 0 0 16px var(--c); }
+.song .info { flex: 1; min-width: 0; }
+.song .t { font-weight: 800; font-size: 17px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.song .a { font-size: 13px; color: #b9b0e8; margin-top: 2px; }
+.song .st { font-size: 14px; letter-spacing: 1px; margin-top: 3px; color: rgba(255,255,255,.2); }
+.song .st i { font-style: normal; color: #ffd24a; text-shadow: 0 0 8px #ffb300; }
+.song .play { flex: none; border: none; border-radius: 14px; padding: 11px 16px; font: inherit; font-weight: 900; font-size: 15px; color: #160733;
+  background: linear-gradient(180deg, #8ffcff, #3cf0ff); box-shadow: 0 4px 0 #1b9fb0, 0 0 18px rgba(60,240,255,.6); }
+.song .play:active { transform: translateY(3px); box-shadow: 0 1px 0 #1b9fb0; }
+.credit { margin-top: auto; padding-top: 18px; font-size: 11px; color: rgba(255,255,255,.35); text-align: center; }
+
+/* ---------- carga ---------- */
+#loading { justify-content: center; gap: 16px; background: rgba(7,3,26,.92); }
+.spin { width: 54px; height: 54px; border-radius: 50%; border: 5px solid rgba(255,255,255,.12); border-top-color: #3cf0ff; animation: sp 0.8s linear infinite; box-shadow: 0 0 20px rgba(60,240,255,.4); }
+@keyframes sp { to { transform: rotate(360deg); } }
+#loadTxt { font-weight: 700; color: #cfc6ff; }
+
+/* ---------- HUD ---------- */
+#hud { position: fixed; left: 0; right: 0; top: 0; padding: max(10px, env(safe-area-inset-top)) 12px 0; display: flex; align-items: center; gap: 12px; pointer-events: none; }
+#btnExit { pointer-events: auto; width: 40px; height: 40px; border-radius: 12px; border: 1px solid rgba(255,255,255,.2); background: rgba(0,0,0,.35); color: #fff; font-size: 18px; }
+#score { flex: 1; text-align: center; font-size: 30px; font-weight: 900; text-shadow: 0 0 14px rgba(60,240,255,.9); font-variant-numeric: tabular-nums; }
+#health { width: 74px; height: 10px; border-radius: 6px; background: rgba(255,255,255,.15); overflow: hidden; }
+#health i { display: block; height: 100%; width: 100%; background: linear-gradient(90deg, #ff3d6e, #ffd24a, #7dff6b); transition: width .2s; }
+
+/* ---------- resultado ---------- */
+#result { justify-content: center; gap: 10px; background: radial-gradient(120% 80% at 50% 30%, rgba(80,20,140,.95), rgba(7,3,26,.97)); }
+#resTitle { font-size: 20px; font-weight: 800; color: #cfc6ff; text-align: center; }
+#resGrade { font-size: 110px; font-weight: 900; line-height: 1; color: #fff; text-shadow: 0 0 20px #ff3df0, 0 0 50px #9b2cff; animation: pop .6s cubic-bezier(.2,1.6,.4,1); }
+@keyframes pop { from { transform: scale(.2); opacity: 0; } to { transform: scale(1); opacity: 1; } }
+#resStars { font-size: 44px; letter-spacing: 6px; color: rgba(255,255,255,.18); }
+#resStars span.on { color: #ffd24a; text-shadow: 0 0 16px #ffb300; }
+#resScore { font-size: 40px; font-weight: 900; text-shadow: 0 0 14px rgba(60,240,255,.9); }
+#resStats { display: grid; grid-template-columns: auto auto; gap: 4px 22px; font-size: 16px; font-weight: 700; margin: 6px 0 14px; }
+#resStats .k { color: #b9b0e8; } #resStats .v { text-align: right; }
+.rbtns { display: flex; gap: 12px; }
+.big { border: none; border-radius: 16px; padding: 15px 24px; font: inherit; font-weight: 900; font-size: 18px; color: #160733;
+  background: linear-gradient(180deg, #ff9df3, #ff3df0); box-shadow: 0 5px 0 #a3168f, 0 0 22px rgba(255,61,240,.6); }
+.big.alt { background: linear-gradient(180deg, #8ffcff, #3cf0ff); box-shadow: 0 5px 0 #1b9fb0, 0 0 22px rgba(60,240,255,.5); }
+.big:active { transform: translateY(4px); }

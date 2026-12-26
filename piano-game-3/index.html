@@ -1,0 +1,53 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<meta name="theme-color" content="#07031a">
+<title>Piano Game 3: Music Game</title>
+<link rel="stylesheet" href="style.css?v=1">
+</head>
+<body>
+<canvas id="cv"></canvas>
+
+<div id="hud" class="hidden">
+  <button id="btnExit" aria-label="Salir">✕</button>
+  <div id="score">0</div>
+  <div id="health"><i></i></div>
+</div>
+
+<div id="menu" class="screen">
+  <div class="logo">
+    <div class="l1">PIANO GAME <b>3</b></div>
+    <div class="l2">MUSIC GAME</div>
+  </div>
+  <div class="modes">
+    <button class="mode on" data-mode="1"><span class="mi">▮▮▮▮</span><span class="mt" data-t="mode1">Modo 1 · Teclas</span></button>
+    <button class="mode" data-mode="2"><span class="mi">◢◣</span><span class="mt" data-t="mode2">Modo 2 · Pista</span></button>
+  </div>
+  <div id="songs"></div>
+  <div class="credit" data-t="credit">Piano: Salamander Grand Piano (Alexander Holm, CC BY 3.0)</div>
+</div>
+
+<div id="loading" class="screen hidden">
+  <div class="spin"></div>
+  <div id="loadTxt">…</div>
+</div>
+
+<div id="result" class="screen hidden">
+  <div id="resTitle"></div>
+  <div id="resGrade">S</div>
+  <div id="resStars"><span>★</span><span>★</span><span>★</span></div>
+  <div id="resScore">0</div>
+  <div id="resStats"></div>
+  <div class="rbtns">
+    <button id="btnRetry" class="big" data-t="retry">Otra vez</button>
+    <button id="btnMenu" class="big alt" data-t="menu">Canciones</button>
+  </div>
+</div>
+
+<script src="lib/Tone.js"></script>
+<script src="songs.js?v=1"></script>
+<script src="game.js?v=1"></script>
+</body>
+</html>
