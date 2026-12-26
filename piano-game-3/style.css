@@ -157,3 +157,7 @@ body { background: #030110; }
 #resExtra img { width: 22px; }
 #resExtra .nb { color: #7dff6b; }
 #resExtra .crownwin { color: #ffd24a; }
+
+#resStars { display: flex; gap: 8px; }
+#resStars span img { width: 58px; height: 58px; filter: grayscale(1) brightness(.4); opacity: .5; }
+#resStars span.on img { filter: drop-shadow(0 0 12px #ffb300); opacity: 1; }

@@ -301,7 +301,7 @@
   // ---------- pausa, seguir y revivir ----------
   function pauseGame(reason) {
     if (!G || G.over || G.paused) return;
-    G.paused = true; G.pauseSt = songTime(); stopMusic(G);
+    G.pauseSt = songTime(); G.paused = true; stopMusic(G);
     touches.clear(); G.notes.forEach(n => { if (n.holding) { n.holding = null; n.holdDone = true; } });
     if (reason !== 'revive') $('#pause').classList.remove('hidden');
   }
