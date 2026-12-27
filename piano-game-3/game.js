@@ -19,13 +19,13 @@
   const LANG = (navigator.language || 'es').slice(0, 2);
   const L = ['es', 'en', 'pt'].includes(LANG) ? LANG : 'en';
   const TX = {
-    es: { mode1: 'Modo 1 · Teclas', mode2: 'Modo 2 · Pista', play: 'JUGAR', loading: 'Cargando piano…', download: 'Descargando canción', clearShort: '¡CANCIÓN COMPLETADA!', failShort: '¡CASI! PROBÁ OTRA VEZ', next: 'Siguiente', music: 'Música', secRitmo: '🎵 RITMO', secPiano: '🎹 PIANO', noNet: 'No se pudo descargar. Revisá tu conexión a internet.', retry: 'Otra vez', menu: 'Canciones',
+    es: { mode1: 'Modo 1 · Teclas', mode2: 'Modo 2 · Pista', mode3: 'Modo 3 · Espacio', play: 'JUGAR', loading: 'Cargando piano…', download: 'Descargando canción', clearShort: '¡CANCIÓN COMPLETADA!', failShort: '¡CASI! PROBÁ OTRA VEZ', next: 'Siguiente', music: 'Música', secRitmo: '🎵 RITMO', secPiano: '🎹 PIANO', noNet: 'No se pudo descargar. Revisá tu conexión a internet.', retry: 'Otra vez', menu: 'Canciones',
       perfect: 'PERFECTO', great: 'GENIAL', good: 'BIEN', miss: 'FALLO', combo: 'COMBO', fail: '¡Casi! Probá otra vez', clear: '¡Canción completada!',
       maxc: 'Combo máximo', credit: 'Piano: Salamander Grand Piano (Alexander Holm, CC BY 3.0)', tap: 'Tocá para empezar', d: ['Fácil', 'Normal', 'Difícil'], power: 'PODER', fever: 'FEVER', worlds: 'Mundos', soon: 'Próximamente', need: 'Necesitás {n} ★', daily: 'Desafío del día', dailyGoal: 'Conseguí {n} ★ en', dailyDone: '¡Desafío cumplido! +100', reward: 'Premio', fullCombo: '¡Sin fallos!', newBest: '¡Nuevo récord!', pause: 'Pausa', cont: 'Seguir', revive: '¿Seguir jugando?', video: 'Ver video', coins50: '50 monedas', noThanks: 'No, gracias', ad: 'Anuncio…', settings: 'Configuración', vib: 'Vibración', vibOpts: ['Apagada', 'Baja', 'Media', 'Alta'], sfxVol: 'Efectos', musVol: 'Música', kickVol: 'Bombo', modeL: 'Estilo de juego', close: 'Listo', unlockFor: 'Abrir por {n}' },
-    en: { mode1: 'Mode 1 · Tiles', mode2: 'Mode 2 · Track', play: 'PLAY', loading: 'Loading piano…', download: 'Downloading song', clearShort: 'SONG COMPLETE!', failShort: 'SO CLOSE! TRY AGAIN', next: 'Next', music: 'Music', secRitmo: '🎵 RHYTHM', secPiano: '🎹 PIANO', noNet: 'Could not download. Check your internet connection.', retry: 'Retry', menu: 'Songs',
+    en: { mode1: 'Mode 1 · Tiles', mode2: 'Mode 2 · Track', mode3: 'Mode 3 · Space', play: 'PLAY', loading: 'Loading piano…', download: 'Downloading song', clearShort: 'SONG COMPLETE!', failShort: 'SO CLOSE! TRY AGAIN', next: 'Next', music: 'Music', secRitmo: '🎵 RHYTHM', secPiano: '🎹 PIANO', noNet: 'Could not download. Check your internet connection.', retry: 'Retry', menu: 'Songs',
       perfect: 'PERFECT', great: 'GREAT', good: 'GOOD', miss: 'MISS', combo: 'COMBO', fail: 'So close! Try again', clear: 'Song cleared!',
       maxc: 'Max combo', credit: 'Piano: Salamander Grand Piano (Alexander Holm, CC BY 3.0)', tap: 'Tap to start', d: ['Easy', 'Normal', 'Hard'], power: 'POWER', fever: 'FEVER', worlds: 'Worlds', soon: 'Coming soon', need: 'Need {n} ★', daily: 'Daily challenge', dailyGoal: 'Get {n} ★ on', dailyDone: 'Challenge done! +100', reward: 'Reward', fullCombo: 'Full combo!', newBest: 'New record!', pause: 'Paused', cont: 'Continue', revive: 'Keep playing?', video: 'Watch video', coins50: '50 coins', noThanks: 'No, thanks', ad: 'Ad…', settings: 'Settings', vib: 'Vibration', vibOpts: ['Off', 'Low', 'Medium', 'High'], sfxVol: 'Effects', musVol: 'Music', kickVol: 'Kick drum', modeL: 'Game style', close: 'Done', unlockFor: 'Unlock for {n}' },
-    pt: { mode1: 'Modo 1 · Teclas', mode2: 'Modo 2 · Pista', play: 'JOGAR', loading: 'Carregando piano…', download: 'Baixando música', clearShort: 'MÚSICA COMPLETA!', failShort: 'QUASE! TENTE DE NOVO', next: 'Próxima', music: 'Música', secRitmo: '🎵 RITMO', secPiano: '🎹 PIANO', noNet: 'Não foi possível baixar. Verifique sua conexão com a internet.', retry: 'De novo', menu: 'Músicas',
+    pt: { mode1: 'Modo 1 · Teclas', mode2: 'Modo 2 · Pista', mode3: 'Modo 3 · Espaço', play: 'JOGAR', loading: 'Carregando piano…', download: 'Baixando música', clearShort: 'MÚSICA COMPLETA!', failShort: 'QUASE! TENTE DE NOVO', next: 'Próxima', music: 'Música', secRitmo: '🎵 RITMO', secPiano: '🎹 PIANO', noNet: 'Não foi possível baixar. Verifique sua conexão com a internet.', retry: 'De novo', menu: 'Músicas',
       perfect: 'PERFEITO', great: 'ÓTIMO', good: 'BOM', miss: 'ERROU', combo: 'COMBO', fail: 'Quase! Tente de novo', clear: 'Música concluída!',
       maxc: 'Combo máximo', credit: 'Piano: Salamander Grand Piano (Alexander Holm, CC BY 3.0)', tap: 'Toque para começar', d: ['Fácil', 'Normal', 'Difícil'], power: 'PODER', fever: 'FEVER', worlds: 'Mundos', soon: 'Em breve', need: 'Precisa de {n} ★', daily: 'Desafio do dia', dailyGoal: 'Consiga {n} ★ em', dailyDone: 'Desafio cumprido! +100', reward: 'Prêmio', fullCombo: 'Sem erros!', newBest: 'Novo recorde!', pause: 'Pausa', cont: 'Continuar', revive: 'Continuar jogando?', video: 'Ver vídeo', coins50: '50 moedas', noThanks: 'Não, obrigado', ad: 'Anúncio…', settings: 'Configurações', vib: 'Vibração', vibOpts: ['Desligada', 'Baixa', 'Média', 'Alta'], sfxVol: 'Efeitos', musVol: 'Música', kickVol: 'Bumbo', modeL: 'Estilo de jogo', close: 'Pronto', unlockFor: 'Abrir por {n}' }
   }[L];
@@ -191,7 +191,7 @@
   // ajustes
   function buildSettings() {
     const box = $('#setBody');
-    box.innerHTML = `<div class="row"><div class="lb">${TX.modeL}</div><div class="seg" id="segMode"><b data-v="2">${TX.mode2}</b><b data-v="1">${TX.mode1}</b></div></div>
+    box.innerHTML = `<div class="row"><div class="lb">${TX.modeL}</div><div class="seg" id="segMode"><b data-v="2">${TX.mode2}</b><b data-v="1">${TX.mode1}</b><b data-v="3">${TX.mode3}</b></div></div>
       <div class="row"><div class="lb">${TX.vib}</div><div class="seg" id="segVib">${TX.vibOpts.map((o, i) => `<b data-v="${i}">${o}</b>`).join('')}</div></div>
       <div class="row"><div class="lb">${TX.sfxVol}</div><input type="range" id="rgSfx" min="0" max="1" step="0.05"></div>
       <div class="row"><div class="lb">${TX.musVol}</div><input type="range" id="rgMus" min="0" max="1" step="0.05"></div>
@@ -569,7 +569,7 @@
   // ---------- geometría ----------
   const P = { // modo 2
     K: 6.5,
-    horizon: () => { const i = IMG.bg2; if (i && i.naturalWidth) { const c = cover(i, true); return c.y + c.h * BG2_HORIZON; } return H * 0.24; }, hitY: () => H * 0.84, half: () => Math.min(W * 0.47, H * 0.32)
+    horizon: () => { if (mode === 3) return H * 0.07; const i = IMG.bg2; if (i && i.naturalWidth) { const c = cover(i, true); return c.y + c.h * BG2_HORIZON; } return H * 0.24; }, hitY: () => H * 0.84, half: () => Math.min(W * 0.47, H * 0.32)
   };
   function proj(z) { // z: 0 en la línea de golpe, 1 en el horizonte → {y, s}
     const p = 1 / (1 + P.K * Math.max(-0.2, z)), pmin = 1 / (1 + P.K);
@@ -578,6 +578,10 @@
   }
   function laneX2(lane, s) { const hw = P.half() * s; return W / 2 - hw + (lane + 0.5) * (2 * hw / 4); }
   function hitY1() { return H * 0.8; }
+  // modo 3: pista curva en el espacio
+  let curA = 0;
+  function off3(z) { return curA * W * Math.max(0, z) * Math.max(0, z); }
+  function x3(f, z) { const p = proj(z), hw = P.half() * p.s; return W / 2 + off3(z) - hw + f * hw / 2; }
 
   function laneFromX(x) {
     if (mode === 1) return Math.max(0, Math.min(3, Math.floor(x / (W / 4))));
@@ -838,6 +842,7 @@
   }
   const stars = Array.from({ length: 90 }, () => ({ x: Math.random(), y: Math.random(), z: Math.random() }));
   function drawBg(dt, beatPulse) {
+    if (G && mode === 3) { drawSpace(dt, beatPulse); return; }
     const img = G ? (mode === 1 ? IMG.bg1 : IMG.bg2) : null;
     if (img && img.complete && img.naturalWidth) {
       const key = mode + ':' + W + 'x' + H + ':' + DPR;
@@ -868,6 +873,59 @@
     rg.addColorStop(0, `rgba(${fire ? '255,90,60' : '155,60,255'},${a})`); rg.addColorStop(1, 'rgba(0,0,0,0)');
     ctx.fillStyle = rg; ctx.fillRect(0, 0, W, H);
     drawStars(dt, 1);
+  }
+  let spaceCache = null, spaceKey = '';
+  function drawSpace(dt, beatPulse) {
+    const key = W + 'x' + H + ':' + DPR;
+    if (!spaceCache || spaceKey !== key) {
+      spaceCache = document.createElement('canvas'); spaceCache.width = Math.round(W * DPR); spaceCache.height = Math.round(H * DPR);
+      const b = spaceCache.getContext('2d'); b.setTransform(DPR, 0, 0, DPR, 0, 0);
+      const g = b.createLinearGradient(0, 0, 0, H); g.addColorStop(0, '#040b3a'); g.addColorStop(0.45, '#0d1f8a'); g.addColorStop(0.8, '#3a1290'); g.addColorStop(1, '#8a1a9a');
+      b.fillStyle = g; b.fillRect(0, 0, W, H);
+      let seed = 7; const R = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
+      // nebulosas
+      [[0.55, 0.18, 0.55, '90,140,255', 0.35], [0.2, 0.45, 0.5, '200,80,255', 0.22], [0.85, 0.6, 0.45, '60,220,255', 0.18], [0.5, 0.9, 0.6, '255,70,200', 0.25]].forEach(([x, y, r, c, a]) => {
+        const rg = b.createRadialGradient(W * x, H * y, 0, W * x, H * y, Math.max(W, H) * r); rg.addColorStop(0, `rgba(${c},${a})`); rg.addColorStop(1, 'rgba(0,0,0,0)'); b.fillStyle = rg; b.fillRect(0, 0, W, H);
+      });
+      // vía láctea
+      b.save(); b.translate(W * 0.6, H * 0.15); b.rotate(-0.9);
+      for (let i = 0; i < 900; i++) { const x = (R() - 0.5) * H * 1.2, y = (R() + R() + R() - 1.5) * W * 0.12; b.fillStyle = `rgba(220,230,255,${0.15 + R() * 0.5})`; const s = R() * 1.4 + 0.3; b.fillRect(x, y, s, s); }
+      b.restore();
+      for (let i = 0; i < 260; i++) { const s = R() * 1.8 + 0.4; b.fillStyle = `rgba(255,255,255,${0.3 + R() * 0.7})`; b.fillRect(R() * W, R() * H, s, s); }
+      // planetas
+      const planet = (x, y, r, c1, c2, ring) => {
+        const gl = b.createRadialGradient(x, y, r * 0.8, x, y, r * 1.8); gl.addColorStop(0, hexA(c1, 0.35)); gl.addColorStop(1, hexA(c1, 0)); b.fillStyle = gl; b.beginPath(); b.arc(x, y, r * 1.8, 0, 7); b.fill();
+        const pg = b.createRadialGradient(x - r * 0.4, y - r * 0.4, r * 0.1, x, y, r); pg.addColorStop(0, c1); pg.addColorStop(1, c2);
+        b.globalAlpha = 0.85; b.fillStyle = pg; b.beginPath(); b.arc(x, y, r, 0, 7); b.fill(); b.globalAlpha = 1;
+        if (ring) { b.save(); b.translate(x, y); b.rotate(-0.25); b.strokeStyle = hexA(c1, 0.55); b.lineWidth = r * 0.07; b.beginPath(); b.ellipse(0, 0, r * 1.9, r * 0.42, 0, 0, 7); b.stroke(); b.restore(); }
+      };
+      const m = Math.min(W, H);
+      planet(W * 0.62, H * 0.34, m * 0.2, '#d78cff', '#5a2aa8', true);
+      planet(W * 0.68, H * 0.17, m * 0.07, '#ffd0d8', '#c06080', false);
+      planet(W * 0.86, H * 0.3, m * 0.075, '#6ff0ff', '#1a70b0', false);
+      planet(W * 0.12, H * 0.5, m * 0.09, '#ff7ad8', '#6a2090', false);
+      planet(W * 0.85, H * 0.12, m * 0.035, '#ffe58a', '#b08a20', false);
+      planet(W * 0.25, H * 0.16, m * 0.05, '#a0b8d8', '#3a4a80', false);
+      spaceKey = key;
+    }
+    ctx.save(); ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.drawImage(spaceCache, 0, 0); ctx.restore();
+    // estrellas fugaces
+    const t = performance.now() / 1000;
+    ctx.save(); ctx.globalCompositeOperation = 'lighter';
+    for (let i = 0; i < 4; i++) {
+      const k = ((t * 0.25 + i * 0.37) % 1.6); if (k > 1) continue;
+      const sx = W * (0.15 + ((i * 0.31) % 0.8)) + k * W * 0.35, sy = H * (0.05 + i * 0.13) + k * H * 0.25, l = 60 + i * 15;
+      const sg = ctx.createLinearGradient(sx, sy, sx - l, sy - l * 0.7); const c = i % 2 ? '120,240,255' : '255,230,120';
+      sg.addColorStop(0, `rgba(${c},${0.9 * (1 - k)})`); sg.addColorStop(1, `rgba(${c},0)`);
+      ctx.strokeStyle = sg; ctx.lineWidth = 2.5; ctx.beginPath(); ctx.moveTo(sx, sy); ctx.lineTo(sx - l, sy - l * 0.7); ctx.stroke();
+    }
+    if (beatPulse > 0.01) {
+      const warm = G.fever ? '255,110,40' : G.power > 0 ? '80,150,255' : '120,160,255';
+      const rg2 = ctx.createRadialGradient(W / 2, H * 0.3, 0, W / 2, H * 0.3, W); rg2.addColorStop(0, `rgba(${warm},${beatPulse * 0.25})`); rg2.addColorStop(1, 'rgba(0,0,0,0)');
+      ctx.fillStyle = rg2; ctx.fillRect(0, 0, W, H);
+    }
+    ctx.restore();
+    drawStars(dt, 0.6);
   }
   function drawStars(dt, alpha) {
     const speed = G && !G.over ? 0.06 + Math.min(G.combo, 60) * 0.002 : 0.02;
@@ -1017,6 +1075,70 @@
     }
   }
 
+  // ---------- dibujo modo 3 ----------
+  function drawMode3(st) {
+    const T = G.travel, hy = P.hitY();
+    curA = 0.36 * Math.sin(st * 0.32 + 0.9) + 0.1 * Math.sin(st * 0.83);
+    const N = 36, zs = []; for (let i = 0; i <= N; i++) zs.push(-0.14 + (1.14 * i) / N);
+    const L = zs.map(z => ({ x: x3(0, z), y: proj(z).y })), Rr = zs.map(z => ({ x: x3(4, z), y: proj(z).y }));
+    const path = (a, b) => { ctx.beginPath(); ctx.moveTo(a[0].x, a[0].y); a.forEach(p => ctx.lineTo(p.x, p.y)); for (let i = b.length - 1; i >= 0; i--) ctx.lineTo(b[i].x, b[i].y); ctx.closePath(); };
+    // halo y pista
+    ctx.save(); ctx.globalCompositeOperation = 'lighter'; ctx.strokeStyle = 'rgba(80,220,255,0.18)'; ctx.lineWidth = 26;
+    [L, Rr].forEach(E => { ctx.beginPath(); E.forEach((p, i) => i ? ctx.lineTo(p.x, p.y) : ctx.moveTo(p.x, p.y)); ctx.stroke(); }); ctx.restore();
+    path(L, Rr);
+    const tg = ctx.createLinearGradient(0, proj(1).y, 0, H); tg.addColorStop(0, 'rgba(40,90,255,0.95)'); tg.addColorStop(0.55, 'rgba(45,60,225,0.95)'); tg.addColorStop(1, 'rgba(120,30,170,0.97)');
+    ctx.fillStyle = tg; ctx.fill();
+    // carriles iluminados
+    for (let i = 0; i < 4; i++) {
+      const gl = G.keyGlow[i] * 0.55 + G.laneErr[i] * 0.4; if (gl < 0.02) continue;
+      const a = zs.map(z => ({ x: x3(i, z), y: proj(z).y })), b = zs.map(z => ({ x: x3(i + 1, z), y: proj(z).y }));
+      path(a, b); const c = G.laneErr[i] > G.keyGlow[i] ? '#ff2850' : '#7ff6ff';
+      const lg = ctx.createLinearGradient(0, proj(0.7).y, 0, hy); lg.addColorStop(0, hexA(c, 0)); lg.addColorStop(1, hexA(c, gl * 0.7)); ctx.fillStyle = lg; ctx.fill();
+    }
+    // divisiones
+    ctx.strokeStyle = 'rgba(255,255,255,0.85)'; ctx.lineWidth = 1.5;
+    for (let i = 1; i < 4; i++) { ctx.beginPath(); zs.forEach((z, k) => { const x = x3(i, z), y = proj(z).y; k ? ctx.lineTo(x, y) : ctx.moveTo(x, y); }); ctx.stroke(); }
+    ctx.strokeStyle = '#ffffff'; ctx.lineWidth = 4;
+    [L, Rr].forEach(E => { ctx.beginPath(); E.forEach((p, i) => i ? ctx.lineTo(p.x, p.y) : ctx.moveTo(p.x, p.y)); ctx.stroke(); });
+    // línea de golpe
+    const hl = x3(0, 0), hr = x3(4, 0);
+    ctx.save(); ctx.globalCompositeOperation = 'lighter';
+    const hg = ctx.createLinearGradient(0, hy - 18, 0, hy + 18); hg.addColorStop(0, 'rgba(120,240,255,0)'); hg.addColorStop(0.5, `rgba(160,250,255,${0.45 + (G.pulse || 0) * 0.4})`); hg.addColorStop(1, 'rgba(120,240,255,0)');
+    ctx.fillStyle = hg; ctx.fillRect(hl, hy - 18, hr - hl, 36); ctx.restore();
+    ctx.fillStyle = 'rgba(255,255,255,0.9)'; ctx.fillRect(hl, hy - 1.5, hr - hl, 3);
+    // losas (de atrás hacia adelante)
+    const tileZ = Math.min(0.2, Math.max(0.09, (G.gap || 0.4) / T * 0.85));
+    const vis = [];
+    for (const n of G.notes) { const z = (n.t - st) / T; if (z > 1.05) break; if (z + Math.max(tileZ, n.dur / T) < -0.16) continue; vis.push(n); }
+    for (let i = vis.length - 1; i >= 0; i--) {
+      const n = vis[i];
+      let z0 = (n.t - st) / T, z1 = z0 + (n.hold ? Math.max(tileZ, n.dur / T) : tileZ);
+      if (n.judged && n.judged !== 'miss' && !n.hold) {
+        const k = (performance.now() - n.hitAt) / 240; if (k > 1) continue;
+        const a = x3(n.lane + 0.05, 0), b = x3(n.lane + 0.95, 0), w = b - a;
+        ctx.save(); ctx.globalCompositeOperation = 'lighter'; ctx.globalAlpha = 1 - k; ctx.fillStyle = '#a8fbff';
+        ctx.fillRect(a - k * w * 0.2, hy - 30 * (1 + k), w * (1 + k * 0.4), 30 * (1 + k)); ctx.restore(); continue;
+      }
+      if (n.hold && n.judged && n.judged !== 'miss') z0 = Math.max(0, z0);
+      z1 = Math.min(z1, 1.05); if (z1 <= z0) continue;
+      if (n.judged === 'miss') ctx.globalAlpha = 0.35;
+      const S = 5, fz = k => z0 + (z1 - z0) * k / S, f0 = n.lane + 0.06, f1 = n.lane + 0.94;
+      const pts = []; for (let k = 0; k <= S; k++) pts.push({ x: x3(f0, fz(k)), y: proj(fz(k)).y });
+      for (let k = S; k >= 0; k--) pts.push({ x: x3(f1, fz(k)), y: proj(fz(k)).y });
+      const yN = proj(z0).y, yF = proj(z1).y, sN = proj(z0).s, th = Math.max(2, 13 * sN);
+      const xa = x3(f0, z0), xb = x3(f1, z0);
+      // sombra y grosor
+      ctx.fillStyle = 'rgba(10,20,120,0.55)'; ctx.fillRect(xa + 4 * sN, yN + th, xb - xa, th * 0.9);
+      ctx.fillStyle = '#e6fbff'; ctx.beginPath(); ctx.moveTo(xa, yN); ctx.lineTo(xb, yN); ctx.lineTo(xb, yN + th); ctx.lineTo(xa, yN + th); ctx.closePath(); ctx.fill();
+      ctx.beginPath(); pts.forEach((p, k) => k ? ctx.lineTo(p.x, p.y) : ctx.moveTo(p.x, p.y)); ctx.closePath();
+      const top = G.power > 0 ? '#9fd4ff' : G.fever ? '#ffe27a' : '#3ef4f6', bot = G.power > 0 ? '#3a7bff' : G.fever ? '#ff7a2a' : '#d22cff';
+      const g = ctx.createLinearGradient(0, yF, 0, yN); g.addColorStop(0, top); g.addColorStop(0.45, n.hold ? hexA(top, 0.9) : '#5fb0ff'); g.addColorStop(1, bot);
+      ctx.fillStyle = g; ctx.fill();
+      if (n.holding) { ctx.save(); ctx.globalCompositeOperation = 'lighter'; ctx.fillStyle = 'rgba(160,250,255,0.35)'; ctx.fill(); ctx.restore(); }
+      ctx.globalAlpha = 1;
+    }
+  }
+
   // ---------- efectos ----------
   function drawFx(dt) {
     ctx.save(); ctx.globalCompositeOperation = 'lighter';
@@ -1025,7 +1147,7 @@
       const k = f.t / f.life;
       if (f.ring) {
         ctx.strokeStyle = hexA(f.c, 1 - k); ctx.lineWidth = 4 * (1 - k) + 1;
-        ctx.beginPath(); ctx.ellipse(f.x, f.y, 20 + k * 90, (20 + k * 90) * (mode === 2 ? 0.45 : 0.7), 0, 0, Math.PI * 2); ctx.stroke(); continue;
+        ctx.beginPath(); ctx.ellipse(f.x, f.y, 20 + k * 90, (20 + k * 90) * (mode !== 1 ? 0.45 : 0.7), 0, 0, Math.PI * 2); ctx.stroke(); continue;
       }
       f.vy += (f.up ? -60 : 900) * dt; f.x += f.vx * dt; f.y += f.vy * dt;
       if (f.shard) { // pedacitos que giran
@@ -1064,6 +1186,11 @@
         const lw = W / 4, x = b.lane * lw, hy = hitY1();
         const g = ctx.createLinearGradient(0, hy, 0, 0); g.addColorStop(0, hexA(c, a)); g.addColorStop(1, hexA(c, 0));
         ctx.fillStyle = g; ctx.fillRect(x + lw * 0.2 * k, 0, lw * (1 - 0.4 * k), hy);
+      } else if (mode === 3) {
+        const g = ctx.createLinearGradient(0, P.hitY(), 0, proj(0.8).y); g.addColorStop(0, hexA('#9ffaff', a)); g.addColorStop(1, hexA('#9ffaff', 0));
+        const zs = [0, 0.1, 0.2, 0.35, 0.5, 0.65, 0.8], sh = 0.25 + 0.2 * k;
+        ctx.fillStyle = g; ctx.beginPath(); zs.forEach((z, i) => { const x = x3(b.lane + sh, z), y = proj(z).y; i ? ctx.lineTo(x, y) : ctx.moveTo(x, y); });
+        for (let i = zs.length - 1; i >= 0; i--) ctx.lineTo(x3(b.lane + 1 - sh, zs[i]), proj(zs[i]).y); ctx.closePath(); ctx.fill();
       } else {
         const top = proj(1), hw = P.half(), w0 = hw / 2 * 0.5 * (1 - k * 0.6), w1 = w0 * top.s;
         const x0 = laneX2(b.lane, 1), x1 = laneX2(b.lane, top.s);
@@ -1183,7 +1310,7 @@
       const st = songTime();
       const hy = mode === 1 ? hitY1() : P.hitY(), z = 1 + (G.punch || 0) * 0.028;
       ctx.save(); ctx.translate(W / 2, hy); ctx.scale(z, z); ctx.translate(-W / 2, -hy);
-      if (mode === 1) drawMode1(st); else drawMode2(st);
+      if (mode === 1) drawMode1(st); else if (mode === 3) drawMode3(st); else drawMode2(st);
       drawBeams();
       drawFx(dt);
       ctx.restore();
