@@ -45,6 +45,50 @@
       })();
       setTimeout(() => finish(got), 150000);
     });
+
+    // ── Intersticial: se precarga y se muestra al terminar un nivel (el cuándo lo decide game.js) ──
+    const INT_ID = IOS ? 'ca-app-pub-2217401957684585/3369704567' : 'ca-app-pub-2217401957684585/8151257951';
+    let iLoaded = false, iBusy = false, iWait = 60000;
+    const loadI = () => {
+      if (iLoaded || iBusy) return; iBusy = true;
+      start().then(() => M.prepareInterstitial({ adId: INT_ID }))
+        .then(() => { iLoaded = true; iBusy = false; iWait = 60000; })
+        .catch(() => { iBusy = false; setTimeout(loadI, iWait); iWait = Math.min(iWait * 2, 600000); }); // si no hay anuncio, reintenta con calma
+    };
+    setTimeout(loadI, 8000);
+    window.gtInter = () => new Promise(res => {
+      if (!iLoaded) { loadI(); res(false); return; }
+      let end = false; const hs = [];
+      const finish = r => { if (end) return; end = true; window.gtMute && window.gtMute(false); hs.forEach(h => { try { h.remove(); } catch (e) {} }); iLoaded = false; setTimeout(loadI, 2000); res(r); };
+      (async () => {
+        try {
+          hs.push(await M.addListener('interstitialAdDismissed', () => finish(true)));
+          hs.push(await M.addListener('interstitialAdFailedToShow', () => finish(false)));
+          window.gtMute && window.gtMute(true);
+          await M.showInterstitial();
+        } catch (e) { finish(false); }
+      })();
+      setTimeout(() => finish(true), 90000);
+    });
+
+    // ── Banner abajo de todo, centrado, solo en la pantalla del tablero ──
+    const BAN_ID = IOS ? 'ca-app-pub-2217401957684585/6510873220' : 'ca-app-pub-2217401957684585/9137036563';
+    let bShown = false, bOn = false, bH = 0;
+    M.addListener('bannerAdSizeChanged', sz => {
+      let h = (sz && sz.height) || 0; if (h > 160) h = h / (window.devicePixelRatio || 1);
+      bH = Math.round(h); if (bOn && window.gtSetBan) window.gtSetBan(bH);
+    }).catch(() => {});
+    window.gtBanner = on => {
+      bOn = !!on;
+      if (on) {
+        if (window.gtSetBan) window.gtSetBan(bH || 56);
+        start().then(() => bShown ? M.resumeBanner() : M.showBanner({ adId: BAN_ID, adSize: 'ADAPTIVE_BANNER', position: 'BOTTOM_CENTER', margin: 0 }).then(() => { bShown = true; }))
+          .catch(() => { if (window.gtSetBan) window.gtSetBan(0); });
+      } else {
+        if (window.gtSetBan) window.gtSetBan(0);
+        if (bShown) M.hideBanner().catch(() => {});
+      }
+    };
   }
 
   // ── Purchases (RevenueCat, project Gossip Town) ──

@@ -13,7 +13,7 @@ const MAXEN = 100, REGEN = 120000;
 const CHAINS = ['coffee', 'bakery', 'tools', 'flower', 'sea', 'tea'];
 const GEN_AFTER = { coffee: -1, bakery: -1, tools: 0, flower: 3, sea: 6, tea: 9 }; // unlocked after progress
 const PEOPLE = ['rose', 'sam', 'nora', 'leo', 'victoria'];
-const VERSION = '1.0.2';
+const VERSION = '1.0.3';
 
 /* ---------------- texts ---------------- */
 const NAMES = {
@@ -49,6 +49,7 @@ const NAMES = {
 const TX = {
   en: {
     play: 'Play', tasks: 'Tasks', map: 'Map', loading: 'Loading…', tap: 'Tap to play',
+    excellent: 'Excellent!', lvDone: 'Level {n} complete', canRenov: 'You can renovate now!', missStars: '{n} ★ left to renovate', nextLv: 'Next level', toCafe: 'Go to café', alreadyRated: 'I already rated', xpGift: 'Experience bonus!', 
     serve: 'Serve', sell: 'Sell', level: 'Level', lvl: 'Lv',
     genHint: 'Tap it to make items · uses 1 energy', itemHint: 'Level {l} of 8 · merge 2 to upgrade', maxHint: 'Max level! Great for orders',
     lockHint: 'Merge a matching item next to it to free it', emptyHint: 'Drag 2 identical items together to merge them',
@@ -79,6 +80,7 @@ const TX = {
   },
   es: {
     play: 'Jugar', tasks: 'Tareas', map: 'Mapa', loading: 'Cargando…', tap: 'Tocá para jugar',
+    excellent: '¡Excelente!', lvDone: 'Nivel {n} completado', canRenov: '¡Ya podés renovar!', missStars: 'Te faltan {n} ★ para renovar', nextLv: 'Siguiente nivel', toCafe: 'Ir al café', alreadyRated: 'Ya califiqué', xpGift: '¡Premio de experiencia!', 
     serve: 'Servir', sell: 'Vender', level: 'Nivel', lvl: 'Nv',
     genHint: 'Tocalo para crear objetos · usa 1 de energía', itemHint: 'Nivel {l} de 8 · uní 2 para mejorarlo', maxHint: '¡Nivel máximo! Ideal para pedidos',
     lockHint: 'Uní un objeto igual al lado para liberarlo', emptyHint: 'Arrastrá 2 objetos iguales juntos para unirlos',
@@ -109,6 +111,7 @@ const TX = {
   },
   pt: {
     play: 'Jogar', tasks: 'Tarefas', map: 'Mapa', loading: 'Carregando…', tap: 'Toque para jogar',
+    excellent: 'Excelente!', lvDone: 'Nível {n} concluído', canRenov: 'Você já pode reformar!', missStars: 'Faltam {n} ★ para reformar', nextLv: 'Próximo nível', toCafe: 'Ir ao café', alreadyRated: 'Já avaliei', xpGift: 'Bônus de experiência!', 
     serve: 'Servir', sell: 'Vender', level: 'Nível', lvl: 'Nv',
     genHint: 'Toque para criar itens · usa 1 de energia', itemHint: 'Nível {l} de 8 · junte 2 para melhorar', maxHint: 'Nível máximo! Ótimo para pedidos',
     lockHint: 'Junte um item igual ao lado para liberá-lo', emptyHint: 'Arraste 2 itens iguais juntos para combiná-los',
@@ -389,20 +392,22 @@ const SAVE_KEY = 'gt_save_v1';
 function defState() {
   const nl = (navigator.language || 'en').slice(0, 2);
   return { v: 1, coins: 100, gems: 20, stars: 0, xp: 0, lvl: 1, en: MAXEN, enT: Date.now(), board: null, orders: [], orderN: 0,
-    task: 0, area: 0, viewA: 0, furn: {}, dayLast: '', streak: 0, chestN: 0, mig2: 1, seen: {}, tut: 0, mus: 1, snd: 1, vib: 1, lang: ['es', 'pt'].includes(nl) ? nl : 'en', adT: 0, rated: 0 };
+    task: 0, area: 0, viewA: 0, furn: {}, dayLast: '', streak: 0, chestN: 0, mig2: 1, seen: {}, tut: 0, mus: 1, snd: 1, vib: 1, lang: ['es', 'pt'].includes(nl) ? nl : 'en', adT: 0, rated: 0, lv: 1, lvServed: 0, lvStars: 0, lvCoins: 0, lvWin: null };
 }
 function load() {
   try { const j = JSON.parse(localStorage.getItem(SAVE_KEY)); if (j && j.v === 1) return Object.assign(defState(), j); } catch (e) {}
   return defState();
 }
 let saveT = 0;
-function save() { clearTimeout(saveT); saveT = setTimeout(() => { try { localStorage.setItem(SAVE_KEY, JSON.stringify(S)); } catch (e) {} }, 250); }
+const DEMO = /[?&]demowin=/.test(location.search); // prueba de la pantalla de fin de nivel en la web: no toca la partida guardada
+function save() { if (DEMO) return; clearTimeout(saveT); saveT = setTimeout(() => { try { localStorage.setItem(SAVE_KEY, JSON.stringify(S)); } catch (e) {} }, 250); }
 S = load(); LANG = S.lang;
+if (DEMO) { const q = location.search.match(/demowin=(\d)/)[1]; S = Object.assign(defState(), { seen: { intro: 1 }, dayLast: new Date().getFullYear() + '-' + (new Date().getMonth() + 1) + '-' + new Date().getDate(), lv: 4, tut: 9, stars: q === '2' ? 30 : 1, lvWin: { lv: 3, stars: 6, coins: 87 } }); LANG = S.lang; }
 // ---- Google Play Games achievements (keys map to ids in app.js) ----
 function ach(k) { if (!S.ach) S.ach = {}; if (S.ach[k]) return; S.ach[k] = 1; save(); try { window.gtAch && window.gtAch(k); } catch (e) {} }
 function achCheck() {
   for (let i = 0; i < S.area && i < 7; i++) ach('area' + i);
-  if (S.lvl >= 5) ach('lvl5'); if (S.lvl >= 10) ach('lvl10'); if (S.lvl >= 20) ach('lvl20');
+  const L = S.lv || 1; if (L >= 5) ach('lvl5'); if (L >= 10) ach('lvl10'); if (L >= 20) ach('lvl20');
   const n = S.ordN || 0; if (n >= 25) ach('ord25'); if (n >= 100) ach('ord100');
   if ((S.streak || 0) >= 7) ach('streak7');
 }
@@ -508,7 +513,7 @@ function tickEnergy() {
 const xpNeed = () => 10 + S.lvl * 10;
 function pillsHTML(withStars) {
   const enTx = S.en >= MAXEN ? '' : `<small>${fmtT(REGEN - (Date.now() - S.enT))}</small>`;
-  return `<div class="pill lv">${t('lvl')} ${S.lvl}</div>` +
+  return `<div class="pill lv">${t('lvl')} ${S.lv}</div>` +
     (withStars ? `<div class="pill" data-k="stars"><img src="img/ic_star.webp">${S.stars}</div>` : '') +
     `<button class="pill" data-k="en" data-shop="energy"><img src="img/ic_energy.webp">${S.en}${enTx}<span class="plus">+</span></button>` +
     `<button class="pill" data-k="coins" data-shop="coins"><img src="img/ic_coin.webp">${S.coins}<span class="plus">+</span></button>` +
@@ -516,7 +521,7 @@ function pillsHTML(withStars) {
 }
 function renderPills() {
   $('#cPills').innerHTML = pillsHTML(true);
-  $('#bPills').innerHTML = `<div class="pill chp"><img src="img/ch_chest1.webp">${S.chestN || 0}/5</div>` + pillsHTML(false);
+  $('#bPills').innerHTML = `<div class="pill chp"><img src="img/ch_chest1.webp">${S.chestN || 0}/5</div>` + pillsHTML(false).replace(`${t('lvl')} ${S.lv}</div>`, `${t('lvl')} ${S.lv} · <img src="img/pt_${PEOPLE[(S.lv - 1) % PEOPLE.length]}.webp" class="lvpt">${S.lvServed}/${lvNeed()}</div>`);
   $('#mPills').innerHTML = pillsHTML(true);
   const n = curTask() && S.stars >= curTask().cost ? '!' : '';
   $('#cTaskN').textContent = n;
@@ -583,7 +588,7 @@ function renderBoard() { const need = needSet(); for (let i = 0; i < N; i++) ren
 function layoutBoard() {
   const scr = $('#board'); const H = scr.clientHeight, W = scr.clientWidth;
   const top = (parseFloat(getComputedStyle($('.orders')).top) || 62) + 78;
-  const bottom = 84 + 8;
+  const bottom = 84 + 8 + (parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--ban')) || 0);
   cs = Math.floor(Math.min((W - 24 - 12) / COLS - 2, (H - top - bottom - 24) / ROWS - 2));
   cs = Math.max(30, Math.min(cs, 74));
   document.documentElement.style.setProperty('--cs', cs + 'px');
@@ -719,7 +724,9 @@ function genOrder() {
   S.orderN++;
   return { p, it, coins, stars, id: S.orderN };
 }
-function fillOrders() { while (S.orders.length < 3) S.orders.push(genOrder()); }
+// niveles: 1-3 → 3 clientes, 4-6 → 4, 7-9 → 5, después siempre 6
+const lvNeed = (lv = S.lv) => lv <= 3 ? 3 : lv <= 6 ? 4 : lv <= 9 ? 5 : 6;
+function fillOrders() { const left = lvNeed() - (S.lvServed || 0); while (S.orders.length < Math.min(3, left)) S.orders.push(genOrder()); }
 function orderReady(o) {
   const used = new Set();
   return o.it.map(w => { for (let i = 0; i < N; i++) { const x = B[i]; if (x && !x.lk && !x.hide && x.c === w.c && x.l === w.l && !used.has(i)) { used.add(i); return i; } } return -1; });
@@ -757,9 +764,81 @@ function serve(k) {
   if (S.tut === 2 || S.tut < 3) { S.tut = 3; }
   S.ordN = (S.ordN || 0) + 1; achCheck();
   S.chestN = (S.chestN || 0) + 1; if (S.chestN >= 5) { S.chestN = 0; orderChest(); }
+  S.lvServed = (S.lvServed || 0) + 1; S.lvStars = (S.lvStars || 0) + o.stars; S.lvCoins = (S.lvCoins || 0) + o.coins;
+  let won = false;
+  if (S.lvServed >= lvNeed()) { // ¡nivel terminado!
+    won = true; S.lvWin = { lv: S.lv, stars: S.lvStars, coins: S.lvCoins };
+    S.lv++; S.lvServed = 0; S.lvStars = 0; S.lvCoins = 0; achCheck();
+  }
   fillOrders(); save();
+  if (won) setTimeout(openWin, 1400);
   setTimeout(() => { renderBoard(); renderPills(); tutUpdate(); }, 380);
 }
+
+/* ---------------- fin de nivel ---------------- */
+function openWin() {
+  const w = S.lvWin; if (!w || cur !== 'board') return;
+  if ($('#pop').classList.contains('on') || $('#dlg').classList.contains('on')) { setTimeout(openWin, 500); return; } // espera que se cierre otro cartel (cofre, regalo)
+  const tk = curTask(), can = tk && S.stars >= tk.cost;
+  const pct = tk ? Math.min(1, S.stars / tk.cost) : 1;
+  const rest = tk ? `${can ? `<div class="wunlock"><img src="img/lv_unlock.webp" alt=""><div><b>${t('canRenov')}</b><small>${t(tk.id)}</small></div></div>`
+    : `<div class="wbar"><i style="width:0"></i><span>${S.stars}/${tk.cost}</span></div><p class="wmiss">${t('missStars', { n: tk.cost - S.stars })}</p>`}` : '';
+  const btns = can ? `<button class="btn wbig" id="wRen"><img src="img/lv_renov.webp" alt="">${t('renovate')}</button><button class="btn org sm" id="wNext">${t('nextLv')}</button>`
+    : `<button class="btn wbig" id="wNext">${t('nextLv')}</button>${tk ? `<button class="btn gray sm" id="wCafe">${t('toCafe')}</button>` : ''}`;
+  const el = $('#win');
+  el.innerHTML = `<img class="rays" src="img/lv_rays.webp" alt=""><div class="wcard">
+    <div class="wrib"><span>${t('excellent')}</span></div>
+    <div class="wbadge"><span>${w.lv}</span></div>
+    <p class="wlv">${t('lvDone', { n: w.lv })}</p>
+    <img class="wmia" src="img/lv_mia.webp" alt="">
+    <div class="wgot"><span><img src="img/ic_star.webp"><b id="wSt">0</b></span><span><img src="img/ic_coin.webp"><b id="wCo">0</b></span></div>
+    ${rest}<div class="wbtns">${btns}</div></div>`;
+  el.classList.add('on');
+  try { window.gtBanner && window.gtBanner(false); } catch (e) {}
+  snd('victoria', .55); vib(40);
+  setTimeout(() => burst(center(el.querySelector('.wmia')), 'fx_stars', 200), 350);
+  // conteo de estrellas y monedas ganadas en el nivel
+  const t0 = performance.now(), D = 1100; let lastTing = 0;
+  const step = now => {
+    const k = Math.min(1, (now - t0) / D), e = 1 - Math.pow(1 - k, 3);
+    const a = $('#wSt'), b = $('#wCo'); if (!a) return;
+    a.textContent = Math.round(w.stars * e); b.textContent = Math.round(w.coins * e);
+    if (now - lastTing > 110 && k < 1) { lastTing = now; ting(Math.floor(k * 6)); }
+    if (k < 1) requestAnimationFrame(step);
+    else { const f = el.querySelector('.wbar i'); if (f) f.style.width = (pct * 81.6) + '%'; if (can) { snd('premio', .5); const u = el.querySelector('.wunlock'); u && u.classList.add('pop'); } }
+  };
+  setTimeout(() => requestAnimationFrame(step), 500);
+  const done = go => () => {
+    snd('tic1', .35); S.lvWin = null; save(); el.classList.remove('on'); el.innerHTML = '';
+    tryInter().then(shown => {
+      go();
+      if (!shown && !S.rated && w.lv % 3 === 0) setTimeout(askRate, 700); // cada 3 niveles, hasta que diga "Ya califiqué"
+    });
+  };
+  const nx = $('#wNext'); if (nx) nx.onclick = done(() => { fillOrders(); show('board'); });
+  const cf = $('#wCafe'); if (cf) cf.onclick = done(() => show('cafe'));
+  const rn = $('#wRen'); if (rn) rn.onclick = done(() => { show('cafe'); setTimeout(openTasks, 350); });
+}
+
+/* ---------------- anuncios intersticiales (solo en la app) ---------------- */
+// 1.º a los 5 min de juego, 2.º 6 min o más después del 1.º, 3.º 10 min después, 4.º 15 min, 5.º 30 min; después ninguno más.
+// Se vuelve a contar al abrir de nuevo el juego (o si estuvo más de 30 min en segundo plano).
+// Solo salen al terminar un nivel; si en ese momento no había anuncio cargado, sale al tocar para ir a renovar.
+const AD_GAPS = [5, 6, 10, 15, 30].map(m => m * 60000);
+let adPlay = 0, adMark = 0, adN = 0, adPend = false, adHid = 0;
+setInterval(() => { if (!document.hidden) adPlay += 1000; }, 1000);
+document.addEventListener('visibilitychange', () => {
+  if (document.hidden) adHid = Date.now();
+  else if (adHid && Date.now() - adHid > 30 * 60000) { adPlay = 0; adMark = 0; adN = 0; adPend = false; }
+});
+const adDue = () => adN < AD_GAPS.length && adPlay - adMark >= AD_GAPS[adN];
+async function tryInter() {
+  if (!adDue() || typeof window.gtInter !== 'function') return false;
+  let ok = false; try { ok = await window.gtInter(); } catch (e) {}
+  if (ok) { adN++; adMark = adPlay; adPend = false; } else adPend = true;
+  return ok;
+}
+window.gtSetBan = h => { document.documentElement.style.setProperty('--ban', (h || 0) + 'px'); if (cur === 'board') layoutBoard(); };
 
 /* ---------------- tutorial ---------------- */
 function tutUpdate() {
@@ -860,8 +939,9 @@ const STORE_URL = 'https://play.google.com/store/apps/details?id=com.dmithbuilds
 function askRate() {
   if (S.rated) return;
   popup(t('rateT'), `<img src="img/rate.webp" style="width:80%;max-width:280px;border-radius:20px"><p>${t('rateTx')}</p>
-    <div class="row"><button class="btn" id="rtYes">${t('rateBtn')} ★★★★★</button></div><div class="row"><button class="btn gray sm" id="rtNo">${t('later')}</button></div>`);
-  $('#rtYes').onclick = () => { S.rated = 1; save(); closePop(); snd('premio', .6);
+    <div class="row"><button class="btn" id="rtYes">${t('rateBtn')} ★★★★★</button></div><div class="row"><button class="btn gray sm" id="rtNo">${t('later')}</button><button class="btn gray sm" id="rtDone">${t('alreadyRated')}</button></div>`);
+  $('#rtDone').onclick = () => { S.rated = 1; save(); snd('tic1', .35); closePop(); };
+  $('#rtYes').onclick = () => { S.rateTap = (S.rateTap || 0) + 1; save(); closePop(); snd('premio', .6);
     if (typeof window.rateApp === 'function') window.rateApp(); else window.open(STORE_URL, '_blank'); toast(t('bought')); };
   $('#rtNo').onclick = () => { snd('tic1', .35); closePop(); };
 }
@@ -895,7 +975,7 @@ function levelUp() {
   S.gems += gift; S.en = Math.max(S.en, MAXEN); S.enT = Date.now(); save();
   setTimeout(() => {
     chime();
-    popup(t('levelUp'), `<img class="bigimg" src="img/mia_jump.webp" style="width:62%;max-width:230px"><p style="font-size:26px;font-weight:700">${t('level')} ${S.lvl}</p><p>${t('levelUpTx')}</p>
+    popup(t('xpGift'), `<img class="bigimg" src="img/mia_jump.webp" style="width:62%;max-width:230px"><p>${t('levelUpTx')}</p>
       <div class="reward"><span><img src="img/ic_gem.webp">+${gift}</span><span><img src="img/ic_energy.webp">${MAXEN}</span></div><div class="row"><button class="btn" id="luOk">${t('ok')}</button></div>`, '');
     $('#luOk').onclick = () => { closePop(); renderPills(); };
   }, 900);
@@ -1063,7 +1143,8 @@ function show(s) {
   cur = s; screenMus = s === 'board' ? 'board' : 'cafe'; playMusic(screenMus);
   renderPills();
   if (s === 'cafe') { renderRoom(); }
-  if (s === 'board') { fillOrders(); layoutBoard(); renderBoard(); tutUpdate(); }
+  if (s === 'board') { fillOrders(); layoutBoard(); renderBoard(); tutUpdate(); if (S.lvWin) setTimeout(openWin, 600); }
+  try { window.gtBanner && window.gtBanner(s === 'board' && !S.lvWin); } catch (e) {}
   if (s === 'map') renderMap();
 }
 function refresh() { applyT(); renderPills(); if (cur === 'cafe') renderRoom(); if (cur === 'board') { renderBoard(); tutUpdate(); } if (cur === 'map') renderMap(); }
@@ -1072,7 +1153,7 @@ setInterval(() => { tickEnergy(); if (cur !== 'load') renderPills(); }, 1000);
 
 /* buttons */
 $('#cPlay').onclick = () => { snd('tic1', .35); show('board'); };
-$('#cTask').onclick = () => { snd('tic1', .35); openTasks(); };
+$('#cTask').onclick = () => { snd('tic1', .35); if (adPend) tryInter().then(() => openTasks()); else openTasks(); };
 $('#cMap').onclick = () => { snd('tic1', .35); show('map'); };
 $('#cSet').onclick = () => { snd('tic1', .35); openSettings(); };
 $('#bBack').onclick = () => { snd('tic1', .35); sel = -1; show('cafe'); if (prog() === 0 && S.stars >= curTask().cost) setTimeout(openTasks, 400); };
@@ -1095,7 +1176,7 @@ buildBoard(); fillOrders(); tickEnergy(); applyT();
 
 const IMGS = ['bg_cafe', 'bg_cafe_ruin', 'bg_board', 'bg_map', 'bg_mansion', 'logo', 'ch_mia', 'ch_leo', 'ch_victoria', 'ch_rose', 'ch_sam', 'ch_nora', 'ch_biscuit',
   'mia_happy', 'mia_sad', 'mia_angry', 'mia_surprised', 'pt_leo', 'pt_victoria', 'pt_rose', 'pt_sam', 'pt_nora', 'cat_1', 'cat_2', 'cat_4',
-  'ic_coin', 'ic_gem', 'ic_energy', 'ic_star', 'fx_burst', 'fx_stars', 'fx_cloud', 'ui_close', 'st_gear', 'st_back', 'sc_arrival', 'sc_victoria', 'sc_leo', 'sc_mia_wink']
+  'ic_coin', 'ic_gem', 'ic_energy', 'ic_star', 'fx_burst', 'fx_stars', 'fx_cloud', 'ui_close', 'st_gear', 'st_back', 'sc_arrival', 'sc_victoria', 'sc_leo', 'sc_mia_wink', 'lv_panel', 'lv_ribbon', 'lv_mia', 'lv_rays', 'lv_badge', 'lv_bar', 'lv_unlock', 'lv_renov']
   .concat(CHAINS.flatMap(c => [1, 2, 3, 4, 5, 6, 7, 8].map(l => c + l)), CHAINS.map(c => 'gen_' + c), ['counter', 'table', 'lamp', 'sign'].flatMap(k => [1, 2, 3].map(j => 'f_' + k + j)));
 let loaded = 0;
 const bump = () => { loaded++; $('#lfill').style.width = Math.round(loaded / IMGS.length * 100) + '%'; if (loaded === IMGS.length) ready(); };
