@@ -706,8 +706,8 @@
   }
   function hitSound(j, lane) {
     const v = j === 'perfect' ? 1 : j === 'great' ? 0.7 : 0.4;
-    if (G.song.audio) { fx('bell_' + LANE_TONES[lane], v); if (j !== 'good') fx('clap', v); }
-    if (j === 'perfect') fx('spark', 0.9);
+    // al tocar suena el bombo; acá solo queda un brillito suave cuando es PERFECT (sin campanita ni aplauso)
+    if (j === 'perfect') fx('spark', 0.6);
   }
   function arp(notes, step) { notes.forEach((n, i) => fx('bell_' + n, 0.9, i * step)); }
   function milestoneSound(level) { fx('mile' + Math.min(6, Math.max(1, level))); }
