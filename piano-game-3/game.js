@@ -1122,6 +1122,7 @@
       if (n.hold && n.judged && n.judged !== 'miss') z0 = Math.max(0, z0);
       z1 = Math.min(z1, 1.05); if (z1 <= z0) continue;
       if (n.judged === 'miss') ctx.globalAlpha = 0.35;
+      if (n.hold) { drawHold3(n, z0, z1, tileZ); ctx.globalAlpha = 1; continue; }
       const S = 5, fz = k => z0 + (z1 - z0) * k / S, f0 = n.lane + 0.06, f1 = n.lane + 0.94;
       const pts = []; for (let k = 0; k <= S; k++) pts.push({ x: x3(f0, fz(k)), y: proj(fz(k)).y });
       for (let k = S; k >= 0; k--) pts.push({ x: x3(f1, fz(k)), y: proj(fz(k)).y });
@@ -1136,6 +1137,47 @@
       ctx.fillStyle = g; ctx.fill();
       if (n.holding) { ctx.save(); ctx.globalCompositeOperation = 'lighter'; ctx.fillStyle = 'rgba(160,250,255,0.35)'; ctx.fill(); ctx.restore(); }
       ctx.globalAlpha = 1;
+    }
+  }
+
+  // nota larga del modo 3: cuerpo de cristal con riel brillante y flechas, cabeza dorada
+  function strip3(fa, fb, za, zb, S) { ctx.beginPath(); for (let k = 0; k <= S; k++) { const z = za + (zb - za) * k / S; const x = x3(fa, z), y = proj(z).y; k ? ctx.lineTo(x, y) : ctx.moveTo(x, y); } for (let k = S; k >= 0; k--) { const z = za + (zb - za) * k / S; ctx.lineTo(x3(fb, z), proj(z).y); } ctx.closePath(); }
+  function drawHold3(n, z0, z1, tileZ) {
+    const L = n.lane, held = n.holding, gold = G.power > 0 ? '#9fd4ff' : '#ffd23f', gold2 = G.power > 0 ? '#3a7bff' : '#ff8a1f';
+    const hz = Math.min(z1, z0 + tileZ * 0.55), S = 10, t = performance.now() / 1000;
+    // cuerpo de cristal
+    if (z1 > hz) {
+      strip3(L + 0.12, L + 0.88, z0, z1, S);
+      const g = ctx.createLinearGradient(0, proj(z1).y, 0, proj(z0).y); g.addColorStop(0, 'rgba(255,210,80,0.18)'); g.addColorStop(1, held ? 'rgba(255,200,80,0.55)' : 'rgba(255,190,60,0.32)');
+      ctx.fillStyle = g; ctx.fill(); ctx.lineWidth = 2; ctx.strokeStyle = hexA(gold, 0.9); ctx.stroke();
+      // riel central
+      ctx.save(); ctx.globalCompositeOperation = 'lighter';
+      strip3(L + 0.42, L + 0.58, z0, z1, S); ctx.fillStyle = held ? 'rgba(255,255,220,0.95)' : 'rgba(255,230,150,0.7)'; ctx.fill();
+      strip3(L + 0.36, L + 0.64, z0, z1, S); ctx.fillStyle = hexA(gold, held ? 0.45 : 0.22); ctx.fill();
+      // flechas que suben
+      const step = 0.06, ph = (t * (held ? 0.25 : 0.12)) % step;
+      ctx.strokeStyle = held ? '#ffffff' : hexA('#fff4c0', 0.85);
+      for (let z = hz + ph; z < z1 - 0.01; z += step) {
+        const p = proj(z), y = p.y, xl = x3(L + 0.3, z), xc = x3(L + 0.5, z + 0.012), xr = x3(L + 0.7, z), yc = proj(z + 0.012).y;
+        ctx.lineWidth = Math.max(1.5, 4 * p.s); ctx.beginPath(); ctx.moveTo(xl, y); ctx.lineTo(xc, yc); ctx.lineTo(xr, y); ctx.stroke();
+      }
+      ctx.restore();
+      // tapa final
+      const pe = proj(z1); ctx.fillStyle = gold; ctx.beginPath(); ctx.arc(x3(L + 0.5, z1), pe.y, Math.max(3, 9 * pe.s), 0, 7); ctx.fill();
+    }
+    // cabeza dorada (donde se aprieta)
+    if (!(n.judged && n.judged !== 'miss')) {
+      const yN = proj(z0).y, yF = proj(hz).y, sN = proj(z0).s, th = Math.max(2, 13 * sN), xa = x3(L + 0.06, z0), xb = x3(L + 0.94, z0);
+      ctx.fillStyle = '#fff1c4'; ctx.fillRect(xa, yN, xb - xa, th);
+      strip3(L + 0.06, L + 0.94, z0, hz, 3);
+      const g = ctx.createLinearGradient(0, yF, 0, yN); g.addColorStop(0, gold); g.addColorStop(1, gold2); ctx.fillStyle = g; ctx.fill();
+      ctx.lineWidth = 2; ctx.strokeStyle = '#ffffff'; ctx.stroke();
+      // ícono de mantener: dos rayitas
+      const cy = (yN + yF) / 2, cx = x3(L + 0.5, (z0 + hz) / 2), r = Math.max(3, 10 * sN);
+      ctx.fillStyle = '#ffffff'; ctx.fillRect(cx - r * 1.1, cy - r, r * 0.7, r * 2); ctx.fillRect(cx + r * 0.4, cy - r, r * 0.7, r * 2);
+    } else if (held) { // chispas en la línea mientras se mantiene
+      const x = x3(L + 0.5, 0), y = proj(0).y; ctx.save(); ctx.globalCompositeOperation = 'lighter';
+      const rg = ctx.createRadialGradient(x, y, 0, x, y, 60); rg.addColorStop(0, 'rgba(255,230,140,0.9)'); rg.addColorStop(1, 'rgba(255,160,40,0)'); ctx.fillStyle = rg; ctx.beginPath(); ctx.arc(x, y, 60, 0, 7); ctx.fill(); ctx.restore();
     }
   }
 
