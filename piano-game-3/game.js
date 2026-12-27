@@ -149,6 +149,7 @@
     return el;
   }
   function buildMenu() {
+    const mp = $('#modePick'); if (mp) { mp.innerHTML = ''; [2, 1, 3].forEach(v => { const b = document.createElement('b'); b.textContent = TX['mode' + v].split('·').pop().trim(); b.className = mode === v ? 'on' : ''; b.onclick = () => { click(); mode = v; store.set('mode', v); buildMenu(); }; mp.appendChild(b); }); }
     $('#totStars').textContent = totalStars(); $('#totCoins').textContent = prog.coins.toLocaleString();
     // desafío del día
     const d = dailyInfo(), ds = songById(d.id), dbox = $('#daily');
@@ -783,11 +784,10 @@
     G.fever = true; G.banner = { text: TX.fever + ' ×4', t: 0 }; G.flash = 1;
     feverOnSound(); hap('fever'); voice('epic', true);
     contar('fever');
-    for (let i = 0; i < 4; i++) burst(i, 18);
   }
   function feverLost() {
-    G.fever = false; feverOffSound(); hap('lost'); G.flash = 0.6;
-    for (let i = 0; i < 60; i++) G.fx.push({ shard: true, x: Math.random() * W, y: Math.random() * H * 0.8, vx: (Math.random() - 0.5) * 500, vy: -100 - Math.random() * 300,
+    G.fever = false; feverOffSound(); hap('lost');
+    if (false) for (let i = 0; i < 60; i++) G.fx.push({ shard: true, x: Math.random() * W, y: Math.random() * H * 0.8, vx: (Math.random() - 0.5) * 500, vy: -100 - Math.random() * 300,
       life: 0.7 + Math.random() * 0.5, t: 0, c: '#dff6ff', r: 4 + Math.random() * 9, rot: Math.random() * 6, vr: (Math.random() - 0.5) * 20 });
   }
   function shards(lane, k) {
@@ -1245,7 +1245,7 @@
   function drawOverlay(dt) {
     const t = performance.now() / 1000;
     // fiebre: llamas en los bordes
-    if (G.fever || G.power > 0) {
+    if (false) {
       ctx.save(); ctx.globalCompositeOperation = 'lighter';
       const col = G.power > 0 ? [80, 160, 255] : [255, 120, 30];
       for (const side of [0, 1]) {
@@ -1261,7 +1261,7 @@
       ctx.restore();
     }
     // destello de pantalla
-    if (G.flash > 0) { ctx.fillStyle = `rgba(255,255,255,${G.flash * 0.35})`; ctx.fillRect(0, 0, W, H); }
+    // (sin destello de pantalla: molestaba a la vista)
     // medidor de energía (derecha)
     const mx = W - 12, my0 = H * 0.32, mh = H * 0.36, e = G.power > 0 ? G.power / 10 : G.energy;
     ctx.fillStyle = 'rgba(255,255,255,0.12)'; rr(mx - 4, my0, 8, mh, 4); ctx.fill();
@@ -1270,14 +1270,13 @@
     ctx.fillStyle = eg; rr(mx - 4, my0 + mh * (1 - e), 8, mh * e, 4); ctx.fill();
     if (full || G.power > 0) { ctx.save(); ctx.globalAlpha = 0.35 + 0.35 * Math.sin(t * 8); ctx.fillStyle = '#ffffff'; rr(mx - 7, my0 - 3, 14, mh + 6, 7); ctx.fill(); ctx.restore(); }
     // letrero
-    if (G.banner) {
+    if (G.banner) { // letrero simple: solo letra con un zoom suave, arriba, sin luces
       const b = G.banner, dur = b.small ? 0.8 : b.cd ? 0.9 : 1.6, k = b.t / dur;
-      const sc = k < 0.15 ? 0.4 + k / 0.15 * 0.9 : 1.3 - Math.min(0.3, (k - 0.15) * 0.6);
-      ctx.save(); ctx.translate(W / 2, H * (b.small ? 0.34 : 0.4)); ctx.scale(sc, sc); ctx.globalAlpha = k > 0.75 ? (1 - k) / 0.25 : 1;
-      ctx.textAlign = 'center'; ctx.font = `900 ${b.small ? 44 : b.cd ? Math.min(120, W * 0.28) : Math.min(64, W * 0.15)}px "Avenir Next", system-ui, sans-serif`;
-      const grd = ctx.createLinearGradient(0, -40, 0, 10); grd.addColorStop(0, '#fff7c2'); grd.addColorStop(1, G.power > 0 ? '#5ab8ff' : '#ff7a1a');
-      ctx.fillStyle = grd; ctx.shadowColor = G.power > 0 ? '#3c8cff' : '#ff3d00'; ctx.shadowBlur = LOWQ ? 0 : 30; ctx.fillText(b.text, 0, 0);
-      ctx.lineWidth = 2; ctx.strokeStyle = 'rgba(255,255,255,0.7)'; ctx.shadowBlur = 0; ctx.strokeText(b.text, 0, 0); ctx.restore();
+      const sc = k < 0.18 ? 0.7 + k / 0.18 * 0.3 : 1;
+      ctx.save(); ctx.translate(W / 2, b.cd ? H * 0.4 : H * 0.2); ctx.scale(sc, sc); ctx.globalAlpha = k > 0.7 ? (1 - k) / 0.3 : Math.min(1, k / 0.12);
+      ctx.textAlign = 'center'; ctx.font = `800 ${b.cd ? Math.min(90, W * 0.22) : b.small ? 26 : Math.min(34, W * 0.08)}px "Avenir Next", system-ui, sans-serif`;
+      ctx.lineWidth = 4; ctx.strokeStyle = 'rgba(10,6,40,0.55)'; ctx.strokeText(b.text, 0, 0);
+      ctx.fillStyle = '#ffffff'; ctx.fillText(b.text, 0, 0); ctx.restore();
     }
   }
   function hexA(hex, a) {

@@ -213,3 +213,7 @@ body { background: #030110; }
 #btnRank:not(.hidden) { margin-left: auto; }
 #btnRank:not(.hidden) ~ #btnSettings { margin-left: 0; }
 .pgsb:active { transform: scale(.92); }
+
+#modePick { width: min(460px, 100%); display: flex; gap: 6px; padding: 4px; margin: 2px 0 6px; border-radius: 14px; background: rgba(255,255,255,.08); }
+#modePick b { flex: 1; text-align: center; padding: 9px 0; border-radius: 10px; font-size: 14px; font-weight: 800; color: rgba(255,255,255,.6); cursor: pointer; }
+#modePick b.on { background: linear-gradient(180deg,#3cf0ff,#7a5cff); color: #fff; }
