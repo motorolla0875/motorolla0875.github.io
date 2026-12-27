@@ -219,7 +219,7 @@ img{-webkit-user-drag:none}
 .wunlock img{width:64px;height:auto}
 .wunlock b{display:block;font-size:17px;color:#c2456a}
 .wunlock small{font-size:14px;color:#8a6a55}
-.wunlock.pop{animation:wpulse .7s ease-out}
+.wunlock.wgo{animation:wpulse .7s ease-out}
 @keyframes wpulse{0%{transform:scale(.8)}60%{transform:scale(1.07)}100%{transform:scale(1)}}
 .wbtns{display:flex;flex-direction:column;align-items:center;gap:10px;margin-top:auto;padding-top:12px;width:100%}
 .wbtns .wbig{font-size:22px;padding:12px 26px;min-width:70%;animation:pulse 1.6s ease-in-out infinite}

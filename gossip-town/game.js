@@ -805,7 +805,7 @@ function openWin() {
     a.textContent = Math.round(w.stars * e); b.textContent = Math.round(w.coins * e);
     if (now - lastTing > 110 && k < 1) { lastTing = now; ting(Math.floor(k * 6)); }
     if (k < 1) requestAnimationFrame(step);
-    else { const f = el.querySelector('.wbar i'); if (f) f.style.width = (pct * 81.6) + '%'; if (can) { snd('premio', .5); const u = el.querySelector('.wunlock'); u && u.classList.add('pop'); } }
+    else { const f = el.querySelector('.wbar i'); if (f) f.style.width = (pct * 81.6) + '%'; if (can) { snd('premio', .5); const u = el.querySelector('.wunlock'); u && u.classList.add('wgo'); } }
   };
   setTimeout(() => requestAnimationFrame(step), 500);
   const done = go => () => {
