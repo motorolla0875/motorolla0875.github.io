@@ -83,12 +83,14 @@
     // ── Banner abajo de todo, centrado, solo en la pantalla del tablero ──
     const BAN_ID = IOS ? 'ca-app-pub-2217401957684585/6510873220' : 'ca-app-pub-2217401957684585/9137036563';
     let bShown = false, bOn = false, bH = 0;
-    M.addListener('bannerAdSizeChanged', sz => {
+    // avisos del banner (con try: en Android addListener no siempre devuelve una promesa)
+    const listen = (ev, fn) => { try { const r = M.addListener(ev, fn); if (r && typeof r.catch === 'function') r.catch(e => dbg(ev + ' falla: ' + em(e))); } catch (e) { dbg(ev + ' falla: ' + em(e)); } };
+    listen('bannerAdSizeChanged', sz => {
       let h = (sz && sz.height) || 0; if (h > 160) h = h / (window.devicePixelRatio || 1);
       dbg('banner tamaño ' + JSON.stringify(sz)); bH = Math.round(h); if (bOn && window.gtSetBan) window.gtSetBan(bH);
-    }).catch(e => dbg('listener banner falla: ' + em(e)));
-    M.addListener('bannerAdFailedToLoad', e => dbg('banner sin anuncio: ' + em(e))).catch(() => {});
-    M.addListener('bannerAdLoaded', () => dbg('banner anuncio cargado')).catch(() => {});
+    });
+    listen('bannerAdFailedToLoad', e => dbg('banner sin anuncio: ' + em(e)));
+    listen('bannerAdLoaded', () => dbg('banner anuncio cargado'));
     window.gtBanner = on => {
       bOn = !!on; dbg('banner ' + (on ? 'mostrar' : 'ocultar'));
       if (on) {
@@ -100,6 +102,7 @@
         if (bShown) M.hideBanner().catch(() => {});
       }
     };
+    dbg('banner listo');
   }
 
   // ── Purchases (RevenueCat, project Gossip Town) ──
