@@ -13,7 +13,7 @@ const MAXEN = 100, REGEN = 120000;
 const CHAINS = ['coffee', 'bakery', 'tools', 'flower', 'sea', 'tea'];
 const GEN_AFTER = { coffee: -1, bakery: -1, tools: 0, flower: 3, sea: 6, tea: 9 }; // unlocked after progress
 const PEOPLE = ['rose', 'sam', 'nora', 'leo', 'victoria'];
-const VERSION = '1.0.5';
+const VERSION = '1.0.6';
 
 /* ---------------- texts ---------------- */
 const NAMES = {
@@ -833,6 +833,7 @@ document.addEventListener('visibilitychange', () => {
 });
 const adDue = () => adN < AD_GAPS.length && adPlay - adMark >= AD_GAPS[adN];
 async function tryInter(force) { // force: siempre (al tocar "Jugar" después de renovar), sin mirar los tiempos
+  try { window.gtDbg && window.gtDbg('pedido intersticial · force=' + !!force + ' · minutos=' + Math.round(adPlay / 60000) + ' · toca=' + adDue()); } catch (e) {}
   if ((!force && !adDue()) || typeof window.gtInter !== 'function') return false;
   let ok = false; try { ok = await window.gtInter(); } catch (e) {}
   if (ok) { if (!force) adN++; adMark = adPlay; adPend = false; } else if (!force) adPend = true;

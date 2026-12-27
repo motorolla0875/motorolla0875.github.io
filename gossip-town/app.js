@@ -18,11 +18,18 @@
   const AD_ID = IOS ? 'ca-app-pub-2217401957684585/2437621649' : 'ca-app-pub-2217401957684585/7957773149';
   const M = P.AdMob;
   const TEST = (() => { try { return localStorage.getItem('gt_adtest') === '1'; } catch (e) { return false; } })(); // modo prueba (se activa tocando 5 veces la versión)
+  // en modo prueba se ve en pantalla qué pasa con cada anuncio (para encontrar fallas)
+  const em = e => { try { return (e && (e.message || e.errorMessage || e.code)) || JSON.stringify(e); } catch (x) { return String(e); } };
+  const dbg = m => { if (!TEST) return; try { let d = document.getElementById('adlog');
+    if (!d) { d = document.createElement('div'); d.id = 'adlog'; d.style.cssText = 'position:fixed;left:4px;right:4px;top:38%;z-index:99999;background:rgba(0,0,0,.78);color:#7f7;font:11px/1.3 monospace;padding:5px;pointer-events:none;max-height:34%;overflow:hidden;white-space:pre-wrap;border-radius:6px'; document.body.appendChild(d); }
+    d.textContent = (new Date().toTimeString().slice(0, 8) + ' ' + m + '\n' + d.textContent).slice(0, 1800); } catch (e) {} };
+  window.gtDbg = dbg;
+  dbg('TEST ADS · AdMob ' + (M ? 'OK' : 'NO PLUGIN'));
   if (M) {
     let ready = null, loaded = false;
-    const load = () => M.prepareRewardVideoAd({ adId: AD_ID, isTesting: TEST }).then(() => { loaded = true; }).catch(() => { loaded = false; setTimeout(load, 30000); });
+    const load = () => M.prepareRewardVideoAd({ adId: AD_ID, isTesting: TEST }).then(() => { loaded = true; dbg('video cargado'); }).catch(e => { loaded = false; dbg('video falla: ' + em(e)); setTimeout(load, 30000); });
     const start = () => ready || (ready = (async () => {
-      try { await M.initialize({}); } catch (e) {}
+      try { await M.initialize({}); dbg('initialize ok'); } catch (e) { dbg('initialize falla: ' + em(e)); }
       try { const ci = await M.requestConsentInfo(); if (ci && ci.isConsentFormAvailable && ci.status === 'REQUIRED') await M.showConsentForm(); } catch (e) {}
       load(); return true;
     })());
@@ -53,11 +60,12 @@
     const loadI = () => {
       if (iLoaded || iBusy) return; iBusy = true;
       start().then(() => M.prepareInterstitial({ adId: INT_ID, isTesting: TEST }))
-        .then(() => { iLoaded = true; iBusy = false; iWait = 60000; })
-        .catch(() => { iBusy = false; setTimeout(loadI, iWait); iWait = Math.min(iWait * 2, 600000); }); // si no hay anuncio, reintenta con calma
+        .then(() => { iLoaded = true; iBusy = false; iWait = 60000; dbg('intersticial cargado'); })
+        .catch(e => { dbg('intersticial falla: ' + em(e)); iBusy = false; setTimeout(loadI, iWait); iWait = Math.min(iWait * 2, 600000); }); // si no hay anuncio, reintenta con calma
     };
     setTimeout(loadI, 8000);
     window.gtInter = () => new Promise(res => {
+      dbg('mostrar intersticial · cargado=' + iLoaded);
       if (!iLoaded) { loadI(); res(false); return; }
       let end = false; const hs = [];
       const finish = r => { if (end) return; end = true; window.gtMute && window.gtMute(false); hs.forEach(h => { try { h.remove(); } catch (e) {} }); iLoaded = false; setTimeout(loadI, 2000); res(r); };
@@ -67,7 +75,7 @@
           hs.push(await M.addListener('interstitialAdFailedToShow', () => finish(false)));
           window.gtMute && window.gtMute(true);
           await M.showInterstitial();
-        } catch (e) { finish(false); }
+        } catch (e) { dbg('intersticial no se mostró: ' + em(e)); finish(false); }
       })();
       setTimeout(() => finish(true), 90000);
     });
@@ -77,14 +85,16 @@
     let bShown = false, bOn = false, bH = 0;
     M.addListener('bannerAdSizeChanged', sz => {
       let h = (sz && sz.height) || 0; if (h > 160) h = h / (window.devicePixelRatio || 1);
-      bH = Math.round(h); if (bOn && window.gtSetBan) window.gtSetBan(bH);
-    }).catch(() => {});
+      dbg('banner tamaño ' + JSON.stringify(sz)); bH = Math.round(h); if (bOn && window.gtSetBan) window.gtSetBan(bH);
+    }).catch(e => dbg('listener banner falla: ' + em(e)));
+    M.addListener('bannerAdFailedToLoad', e => dbg('banner sin anuncio: ' + em(e))).catch(() => {});
+    M.addListener('bannerAdLoaded', () => dbg('banner anuncio cargado')).catch(() => {});
     window.gtBanner = on => {
-      bOn = !!on;
+      bOn = !!on; dbg('banner ' + (on ? 'mostrar' : 'ocultar'));
       if (on) {
         if (window.gtSetBan) window.gtSetBan(bH || 56);
-        start().then(() => bShown ? M.resumeBanner() : M.showBanner({ adId: BAN_ID, adSize: 'ADAPTIVE_BANNER', position: 'BOTTOM_CENTER', margin: 0, isTesting: TEST }).then(() => { bShown = true; }))
-          .catch(() => { if (window.gtSetBan) window.gtSetBan(0); });
+        start().then(() => bShown ? M.resumeBanner() : M.showBanner({ adId: BAN_ID, adSize: 'ADAPTIVE_BANNER', position: 'BOTTOM_CENTER', margin: 0, isTesting: TEST }).then(() => { bShown = true; dbg('banner mostrado'); }))
+          .catch(e => { dbg('banner falla: ' + em(e)); if (window.gtSetBan) window.gtSetBan(0); });
       } else {
         if (window.gtSetBan) window.gtSetBan(0);
         if (bShown) M.hideBanner().catch(() => {});
