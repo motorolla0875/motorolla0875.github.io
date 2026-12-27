@@ -1148,7 +1148,7 @@
     // cuerpo de cristal
     if (z1 > hz) {
       strip3(L + 0.12, L + 0.88, z0, z1, S);
-      const g = ctx.createLinearGradient(0, proj(z1).y, 0, proj(z0).y); g.addColorStop(0, 'rgba(255,210,80,0.18)'); g.addColorStop(1, held ? 'rgba(255,200,80,0.55)' : 'rgba(255,190,60,0.45)');
+      const g = ctx.createLinearGradient(0, proj(z1).y, 0, proj(z0).y); g.addColorStop(0, 'rgba(255,210,80,0.3)'); g.addColorStop(1, held ? 'rgba(255,200,80,0.55)' : 'rgba(255,190,60,0.45)');
       ctx.fillStyle = g; ctx.fill(); ctx.lineWidth = 2; ctx.strokeStyle = hexA(gold, 0.9); ctx.stroke();
       // riel central
       ctx.save(); ctx.globalCompositeOperation = 'lighter';
@@ -1174,7 +1174,7 @@
       ctx.lineWidth = 2; ctx.strokeStyle = '#ffffff'; ctx.stroke();
       // ícono de mantener: dos rayitas
       const cy = (yN + yF) / 2, cx = x3(L + 0.5, (z0 + hz) / 2), r = Math.max(4, 16 * sN);
-      ctx.fillStyle = '#ffffff'; ctx.fillRect(cx - r * 1.1, cy - r, r * 0.7, r * 2); ctx.fillRect(cx + r * 0.4, cy - r, r * 0.7, r * 2);
+      ctx.lineWidth = Math.max(2, 3 * sN); ctx.strokeStyle = '#ffffff'; ctx.beginPath(); ctx.arc(cx, cy, r, 0, 7); ctx.stroke(); ctx.fillStyle = '#ffffff'; ctx.beginPath(); ctx.arc(cx, cy, r * 0.45, 0, 7); ctx.fill();
     } else if (held) { // chispas en la línea mientras se mantiene
       const x = x3(L + 0.5, 0), y = proj(0).y; ctx.save(); ctx.globalCompositeOperation = 'lighter';
       const rg = ctx.createRadialGradient(x, y, 0, x, y, 60); rg.addColorStop(0, 'rgba(255,230,140,0.9)'); rg.addColorStop(1, 'rgba(255,160,40,0)'); ctx.fillStyle = rg; ctx.beginPath(); ctx.arc(x, y, 60, 0, 7); ctx.fill(); ctx.restore();
