@@ -203,7 +203,7 @@
     $('#rgSfx').value = settings.sfx; $('#rgSfx').oninput = e => { settings.sfx = +e.target.value; saveSettings(); applyVolumes(); };
     $('#rgSfx').onchange = () => click();
     $('#rgKick').value = settings.kick; $('#rgKick').oninput = e => { settings.kick = +e.target.value; saveSettings(); };
-    $('#rgKick').onchange = () => playKick();
+    $('#rgKick').onchange = () => { if (settings.kick > 0) play('kick', 1.1 * settings.kick); };
     $('#rgMus').value = settings.music; $('#rgMus').oninput = e => { settings.music = +e.target.value; saveSettings(); applyVolumes(); };
   }
   function applyVolumes() { try { if (sndGain) sndGain.gain.value = settings.sfx; if (fxBus) fxBus.gain.value = 0.9 * settings.sfx; if (lead) lead.volume.value = -2 + 20 * Math.log10(Math.max(0.05, settings.music)); } catch (e) {} }
@@ -348,7 +348,8 @@
       cnt: { perfect: 0, great: 0, good: 0, miss: 0 }, fx: [], pops: [], keyGlow: [0, 0, 0, 0], laneErr: [0, 0, 0, 0],
       travel: travelFor(notes) * (diff === 'hard' ? 0.85 : diff === 'easy' ? 1.12 : 1), gap: minGap(notes), over: false, pulse: 0, lastBeat: -1, shake: 0,
       energy: 0, power: 0, fever: false, punch: 0, beams: [], banner: null, flash: 0, holdTick: 0, lastPulseBeat: -1,
-      paused: false, resumeAt: -1e9, revived: false };
+      paused: false, resumeAt: -1e9, revived: false,
+      piano: (WORLDS.find(w => w.songs.includes(song.id)) || {}).section === 'piano' };
     scheduleMusic(G, -LEAD);
     startCountdown(G);
     kick();
@@ -612,7 +613,7 @@
       judge(best, j);
       if (best.name) lead.triggerAttackRelease(best.name, Math.max(best.dur, 0.35) + 0.4, Tone.now(), j === 'good' ? 0.7 : 0.95);
       
-      if (best.hold) { best.holding = id; touches.set(id, best); holdStart(best); } else playKick();
+      if (best.hold) { best.holding = id; touches.set(id, best); holdStart(best); } else playKick(noteAt(best));
     } else {
       // toque en el vacío: corta el combo y suena una nota apagada
       playKick();
@@ -720,14 +721,14 @@
   function powerSound() { fx('boom_E1'); fx('swPower'); arp(['E5', 'A5', 'C#6', 'E6', 'A6'], 0.05); }
 
   // ---------- sonidos grabados y voces (Pixabay) ----------
-  const SND = {}, SND_LIST = ['kick', 'hold808', 'countdown', 'button', 'record', 'levelup', 'bonus', 'daily', 'coins', 'voz/great', 'voz/awesome', 'voz/insane', 'voz/superb', 'voz/epic', 'voz/crazy', 'voz/magnificent', 'voz/unimaginable'];
+  const SND = {}, SND_LIST = ['kick', 'laser', 'countdown', 'button', 'record', 'levelup', 'bonus', 'daily', 'coins', 'voz/great', 'voz/awesome', 'voz/insane', 'voz/superb', 'voz/epic', 'voz/crazy', 'voz/magnificent', 'voz/unimaginable'];
   let sndGain = null, lastVoice = 0;
   function loadSnd() {
     if (sndGain) return;
     try {
       sndGain = new Tone.Gain(settings.sfx).toDestination();
       const raw = Tone.getContext().rawContext;
-      SND_LIST.forEach(n => fetch('sfx/' + n + '.mp3').then(r => r.arrayBuffer()).then(b => raw.decodeAudioData(b)).then(d => { SND[n] = d; }).catch(() => {}));
+      SND_LIST.forEach(n => fetch('sfx/' + n + (n === 'laser' ? '.wav' : '.mp3')).then(r => r.arrayBuffer()).then(b => raw.decodeAudioData(b)).then(d => { SND[n] = d; }).catch(() => {}));
     } catch (e) {}
   }
   function play(n, vol, delay) {
@@ -738,12 +739,14 @@
       src.start(raw.currentTime + (delay || 0));
     } catch (e) {}
   }
-  function playH(n, vol, at) { // como play(), pero devuelve la manija para poder cortarlo
+  function playH(n, vol, at, loop) { // como play(), pero devuelve la manija para poder cortarlo
     const d = SND[n]; if (!d || !sndGain) return null;
     try {
       const raw = Tone.getContext().rawContext, src = raw.createBufferSource(), g = raw.createGain();
-      src.buffer = d; g.gain.value = vol; src.connect(g); g.connect(sndGain.input);
-      src.start(Math.max(raw.currentTime, at == null ? 0 : at)); return { src, g };
+      const t = Math.max(raw.currentTime, at == null ? 0 : at);
+      src.buffer = d; src.loop = !!loop; src.connect(g); g.connect(sndGain.input);
+      if (loop) { g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(vol, t + 0.02); } else g.gain.value = vol;
+      src.start(t); return { src, g };
     } catch (e) { return null; }
   }
   function fadeOut(h, tau) {
@@ -751,9 +754,11 @@
     try { const raw = Tone.getContext().rawContext, now = raw.currentTime; h.g.gain.cancelScheduledValues(now); h.g.gain.setValueAtTime(h.g.gain.value, now);
       h.g.gain.setTargetAtTime(0, now, tau || 0.06); h.src.stop(now + 0.6); } catch (e) {}
   }
-  // bombo al tocar (cada toque) y 808 largo mientras sostenés una nota larga
-  function playKick() { if (settings.kick > 0) play('kick', 1.1 * settings.kick); }
-  function holdStart(n) { if (settings.kick > 0) n.hs = playH('hold808', 1.0 * settings.kick); }
+  // bombo al tocar: suena justo en el golpe de la canción (el momento exacto de la nota), aunque el dedo llegue un poquito antes.
+  // En la sección Piano no hay bombo. Mientras sostenés una nota larga suena el láser hasta que soltás.
+  function noteAt(n) { return G.t0 + n.t; } // momento de la nota en el reloj del audio (mismo que la música)
+  function playKick(at) { if (settings.kick > 0 && !(G && G.piano)) playH('kick', 1.1 * settings.kick, at); }
+  function holdStart(n) { if (settings.kick > 0) n.hs = playH('laser', 0.55 * settings.kick, noteAt(n), true); }
   function holdStop(n) { if (n && n.hs) { fadeOut(n.hs, n.holdDone ? 0.12 : 0.05); n.hs = null; } }
   // cuenta 3-2-1-GO: el "GO" cae justo cuando arranca la canción
   let cdSrc = null;
