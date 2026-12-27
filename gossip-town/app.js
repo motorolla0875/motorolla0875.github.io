@@ -17,9 +17,10 @@
   // ── AdMob (dmith.builds, app Gossip Town) ──
   const AD_ID = IOS ? 'ca-app-pub-2217401957684585/2437621649' : 'ca-app-pub-2217401957684585/7957773149';
   const M = P.AdMob;
+  const TEST = (() => { try { return localStorage.getItem('gt_adtest') === '1'; } catch (e) { return false; } })(); // modo prueba (se activa tocando 5 veces la versión)
   if (M) {
     let ready = null, loaded = false;
-    const load = () => M.prepareRewardVideoAd({ adId: AD_ID }).then(() => { loaded = true; }).catch(() => { loaded = false; setTimeout(load, 30000); });
+    const load = () => M.prepareRewardVideoAd({ adId: AD_ID, isTesting: TEST }).then(() => { loaded = true; }).catch(() => { loaded = false; setTimeout(load, 30000); });
     const start = () => ready || (ready = (async () => {
       try { await M.initialize({}); } catch (e) {}
       try { const ci = await M.requestConsentInfo(); if (ci && ci.isConsentFormAvailable && ci.status === 'REQUIRED') await M.showConsentForm(); } catch (e) {}
@@ -35,7 +36,7 @@
         const ok = await Promise.race([start(), new Promise(r => setTimeout(() => r(false), 4000))]);
         if (!ok) return finish(false);
         try {
-          if (!loaded) await M.prepareRewardVideoAd({ adId: AD_ID });
+          if (!loaded) await M.prepareRewardVideoAd({ adId: AD_ID, isTesting: TEST });
           hs.push(await M.addListener('onRewardedVideoAdReward', () => { got = true; }));
           hs.push(await M.addListener('onRewardedVideoAdDismissed', () => finish(got)));
           hs.push(await M.addListener('onRewardedVideoAdFailedToShow', () => finish(false)));
@@ -51,7 +52,7 @@
     let iLoaded = false, iBusy = false, iWait = 60000;
     const loadI = () => {
       if (iLoaded || iBusy) return; iBusy = true;
-      start().then(() => M.prepareInterstitial({ adId: INT_ID }))
+      start().then(() => M.prepareInterstitial({ adId: INT_ID, isTesting: TEST }))
         .then(() => { iLoaded = true; iBusy = false; iWait = 60000; })
         .catch(() => { iBusy = false; setTimeout(loadI, iWait); iWait = Math.min(iWait * 2, 600000); }); // si no hay anuncio, reintenta con calma
     };
@@ -82,7 +83,7 @@
       bOn = !!on;
       if (on) {
         if (window.gtSetBan) window.gtSetBan(bH || 56);
-        start().then(() => bShown ? M.resumeBanner() : M.showBanner({ adId: BAN_ID, adSize: 'ADAPTIVE_BANNER', position: 'BOTTOM_CENTER', margin: 0 }).then(() => { bShown = true; }))
+        start().then(() => bShown ? M.resumeBanner() : M.showBanner({ adId: BAN_ID, adSize: 'ADAPTIVE_BANNER', position: 'BOTTOM_CENTER', margin: 0, isTesting: TEST }).then(() => { bShown = true; }))
           .catch(() => { if (window.gtSetBan) window.gtSetBan(0); });
       } else {
         if (window.gtSetBan) window.gtSetBan(0);
