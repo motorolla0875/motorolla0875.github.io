@@ -692,8 +692,10 @@
     fxReady = (async () => { for (const [name, dur, fn] of jobs) { try { FX[name] = (await Tone.Offline(fn, dur)).get(); } catch (e) {} } })();
     return fxReady;
   }
+  // Sección Piano: mientras tocás solo suena el piano (sin bombo, láser, efectos, voces ni cuenta hablada)
+  function pianoQuiet() { return !!(G && G.piano && !G.over && $('#menu').classList.contains('hidden')); }
   function fx(name, vol, delay) {
-    const b = FX[name]; if (!b) return;
+    const b = FX[name]; if (!b || pianoQuiet()) return;
     try {
       const raw = Tone.getContext().rawContext;
       if (!fxBus) { fxBus = raw.createGain(); fxBus.gain.value = 0.9 * settings.sfx; fxBus.connect(master ? master.input : raw.destination); }
@@ -732,7 +734,7 @@
     } catch (e) {}
   }
   function play(n, vol, delay) {
-    const d = SND[n]; if (!d || !sndGain) return;
+    const d = SND[n]; if (!d || !sndGain || (pianoQuiet() && n !== 'button')) return;
     try {
       const raw = Tone.getContext().rawContext, src = raw.createBufferSource(), g = raw.createGain();
       src.buffer = d; g.gain.value = vol == null ? 1 : vol; src.connect(g); g.connect(sndGain.input);
@@ -740,7 +742,7 @@
     } catch (e) {}
   }
   function playH(n, vol, at, loop) { // como play(), pero devuelve la manija para poder cortarlo
-    const d = SND[n]; if (!d || !sndGain) return null;
+    const d = SND[n]; if (!d || !sndGain || pianoQuiet()) return null;
     try {
       const raw = Tone.getContext().rawContext, src = raw.createBufferSource(), g = raw.createGain();
       const t = Math.max(raw.currentTime, at == null ? 0 : at);
