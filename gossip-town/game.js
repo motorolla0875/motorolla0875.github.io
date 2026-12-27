@@ -13,7 +13,7 @@ const MAXEN = 100, REGEN = 120000;
 const CHAINS = ['coffee', 'bakery', 'tools', 'flower', 'sea', 'tea'];
 const GEN_AFTER = { coffee: -1, bakery: -1, tools: 0, flower: 3, sea: 6, tea: 9 }; // unlocked after progress
 const PEOPLE = ['rose', 'sam', 'nora', 'leo', 'victoria'];
-const VERSION = '1.0.7';
+const VERSION = '1.0.8';
 
 /* ---------------- texts ---------------- */
 const NAMES = {
@@ -1149,7 +1149,8 @@ function show(s) {
   cur = s; screenMus = s === 'board' ? 'board' : 'cafe'; playMusic(screenMus);
   renderPills();
   if (s === 'cafe') { renderRoom(); }
-  if (s === 'board') { fillOrders(); layoutBoard(); renderBoard(); tutUpdate(); if (S.lvWin) setTimeout(openWin, 600); }
+  if (s === 'board') { fillOrders(); layoutBoard(); renderBoard(); tutUpdate(); if (S.lvWin) setTimeout(openWin, 600);
+    if (adRenov) { adRenov = false; tryInter(true); } } // después de renovar, al volver a jugar (por cualquier botón) sale un intersticial
   try { window.gtBanner && window.gtBanner(s === 'board' && !S.lvWin); } catch (e) {}
   if (s === 'map') renderMap();
 }
@@ -1158,7 +1159,7 @@ window.addEventListener('resize', () => { if (cur === 'board') layoutBoard(); if
 setInterval(() => { tickEnergy(); if (cur !== 'load') renderPills(); }, 1000);
 
 /* buttons */
-$('#cPlay').onclick = () => { snd('tic1', .35); if (adRenov) { adRenov = false; tryInter(true).then(() => show('board')); } else show('board'); };
+$('#cPlay').onclick = () => { snd('tic1', .35); show('board'); };
 $('#cTask').onclick = () => { snd('tic1', .35); if (adPend) tryInter().then(() => openTasks()); else openTasks(); };
 $('#cMap').onclick = () => { snd('tic1', .35); show('map'); };
 $('#cSet').onclick = () => { snd('tic1', .35); openSettings(); };
