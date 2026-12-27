@@ -1245,7 +1245,7 @@
   function drawOverlay(dt) {
     const t = performance.now() / 1000;
     // fiebre: llamas en los bordes
-    if (false) {
+    if (G.fever || G.power > 0) {
       ctx.save(); ctx.globalCompositeOperation = 'lighter';
       const col = G.power > 0 ? [80, 160, 255] : [255, 120, 30];
       for (const side of [0, 1]) {
