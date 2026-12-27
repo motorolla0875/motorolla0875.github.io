@@ -13,7 +13,7 @@ const MAXEN = 100, REGEN = 120000;
 const CHAINS = ['coffee', 'bakery', 'tools', 'flower', 'sea', 'tea'];
 const GEN_AFTER = { coffee: -1, bakery: -1, tools: 0, flower: 3, sea: 6, tea: 9 }; // unlocked after progress
 const PEOPLE = ['rose', 'sam', 'nora', 'leo', 'victoria'];
-const VERSION = '1.0.8';
+const VERSION = '1.0.9';
 
 /* ---------------- texts ---------------- */
 const NAMES = {
@@ -925,7 +925,7 @@ function openSettings() {
     <button id="sLang"><img src="img/st_lang_on.webp">${langName[LANG]}</button>
     <button id="sHelp"><img src="img/st_help_on.webp">${t('help')}</button>
     <button id="sShop"><img src="img/st_shop.webp">${t('shop')}</button>
-  </div>${window.gtShowAch ? `<div class="row"><button class="btn sm" id="sAch">🏆 ${t('achBtn')}</button></div>` : ''}<div class="row"><button class="btn sm" id="sRate">${t('rateBtn')} ★★★★★</button></div><p class="muted"><span id="sVer">Gossip Town · ${t('version')} ${VERSION}${localStorage.getItem('gt_adtest') === '1' ? ' · TEST ADS' : ''}</span><br><a class="lnk" href="https://motorolla0875.github.io/gossip-town/privacy/" target="_blank" rel="noopener">${t('privacy')}</a></p>`);
+  </div>${window.gtShowAch ? `<div class="row"><button class="btn sm" id="sAch">🏆 ${t('achBtn')}</button></div>` : ''}<div class="row"><button class="btn sm" id="sRate">${t('rateBtn')} ★★★★★</button></div><p class="muted"><span id="sVer">Gossip Town · ${t('version')} ${VERSION}</span><br><a class="lnk" href="https://motorolla0875.github.io/gossip-town/privacy/" target="_blank" rel="noopener">${t('privacy')}</a></p>`);
   $('#sMus').onclick = () => { S.mus ^= 1; save(); if (S.mus) { curMus = ''; playMusic(screenMus); } else music.pause(); openSettings(); };
   $('#sSnd').onclick = () => { S.snd ^= 1; save(); snd('tic1', .35); openSettings(); };
   $('#sVib').onclick = () => { S.vib ^= 1; save(); vib(30); openSettings(); };
@@ -933,10 +933,6 @@ function openSettings() {
   $('#sHelp').onclick = () => popup(t('help'), `<img class="bigimg" src="img/cat_4.webp"><p>${t('helpTx')}</p><div class="row"><button class="btn" id="hOk">${t('ok')}</button></div>`) || ($('#hOk').onclick = closePop);
   $('#sShop').onclick = openShop;
   $('#sRate').onclick = () => { S.rated = 0; askRate(); };
-  // modo de prueba de anuncios escondido: tocar 5 veces la versión (para comprobar que banner e intersticial funcionan)
-  let vt = 0; $('#sVer').onclick = () => { if (++vt < 5) return; vt = 0; const on = localStorage.getItem('gt_adtest') !== '1';
-    try { localStorage.setItem('gt_adtest', on ? '1' : '0'); } catch (e) {}
-    toast(on ? 'TEST ADS ON · cerrá y abrí el juego' : 'TEST ADS OFF · cerrá y abrí el juego', 3000); closePop(); };
   if ($('#sAch')) $('#sAch').onclick = () => window.gtShowAch();
 }
 
@@ -1150,7 +1146,7 @@ function show(s) {
   renderPills();
   if (s === 'cafe') { renderRoom(); }
   if (s === 'board') { fillOrders(); layoutBoard(); renderBoard(); tutUpdate(); if (S.lvWin) setTimeout(openWin, 600);
-    if (adRenov) { adRenov = false; tryInter(true); } } // después de renovar, al volver a jugar (por cualquier botón) sale un intersticial
+  }
   try { window.gtBanner && window.gtBanner(s === 'board' && !S.lvWin); } catch (e) {}
   if (s === 'map') renderMap();
 }
@@ -1159,7 +1155,7 @@ window.addEventListener('resize', () => { if (cur === 'board') layoutBoard(); if
 setInterval(() => { tickEnergy(); if (cur !== 'load') renderPills(); }, 1000);
 
 /* buttons */
-$('#cPlay').onclick = () => { snd('tic1', .35); show('board'); };
+$('#cPlay').onclick = () => { snd('tic1', .35); show('board'); tryInter(true); }; // cada vez que se toca "Jugar" sale un intersticial
 $('#cTask').onclick = () => { snd('tic1', .35); if (adPend) tryInter().then(() => openTasks()); else openTasks(); };
 $('#cMap').onclick = () => { snd('tic1', .35); show('map'); };
 $('#cSet').onclick = () => { snd('tic1', .35); openSettings(); };

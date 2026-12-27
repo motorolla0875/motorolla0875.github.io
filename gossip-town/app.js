@@ -17,7 +17,8 @@
   // ── AdMob (dmith.builds, app Gossip Town) ──
   const AD_ID = IOS ? 'ca-app-pub-2217401957684585/2437621649' : 'ca-app-pub-2217401957684585/7957773149';
   const M = P.AdMob;
-  const TEST = (() => { try { return localStorage.getItem('gt_adtest') === '1'; } catch (e) { return false; } })(); // modo prueba (se activa tocando 5 veces la versión)
+  const TEST = false; // anuncios reales (versión para producción)
+  try { localStorage.removeItem('gt_adtest'); } catch (e) {}
   // en modo prueba se ve en pantalla qué pasa con cada anuncio (para encontrar fallas)
   const em = e => { try { return (e && (e.message || e.errorMessage || e.code)) || JSON.stringify(e); } catch (x) { return String(e); } };
   const dbg = m => { if (!TEST) return; try { let d = document.getElementById('adlog');
