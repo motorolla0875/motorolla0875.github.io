@@ -808,16 +808,16 @@ function openWin() {
     else { const f = el.querySelector('.wbar i'); if (f) f.style.width = (pct * 81.6) + '%'; if (can) { snd('premio', .5); const u = el.querySelector('.wunlock'); u && u.classList.add('wgo'); } }
   };
   setTimeout(() => requestAnimationFrame(step), 500);
-  const done = go => () => {
+  const done = (go, rate = true) => () => {
     snd('tic1', .35); S.lvWin = null; save(); el.classList.remove('on'); el.innerHTML = '';
     tryInter().then(shown => {
       go();
-      if (!shown && !S.rated && w.lv % 3 === 0) setTimeout(askRate, 700); // cada 3 niveles, hasta que diga "Ya califiqué"
+      if (rate && !shown && !S.rated && w.lv % 3 === 0) setTimeout(askRate, 700); // cada 3 niveles, hasta que diga "Ya califiqué"
     });
   };
   const nx = $('#wNext'); if (nx) nx.onclick = done(() => { fillOrders(); show('board'); });
   const cf = $('#wCafe'); if (cf) cf.onclick = done(() => show('cafe'));
-  const rn = $('#wRen'); if (rn) rn.onclick = done(() => { show('cafe'); setTimeout(openTasks, 350); });
+  const rn = $('#wRen'); if (rn) rn.onclick = done(() => { show('cafe'); setTimeout(openTasks, 350); }, false);
 }
 
 /* ---------------- anuncios intersticiales (solo en la app) ---------------- */
