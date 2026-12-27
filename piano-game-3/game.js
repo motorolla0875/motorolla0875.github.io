@@ -1144,11 +1144,11 @@
   function strip3(fa, fb, za, zb, S) { ctx.beginPath(); for (let k = 0; k <= S; k++) { const z = za + (zb - za) * k / S; const x = x3(fa, z), y = proj(z).y; k ? ctx.lineTo(x, y) : ctx.moveTo(x, y); } for (let k = S; k >= 0; k--) { const z = za + (zb - za) * k / S; ctx.lineTo(x3(fb, z), proj(z).y); } ctx.closePath(); }
   function drawHold3(n, z0, z1, tileZ) {
     const L = n.lane, held = n.holding, gold = G.power > 0 ? '#9fd4ff' : '#ffd23f', gold2 = G.power > 0 ? '#3a7bff' : '#ff8a1f';
-    const hz = Math.min(z1, z0 + tileZ * 0.55), S = 10, t = performance.now() / 1000;
+    const hz = Math.min(z1, z0 + tileZ * 0.8), S = 10, t = performance.now() / 1000;
     // cuerpo de cristal
     if (z1 > hz) {
       strip3(L + 0.12, L + 0.88, z0, z1, S);
-      const g = ctx.createLinearGradient(0, proj(z1).y, 0, proj(z0).y); g.addColorStop(0, 'rgba(255,210,80,0.18)'); g.addColorStop(1, held ? 'rgba(255,200,80,0.55)' : 'rgba(255,190,60,0.32)');
+      const g = ctx.createLinearGradient(0, proj(z1).y, 0, proj(z0).y); g.addColorStop(0, 'rgba(255,210,80,0.18)'); g.addColorStop(1, held ? 'rgba(255,200,80,0.55)' : 'rgba(255,190,60,0.45)');
       ctx.fillStyle = g; ctx.fill(); ctx.lineWidth = 2; ctx.strokeStyle = hexA(gold, 0.9); ctx.stroke();
       // riel central
       ctx.save(); ctx.globalCompositeOperation = 'lighter';
@@ -1173,7 +1173,7 @@
       const g = ctx.createLinearGradient(0, yF, 0, yN); g.addColorStop(0, gold); g.addColorStop(1, gold2); ctx.fillStyle = g; ctx.fill();
       ctx.lineWidth = 2; ctx.strokeStyle = '#ffffff'; ctx.stroke();
       // ícono de mantener: dos rayitas
-      const cy = (yN + yF) / 2, cx = x3(L + 0.5, (z0 + hz) / 2), r = Math.max(3, 10 * sN);
+      const cy = (yN + yF) / 2, cx = x3(L + 0.5, (z0 + hz) / 2), r = Math.max(4, 16 * sN);
       ctx.fillStyle = '#ffffff'; ctx.fillRect(cx - r * 1.1, cy - r, r * 0.7, r * 2); ctx.fillRect(cx + r * 0.4, cy - r, r * 0.7, r * 2);
     } else if (held) { // chispas en la línea mientras se mantiene
       const x = x3(L + 0.5, 0), y = proj(0).y; ctx.save(); ctx.globalCompositeOperation = 'lighter';
