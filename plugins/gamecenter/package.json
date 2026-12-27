@@ -1,0 +1,9 @@
+{
+  "name": "capacitor-gamecenter-local",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Plugin propio (dmith.builds): Game Center (entrar, desbloquear logros y ver logros) para iPhone.",
+  "main": "index.js",
+  "files": ["index.js", "ios/Sources", "Package.swift"],
+  "capacitor": { "ios": { "src": "ios" } }
+}
