@@ -261,7 +261,7 @@
   function scheduleMusic(g, from) {
     const song = g.song;
     g.acc = makeSampler(-11);
-    g.drums = song.drums ? {
+    g.drums = song.drums && !g.piano ? { // en la sección Piano no hay batería
       k: new Tone.MembraneSynth({ pitchDecay: 0.03, octaves: 6, envelope: { attack: 0.001, decay: 0.35, sustain: 0, release: 0.1 } }).connect(master),
       s: new Tone.NoiseSynth({ noise: { type: 'white' }, envelope: { attack: 0.001, decay: 0.16, sustain: 0 } }).connect(master),
       h: new Tone.MetalSynth({ envelope: { attack: 0.001, decay: 0.05, release: 0.01 }, harmonicity: 5.1, resonance: 4000, octaves: 1.5 }).connect(master)
