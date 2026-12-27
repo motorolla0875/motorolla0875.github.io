@@ -823,9 +823,9 @@ function openWin() {
 /* ---------------- anuncios intersticiales (solo en la app) ---------------- */
 // 1.º a los 5 min de juego, 2.º 6 min o más después del 1.º, 3.º 10 min después, 4.º 15 min, 5.º 30 min; después ninguno más.
 // Se vuelve a contar al abrir de nuevo el juego (o si estuvo más de 30 min en segundo plano).
-// Solo salen al terminar un nivel; si en ese momento no había anuncio cargado, sale al tocar para ir a renovar.
+// Salen al terminar un nivel y al tocar "Jugar" después de terminar una renovación; si no había anuncio cargado, sale al tocar para ir a renovar.
 const AD_GAPS = [5, 6, 10, 15, 30].map(m => m * 60000);
-let adPlay = 0, adMark = 0, adN = 0, adPend = false, adHid = 0;
+let adPlay = 0, adMark = 0, adN = 0, adPend = false, adHid = 0, adRenov = false;
 setInterval(() => { if (!document.hidden) adPlay += 1000; }, 1000);
 document.addEventListener('visibilitychange', () => {
   if (document.hidden) adHid = Date.now();
@@ -1092,7 +1092,8 @@ function doTask() {
     im.style.cssText = `left:${20 + Math.random() * 60}%;top:${45 + Math.random() * 35}%;width:${100 + Math.random() * 60}px`; scr.appendChild(im); setTimeout(() => im.remove(), 1150);
   }, i * 120);
   const finish = () => {
-    S.task++;
+    S.task++; adRenov = true; // al tocar "Jugar" después de renovar se puede mostrar un intersticial
+
     const areaDone = S.task >= A.tasks.length;
     save(); renderRoom(); renderPills();
     const after = () => {
@@ -1152,7 +1153,7 @@ window.addEventListener('resize', () => { if (cur === 'board') layoutBoard(); if
 setInterval(() => { tickEnergy(); if (cur !== 'load') renderPills(); }, 1000);
 
 /* buttons */
-$('#cPlay').onclick = () => { snd('tic1', .35); show('board'); };
+$('#cPlay').onclick = () => { snd('tic1', .35); if (adRenov) { adRenov = false; tryInter().then(() => show("board")); } else show('board'); };
 $('#cTask').onclick = () => { snd('tic1', .35); if (adPend) tryInter().then(() => openTasks()); else openTasks(); };
 $('#cMap').onclick = () => { snd('tic1', .35); show('map'); };
 $('#cSet').onclick = () => { snd('tic1', .35); openSettings(); };
