@@ -16,6 +16,8 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
+        with:
+          sparse-checkout: piano-game-3-ios
       - run: pip install pyjwt cryptography requests
       - name: Cargar en App Store Connect
         env:
