@@ -1485,7 +1485,6 @@
   let adEnds = 0, adBusy = false;
   const adTest = /[?&]anuncios=prueba/.test(location.search);
   const AM = () => { try { return NATIVE && window.Capacitor.Plugins.AdMob || null; } catch (e) { return null; } };
-  const BIL = () => { try { return NATIVE && window.Capacitor.Plugins.Billing || null; } catch (e) { return null; } };
   const adsOn = () => !AD.owned && (!!AM() || adTest);
   const waitP = (p, ms) => Promise.race([Promise.resolve(p), new Promise((_, no) => setTimeout(() => no(new Error('timeout')), ms))]);
   let adReady = false, interOk = false, rewOk = false, price = 'US$ 4.99';
@@ -1568,24 +1567,49 @@
     if (BAN_H) { BAN_H = 0; resize(); }
   }
 
-  /* pago único con Google Play Billing (plugin propio "Billing") */
-  async function billInit() {
-    const B = BIL(); if (!B) return;
-    try { const r = await waitP(B.init({ id: PRODUCT }), 10000); if (r && r.price) price = r.price; if (r && r.owned) setOwned(true); } catch (e) {}
+    /* pago único con RevenueCat (proyecto "Piano Game 3"), como en las otras apps */
+  const RC_KEY = 'goog_ElHZFMUuwUJTgiFUWIQedCmKZQS';
+  const PUR = () => { try { return NATIVE && window.Capacitor.Plugins.Purchases || null; } catch (e) { return null; } };
+  let rcOk = false, rcStarting = null, rcProd = null;
+  const isMine = id => { id = String(id || ''); return id === PRODUCT || id.indexOf(PRODUCT + ':') === 0; };
+  const ownsIn = ci => !!ci && ((ci.allPurchasedProductIdentifiers || []).some(isMine) || (ci.nonSubscriptionTransactions || []).some(t => isMine(t.productIdentifier)));
+  async function rcLoad() {
+    try { const r = await PUR().getProducts({ productIdentifiers: [PRODUCT], type: 'NON_SUBSCRIPTION' }); rcProd = (r.products || []).find(p => isMine(p.identifier)) || null; if (rcProd && rcProd.priceString) price = rcProd.priceString; } catch (e) {}
   }
+  function rcStart() {
+    if (rcOk) return Promise.resolve(true);
+    if (rcStarting) return rcStarting;
+    return rcStarting = (async () => {
+      const P = PUR(); if (!P) { rcStarting = null; return false; }
+      try { await waitP(P.configure({ apiKey: RC_KEY }), 10000); rcOk = true; } catch (e) {}
+      if (rcOk) {
+        await rcLoad();
+        try { P.addCustomerInfoUpdateListener(ci => { if (ownsIn(ci)) setOwned(true); }); } catch (e) {}
+        try { const r = await P.getCustomerInfo(); if (ownsIn(r && r.customerInfo)) setOwned(true); } catch (e) {}
+        paintPromo();
+      }
+      rcStarting = null; return rcOk;
+    })();
+  }
+  async function billInit() { if (PUR()) await rcStart(); }
   function setOwned(v) {
+    if (AD.owned === !!v && v) return;
     AD.owned = !!v; adSave();
     if (v) { const M = AM(); if (M && banShown) { try { M.removeBanner().catch(() => {}); } catch (e) {} banShown = false; } bannerOff(); }
     paintPromo(); if (!$('#settings').classList.contains('hidden')) buildSettings();
   }
   async function buyNoAds() {
-    const B = BIL(); if (!B) { toast(adTest ? ax('bought') : ax('web')); if (adTest) setOwned(true); return; }
-    try { const r = await B.buy({ id: PRODUCT }); if (r && r.owned) { setOwned(true); toast(ax('bought')); } }
-    catch (e) { if (!(e && /cancel/i.test(e.message || ''))) toast(ax('failed') + (e && e.message ? ' (' + e.message + ')' : '')); }
+    const P = PUR(); if (!P) { toast(adTest ? ax('bought') : ax('web')); if (adTest) setOwned(true); return; }
+    if (!(await rcStart())) { toast(ax('failed') + ' (RC)'); return; }
+    if (!rcProd) await rcLoad();
+    if (!rcProd) { toast(ax('failed') + ' (sin producto)'); return; }
+    try { const r = await P.purchaseStoreProduct({ product: rcProd }); if (ownsIn(r && r.customerInfo) || r) { setOwned(true); toast(ax('bought')); } }
+    catch (e) { if (!(e && (e.userCancelled || /cancel/i.test(String(e.message || ''))))) toast(ax('failed') + (e && e.message ? ' (' + e.message + ')' : '')); }
   }
   async function restoreNoAds() {
-    const B = BIL(); if (!B) { toast(ax('web')); return; }
-    try { const r = await waitP(B.restore({ id: PRODUCT }), 15000); if (r && r.owned) { setOwned(true); toast(ax('bought')); } else toast(ax('nothing')); } catch (e) { toast(ax('failed')); }
+    const P = PUR(); if (!P) { toast(ax('web')); return; }
+    if (!(await rcStart())) { toast(ax('failed')); return; }
+    try { const r = await waitP(P.restorePurchases(), 20000); if (ownsIn(r && r.customerInfo)) { setOwned(true); toast(ax('bought')); } else toast(ax('nothing')); } catch (e) { toast(ax('failed')); }
   }
   let toastT = 0;
   function toast(t) { let e = document.getElementById('toast'); if (!e) { e = document.createElement('div'); e.id = 'toast'; document.body.appendChild(e); } e.textContent = t; e.classList.add('on'); clearTimeout(toastT); toastT = setTimeout(() => e.classList.remove('on'), 2400); }
