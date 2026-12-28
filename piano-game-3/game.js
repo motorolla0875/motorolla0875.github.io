@@ -1116,8 +1116,9 @@
       if (n.judged && n.judged !== 'miss' && !n.hold) {
         const k = (performance.now() - n.hitAt) / 240; if (k > 1) continue;
         const a = x3(n.lane + 0.05, 0), b = x3(n.lane + 0.95, 0), w = b - a;
-        ctx.save(); ctx.globalCompositeOperation = 'lighter'; ctx.globalAlpha = 1 - k; ctx.fillStyle = '#a8fbff';
-        ctx.fillRect(a - k * w * 0.2, hy - 30 * (1 + k), w * (1 + k * 0.4), 30 * (1 + k)); ctx.restore(); continue;
+        const cx = (a + b) / 2, rg = ctx.createRadialGradient(cx, hy, 0, cx, hy, w * (0.6 + k * 0.5));
+        rg.addColorStop(0, `rgba(190,252,255,${0.8 * (1 - k)})`); rg.addColorStop(1, 'rgba(120,240,255,0)');
+        ctx.save(); ctx.globalCompositeOperation = 'lighter'; ctx.fillStyle = rg; ctx.beginPath(); ctx.ellipse(cx, hy, w * (0.6 + k * 0.5), 26 + k * 20, 0, 0, 7); ctx.fill(); ctx.restore(); continue;
       }
       if (n.hold && n.judged && n.judged !== 'miss') z0 = Math.max(0, z0);
       z1 = Math.min(z1, 1.05); if (z1 <= z0) continue;
