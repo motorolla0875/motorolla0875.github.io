@@ -99,7 +99,7 @@
   function loadAudio() {
     if (buffers) return Promise.resolve();
     return new Promise((res, rej) => {
-      const urls = {}; SAMPLE_NOTES.forEach(n => urls[n] = n.replace('#', 's') + '.mp3');
+      const urls = {}; SAMPLE_NOTES.forEach(n => urls[n] = localAudio(n.replace('#', 's') + '.mp3'));
       master = new Tone.Gain(0.9).toDestination();
       reverb = new Tone.Reverb({ decay: 1.8, wet: 0.22 }).connect(master);
       buffers = new Tone.ToneAudioBuffers({ urls, baseUrl: BASE, onload: () => {
@@ -174,7 +174,10 @@
   function songAuthor(s) { return (s.authors && (s.authors[L] || (L !== 'es' && s.authors.en))) || s.author; }
   function worldName(w) { return w.name[L] || (WN[w.name.en] || {})[L] || w.name.en; }
   const DIFFS = ['easy', 'normal', 'hard'];
-  function audioUrl(s) { return s.remote && !(NATIVE && s.bundled) ? 'https://dmith.app/piano3/' + s.audio : s.audio; }
+  // en iPhone los audios incluidos en la app van con extensión .bin (el visor de iOS corta los .mp3 que se piden con fetch)
+  const AEXT = IOS ? '.bin' : null;
+  const localAudio = p => AEXT ? p.replace(/\.(mp3|wav)$/, AEXT) : p;
+  function audioUrl(s) { return s.remote && !(NATIVE && s.bundled) ? 'https://dmith.app/piano3/' + s.audio : localAudio(s.audio); }
   function coverOf(s) { return s.cover || ('img/c_' + s.id + '.jpg'); }
   function songById(id) { return SONGS.find(s => s.id === id); }
   function starsHtml(n, crown) { return [0, 1, 2].map(i => `<img class="${i < n ? 'on' : ''}" src="img/ic_star.png">`).join('') + (crown ? '<img class="crown" src="img/ic_crown.png">' : ''); }
@@ -810,7 +813,7 @@
     try {
       sndGain = new Tone.Gain(settings.sfx).toDestination();
       const raw = Tone.getContext().rawContext;
-      SND_LIST.filter(n => !SND[n]).forEach(n => fetch('sfx/' + n + (n === 'laser' ? '.wav' : '.mp3')).then(r => r.arrayBuffer()).then(b => raw.decodeAudioData(b)).then(d => { SND[n] = d; }).catch(() => {}));
+      SND_LIST.filter(n => !SND[n]).forEach(n => fetch(localAudio('sfx/' + n + (n === 'laser' ? '.wav' : '.mp3'))).then(r => r.arrayBuffer()).then(b => raw.decodeAudioData(b)).then(d => { SND[n] = d; }).catch(() => {}));
     } catch (e) {}
   }
   function play(n, vol, delay) {

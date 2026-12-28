@@ -49,6 +49,9 @@ jobs:
             curl -sfL -o www/music/$id.mp3 https://dmith.app/piano3/music/$id.mp3 || { echo "::error::no se pudo bajar la canción $id de dmith.app"; exit 1; }
           done
           ls www/samples | wc -l; ls www/music | wc -l
+          # iOS: el visor de Capacitor responde los .mp3/.wav pedidos con fetch como si fueran video (solo 2 bytes): se renombran a .bin
+          for f in $(find www/samples www/music www/sfx -type f \( -name '*.mp3' -o -name '*.wav' \)); do mv "$f" "${f%.*}.bin"; done
+          ls www/samples | head -3; ls www/sfx | head -3
           cat > capacitor.config.json <<JSON
           { "appId": "com.dmithbuilds.pianogame3", "appName": "Piano Game 3", "webDir": "www", "backgroundColor": "#07031a",
             "ios": { "backgroundColor": "#07031a", "contentInset": "never" } }
