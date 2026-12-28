@@ -144,6 +144,18 @@ jobs:
               }
 
               @PluginMethod
+              public void getPlayer(PluginCall call) {
+                  PlayGames.getPlayersClient(getActivity()).getCurrentPlayer().addOnCompleteListener(t -> {
+                      JSObject r = new JSObject();
+                      if (t.isSuccessful() && t.getResult() != null) {
+                          r.put("id", t.getResult().getPlayerId());
+                          r.put("name", t.getResult().getDisplayName());
+                      }
+                      call.resolve(r);
+                  });
+              }
+
+              @PluginMethod
               public void showAchievements(PluginCall call) {
                   PlayGames.getAchievementsClient(getActivity()).getAchievementsIntent()
                       .addOnSuccessListener(i -> { getActivity().startActivityForResult(i, 9001); call.resolve(); })

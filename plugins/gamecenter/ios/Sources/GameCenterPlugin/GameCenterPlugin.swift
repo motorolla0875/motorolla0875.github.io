@@ -14,7 +14,8 @@ public class GameCenterPlugin: CAPPlugin, CAPBridgedPlugin, GKGameCenterControll
         CAPPluginMethod(name: "unlockAchievement", returnType: CAPPluginReturnPromise),
         CAPPluginMethod(name: "showAchievements", returnType: CAPPluginReturnPromise),
         CAPPluginMethod(name: "submitScore", returnType: CAPPluginReturnPromise),
-        CAPPluginMethod(name: "showLeaderboard", returnType: CAPPluginReturnPromise)
+        CAPPluginMethod(name: "showLeaderboard", returnType: CAPPluginReturnPromise),
+        CAPPluginMethod(name: "getPlayer", returnType: CAPPluginReturnPromise)
     ]
 
     private var loginVC: UIViewController?
@@ -92,6 +93,13 @@ public class GameCenterPlugin: CAPPlugin, CAPBridgedPlugin, GKGameCenterControll
         GKLeaderboard.submitScore(score, context: 0, player: GKLocalPlayer.local, leaderboardIDs: [id]) { err in
             call.resolve(["ok": err == nil])
         }
+    }
+
+    // id y nombre del jugador de Game Center (para el ranking propio del juego)
+    @objc func getPlayer(_ call: CAPPluginCall) {
+        let p = GKLocalPlayer.local
+        guard p.isAuthenticated else { call.resolve([:]); return }
+        call.resolve(["id": p.gamePlayerID, "name": p.displayName])
     }
 
     @objc func showLeaderboard(_ call: CAPPluginCall) {
