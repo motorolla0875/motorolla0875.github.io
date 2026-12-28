@@ -1544,7 +1544,7 @@
   async function buyNoAds() {
     const B = BIL(); if (!B) { toast(adTest ? ax('bought') : ax('web')); if (adTest) setOwned(true); return; }
     try { const r = await B.buy({ id: PRODUCT }); if (r && r.owned) { setOwned(true); toast(ax('bought')); } }
-    catch (e) { if (!(e && /cancel/i.test(e.message || ''))) toast(ax('failed')); }
+    catch (e) { if (!(e && /cancel/i.test(e.message || ''))) toast(ax('failed') + (e && e.message ? ' (' + e.message + ')' : '')); }
   }
   async function restoreNoAds() {
     const B = BIL(); if (!B) { toast(ax('web')); return; }
