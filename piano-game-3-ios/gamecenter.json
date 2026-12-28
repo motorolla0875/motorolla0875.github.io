@@ -1,0 +1,648 @@
+{
+ "achievements": [
+  {
+   "key": "first_song",
+   "points": 10,
+   "en": [
+    "First Song",
+    "Finish your first song."
+   ],
+   "es": [
+    "Primera canción",
+    "Termina tu primera canción."
+   ],
+   "pt": [
+    "Primeira música",
+    "Termine sua primeira música."
+   ]
+  },
+  {
+   "key": "three_stars",
+   "points": 15,
+   "en": [
+    "Shining Star",
+    "Get 3 stars in a song."
+   ],
+   "es": [
+    "Estrella brillante",
+    "Consigue 3 estrellas en una canción."
+   ],
+   "pt": [
+    "Estrela brilhante",
+    "Ganhe 3 estrelas em uma música."
+   ]
+  },
+  {
+   "key": "full_combo",
+   "points": 30,
+   "en": [
+    "Flawless",
+    "Finish a song on Normal or Hard without missing a note."
+   ],
+   "es": [
+    "Impecable",
+    "Termina una canción en Normal o Difícil sin fallar ninguna nota."
+   ],
+   "pt": [
+    "Impecável",
+    "Termine uma música no Normal ou Difícil sem errar nenhuma nota."
+   ]
+  },
+  {
+   "key": "grade_s",
+   "points": 30,
+   "en": [
+    "Rank S",
+    "Get an S grade in a song."
+   ],
+   "es": [
+    "Rango S",
+    "Consigue la nota S en una canción."
+   ],
+   "pt": [
+    "Rank S",
+    "Tire nota S em uma música."
+   ]
+  },
+  {
+   "key": "combo50",
+   "points": 15,
+   "en": [
+    "Combo 50",
+    "Reach a 50-note combo."
+   ],
+   "es": [
+    "Combo 50",
+    "Llega a un combo de 50 notas."
+   ],
+   "pt": [
+    "Combo 50",
+    "Chegue a um combo de 50 notas."
+   ]
+  },
+  {
+   "key": "combo100",
+   "points": 25,
+   "en": [
+    "Combo 100",
+    "Reach a 100-note combo."
+   ],
+   "es": [
+    "Combo 100",
+    "Llega a un combo de 100 notas."
+   ],
+   "pt": [
+    "Combo 100",
+    "Chegue a um combo de 100 notas."
+   ]
+  },
+  {
+   "key": "combo250",
+   "points": 40,
+   "en": [
+    "Combo 250",
+    "Reach a 250-note combo."
+   ],
+   "es": [
+    "Combo 250",
+    "Llega a un combo de 250 notas."
+   ],
+   "pt": [
+    "Combo 250",
+    "Chegue a um combo de 250 notas."
+   ]
+  },
+  {
+   "key": "combo500",
+   "points": 60,
+   "en": [
+    "Combo 500",
+    "Reach a 500-note combo."
+   ],
+   "es": [
+    "Combo 500",
+    "Llega a un combo de 500 notas."
+   ],
+   "pt": [
+    "Combo 500",
+    "Chegue a um combo de 500 notas."
+   ]
+  },
+  {
+   "key": "stars25",
+   "points": 20,
+   "en": [
+    "25 Stars",
+    "Collect 25 stars."
+   ],
+   "es": [
+    "25 estrellas",
+    "Junta 25 estrellas."
+   ],
+   "pt": [
+    "25 estrelas",
+    "Junte 25 estrelas."
+   ]
+  },
+  {
+   "key": "stars100",
+   "points": 35,
+   "en": [
+    "100 Stars",
+    "Collect 100 stars."
+   ],
+   "es": [
+    "100 estrellas",
+    "Junta 100 estrellas."
+   ],
+   "pt": [
+    "100 estrelas",
+    "Junte 100 estrelas."
+   ]
+  },
+  {
+   "key": "stars250",
+   "points": 50,
+   "en": [
+    "250 Stars",
+    "Collect 250 stars."
+   ],
+   "es": [
+    "250 estrellas",
+    "Junta 250 estrellas."
+   ],
+   "pt": [
+    "250 estrelas",
+    "Junte 250 estrelas."
+   ]
+  },
+  {
+   "key": "stars500",
+   "points": 75,
+   "en": [
+    "500 Stars",
+    "Collect 500 stars."
+   ],
+   "es": [
+    "500 estrellas",
+    "Junta 500 estrellas."
+   ],
+   "pt": [
+    "500 estrelas",
+    "Junte 500 estrelas."
+   ]
+  },
+  {
+   "key": "songs25",
+   "points": 20,
+   "en": [
+    "25 Songs",
+    "Play 25 different songs."
+   ],
+   "es": [
+    "25 canciones",
+    "Juega 25 canciones distintas."
+   ],
+   "pt": [
+    "25 músicas",
+    "Jogue 25 músicas diferentes."
+   ]
+  },
+  {
+   "key": "songs100",
+   "points": 50,
+   "en": [
+    "100 Songs",
+    "Play 100 different songs."
+   ],
+   "es": [
+    "100 canciones",
+    "Juega 100 canciones distintas."
+   ],
+   "pt": [
+    "100 músicas",
+    "Jogue 100 músicas diferentes."
+   ]
+  },
+  {
+   "key": "worlds5",
+   "points": 20,
+   "en": [
+    "Explorer",
+    "Unlock 5 worlds."
+   ],
+   "es": [
+    "Explorador",
+    "Desbloquea 5 mundos."
+   ],
+   "pt": [
+    "Explorador",
+    "Desbloqueie 5 mundos."
+   ]
+  },
+  {
+   "key": "worlds10",
+   "points": 35,
+   "en": [
+    "Globetrotter",
+    "Unlock 10 worlds."
+   ],
+   "es": [
+    "Trotamundos",
+    "Desbloquea 10 mundos."
+   ],
+   "pt": [
+    "Viajante",
+    "Desbloqueie 10 mundos."
+   ]
+  },
+  {
+   "key": "worlds_all",
+   "points": 60,
+   "en": [
+    "Master of Worlds",
+    "Unlock every world."
+   ],
+   "es": [
+    "Amo de los mundos",
+    "Desbloquea todos los mundos."
+   ],
+   "pt": [
+    "Mestre dos mundos",
+    "Desbloqueie todos os mundos."
+   ]
+  },
+  {
+   "key": "piano_first",
+   "points": 10,
+   "en": [
+    "Pianist",
+    "Play your first song in the Piano section."
+   ],
+   "es": [
+    "Pianista",
+    "Juega tu primera canción en la sección Piano."
+   ],
+   "pt": [
+    "Pianista",
+    "Jogue sua primeira música na seção Piano."
+   ]
+  },
+  {
+   "key": "piano10",
+   "points": 35,
+   "en": [
+    "Concert Pianist",
+    "Play 10 songs in the Piano section."
+   ],
+   "es": [
+    "Pianista de concierto",
+    "Juega 10 canciones en la sección Piano."
+   ],
+   "pt": [
+    "Pianista de concerto",
+    "Jogue 10 músicas na seção Piano."
+   ]
+  },
+  {
+   "key": "virtuoso",
+   "points": 50,
+   "en": [
+    "Virtuoso",
+    "Get 3 stars in a song of the Virtuoso world."
+   ],
+   "es": [
+    "Virtuoso",
+    "Consigue 3 estrellas en una canción del mundo Virtuoso."
+   ],
+   "pt": [
+    "Virtuoso",
+    "Ganhe 3 estrelas em uma música do mundo Virtuoso."
+   ]
+  },
+  {
+   "key": "daily3",
+   "points": 15,
+   "en": [
+    "Daily Player",
+    "Complete 3 daily challenges."
+   ],
+   "es": [
+    "Jugador diario",
+    "Completa 3 desafíos del día."
+   ],
+   "pt": [
+    "Jogador diário",
+    "Complete 3 desafios do dia."
+   ]
+  },
+  {
+   "key": "daily7",
+   "points": 30,
+   "en": [
+    "Week of Music",
+    "Complete 7 daily challenges."
+   ],
+   "es": [
+    "Semana de música",
+    "Completa 7 desafíos del día."
+   ],
+   "pt": [
+    "Semana de música",
+    "Complete 7 desafios do dia."
+   ]
+  },
+  {
+   "key": "daily30",
+   "points": 60,
+   "en": [
+    "Month of Music",
+    "Complete 30 daily challenges."
+   ],
+   "es": [
+    "Mes de música",
+    "Completa 30 desafíos del día."
+   ],
+   "pt": [
+    "Mês de música",
+    "Complete 30 desafios do dia."
+   ]
+  },
+  {
+   "key": "power10",
+   "points": 15,
+   "en": [
+    "Power Up",
+    "Use POWER 10 times."
+   ],
+   "es": [
+    "Con poder",
+    "Usa el PODER 10 veces."
+   ],
+   "pt": [
+    "Com poder",
+    "Use o PODER 10 vezes."
+   ]
+  },
+  {
+   "key": "fever50",
+   "points": 30,
+   "en": [
+    "Fever Master",
+    "Enter Fever mode 50 times."
+   ],
+   "es": [
+    "Maestro del Fever",
+    "Entra en modo Fever 50 veces."
+   ],
+   "pt": [
+    "Mestre do Fever",
+    "Entre no modo Fever 50 vezes."
+   ]
+  },
+  {
+   "key": "hard_clear",
+   "points": 25,
+   "en": [
+    "Brave",
+    "Clear a song on Hard."
+   ],
+   "es": [
+    "Valiente",
+    "Supera una canción en Difícil."
+   ],
+   "pt": [
+    "Corajoso",
+    "Complete uma música no Difícil."
+   ]
+  },
+  {
+   "key": "coins1000",
+   "points": 15,
+   "en": [
+    "Saver",
+    "Win 1,000 coins."
+   ],
+   "es": [
+    "Ahorrador",
+    "Gana 1.000 monedas."
+   ],
+   "pt": [
+    "Poupador",
+    "Ganhe 1.000 moedas."
+   ]
+  },
+  {
+   "key": "coins10000",
+   "points": 40,
+   "en": [
+    "Rich",
+    "Win 10,000 coins."
+   ],
+   "es": [
+    "Millonario",
+    "Gana 10.000 monedas."
+   ],
+   "pt": [
+    "Rico",
+    "Ganhe 10.000 moedas."
+   ]
+  },
+  {
+   "key": "perfect100",
+   "points": 30,
+   "en": [
+    "Perfectionist",
+    "Get 100 Perfect hits in one song."
+   ],
+   "es": [
+    "Perfeccionista",
+    "Consigue 100 golpes Perfectos en una canción."
+   ],
+   "pt": [
+    "Perfeccionista",
+    "Acerte 100 Perfeitos em uma música."
+   ]
+  },
+  {
+   "key": "tiles_mode",
+   "points": 10,
+   "en": [
+    "Classic Style",
+    "Clear a song in Tiles mode."
+   ],
+   "es": [
+    "Estilo clásico",
+    "Supera una canción en el modo Teclas."
+   ],
+   "pt": [
+    "Estilo clássico",
+    "Complete uma música no modo Teclas."
+   ]
+  }
+ ],
+ "leaderboards": [
+  {
+   "key": "total",
+   "en": "Total Score",
+   "es": "Puntaje total",
+   "pt": "Pontuação total"
+  },
+  {
+   "key": "stars",
+   "en": "Total Stars",
+   "es": "Estrellas totales",
+   "pt": "Estrelas totais"
+  },
+  {
+   "key": "combo",
+   "en": "Best Combo",
+   "es": "Mejor combo",
+   "pt": "Melhor combo"
+  },
+  {
+   "key": "piano",
+   "en": "Pianist Score",
+   "es": "Puntaje de pianista",
+   "pt": "Pontuação de pianista"
+  },
+  {
+   "key": "neon",
+   "en": "Neon City",
+   "es": "Ciudad Neón",
+   "pt": "Cidade Neon"
+  },
+  {
+   "key": "popave",
+   "en": "Pop Avenue",
+   "es": "Avenida Pop",
+   "pt": "Avenida Pop"
+  },
+  {
+   "key": "club",
+   "en": "Laser Club",
+   "es": "Club Láser",
+   "pt": "Clube Laser"
+  },
+  {
+   "key": "latina",
+   "en": "Latin Fiesta",
+   "es": "Fiesta Latina",
+   "pt": "Festa Latina"
+  },
+  {
+   "key": "garaje",
+   "en": "Garage Rock",
+   "es": "Garaje Rock",
+   "pt": "Garagem Rock"
+  },
+  {
+   "key": "festival",
+   "en": "Big Festival",
+   "es": "Gran Festival",
+   "pt": "Grande Festival"
+  },
+  {
+   "key": "verano",
+   "en": "Summer Party",
+   "es": "Fiesta de Verano",
+   "pt": "Festa de Verão"
+  },
+  {
+   "key": "calle",
+   "en": "Hip Hop Street",
+   "es": "Calle Hip Hop",
+   "pt": "Rua Hip Hop"
+  },
+  {
+   "key": "carnaval",
+   "en": "Carnival",
+   "es": "Carnaval",
+   "pt": "Carnaval"
+  },
+  {
+   "key": "arena",
+   "en": "Rock Arena",
+   "es": "Arena Rock",
+   "pt": "Arena Rock"
+  },
+  {
+   "key": "forja",
+   "en": "Steel Forge",
+   "es": "Forja de Acero",
+   "pt": "Forja de Aço"
+  },
+  {
+   "key": "galaxia",
+   "en": "Galaxy",
+   "es": "Galaxia",
+   "pt": "Galáxia"
+  },
+  {
+   "key": "popstar",
+   "en": "Pop Star",
+   "es": "Estrella Pop",
+   "pt": "Estrela Pop"
+  },
+  {
+   "key": "azotea",
+   "en": "Urban Rooftop",
+   "es": "Azotea Urbana",
+   "pt": "Terraço Urbano"
+  },
+  {
+   "key": "volcan",
+   "en": "Volcano Rock",
+   "es": "Rock Volcán",
+   "pt": "Rock Vulcão"
+  },
+  {
+   "key": "trueno",
+   "en": "Thunder Mountain",
+   "es": "Montaña del Trueno",
+   "pt": "Montanha do Trovão"
+  },
+  {
+   "key": "playa",
+   "en": "Night Beach",
+   "es": "Playa de Noche",
+   "pt": "Praia à Noite"
+  },
+  {
+   "key": "dragon",
+   "en": "Dragon Fire",
+   "es": "Fuego de Dragón",
+   "pt": "Fogo de Dragão"
+  },
+  {
+   "key": "p_inicio",
+   "en": "First Notes",
+   "es": "Primeras Notas",
+   "pt": "Primeiras Notas"
+  },
+  {
+   "key": "p_peques",
+   "en": "Little Pianists",
+   "es": "Pequeños Pianistas",
+   "pt": "Pequenos Pianistas"
+  },
+  {
+   "key": "p_clasicos",
+   "en": "Great Classics",
+   "es": "Grandes Clásicos",
+   "pt": "Grandes Clássicos"
+  },
+  {
+   "key": "p_romanticos",
+   "en": "Romantic Night",
+   "es": "Noche Romántica",
+   "pt": "Noite Romântica"
+  },
+  {
+   "key": "p_virtuoso",
+   "en": "Virtuoso",
+   "es": "Virtuoso",
+   "pt": "Virtuoso"
+  }
+ ]
+}
