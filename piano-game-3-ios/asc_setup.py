@@ -263,7 +263,10 @@ def iap():
     print("compra países", len(terr), "ok" if r is not None else "fallo")
     # captura para la revisión
     rr = call("GET", f"https://api.appstoreconnect.apple.com/v2/inAppPurchases/{iid}/appStoreReviewScreenshot", ok=(200, 404))
-    if rr and rr.get("data"): print("captura compra ya está"); return
+    if rr and rr.get("data"):
+        if os.environ.get("REDO_SHOT"):
+            call("DELETE", f"/inAppPurchaseAppStoreReviewScreenshots/{rr['data']['id']}"); print("captura vieja borrada")
+        else: print("captura compra ya está"); return
     path = os.path.join(HERE, "iap-review.png"); data = open(path, "rb").read()
     r = call("POST", "/inAppPurchaseAppStoreReviewScreenshots", {"data": {"type": "inAppPurchaseAppStoreReviewScreenshots",
              "attributes": {"fileSize": len(data), "fileName": "iap-review.png"}, "relationships": {"inAppPurchaseV2": rel("inAppPurchases", iid)}}})
@@ -276,6 +279,9 @@ def iap():
     r = call("PATCH", f"/inAppPurchaseAppStoreReviewScreenshots/{sh['id']}", {"data": {"type": "inAppPurchaseAppStoreReviewScreenshots", "id": sh["id"],
              "attributes": {"uploaded": True, "sourceFileChecksum": hashlib.md5(data).hexdigest()}}})
     print("captura compra", "ok" if r is not None else "fallo")
+
+def iapshot():
+    os.environ["REDO_SHOT"] = "1"; iap()
 
 def pricing():
     # app gratis
@@ -373,7 +379,7 @@ def status():
     r = call("GET", f"/apps/{APP}/inAppPurchasesV2?limit=50")
     for x in r["data"]: print("compra", x["attributes"]["productId"], x["attributes"].get("state"))
 
-STAGES = {"bundle": bundle, "findapp": findapp, "listing": listing, "shots": shots, "gamecenter": gamecenter, "iap": iap, "pricing": pricing, "agerating": agerating, "review": review, "build": build, "status": status, "nochina": nochina}
+STAGES = {"bundle": bundle, "findapp": findapp, "listing": listing, "shots": shots, "gamecenter": gamecenter, "iap": iap, "pricing": pricing, "agerating": agerating, "review": review, "build": build, "status": status, "nochina": nochina, "iapshot": iapshot}
 for s in ONLY.split(","):
     STAGES[s]()
 print("FIN")
