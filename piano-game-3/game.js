@@ -385,19 +385,29 @@
       Object.keys(songBufs).forEach(k => { try { songBufs[k].dispose(); } catch (e) {} delete songBufs[k]; });
       try {
         if (song.chartUrl && !song.charts) song.charts = await fetch(song.chartUrl).then(r => r.json());
-        const r = await fetch(audioUrl(song)); if (!r.ok) throw new Error(r.status);
-        const total = +r.headers.get('content-length') || 0, reader = r.body && r.body.getReader ? r.body.getReader() : null;
-        let ab;
-        if (reader && total) {
-          const parts = []; let got = 0;
-          for (;;) { const { done, value } = await reader.read(); if (done) break; parts.push(value); got += value.length; $('#loadTxt').textContent = TX.download + ' ' + Math.min(99, Math.round(got / total * 100)) + '%'; }
-          const all = new Uint8Array(got); let o = 0; parts.forEach(p => { all.set(p, o); o += p.length; }); ab = all.buffer;
-        } else ab = await r.arrayBuffer();
-        $('#loadTxt').textContent = TX.loading;
-        const dec = await Tone.getContext().rawContext.decodeAudioData(ab);
+        // primero el archivo incluido en la app; si falla, se baja de dmith.app (y al revés)
+        const remoteUrl = song.remote ? 'https://dmith.app/piano3/' + song.audio : null;
+        const tries = [audioUrl(song)]; if (remoteUrl && !tries.includes(remoteUrl)) tries.push(remoteUrl);
+        let ab = null, dec = null, lastErr = null;
+        for (const url of tries) {
+          try {
+            const r = await fetch(url); if (!r.ok) throw new Error('http ' + r.status);
+            const total = +r.headers.get('content-length') || 0, reader = r.body && r.body.getReader ? r.body.getReader() : null;
+            if (reader && total) {
+              const parts = []; let got = 0;
+              for (;;) { const { done, value } = await reader.read(); if (done) break; parts.push(value); got += value.length; $('#loadTxt').textContent = TX.download + ' ' + Math.min(99, Math.round(got / total * 100)) + '%'; }
+              const all = new Uint8Array(got); let o = 0; parts.forEach(p => { all.set(p, o); o += p.length; }); ab = all.buffer;
+            } else ab = await r.arrayBuffer();
+            if (!ab || ab.byteLength < 1000) throw new Error('corto ' + (ab ? ab.byteLength : 0));
+            $('#loadTxt').textContent = TX.loading;
+            dec = await Tone.getContext().rawContext.decodeAudioData(ab);
+            break;
+          } catch (e) { lastErr = e; ab = null; dec = null; }
+        }
+        if (!dec) throw lastErr || new Error('sin audio');
         songBufs[song.id] = new Tone.ToneAudioBuffer(dec);
       } catch (e) {
-        $('#loadTxt').textContent = TX.noNet; setTimeout(() => { $('#loading').classList.add('hidden'); showMenu(); }, 2200); return;
+        $('#loadTxt').textContent = TX.noNet + (NATIVE ? ' (' + String((e && e.message) || e).slice(0, 60) + ')' : ''); setTimeout(() => { $('#loading').classList.add('hidden'); showMenu(); }, 3500); return;
       }
       $('#loading').classList.add('hidden');
     }
