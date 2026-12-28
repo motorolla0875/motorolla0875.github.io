@@ -94,6 +94,7 @@
   const SAMPLE_NOTES = ['A0', 'C1', 'D#1', 'F#1', 'A1', 'C2', 'D#2', 'F#2', 'A2', 'C3', 'D#3', 'F#3', 'A3', 'C4', 'D#4', 'F#4', 'A4',
     'C5', 'D#5', 'F#5', 'A5', 'C6', 'D#6', 'F#6', 'A6', 'C7'];
   const NATIVE = !!(window.Capacitor && window.Capacitor.isNativePlatform && window.Capacitor.isNativePlatform());
+  const IOS = (() => { try { return NATIVE && window.Capacitor.getPlatform() === 'ios'; } catch (e) { return false; } })();
   const BASE = NATIVE ? 'samples/' : 'https://tonejs.github.io/audio/salamander/';
   function loadAudio() {
     if (buffers) return Promise.resolve();
@@ -451,7 +452,9 @@
   const PGS_LB = {"total": "CgkI6rmc1OEIEAIQHg", "stars": "CgkI6rmc1OEIEAIQHw", "combo": "CgkI6rmc1OEIEAIQIA", "piano": "CgkI6rmc1OEIEAIQIQ", "neon": "CgkI6rmc1OEIEAIQIg", "popave": "CgkI6rmc1OEIEAIQIw", "club": "CgkI6rmc1OEIEAIQJA", "latina": "CgkI6rmc1OEIEAIQJQ", "garaje": "CgkI6rmc1OEIEAIQJg", "festival": "CgkI6rmc1OEIEAIQJw", "verano": "CgkI6rmc1OEIEAIQKA", "calle": "CgkI6rmc1OEIEAIQKQ", "carnaval": "CgkI6rmc1OEIEAIQKg", "arena": "CgkI6rmc1OEIEAIQKw", "forja": "CgkI6rmc1OEIEAIQLA", "galaxia": "CgkI6rmc1OEIEAIQLQ", "popstar": "CgkI6rmc1OEIEAIQLg", "azotea": "CgkI6rmc1OEIEAIQLw", "volcan": "CgkI6rmc1OEIEAIQMA", "trueno": "CgkI6rmc1OEIEAIQMQ", "playa": "CgkI6rmc1OEIEAIQMg", "dragon": "CgkI6rmc1OEIEAIQMw", "p_inicio": "CgkI6rmc1OEIEAIQNA", "p_peques": "CgkI6rmc1OEIEAIQNQ", "p_clasicos": "CgkI6rmc1OEIEAIQNg", "p_romanticos": "CgkI6rmc1OEIEAIQNw", "p_virtuoso": "CgkI6rmc1OEIEAIQOA"};
   const st = Object.assign({ power: 0, fever: 0, daily: 0, coinsWon: 0, bestCombo: 0, ach: {} }, store.get('stats', {}));
   function saveStats() { store.set('stats', st); }
-  const PGS = () => { try { const C = window.Capacitor; return C && C.isNativePlatform && C.isNativePlatform() && C.Plugins && C.Plugins.PlayGames ? C.Plugins.PlayGames : null; } catch (e) { return null; } };
+  const PGS = () => { try { const C = window.Capacitor; return C && C.isNativePlatform && C.isNativePlatform() && C.Plugins && (IOS ? C.Plugins.GameCenter : C.Plugins.PlayGames) || null; } catch (e) { return null; } };
+  // en iPhone (Game Center) los logros se llaman pg3_<clave> y los rankings pg3lb_<clave>
+  if (IOS) { for (const k in PGS_ACH) PGS_ACH[k] = 'pg3_' + k; for (const k in PGS_LB) PGS_LB[k] = 'pg3lb_' + k; }
   let pgsOk = false;
   function logro(k) {
     if (!PGS_ACH[k]) return;
@@ -1461,10 +1464,12 @@
      - Banner abajo solo mientras se juega (la pista se achica para que no tape nada).
      - En el resultado siempre aparece "Calificar el juego" y, si hay anuncios, "Quitar anuncios".
      En la web no hay anuncios; con ?anuncios=prueba se simula todo para probarlo. */
-  const ADS = { app: 'ca-app-pub-2217401957684585~4211549928', inter: 'ca-app-pub-2217401957684585/9563114804',
+  const ADS = IOS ? { app: 'ca-app-pub-2217401957684585~1649121295', inter: 'ca-app-pub-2217401957684585/5686081993',
+    banner: 'ca-app-pub-2217401957684585/8431664834', premio: 'ca-app-pub-2217401957684585/7827516835' }
+    : { app: 'ca-app-pub-2217401957684585~4211549928', inter: 'ca-app-pub-2217401957684585/9563114804',
     banner: 'ca-app-pub-2217401957684585/1541154552', premio: 'ca-app-pub-2217401957684585/9517370004' };
   const PRODUCT = 'piano3_sin_anuncios';
-  const PLAY_URL = 'https://play.google.com/store/apps/details?id=music.games.piano3';
+  const PLAY_URL = IOS ? 'https://apps.apple.com/app/id6853229339?action=write-review' : 'https://play.google.com/store/apps/details?id=music.games.piano3';
   const AX = {
     es: ['Calificar el juego', '¿Te gusta el juego?', 'Quitar anuncios', '{p} · pago único, para siempre', 'Restaurar compra', '¡Gracias! Ya no vas a ver anuncios', 'No se completó la compra', 'No hay compras para restaurar', 'Disponible en la app', 'Sin anuncios ✓'],
     en: ['Rate the game', 'Enjoying the game?', 'Remove ads', '{p} · one-time payment, forever', 'Restore purchase', 'Thank you! No more ads', "The purchase wasn't completed", 'No purchases to restore', 'Available in the app', 'Ad-free ✓'],
@@ -1493,6 +1498,7 @@
   function adStart() { return adStarting || (adStarting = adStart0().finally(() => { adStarting = null; })); }
   async function adStart0() {
     const M = AM(); if (!M || AD.owned || adReady) return;
+    try { if (IOS) { const t = await waitP(M.trackingAuthorizationStatus(), 4000); if (t && t.status === 'notDetermined') await M.requestTrackingAuthorization(); } } catch (e) {}
     try { const ci = await waitP(M.requestConsentInfo(), 6000); if (ci && ci.isConsentFormAvailable && ci.status === 'REQUIRED') await M.showConsentForm(); } catch (e) {}
     try { await waitP(M.initialize({}), 8000); adReady = true; } catch (e) { return; }
     try {
@@ -1568,7 +1574,7 @@
   }
 
     /* pago único con RevenueCat (proyecto "Piano Game 3"), como en las otras apps */
-  const RC_KEY = 'goog_ElHZFMUuwUJTgiFUWIQedCmKZQS';
+  const RC_KEY = IOS ? 'appl_UYXfLCBypPeZvprDfBluiWPrzVM' : 'goog_ElHZFMUuwUJTgiFUWIQedCmKZQS';
   const PUR = () => { try { return NATIVE && window.Capacitor.Plugins.Purchases || null; } catch (e) { return null; } };
   let rcOk = false, rcStarting = null, rcProd = null;
   const isMine = id => { id = String(id || ''); return id === PRODUCT || id.indexOf(PRODUCT + ':') === 0; };

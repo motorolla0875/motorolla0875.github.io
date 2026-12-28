@@ -3,7 +3,7 @@ import UIKit
 import GameKit
 import Capacitor
 
-// Game Center: entra solo al abrir la app; logros y pantalla de logros.
+// Game Center: entra solo al abrir la app; logros, rankings y sus pantallas.
 @objc(GameCenterPlugin)
 public class GameCenterPlugin: CAPPlugin, CAPBridgedPlugin, GKGameCenterControllerDelegate {
     public let identifier = "GameCenterPlugin"
@@ -12,7 +12,9 @@ public class GameCenterPlugin: CAPPlugin, CAPBridgedPlugin, GKGameCenterControll
         CAPPluginMethod(name: "check", returnType: CAPPluginReturnPromise),
         CAPPluginMethod(name: "signIn", returnType: CAPPluginReturnPromise),
         CAPPluginMethod(name: "unlockAchievement", returnType: CAPPluginReturnPromise),
-        CAPPluginMethod(name: "showAchievements", returnType: CAPPluginReturnPromise)
+        CAPPluginMethod(name: "showAchievements", returnType: CAPPluginReturnPromise),
+        CAPPluginMethod(name: "submitScore", returnType: CAPPluginReturnPromise),
+        CAPPluginMethod(name: "showLeaderboard", returnType: CAPPluginReturnPromise)
     ]
 
     private var loginVC: UIViewController?
@@ -77,6 +79,25 @@ public class GameCenterPlugin: CAPPlugin, CAPBridgedPlugin, GKGameCenterControll
         DispatchQueue.main.async {
             guard GKLocalPlayer.local.isAuthenticated else { call.resolve(["shown": false]); return }
             let vc = GKGameCenterViewController(state: .achievements)
+            vc.gameCenterDelegate = self
+            self.present(vc)
+            call.resolve(["shown": true])
+        }
+    }
+
+    // rankings (marcadores): subir puntaje y ver la pantalla de rankings
+    @objc func submitScore(_ call: CAPPluginCall) {
+        guard let id = call.getString("id"), GKLocalPlayer.local.isAuthenticated else { call.resolve(["ok": false]); return }
+        let score = call.getInt("score") ?? 0
+        GKLeaderboard.submitScore(score, context: 0, player: GKLocalPlayer.local, leaderboardIDs: [id]) { err in
+            call.resolve(["ok": err == nil])
+        }
+    }
+
+    @objc func showLeaderboard(_ call: CAPPluginCall) {
+        DispatchQueue.main.async {
+            guard GKLocalPlayer.local.isAuthenticated else { call.resolve(["shown": false]); return }
+            let vc = GKGameCenterViewController(state: .leaderboards)
             vc.gameCenterDelegate = self
             self.present(vc)
             call.resolve(["shown": true])
