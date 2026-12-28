@@ -565,11 +565,16 @@
     if (!w) { w = { id: 'w:' + Date.now().toString(36) + Math.random().toString(36).slice(2, 10), name: RKT.p + ' ' + (1000 + Math.floor(Math.random() * 9000)) }; store.set('rkw', w); }
     return w;
   }
+  const miPais = (() => { // país del teléfono (para la bandera)
+    try { for (const x of [...(navigator.languages || []), navigator.language, Intl.DateTimeFormat().resolvedOptions().locale]) {
+      const m = String(x || '').match(/[-_]([A-Za-z]{2})\b/); if (m) return m[1].toUpperCase(); } } catch (e) {}
+    return ''; })();
+  const bandera = cc => /^[A-Z]{2}$/.test(cc || '') ? String.fromCodePoint(...[...cc].map(c => 0x1F1E6 + c.charCodeAt(0) - 65)) : '🌐';
   function rkFirma(s) { let h = 2166136261; for (let i = 0; i < s.length; i++) { h ^= s.charCodeAt(i); h = Math.imul(h, 16777619) >>> 0; } return h.toString(36); }
   async function pedirRanking(song, diff, score, notes) {
     try {
       const me = await quienSoy(); score = Math.max(0, Math.round(score));
-      const q = { song: song.id, diff, id: me.id, name: me.name, score, notes };
+      const q = { song: song.id, diff, id: me.id, name: me.name, score, notes, cc: miPais };
       q.sig = rkFirma([q.song, diff, me.id, score, notes, 'pg3-ranking-2026'].join('|'));
       const ctl = new AbortController(); const to = setTimeout(() => ctl.abort(), 7000);
       const r = await fetch(RANK_URL, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(q), signal: ctl.signal });
@@ -586,7 +591,7 @@
     $('#rkOf').textContent = RKT.of.replace('{n}', d.total.toLocaleString());
     $('#rkMsg').textContent = ''; $('#rkMsg').className = '';
     const list = $('#rkList');
-    list.innerHTML = d.list.map((e, i) => `<div class="rkrow${e.me ? ' me' : ''}${e.r <= 3 ? ' p' + e.r : ''}" style="animation-delay:${i * 45}ms"><b>#${e.r}</b><span>${esc(e.n)}</span><i>${e.s.toLocaleString()}</i></div>`).join('');
+    list.innerHTML = d.list.map((e, i) => `<div class="rkrow${e.me ? ' me' : ''}${e.r <= 3 ? ' p' + e.r : ''}" style="animation-delay:${i * 45}ms"><b>#${e.r}</b><span><em>${bandera(e.c)}</em>${esc(e.n)}</span><i>${e.s.toLocaleString()}</i></div>`).join('');
     const rows = [...list.children], mi = d.list.findIndex(e => e.me);
     const cur = $('#rkCur'), num = $('#rkNum');
     box.classList.remove('hidden', 'gold'); box.onclick = null;

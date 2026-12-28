@@ -280,3 +280,4 @@ body { background: #030110; }
 #rkOk:active { transform: translateY(2px); box-shadow: 0 2px 0 #1a7f95; }
 #resExtra .rkchip { color: #3cf0ff; cursor: pointer; }
 @media (max-height: 640px) { #rkNum { font-size: 40px; } .rkrow { padding: 3px 10px; font-size: 13px; } .rkglobe { display: none; } }
+.rkrow span em { font-style: normal; margin-right: 6px; }
