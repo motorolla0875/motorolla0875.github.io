@@ -306,7 +306,7 @@ def agerating():
     infos = call("GET", f"/apps/{APP}/appInfos")["data"]
     info = [x for x in infos if x["attributes"].get("appStoreState") != "READY_FOR_SALE"][0]["id"]
     d = call("GET", f"/appInfos/{info}/ageRatingDeclaration")["data"]
-    att = {k: v for k, v in (src or {}).items() if v is not None}
+    att = {k: v for k, v in (src or {}).items() if v is not None and k not in ("ageRatingOverride", "koreaAgeRatingOverride")}
     print("edad: copiando", sorted(att.keys()))
     r = call("PATCH", f"/ageRatingDeclarations/{d['id']}", {"data": {"type": "ageRatingDeclarations", "id": d["id"], "attributes": att}})
     print("edad", "ok" if r is not None else "fallo")
