@@ -72,11 +72,13 @@
   }
 
   // ---------- canvas ----------
-  let W = 0, H = 0, DPR = 1, OX = 0, LOWQ = false;
+  let W = 0, H = 0, DPR = 1, OX = 0, LOWQ = false, QL = 0; // QL: 0 alta, 1 media, 2 baja (se ajusta sola)
   let BAN_H = 0; // alto del banner de abajo (solo mientras se juega)
   function resize() {
-    DPR = Math.min(window.devicePixelRatio || 1, LOWQ ? 1.25 : 1.75);
     H = window.innerHeight - BAN_H; W = Math.min(window.innerWidth, Math.round(H * 0.6));
+    // cantidad máxima de píxeles a dibujar por cuadro: así anda igual de fluido en un celular chico o en una tablet grande
+    const budget = [1.3e6, 0.85e6, 0.55e6][QL];
+    DPR = Math.max(1, Math.min(window.devicePixelRatio || 1, [1.75, 1.35, 1][QL], Math.sqrt(budget / Math.max(1, W * H))));
     OX = Math.round((window.innerWidth - W) / 2);
     cv.style.width = W + 'px'; cv.style.height = H + 'px'; cv.style.left = OX + 'px';
     const hud = document.getElementById('hud'); hud.style.left = OX + 'px'; hud.style.right = OX + 'px';
@@ -1357,7 +1359,8 @@
     const active = G && !G.paused && !(G.over && !$('#result').classList.contains('hidden'));
     if (!active) { looping = false; if (G) drawFrame(0); return; }
     // calidad automática: si el celu no llega a ~45 cuadros por segundo, bajar resolución y efectos
-    if (!LOWQ && raw > 22 && raw < 200) { if (++slow > 90) { LOWQ = true; resize(); } } else if (raw < 18) slow = Math.max(0, slow - 1);
+    // calidad automática: si no llega a ~45 cuadros por segundo, baja un nivel (menos resolución y sin brillos caros)
+    if (QL < 2 && raw > 22 && raw < 200) { if (++slow > 75) { QL++; LOWQ = true; slow = 0; resize(); } } else if (raw < 18) slow = Math.max(0, slow - 1);
     watchAudio(now);
     drawFrame(dt);
     requestAnimationFrame(frame);
@@ -1444,15 +1447,15 @@
   }
 
   /* ---------- anuncios (AdMob) y "Quitar anuncios" (pago único) — solo en la app de Android ----------
-     - Los primeros 4 minutos de cada vez que se abre la app, sin anuncios.
-     - Después, intersticial cada vez que termina una canción (antes de la pantalla de resultado). Al dar play, nunca.
+     - Intersticial cada vez que termina una canción, Piano o Ritmo (antes de la pantalla de resultado). Al dar play, nunca.
+       Si no terminó de cargar, se espera hasta 4 s con "Cargando…".
      - Al volver del anuncio se rehace el audio (en Android el anuncio puede dejarlo mudo o lento).
      - Banner abajo solo mientras se juega (la pista se achica para que no tape nada).
      - En el resultado siempre aparece "Calificar el juego" y, si hay anuncios, "Quitar anuncios".
      En la web no hay anuncios; con ?anuncios=prueba se simula todo para probarlo. */
   const ADS = { app: 'ca-app-pub-2217401957684585~4211549928', inter: 'ca-app-pub-2217401957684585/9563114804',
     banner: 'ca-app-pub-2217401957684585/1541154552', premio: 'ca-app-pub-2217401957684585/9517370004' };
-  const FREE0 = 4 * 60000, PRODUCT = 'piano3_sin_anuncios';
+  const PRODUCT = 'piano3_sin_anuncios';
   const PLAY_URL = 'https://play.google.com/store/apps/details?id=music.games.piano3';
   const AX = {
     es: ['Calificar el juego', '¿Te gusta el juego?', 'Quitar anuncios', '{p} · pago único, para siempre', 'Restaurar compra', '¡Gracias! Ya no vas a ver anuncios', 'No se completó la compra', 'No hay compras para restaurar', 'Disponible en la app', 'Sin anuncios ✓'],
@@ -1471,7 +1474,7 @@
   const ax = (k, v) => { const i = AXK.indexOf(k); let t = (AX[L] || AX.en)[i] || AX.en[i]; if (v) for (const x in v) t = t.replace('{' + x + '}', v[x]); return t; };
   const AD = Object.assign({ owned: false }, store.get('ads', {}));
   const adSave = () => store.set('ads', AD);
-  const appStart = Date.now(); let adEnds = 0, adBusy = false; // los primeros 4 minutos de cada sesión, sin anuncios
+  let adEnds = 0, adBusy = false;
   const adTest = /[?&]anuncios=prueba/.test(location.search);
   const AM = () => { try { return NATIVE && window.Capacitor.Plugins.AdMob || null; } catch (e) { return null; } };
   const BIL = () => { try { return NATIVE && window.Capacitor.Plugins.Billing || null; } catch (e) { return null; } };
@@ -1479,7 +1482,9 @@
   const waitP = (p, ms) => Promise.race([Promise.resolve(p), new Promise((_, no) => setTimeout(() => no(new Error('timeout')), ms))]);
   let adReady = false, interOk = false, rewOk = false, price = 'US$ 4.99';
 
-  async function adStart() {
+  let adStarting = null;
+  function adStart() { return adStarting || (adStarting = adStart0().finally(() => { adStarting = null; })); }
+  async function adStart0() {
     const M = AM(); if (!M || AD.owned || adReady) return;
     try { const ci = await waitP(M.requestConsentInfo(), 6000); if (ci && ci.isConsentFormAvailable && ci.status === 'REQUIRED') await M.showConsentForm(); } catch (e) {}
     try { await waitP(M.initialize({}), 8000); adReady = true; } catch (e) { return; }
@@ -1490,15 +1495,25 @@
     loadInter(); loadRew();
     if (banWant) bannerOn();
   }
-  function loadInter() { const M = AM(); if (!M || !adReady || interOk || AD.owned) return; M.prepareInterstitial({ adId: ADS.inter }).then(() => { interOk = true; }).catch(() => setTimeout(loadInter, 30000)); }
+  function loadInter() { const M = AM(); if (!M || !adReady || interOk || AD.owned) return; M.prepareInterstitial({ adId: ADS.inter }).then(() => { interOk = true; }).catch(() => setTimeout(loadInter, 15000)); }
   function loadRew() { const M = AM(); if (!M || !adReady || rewOk || AD.owned) return; M.prepareRewardVideoAd({ adId: ADS.premio }).then(() => { rewOk = true; }).catch(() => setTimeout(loadRew, 30000)); }
   function fakeAd(txt) { return new Promise(res => { const o = document.createElement('div'); o.className = 'fake-ad'; o.innerHTML = '<div>' + txt + '</div><button>✕</button>'; document.body.appendChild(o); o.querySelector('button').onclick = () => { o.remove(); res(true); }; }); }
 
+  // si el anuncio todavía no cargó, muestra "Cargando…" y lo espera un ratito; si no llega, sigue sin trabarse
+  async function waitInter(ms) {
+    if (!adReady) adStart(); else loadInter();
+    const box = $('#adSim'); box.classList.remove('hidden');
+    const t0 = Date.now();
+    while (!interOk && Date.now() - t0 < ms) await waitMs(200);
+    box.classList.add('hidden');
+    return interOk;
+  }
   /* intersticial: devuelve true si se mostró (y ya se cerró) */
   function breakAd() {
-    if (!adsOn() || Date.now() - appStart < FREE0) return Promise.resolve(false);
+    if (!adsOn()) return Promise.resolve(false);
     if (adTest) return fakeAd('Anuncio de prueba (intersticial)').then(r => { needRebuild = true; return r; });
-    const M = AM(); if (!interOk) { loadInter(); return Promise.resolve(false); }
+    const M = AM();
+    if (!interOk) return waitInter(4000).then(r => r ? breakAd() : false);
     interOk = false; adBusy = true;
     return new Promise(ok => {
       let fin = false; const hs = [];
@@ -1583,7 +1598,8 @@
     if (AD.owned) return `<div class="row adsrow"><div class="lb">${ax('owned')}</div></div>`;
     return `<div class="row adsrow"><button id="setBuy" class="pbuy">${ax('remove')}<small>${ax('once', { p: price })}</small></button><button id="setRestore" class="link">${ax('restore')}</button></div>`;
   }
-  billInit().finally(() => { if (!AD.owned && AM()) setTimeout(adStart, 1500); });
+  if (!AD.owned && AM()) adStart(); // AdMob arranca enseguida, sin esperar a la tienda
+  billInit();
 
   resize();
 

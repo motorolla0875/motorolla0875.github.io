@@ -289,11 +289,13 @@ jobs:
               private BillingClient client;
               private ProductDetails details;
               private PluginCall buyCall;
+              private String why = "";
 
               private void res(PluginCall c, boolean owned) {
                   JSObject r = new JSObject();
                   r.put("owned", owned);
                   if (details != null && details.getOneTimePurchaseOfferDetails() != null) r.put("price", details.getOneTimePurchaseOfferDetails().getFormattedPrice());
+                  if (details == null) r.put("why", why);
                   c.resolve(r);
               }
 
@@ -334,6 +336,10 @@ jobs:
                   client.queryProductDetailsAsync(q, (br, result) -> {
                       List<ProductDetails> l = result.getProductDetailsList();
                       if (l != null && !l.isEmpty()) details = l.get(0);
+                      // motivo si Google no devuelve el producto (para diagnosticar)
+                      StringBuilder w = new StringBuilder("r" + br.getResponseCode());
+                      try { for (UnfetchedProduct u : result.getUnfetchedProductList()) w.append(" u").append(u.getStatusCode()); } catch (Throwable t) {}
+                      why = w.toString();
                       then.run();
                   });
               }
@@ -356,7 +362,7 @@ jobs:
               @PluginMethod
               public void buy(PluginCall c) {
                   connect(() -> load(c.getString("id"), () -> {
-                      if (details == null) { c.reject("sin producto"); return; }
+                      if (details == null) { c.reject("sin producto " + why); return; }
                       buyCall = c;
                       BillingFlowParams f = BillingFlowParams.newBuilder().setProductDetailsParamsList(Collections.singletonList(
                           BillingFlowParams.ProductDetailsParams.newBuilder().setProductDetails(details).build())).build();
