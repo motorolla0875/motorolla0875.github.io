@@ -3,7 +3,7 @@
 import os, sys, time, json, jwt, requests
 
 APP = os.environ.get("PG3_APP", "")
-BUNDLE = "music.games.piano3"
+BUNDLE = "com.dmithbuilds.pianogame3"
 BASE = "https://api.appstoreconnect.apple.com/v1"
 HERE = os.path.dirname(os.path.abspath(__file__))
 ONLY = sys.argv[1] if len(sys.argv) > 1 else "all"
