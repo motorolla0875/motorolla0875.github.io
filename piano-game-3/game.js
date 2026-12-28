@@ -538,6 +538,83 @@
     setTimeout(() => conectarPGS(false).then(ok => { if (!ok) conectarPGS(true); }), 1200);
   }
 
+  /* ---------- Ranking mundial por canción (servidor propio en dmith.app; nombre de Google Play Juegos o Game Center) ---------- */
+  const RK = {
+    es: { t: 'Ranking mundial', top: '¡Tenés el mejor puntaje del mundo en esta canción!', up: '¡Subiste {n} puestos!', top10: '¡Estás en el Top 10 del mundo!', of: '{n} jugadores', p: 'Jugador' },
+    en: { t: 'World ranking', top: 'You have the best score in the world on this song!', up: 'You climbed {n} places!', top10: "You're in the world Top 10!", of: '{n} players', p: 'Player' },
+    pt: { t: 'Ranking mundial', top: 'Você tem a melhor pontuação do mundo nesta música!', up: 'Você subiu {n} posições!', top10: 'Você está no Top 10 mundial!', of: '{n} jogadores', p: 'Jogador' },
+    fr: { t: 'Classement mondial', top: 'Tu as le meilleur score du monde sur cette chanson !', up: 'Tu as gagné {n} places !', top10: 'Tu es dans le Top 10 mondial !', of: '{n} joueurs', p: 'Joueur' },
+    de: { t: 'Weltrangliste', top: 'Du hast die beste Punktzahl der Welt in diesem Song!', up: 'Du bist {n} Plätze aufgestiegen!', top10: 'Du bist in den weltweiten Top 10!', of: '{n} Spieler', p: 'Spieler' },
+    it: { t: 'Classifica mondiale', top: 'Hai il punteggio migliore del mondo in questa canzone!', up: 'Sei salito di {n} posizioni!', top10: 'Sei nella Top 10 mondiale!', of: '{n} giocatori', p: 'Giocatore' },
+    ru: { t: 'Мировой рейтинг', top: 'У тебя лучший результат в мире в этой песне!', up: 'Ты поднялся на {n} мест!', top10: 'Ты в мировой десятке!', of: 'Игроков: {n}', p: 'Игрок' },
+    tr: { t: 'Dünya sıralaması', top: 'Bu şarkıda dünyanın en iyi puanı sende!', up: '{n} sıra yükseldin!', top10: "Dünya ilk 10'undasın!", of: '{n} oyuncu', p: 'Oyuncu' },
+    ar: { t: 'الترتيب العالمي', top: 'لديك أفضل نتيجة في العالم في هذه الأغنية!', up: 'تقدمت {n} مراكز!', top10: 'أنت ضمن أفضل 10 في العالم!', of: '{n} لاعب', p: 'لاعب' },
+    id: { t: 'Peringkat dunia', top: 'Kamu punya skor terbaik di dunia di lagu ini!', up: 'Kamu naik {n} peringkat!', top10: 'Kamu masuk 10 besar dunia!', of: '{n} pemain', p: 'Pemain' },
+    ko: { t: '세계 순위', top: '이 노래에서 세계 최고 점수를 가지고 있어요!', up: '{n}계단 올랐어요!', top10: '세계 10위 안에 들었어요!', of: '플레이어 {n}명', p: '플레이어' }
+  }[L] || null;
+  const RKT = RK || { t: 'World ranking', top: 'You have the best score in the world on this song!', up: 'You climbed {n} places!', top10: "You're in the world Top 10!", of: '{n} players', p: 'Player' };
+  const RANK_URL = 'https://dmith.app/api/piano3/puntaje';
+  let rkWho = null;
+  async function quienSoy() { // Google Play Juegos / Game Center; si no hay cuenta, un jugador anónimo de este aparato
+    const P = PGS();
+    if (P && pgsOk && P.getPlayer) {
+      try { const r = await P.getPlayer(); if (r && r.id) return (rkWho = { id: (IOS ? 'a:' : 'g:') + r.id, name: r.name || RKT.p }); } catch (e) {}
+    }
+    if (rkWho) return rkWho;
+    let w = store.get('rkw', null);
+    if (!w) { w = { id: 'w:' + Date.now().toString(36) + Math.random().toString(36).slice(2, 10), name: RKT.p + ' ' + (1000 + Math.floor(Math.random() * 9000)) }; store.set('rkw', w); }
+    return w;
+  }
+  function rkFirma(s) { let h = 2166136261; for (let i = 0; i < s.length; i++) { h ^= s.charCodeAt(i); h = Math.imul(h, 16777619) >>> 0; } return h.toString(36); }
+  async function pedirRanking(song, diff, score, notes) {
+    try {
+      const me = await quienSoy(); score = Math.max(0, Math.round(score));
+      const q = { song: song.id, diff, id: me.id, name: me.name, score, notes };
+      q.sig = rkFirma([q.song, diff, me.id, score, notes, 'pg3-ranking-2026'].join('|'));
+      const ctl = new AbortController(); const to = setTimeout(() => ctl.abort(), 7000);
+      const r = await fetch(RANK_URL, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(q), signal: ctl.signal });
+      clearTimeout(to); if (!r.ok) return null;
+      const d = await r.json(); return d && d.rank ? d : null;
+    } catch (e) { return null; }
+  }
+  const esc = t => String(t).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+  function mostrarRanking(d, song, diff) {
+    const box = $('#rank'); if (!box || !d) return;
+    const start = Math.max(d.rank, d.prev || Math.min(d.total, d.list[d.list.length - 1].r));
+    $('#rkTitle').textContent = RKT.t;
+    $('#rkSong').textContent = songTitle(song) + ' · ' + TX.d[['easy', 'normal', 'hard'].indexOf(diff)];
+    $('#rkOf').textContent = RKT.of.replace('{n}', d.total.toLocaleString());
+    $('#rkMsg').textContent = ''; $('#rkMsg').className = '';
+    const list = $('#rkList');
+    list.innerHTML = d.list.map((e, i) => `<div class="rkrow${e.me ? ' me' : ''}${e.r <= 3 ? ' p' + e.r : ''}" style="animation-delay:${i * 45}ms"><b>#${e.r}</b><span>${esc(e.n)}</span><i>${e.s.toLocaleString()}</i></div>`).join('');
+    const rows = [...list.children], mi = d.list.findIndex(e => e.me);
+    const cur = $('#rkCur'), num = $('#rkNum');
+    box.classList.remove('hidden', 'gold'); box.onclick = null;
+    // la barra sube desde abajo hasta tu fila mientras el número cuenta hasta tu puesto
+    const from = rows.length - 1, t0 = performance.now(), dur = start > d.rank ? 1700 : 700;
+    let lastN = -1;
+    (function step() {
+      if (box.classList.contains('hidden')) return;
+      const k = Math.min(1, (performance.now() - t0) / dur), e = 1 - Math.pow(1 - k, 3);
+      const n = Math.round(start - (start - d.rank) * e);
+      num.textContent = '#' + n.toLocaleString();
+      if (n !== lastN) { if (lastN !== -1) { try { arp([['E6']], 0); } catch (er) {} } lastN = n; }
+      const row = rows[Math.round(from - (from - mi) * e)];
+      if (row) { cur.style.top = row.offsetTop + 'px'; cur.style.height = row.offsetHeight + 'px'; }
+      if (k < 1) return requestAnimationFrame(step);
+      rows[mi].classList.add('hit'); hap('star');
+      let msg = '';
+      if (d.rank === 1) { msg = '🏆 ' + RKT.top; box.classList.add('gold'); box.appendChild($('#confetti')); confetti(110); try { play('record', 1); } catch (er) {} }
+      else if (d.prev && d.rank < d.prev) msg = RKT.up.replace('{n}', (d.prev - d.rank).toLocaleString());
+      else if (d.rank <= 10) msg = RKT.top10;
+      if (d.rank > 1 && msg) { try { arp([['C6'], ['E6'], ['G6']], 0); } catch (er) {} }
+      $('#rkMsg').textContent = msg; $('#rkMsg').className = msg ? 'show' : '';
+    })();
+    const chip = $('#rkChip'); if (chip) chip.textContent = '🌍 #' + d.rank.toLocaleString();
+  }
+  function cerrarRanking() { click(); $('#rank').classList.add('hidden'); $('#result').prepend($('#confetti')); }
+  $('#rkOk').onclick = cerrarRanking;
+
   function endSong(failed, final) {
     if (!G || G.over) return;
     if (failed && !final && tryRevive()) return;
@@ -559,6 +636,7 @@
     let dailyWon = false;
     if (G.daily && !failed) { const d = dailyInfo(); if (!d.done && stars >= d.goal) { prog.daily = d.key; coins += 100; dailyWon = true; } }
     prog.coins += coins; saveProg();
+    const rkProm = !failed && G.score > 0 ? pedirRanking(G.song, G.diff, G.score, G.notes.length) : null;
     try { pgsTrasCancion({ id: G.song.id, failed, stars, crown, dailyWon, coins, grade, diff: G.diff, mode, maxCombo: G.maxCombo, perfect: G.cnt.perfect }); } catch (e) {}
     const newWorld = WORLDS.filter(w => w.songs.length && worldOpen(w)).length > openBefore ? WORLDS.filter(w => w.songs.length && worldOpen(w)).pop() : null;
     const g = G;
@@ -603,12 +681,17 @@
         `<span class="coinwin"><img src="img/ic_coin.png"> +${coins}</span>` + (dailyWon ? `<span class="nb">${TX.dailyDone}</span>` : '');
       paintPromo();
       $('#result').classList.remove('hidden');
+      if (rkProm) { const song = G.song, diff = G.diff; rkProm.then(d => { if (!d || G !== g) return;
+        const ex = $('#resExtra'); const c = document.createElement('span'); c.id = 'rkChip'; c.className = 'rkchip'; ex.appendChild(c);
+        c.onclick = () => { click(); mostrarRanking(d, song, diff); };
+        setTimeout(() => { if (G === g && !$('#result').classList.contains('hidden')) mostrarRanking(d, song, diff); else c.textContent = '🌍 #' + d.rank.toLocaleString(); }, Math.max(1600, tEnd + 500));
+      }); }
       setTimeout(idleAudio, 4000);
     }), failed ? 700 : 1100);
   }
-  $('#btnRetry').onclick = () => { const s = G.song, d = G.diff, daily = G.daily; G = null; startSong(s, d, { daily }); };
-  $('#btnMenu').onclick = () => { G = null; showMenu(); };
-  $('#btnNext').onclick = () => { const s = songById($('#btnNext').dataset.id); if (!s) return; G = null; click(); startSong(s, store.get('diff_' + s.id, 'normal')); };
+  $('#btnRetry').onclick = () => { $('#rank').classList.add('hidden'); const s = G.song, d = G.diff, daily = G.daily; G = null; startSong(s, d, { daily }); };
+  $('#btnMenu').onclick = () => { $('#rank').classList.add('hidden'); G = null; showMenu(); };
+  $('#btnNext').onclick = () => { $('#rank').classList.add('hidden'); const s = songById($('#btnNext').dataset.id); if (!s) return; G = null; click(); startSong(s, store.get('diff_' + s.id, 'normal')); };
   function nextSong(song) { // la siguiente canción abierta del mismo mundo, o la primera del mundo siguiente
     const ws = WORLDS.filter(w => w.section === (song.piano ? 'piano' : 'ritmo'));
     const wi = ws.findIndex(w => w.songs.includes(song.id)); if (wi < 0) return null;
