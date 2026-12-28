@@ -121,6 +121,20 @@
       try { Tone.start(); } catch (e) {}
     } catch (e) {}
   }
+  // antes de arrancar o seguir (siempre después de un toque): despierta el audio y verifica que el reloj avance;
+  // si no avanza (o venimos de un anuncio), lo rehace. Nunca se rehace fuera de un toque (en Android quedaría mudo).
+  let needRebuild = false;
+  const waitMs = ms => new Promise(r => setTimeout(r, ms));
+  async function ensureAudio() {
+    clearTimeout(idleT);
+    if (!needRebuild) {
+      const r = Tone.getContext().rawContext;
+      try { await Promise.race([r.resume(), waitMs(500)]); } catch (e) {}
+      if (r.state === 'running') { const a = r.currentTime; await waitMs(120); if (r.currentTime - a > 0.05) return; }
+    }
+    needRebuild = false; rebuildAudio();
+    try { await Promise.race([Tone.start(), waitMs(700)]); } catch (e) {}
+  }
   function makeSampler(vol) {
     const urls = {}; SAMPLE_NOTES.forEach(n => urls[n] = buffers.get(n));
     const s = new Tone.Sampler({ urls, release: 1.2 }); s.volume.value = vol; s.connect(reverb); return s;
@@ -340,8 +354,7 @@
     store.set('diff_' + song.id, diff);
     hideAll(); hapLevel(); loadSnd();
     bannerOn(); // al dar play nunca hay anuncio de pantalla completa, solo el banner de abajo
-    clearTimeout(idleT); wakeAudio();
-    try { await Tone.start(); } catch (e) {}
+    await ensureAudio();
     if (!buffers) {
       $('#loading').classList.remove('hidden'); $('#loadTxt').textContent = TX.loading;
       try { await loadAudio(); } catch (e) { $('#loadTxt').textContent = 'Error: ' + e; return; }
@@ -379,7 +392,7 @@
     }
     const notes = chart(song, diff);
     const end = Math.max(song.dur || 0, ...notes.map(n => n.t + n.dur)) + 1.6;
-    G = { song, diff, daily: !!(opts && opts.daily), notes, t0: Tone.now() + 0.15 + LEAD, end, score: 0, combo: 0, maxCombo: 0, health: 100,
+    G = { wdT: performance.now() + 3000, song, diff, daily: !!(opts && opts.daily), notes, t0: Tone.now() + 0.15 + LEAD, end, score: 0, combo: 0, maxCombo: 0, health: 100,
       cnt: { perfect: 0, great: 0, good: 0, miss: 0 }, fx: [], pops: [], keyGlow: [0, 0, 0, 0], laneErr: [0, 0, 0, 0],
       travel: travelFor(notes) * (diff === 'hard' ? 0.85 : diff === 'easy' ? 1.12 : 1), gap: minGap(notes), over: false, pulse: 0, lastBeat: -1, shake: 0,
       energy: 0, power: 0, fever: false, punch: 0, beams: [], banner: null, flash: 0, holdTick: 0, lastPulseBeat: -1,
@@ -402,6 +415,7 @@
   }
   function resumeGame() {
     if (!G || !G.paused) return;
+    G.wdT = performance.now() + 3000;
     clearTimeout(idleT); wakeAudio();
     const from = Math.max(-1, G.pauseSt - 3); // vuelve 3 segundos para que veas lo que viene
     G.t0 = Tone.now() + 0.12 - from; G.resumeAt = G.pauseSt; G.paused = false;
@@ -588,7 +602,7 @@
   }
   $('#btnPower').onclick = () => activatePower();
   $('#btnExit').onclick = () => { pauseGame(); idleAudio(); };
-  $('#pContinue').onclick = () => resumeGame();
+  $('#pContinue').onclick = async () => { const b = $('#pContinue'); if (b.dataset.busy) return; b.dataset.busy = '1'; try { await ensureAudio(); } finally { delete b.dataset.busy; } resumeGame(); };
   $('#pRetry').onclick = () => { const s = G.song, d = G.diff, daily = G.daily; stopMusic(G); G = null; startSong(s, d, { daily }); };
   $('#pMenu').onclick = () => { stopMusic(G); G = null; updatePowerBtn(); showMenu(); };
   $('#revVideo').onclick = async () => { // video con premio (AdMob); en la web se simula
@@ -596,7 +610,7 @@
     if (!AM() && !adTest) { $('#adSim').classList.remove('hidden'); setTimeout(() => { $('#adSim').classList.add('hidden'); doRevive(); }, 1800); return; }
     $('#adSim').classList.remove('hidden');
     const r = await rewardAd(); $('#adSim').classList.add('hidden');
-    if (r === true || r === 'noad') doRevive(); else declineRevive();
+    if (r === true || r === 'noad') { G.revived = true; G.health = 60; updateHud(); $('#pause').classList.remove('hidden'); } else declineRevive();
   };
   $('#revCoins').onclick = () => { if (prog.coins < 50) return; prog.coins -= 50; saveProg(); doRevive(); };
   $('#revNo').onclick = () => declineRevive();
@@ -1350,12 +1364,12 @@
   }
   let wa = null, waBad = 0;
   function watchAudio(now) {
-    if (!G || G.over || G.paused) { wa = null; waBad = 0; return; }
+    if (!G || G.over || G.paused || now < (G.wdT || 0)) { wa = null; waBad = 0; return; }
     const a = Tone.getContext().rawContext.currentTime;
     if (!wa) { wa = { a, p: now }; return; }
     if (now - wa.p < 1000) return;
     const rate = (a - wa.a) / ((now - wa.p) / 1000); wa = { a, p: now };
-    if (rate < 0.85 || rate > 1.2) { if (++waBad >= 2) { waBad = 0; wa = null; pauseGame(); rebuildAudio(); } } else waBad = 0;
+    if (rate < 0.85 || rate > 1.2) { if (++waBad >= 3) { waBad = 0; wa = null; needRebuild = true; pauseGame(); } } else waBad = 0;
   }
   function drawFrame(dt) {
     let pulse = 0;
@@ -1483,13 +1497,13 @@
   /* intersticial: devuelve true si se mostró (y ya se cerró) */
   function breakAd() {
     if (!adsOn() || Date.now() - appStart < FREE0) return Promise.resolve(false);
-    if (adTest) return fakeAd('Anuncio de prueba (intersticial)').then(r => { rebuildAudio(); return r; });
+    if (adTest) return fakeAd('Anuncio de prueba (intersticial)').then(r => { needRebuild = true; return r; });
     const M = AM(); if (!interOk) { loadInter(); return Promise.resolve(false); }
     interOk = false; adBusy = true;
     return new Promise(ok => {
       let fin = false; const hs = [];
       const done = r => { if (fin) return; fin = true; hs.forEach(h => { try { h.remove(); } catch (e) {} }); loadInter();
-        setTimeout(() => { adBusy = false; if (r) rebuildAudio(); ok(r); }, 300); };
+        setTimeout(() => { adBusy = false; if (r) needRebuild = true; ok(r); }, 300); };
       Promise.all([M.addListener('interstitialAdDismissed', () => done(true)), M.addListener('interstitialAdFailedToShow', () => done(false))]).then(a => hs.push(...a)).catch(() => {});
       M.showInterstitial().catch(() => done(false));
       setTimeout(() => done(true), 90000);
@@ -1505,7 +1519,7 @@
     return new Promise(ok => {
       let got = false, fin = false, shown = false; const hs = [];
       const done = () => { if (fin) return; fin = true; hs.forEach(h => { try { h.remove(); } catch (e) {} }); loadRew();
-        setTimeout(() => { adBusy = false; if (shown) rebuildAudio(); ok(got ? true : shown ? false : 'noad'); }, 300); };
+        setTimeout(() => { adBusy = false; if (shown) needRebuild = true; ok(got ? true : shown ? false : 'noad'); }, 300); };
       Promise.all([M.addListener('onRewardedVideoAdShowed', () => { shown = true; }), M.addListener('onRewardedVideoAdReward', () => { got = true; shown = true; }),
         M.addListener('onRewardedVideoAdDismissed', () => { shown = true; done(); }), M.addListener('onRewardedVideoAdFailedToShow', done)]).then(a => hs.push(...a)).catch(() => {});
       M.showRewardVideoAd().then(r => { if (r) got = true; }).catch(done);
