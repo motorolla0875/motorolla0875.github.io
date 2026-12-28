@@ -217,3 +217,31 @@ body { background: #030110; }
 #modePick { width: min(460px, 100%); display: flex; gap: 6px; padding: 4px; margin: 2px 0 6px; border-radius: 14px; background: rgba(255,255,255,.08); }
 #modePick b { flex: 1; text-align: center; padding: 9px 0; border-radius: 10px; font-size: 14px; font-weight: 800; color: rgba(255,255,255,.6); cursor: pointer; }
 #modePick b.on { background: linear-gradient(180deg,#3cf0ff,#7a5cff); color: #fff; }
+
+/* ---------- anuncios, calificar y quitar anuncios ---------- */
+#resPromo { width: min(400px, 100%); display: flex; gap: 8px; margin: 2px 0 0; }
+#resPromo:empty { display: none; }
+.prate, .pbuy { border: none; border-radius: 14px; font: inherit; font-weight: 900; font-size: 14px; padding: 8px 10px; color: #1a0b33; cursor: pointer; line-height: 1.15; }
+#resPromo .prate, #resPromo .pbuy { flex: 1; min-width: 0; }
+.prate { background: linear-gradient(180deg, #ffe27a, #ffb52e); box-shadow: 0 0 14px rgba(255,200,60,.45); display: flex; align-items: center; justify-content: center; gap: 6px; }
+.prate img { width: 20px; height: 20px; }
+.pbuy { background: linear-gradient(180deg, #7ff6ff, #2cc5ff); box-shadow: 0 0 14px rgba(60,240,255,.4); display: flex; flex-direction: column; align-items: center; gap: 1px; }
+.pbuy small { font-size: 10.5px; font-weight: 700; opacity: .8; }
+.adsrow { flex-direction: column; align-items: stretch; gap: 6px; }
+#fakeBan { position: fixed; left: 0; right: 0; bottom: 0; height: 56px; z-index: 40; display: flex; align-items: center; justify-content: center;
+  background: #e8e8e8; color: #333; font-weight: 800; font-size: 14px; }
+.fake-ad { position: fixed; inset: 0; z-index: 100; background: #111; color: #fff; display: flex; align-items: center; justify-content: center; font-size: 20px; font-weight: 800; }
+.fake-ad button { position: absolute; top: max(16px, env(safe-area-inset-top)); right: 16px; width: 44px; height: 44px; border-radius: 50%; border: none; background: #fff; color: #111; font-size: 20px; }
+#toast { position: fixed; left: 50%; top: 40%; transform: translate(-50%, -50%) scale(.7); opacity: 0; pointer-events: none; z-index: 120;
+  background: rgba(20,8,50,.94); border: 1px solid rgba(60,240,255,.5); border-radius: 16px; padding: 14px 20px; font-weight: 800; text-align: center; transition: opacity .2s, transform .2s; max-width: 86vw; }
+#toast.on { opacity: 1; transform: translate(-50%, -50%) scale(1); }
+/* con la fila de calificar / quitar anuncios, todo un poco más compacto para que los botones de abajo entren */
+@media (max-height: 860px) {
+  #result:has(#resPromo:not(:empty)) .rmedal { height: 112px; }
+  #result:has(#resPromo:not(:empty)) #resMedal { max-height: 104px; }
+  #result:has(#resPromo:not(:empty)) #resStars span img { width: 44px; height: 44px; }
+  #result:has(#resPromo:not(:empty)) #resScore { font-size: 36px; }
+  #result:has(#resPromo:not(:empty)) #resStats { margin: 2px 0 4px; padding: 8px 14px; }
+  #result:has(#resPromo:not(:empty)) .rbtns2 { margin-bottom: 8px; }
+  #result:has(#resPromo:not(:empty)) #resGrade { right: calc(50% - 92px); font-size: 38px; }
+}

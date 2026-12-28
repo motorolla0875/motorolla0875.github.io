@@ -73,11 +73,12 @@
 
   // ---------- canvas ----------
   let W = 0, H = 0, DPR = 1, OX = 0, LOWQ = false;
+  let BAN_H = 0; // alto del banner de abajo (solo mientras se juega)
   function resize() {
     DPR = Math.min(window.devicePixelRatio || 1, LOWQ ? 1.25 : 2);
-    H = window.innerHeight; W = Math.min(window.innerWidth, Math.round(H * 0.6));
+    H = window.innerHeight - BAN_H; W = Math.min(window.innerWidth, Math.round(H * 0.6));
     OX = Math.round((window.innerWidth - W) / 2);
-    cv.style.width = W + 'px'; cv.style.left = OX + 'px';
+    cv.style.width = W + 'px'; cv.style.height = H + 'px'; cv.style.left = OX + 'px';
     const hud = document.getElementById('hud'); hud.style.left = OX + 'px'; hud.style.right = OX + 'px';
     cv.width = Math.round(W * DPR); cv.height = Math.round(H * DPR);
     ctx.setTransform(DPR, 0, 0, DPR, 0, 0);
@@ -194,7 +195,7 @@
     });
   }
   document.querySelectorAll('#secTabs b').forEach(b => b.onclick = () => { click(); section = b.dataset.s; store.set('section', section); buildMenu(); $('#menu').scrollTop = 0; });
-  function showMenu() { hideAll(); buildMenu(); $('#menu').classList.remove('hidden'); idleAudio(); }
+  function showMenu() { hideAll(); bannerOff(); buildMenu(); $('#menu').classList.remove('hidden'); idleAudio(); }
   // el audio se duerme en el menú (el reverb consume batería aunque no suene nada)
   let idleT = 0;
   function idleAudio() { clearTimeout(idleT); idleT = setTimeout(() => { if (!G || G.over || G.paused) { try { Tone.getContext().rawContext.suspend(); } catch (e) {} } }, 5000); }
@@ -210,6 +211,7 @@
       <div class="row"><div class="lb">${TX.sfxVol}</div><input type="range" id="rgSfx" min="0" max="1" step="0.05"></div>
       <div class="row"><div class="lb">${TX.musVol}</div><input type="range" id="rgMus" min="0" max="1" step="0.05"></div>
       <div class="row"><div class="lb">${TX.kickVol}</div><input type="range" id="rgKick" min="0" max="1" step="0.05"></div>
+      ${adsRow()}
       <div class="credit2">${TX.credit}<br>${TX.music}: Pixabay — ${[...new Set(SONGS.filter(x => x.audio).map(x => x.author))].join(', ')}</div>`;
     const seg = (id, val, fn) => { const el = $(id); el.querySelectorAll('b').forEach(b => { b.classList.toggle('on', +b.dataset.v === val); b.onclick = () => { fn(+b.dataset.v); buildSettings(); }; }); };
     seg('#segMode', mode, v => { mode = v; store.set('mode', v); });
@@ -218,6 +220,8 @@
     $('#rgSfx').onchange = () => click();
     $('#rgKick').value = settings.kick; $('#rgKick').oninput = e => { settings.kick = +e.target.value; saveSettings(); };
     $('#rgKick').onchange = () => { if (settings.kick > 0) play('kick', 1.1 * settings.kick); };
+    const ba = $('#setBuy'); if (ba) ba.onclick = () => { click(); buyNoAds(); };
+    const br = $('#setRestore'); if (br) br.onclick = () => { click(); restoreNoAds(); };
     $('#rgMus').value = settings.music; $('#rgMus').oninput = e => { settings.music = +e.target.value; saveSettings(); applyVolumes(); };
   }
   function applyVolumes() { try { if (sndGain) sndGain.gain.value = settings.sfx; if (fxBus) fxBus.gain.value = 0.9 * settings.sfx; if (lead) lead.volume.value = -2 + 20 * Math.log10(Math.max(0.05, settings.music)); } catch (e) {} }
@@ -319,6 +323,9 @@
     diff = diff || store.get('diff_' + song.id, 'normal');
     store.set('diff_' + song.id, diff);
     hideAll(); hapLevel(); loadSnd();
+    // si toca anuncio, primero se ve el anuncio y recién al cerrarlo empieza la cuenta regresiva
+    if (await breakAd()) { if (G && G.over) G = null; }
+    bannerOn();
     clearTimeout(idleT); wakeAudio();
     try { await Tone.start(); } catch (e) {}
     if (!buffers) {
@@ -504,8 +511,10 @@
     try { pgsTrasCancion({ id: G.song.id, failed, stars, crown, dailyWon, coins, grade, diff: G.diff, mode, maxCombo: G.maxCombo, perfect: G.cnt.perfect }); } catch (e) {}
     const newWorld = WORLDS.filter(w => w.songs.length && worldOpen(w)).length > openBefore ? WORLDS.filter(w => w.songs.length && worldOpen(w)).pop() : null;
     const g = G;
-    setTimeout(() => {
+    adEnds++;
+    setTimeout(() => breakAd().then(() => {
       if (G !== g) return; // ya empezó otra partida o salió al menú
+      bannerOff();
       $('#hud').classList.add('hidden');
       $('#resTitle').textContent = failed ? TX.failShort : TX.clearShort;
       $('#resSong').textContent = songTitle(G.song); $('#resAuthor').textContent = songAuthor(G.song);
@@ -541,9 +550,10 @@
         (newBest ? `<span class="nb">${TX.newBest}</span>` : '') +
         (newWorld ? `<span class="nb">🔓 ${worldName(newWorld)}</span>` : '') +
         `<span class="coinwin"><img src="img/ic_coin.png"> +${coins}</span>` + (dailyWon ? `<span class="nb">${TX.dailyDone}</span>` : '');
+      paintPromo();
       $('#result').classList.remove('hidden');
       setTimeout(idleAudio, 4000);
-    }, failed ? 700 : 1100);
+    }), failed ? 700 : 1100);
   }
   $('#btnRetry').onclick = () => { const s = G.song, d = G.diff, daily = G.daily; G = null; startSong(s, d, { daily }); };
   $('#btnMenu').onclick = () => { G = null; showMenu(); };
@@ -567,9 +577,12 @@
   $('#pContinue').onclick = () => resumeGame();
   $('#pRetry').onclick = () => { const s = G.song, d = G.diff, daily = G.daily; stopMusic(G); G = null; startSong(s, d, { daily }); };
   $('#pMenu').onclick = () => { stopMusic(G); G = null; updatePowerBtn(); showMenu(); };
-  $('#revVideo').onclick = () => { // por ahora simula el anuncio; con AdMob será un video con premio
-    clearInterval(G.revTimer); $('#revive').classList.add('hidden'); $('#adSim').classList.remove('hidden');
-    setTimeout(() => { $('#adSim').classList.add('hidden'); doRevive(); }, 1800);
+  $('#revVideo').onclick = async () => { // video con premio (AdMob); en la web se simula
+    clearInterval(G.revTimer); $('#revive').classList.add('hidden');
+    if (!AM() && !adTest) { $('#adSim').classList.remove('hidden'); setTimeout(() => { $('#adSim').classList.add('hidden'); doRevive(); }, 1800); return; }
+    $('#adSim').classList.remove('hidden');
+    const r = await rewardAd(); $('#adSim').classList.add('hidden');
+    if (r === true || r === 'noad') doRevive(); else declineRevive();
   };
   $('#revCoins').onclick = () => { if (prog.coins < 50) return; prog.coins -= 50; saveProg(); doRevive(); };
   $('#revNo').onclick = () => declineRevive();
@@ -1383,6 +1396,147 @@
     }
     ctx.restore();
   }
+
+  /* ---------- anuncios (AdMob) y "Quitar anuncios" (pago único) — solo en la app de Android ----------
+     - Los primeros 4 minutos de cada vez que se abre la app, sin anuncios.
+     - Intersticial como mucho cada 4 minutos: al terminar una canción (antes del resultado) o al elegir otra canción
+       (antes de la cuenta regresiva: la cuenta empieza recién cuando se cierra el anuncio).
+     - Banner abajo solo mientras se juega (la pista se achica para que no tape nada).
+     - En el resultado siempre aparece "Calificar el juego" y, si hay anuncios, "Quitar anuncios".
+     En la web no hay anuncios; con ?anuncios=prueba se simula todo para probarlo. */
+  const ADS = { app: 'ca-app-pub-2217401957684585~4211549928', inter: 'ca-app-pub-2217401957684585/9563114804',
+    banner: 'ca-app-pub-2217401957684585/1541154552', premio: 'ca-app-pub-2217401957684585/9517370004' };
+  const GAP = 4 * 60000, PRODUCT = 'piano3_sin_anuncios';
+  const PLAY_URL = 'https://play.google.com/store/apps/details?id=music.games.piano3';
+  const AX = {
+    es: ['Calificar el juego', '¿Te gusta el juego?', 'Quitar anuncios', '{p} · pago único, para siempre', 'Restaurar compra', '¡Gracias! Ya no vas a ver anuncios', 'No se completó la compra', 'No hay compras para restaurar', 'Disponible en la app', 'Sin anuncios ✓'],
+    en: ['Rate the game', 'Enjoying the game?', 'Remove ads', '{p} · one-time payment, forever', 'Restore purchase', 'Thank you! No more ads', "The purchase wasn't completed", 'No purchases to restore', 'Available in the app', 'Ad-free ✓'],
+    pt: ['Avaliar o jogo', 'Está gostando do jogo?', 'Remover anúncios', '{p} · pagamento único, para sempre', 'Restaurar compra', 'Obrigado! Você não verá mais anúncios', 'A compra não foi concluída', 'Nenhuma compra para restaurar', 'Disponível no app', 'Sem anúncios ✓'],
+    fr: ['Noter le jeu', 'Le jeu te plaît ?', 'Supprimer les pubs', '{p} · paiement unique, pour toujours', "Restaurer l'achat", 'Merci ! Plus de pubs', "L'achat n'a pas abouti", 'Aucun achat à restaurer', "Disponible dans l'appli", 'Sans pubs ✓'],
+    de: ['Spiel bewerten', 'Gefällt dir das Spiel?', 'Werbung entfernen', '{p} · einmalig, für immer', 'Kauf wiederherstellen', 'Danke! Keine Werbung mehr', 'Der Kauf wurde nicht abgeschlossen', 'Keine Käufe zum Wiederherstellen', 'In der App verfügbar', 'Werbefrei ✓'],
+    it: ['Valuta il gioco', 'Ti piace il gioco?', 'Rimuovi pubblicità', '{p} · pagamento unico, per sempre', 'Ripristina acquisto', 'Grazie! Niente più pubblicità', "L'acquisto non è stato completato", 'Nessun acquisto da ripristinare', "Disponibile nell'app", 'Senza pubblicità ✓'],
+    ru: ['Оценить игру', 'Нравится игра?', 'Убрать рекламу', '{p} · один раз и навсегда', 'Восстановить покупку', 'Спасибо! Рекламы больше не будет', 'Покупка не завершена', 'Нет покупок для восстановления', 'Доступно в приложении', 'Без рекламы ✓'],
+    tr: ['Oyunu değerlendir', 'Oyunu beğendin mi?', 'Reklamları kaldır', '{p} · tek seferlik, süresiz', 'Satın alımı geri yükle', 'Teşekkürler! Artık reklam yok', 'Satın alma tamamlanmadı', 'Geri yüklenecek satın alım yok', 'Uygulamada mevcut', 'Reklamsız ✓'],
+    ar: ['قيّم اللعبة', 'هل أعجبتك اللعبة؟', 'إزالة الإعلانات', '{p} · دفعة واحدة، للأبد', 'استعادة الشراء', 'شكرًا! لا مزيد من الإعلانات', 'لم تكتمل عملية الشراء', 'لا توجد مشتريات لاستعادتها', 'متاح في التطبيق', 'بدون إعلانات ✓'],
+    id: ['Beri nilai game', 'Suka game ini?', 'Hapus iklan', '{p} · sekali bayar, selamanya', 'Pulihkan pembelian', 'Terima kasih! Tidak ada iklan lagi', 'Pembelian tidak selesai', 'Tidak ada pembelian untuk dipulihkan', 'Tersedia di aplikasi', 'Tanpa iklan ✓'],
+    ko: ['게임 평가하기', '게임이 마음에 드시나요?', '광고 제거', '{p} · 한 번 결제로 영구 적용', '구매 복원', '감사합니다! 이제 광고가 없습니다', '구매가 완료되지 않았습니다', '복원할 구매가 없습니다', '앱에서 이용 가능', '광고 없음 ✓']
+  };
+  const AXK = ['rate', 'likeT', 'remove', 'once', 'restore', 'bought', 'failed', 'nothing', 'web', 'owned'];
+  const ax = (k, v) => { const i = AXK.indexOf(k); let t = (AX[L] || AX.en)[i] || AX.en[i]; if (v) for (const x in v) t = t.replace('{' + x + '}', v[x]); return t; };
+  const AD = Object.assign({ owned: false }, store.get('ads', {}));
+  const adSave = () => store.set('ads', AD);
+  let lastAd = Date.now(), adEnds = 0; // los primeros 4 minutos de cada sesión, sin anuncios
+  const adTest = /[?&]anuncios=prueba/.test(location.search);
+  const AM = () => { try { return NATIVE && window.Capacitor.Plugins.AdMob || null; } catch (e) { return null; } };
+  const BIL = () => { try { return NATIVE && window.Capacitor.Plugins.Billing || null; } catch (e) { return null; } };
+  const adsOn = () => !AD.owned && (!!AM() || adTest);
+  const waitP = (p, ms) => Promise.race([Promise.resolve(p), new Promise((_, no) => setTimeout(() => no(new Error('timeout')), ms))]);
+  let adReady = false, interOk = false, rewOk = false, price = 'US$ 4.99';
+
+  async function adStart() {
+    const M = AM(); if (!M || AD.owned || adReady) return;
+    try { const ci = await waitP(M.requestConsentInfo(), 6000); if (ci && ci.isConsentFormAvailable && ci.status === 'REQUIRED') await M.showConsentForm(); } catch (e) {}
+    try { await waitP(M.initialize({}), 8000); adReady = true; } catch (e) { return; }
+    try {
+      M.addListener('bannerAdSizeChanged', i => { if (banWant && i && i.height > 0) setBanH(Math.ceil(i.height)); });
+      M.addListener('bannerAdFailedToLoad', () => { banShown = false; setBanH(0); });
+    } catch (e) {}
+    loadInter(); loadRew();
+    if (banWant) bannerOn();
+  }
+  function loadInter() { const M = AM(); if (!M || !adReady || interOk || AD.owned) return; M.prepareInterstitial({ adId: ADS.inter }).then(() => { interOk = true; }).catch(() => setTimeout(loadInter, 30000)); }
+  function loadRew() { const M = AM(); if (!M || !adReady || rewOk || AD.owned) return; M.prepareRewardVideoAd({ adId: ADS.premio }).then(() => { rewOk = true; }).catch(() => setTimeout(loadRew, 30000)); }
+  function fakeAd(txt) { return new Promise(res => { const o = document.createElement('div'); o.className = 'fake-ad'; o.innerHTML = '<div>' + txt + '</div><button>✕</button>'; document.body.appendChild(o); o.querySelector('button').onclick = () => { o.remove(); res(true); }; }); }
+
+  /* intersticial: devuelve true si se mostró (y ya se cerró) */
+  function breakAd() {
+    if (!adsOn() || Date.now() - lastAd < GAP) return Promise.resolve(false);
+    if (adTest) { lastAd = Date.now(); return fakeAd('Anuncio de prueba (intersticial)'); }
+    const M = AM(); if (!interOk) { loadInter(); return Promise.resolve(false); }
+    interOk = false; lastAd = Date.now();
+    return new Promise(ok => {
+      let fin = false; const hs = [];
+      const done = r => { if (fin) return; fin = true; hs.forEach(h => { try { h.remove(); } catch (e) {} }); lastAd = Date.now(); loadInter(); setTimeout(() => ok(r), 250); };
+      Promise.all([M.addListener('interstitialAdDismissed', () => done(true)), M.addListener('interstitialAdFailedToShow', () => done(false))]).then(a => hs.push(...a)).catch(() => {});
+      M.showInterstitial().catch(() => done(false));
+      setTimeout(() => done(true), 90000);
+    });
+  }
+  /* video con premio: true si lo vio entero, false si lo cerró antes, 'noad' si no había video */
+  async function rewardAd() {
+    if (adTest) { await fakeAd('Video de prueba (recompensa)'); return true; }
+    const M = AM(); if (!M) return 'noad';
+    if (!adReady) await adStart().catch(() => {});
+    if (!rewOk) { try { await waitP(M.prepareRewardVideoAd({ adId: ADS.premio }), 8000); rewOk = true; } catch (e) { loadRew(); return 'noad'; } }
+    rewOk = false;
+    return new Promise(ok => {
+      let got = false, fin = false, shown = false; const hs = [];
+      const done = () => { if (fin) return; fin = true; hs.forEach(h => { try { h.remove(); } catch (e) {} }); lastAd = Date.now(); loadRew(); ok(got ? true : shown ? false : 'noad'); };
+      Promise.all([M.addListener('onRewardedVideoAdShowed', () => { shown = true; }), M.addListener('onRewardedVideoAdReward', () => { got = true; shown = true; }),
+        M.addListener('onRewardedVideoAdDismissed', () => { shown = true; done(); }), M.addListener('onRewardedVideoAdFailedToShow', done)]).then(a => hs.push(...a)).catch(() => {});
+      M.showRewardVideoAd().then(r => { if (r) got = true; }).catch(done);
+      setTimeout(done, 180000);
+    });
+  }
+
+  /* banner de abajo: solo en la pantalla de juego */
+  let banWant = false, banShown = false;
+  function setBanH(h) { if (h === BAN_H) return; BAN_H = h; const fb = document.getElementById('fakeBan'); if (fb) fb.style.height = h + 'px'; resize(); }
+  function bannerOn() {
+    banWant = true; if (!adsOn()) return;
+    if (adTest) { let fb = document.getElementById('fakeBan'); if (!fb) { fb = document.createElement('div'); fb.id = 'fakeBan'; fb.textContent = 'Banner de prueba'; document.body.appendChild(fb); } fb.classList.remove('hidden'); setBanH(56); return; }
+    const M = AM(); if (!M || !adReady) return;
+    setBanH(BAN_H || 56);
+    if (banShown) M.resumeBanner().catch(() => {});
+    else { banShown = true; M.showBanner({ adId: ADS.banner, adSize: 'ADAPTIVE_BANNER', position: 'BOTTOM_CENTER', margin: 0 }).catch(() => { banShown = false; setBanH(0); }); }
+  }
+  function bannerOff() {
+    banWant = false;
+    const fb = document.getElementById('fakeBan'); if (fb) fb.classList.add('hidden');
+    const M = AM(); if (M && banShown) { try { M.hideBanner().catch(() => {}); } catch (e) {} }
+    if (BAN_H) { BAN_H = 0; resize(); }
+  }
+
+  /* pago único con Google Play Billing (plugin propio "Billing") */
+  async function billInit() {
+    const B = BIL(); if (!B) return;
+    try { const r = await waitP(B.init({ id: PRODUCT }), 10000); if (r && r.price) price = r.price; if (r && r.owned) setOwned(true); } catch (e) {}
+  }
+  function setOwned(v) {
+    AD.owned = !!v; adSave();
+    if (v) { const M = AM(); if (M && banShown) { try { M.removeBanner().catch(() => {}); } catch (e) {} banShown = false; } bannerOff(); }
+    paintPromo(); if (!$('#settings').classList.contains('hidden')) buildSettings();
+  }
+  async function buyNoAds() {
+    const B = BIL(); if (!B) { toast(adTest ? ax('bought') : ax('web')); if (adTest) setOwned(true); return; }
+    try { const r = await B.buy({ id: PRODUCT }); if (r && r.owned) { setOwned(true); toast(ax('bought')); } }
+    catch (e) { if (!(e && /cancel/i.test(e.message || ''))) toast(ax('failed')); }
+  }
+  async function restoreNoAds() {
+    const B = BIL(); if (!B) { toast(ax('web')); return; }
+    try { const r = await waitP(B.restore({ id: PRODUCT }), 15000); if (r && r.owned) { setOwned(true); toast(ax('bought')); } else toast(ax('nothing')); } catch (e) { toast(ax('failed')); }
+  }
+  let toastT = 0;
+  function toast(t) { let e = document.getElementById('toast'); if (!e) { e = document.createElement('div'); e.id = 'toast'; document.body.appendChild(e); } e.textContent = t; e.classList.add('on'); clearTimeout(toastT); toastT = setTimeout(() => e.classList.remove('on'), 2400); }
+  function openPlay() { try { window.open(PLAY_URL, '_blank'); } catch (e) { location.href = PLAY_URL; } }
+
+  /* en el resultado: calificar (siempre) y quitar anuncios (si hay anuncios) */
+  function paintPromo() {
+    const box = $('#resPromo'); if (!box) return;
+    const showBuy = adsOn();
+    box.innerHTML = `<button class="prate"><img src="img/ic_star.png" alt=""><span>${ax('rate')}</span></button>` +
+      (showBuy ? `<button class="pbuy">${ax('remove')}<small>${ax('once', { p: price })}</small></button>` : '');
+    box.querySelector('.prate').onclick = () => { click(); openPlay(); };
+    const b = box.querySelector('.pbuy'); if (b) b.onclick = () => { click(); buyNoAds(); };
+  }
+  /* en ajustes: quitar anuncios y restaurar */
+  function adsRow() {
+    if (!NATIVE && !adTest) return '';
+    if (AD.owned) return `<div class="row adsrow"><div class="lb">${ax('owned')}</div></div>`;
+    return `<div class="row adsrow"><button id="setBuy" class="pbuy">${ax('remove')}<small>${ax('once', { p: price })}</small></button><button id="setRestore" class="link">${ax('restore')}</button></div>`;
+  }
+  billInit().finally(() => { if (!AD.owned && AM()) setTimeout(adStart, 1500); });
+
   resize();
 
   // para pruebas automáticas
