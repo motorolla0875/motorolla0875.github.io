@@ -27,26 +27,26 @@
       [38, 'E2', 1], [39, 'E3', 1], [40, 'G#3', 1], [44, 'A2', 1], [45, 'E3', 1], [46, 'A3', 3]
     ];
     // final alternativo de la segunda vuelta (va a la frase B)
-    const B = [
-      [44, 'A4', 2], [46, 'B4', 1], [47, 'C5', 1], [48, 'D5', 1],
-      [49, 'E5', 3], [52, 'G4', 1], [53, 'F5', 1], [54, 'E5', 1],
-      [55, 'D5', 3], [58, 'F4', 1], [59, 'E5', 1], [60, 'D5', 1],
-      [61, 'C5', 3], [64, 'E4', 1], [65, 'D5', 1], [66, 'C5', 1],
-      [67, 'B4', 2], [69, 'E4', 1], [70, 'E4', 1], [71, 'E5', 1], [72, 'E4', 1], [73, 'E5', 1], [74, 'E5', 1], [75, 'E6', 1],
-      [76, 'D#5', 1], [77, 'E5', 1], [78, 'D#5', 1], [79, 'E5', 1], [80, 'D#5', 1], [81, 'E5', 1]
+    const B = [ // (compás de la segunda vuelta: La y luego Si-Do-Re que llevan al Mi)
+      [44, 'A4', 3], [47, 'B4', 1], [48, 'C5', 1], [49, 'D5', 1],
+      [50, 'E5', 3], [53, 'G4', 1], [54, 'F5', 1], [55, 'E5', 1],
+      [56, 'D5', 3], [59, 'F4', 1], [60, 'E5', 1], [61, 'D5', 1],
+      [62, 'C5', 3], [65, 'E4', 1], [66, 'D5', 1], [67, 'C5', 1],
+      [68, 'B4', 3], [71, 'E4', 1], [72, 'E5', 3], [75, 'E5', 1],
+      [76, 'E6', 3], [79, 'D#5', 1], [80, 'E5', 3], [83, 'D#5', 1]
     ];
     const LHB = [
-      [44, 'A2', 1], [45, 'E3', 1], [46, 'A3', 1], [49, 'C3', 1], [50, 'G3', 1], [51, 'C4', 1],
-      [55, 'G2', 1], [56, 'G3', 1], [57, 'B3', 1], [61, 'A2', 1], [62, 'E3', 1], [63, 'A3', 1],
-      [67, 'E2', 1], [68, 'E3', 1]
+      [44, 'A2', 1], [45, 'E3', 1], [46, 'A3', 1], [50, 'C3', 1], [51, 'G3', 1], [52, 'C4', 1],
+      [56, 'G2', 1], [57, 'G3', 1], [58, 'B3', 1], [62, 'A2', 1], [63, 'E3', 1], [64, 'A3', 1],
+      [68, 'E2', 1], [69, 'E3', 1], [70, 'G#3', 1]
     ];
     const notes = [], acc = [];
     const add = (arr, dst, off, from, upto) => arr.forEach(n => { if ((from == null || n[0] >= from) && (upto == null || n[0] < upto)) dst.push([n[0] + off, n[1], n[2]]); });
     add(A, notes, 0, null, 44); notes.push([44, 'A4', 2]); add(LH, acc, 0);   // 1ª vuelta
     add(A, notes, 48, null, 44); add(LH, acc, 48, null, 44);                  // repetición
     add(B, notes, 48); add(LHB, acc, 48);                                      // frase B
-    add(A, notes, 128, 2); add(LH, acc, 128);                                  // vuelta final
-    S.push({ id: 'elisa', title: 'Para Elisa', titles: { en: 'Für Elise', pt: 'Para Elisa' }, author: 'Beethoven', unit: 0.19, notes, acc, level: 2, color: '#ff4fd8' });
+    add(A, notes, 132); add(LH, acc, 132);                                     // vuelta final
+    S.push({ id: 'elisa', title: 'Para Elisa', titles: { en: 'Für Elise', pt: 'Para Elisa' }, author: 'Beethoven', unit: 0.21, notes, acc, level: 2, color: '#ff4fd8' });
   })();
 
   // ---------- Himno a la Alegría (Beethoven) — paso = negra ----------

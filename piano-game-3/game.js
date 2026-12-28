@@ -48,7 +48,7 @@
     get(k, d) { try { const v = localStorage.getItem('pg3_' + k); return v == null ? d : JSON.parse(v); } catch (e) { return d; } },
     set(k, v) { try { localStorage.setItem('pg3_' + k, JSON.stringify(v)); } catch (e) {} }
   };
-  let mode = store.get('mode', 2);
+  let mode = store.get('modo', 2);
   const settings = Object.assign({ vib: 2, sfx: 0.9, music: 1, kick: 0.8 }, store.get('settings', {}));
   function saveSettings() { store.set('settings', settings); }
   const prog = Object.assign({ coins: 0, songs: {}, daily: '', unlocked: {} }, store.get('prog', {}));
@@ -75,7 +75,7 @@
   let W = 0, H = 0, DPR = 1, OX = 0, LOWQ = false;
   let BAN_H = 0; // alto del banner de abajo (solo mientras se juega)
   function resize() {
-    DPR = Math.min(window.devicePixelRatio || 1, LOWQ ? 1.25 : 2);
+    DPR = Math.min(window.devicePixelRatio || 1, LOWQ ? 1.25 : 1.75);
     H = window.innerHeight - BAN_H; W = Math.min(window.innerWidth, Math.round(H * 0.6));
     OX = Math.round((window.innerWidth - W) / 2);
     cv.style.width = W + 'px'; cv.style.height = H + 'px'; cv.style.left = OX + 'px';
@@ -104,6 +104,22 @@
         res();
       }, onerror: rej });
     });
+  }
+  // rehace el audio con un contexto nuevo, reutilizando todo lo ya descargado (pianos, sonidos, canción)
+  function rebuildAudio() {
+    try {
+      const old = Tone.getContext();
+      Tone.setContext(new Tone.Context({ latencyHint: 'interactive' }));
+      try { old.dispose(); } catch (e) {}
+      if (buffers) {
+        master = new Tone.Gain(0.9).toDestination();
+        reverb = new Tone.Reverb({ decay: 1.8, wet: 0.22 }).connect(master);
+        lead = makeSampler(-2);
+      }
+      sndGain = null; fxBus = null; hitSfx = null; clk = null;
+      loadSnd(); applyVolumes();
+      try { Tone.start(); } catch (e) {}
+    } catch (e) {}
   }
   function makeSampler(vol) {
     const urls = {}; SAMPLE_NOTES.forEach(n => urls[n] = buffers.get(n));
@@ -163,7 +179,7 @@
     return el;
   }
   function buildMenu() {
-    const mp = $('#modePick'); if (mp) { mp.innerHTML = ''; [2, 1, 3].forEach(v => { const b = document.createElement('b'); b.textContent = TX['mode' + v].split('·').pop().trim(); b.className = mode === v ? 'on' : ''; b.onclick = () => { click(); mode = v; store.set('mode', v); buildMenu(); }; mp.appendChild(b); }); }
+    const mp = $('#modePick'); if (mp) { mp.innerHTML = ''; [2, 1, 3].forEach(v => { const b = document.createElement('b'); b.textContent = TX['mode' + v].split('·').pop().trim(); b.className = mode === v ? 'on' : ''; b.onclick = () => { click(); mode = v; store.set('modo', v); buildMenu(); }; mp.appendChild(b); }); }
     $('#totStars').textContent = totalStars(); $('#totCoins').textContent = prog.coins.toLocaleString();
     // desafío del día
     const d = dailyInfo(), ds = songById(d.id), dbox = $('#daily');
@@ -214,7 +230,7 @@
       ${adsRow()}
       <div class="credit2">${TX.credit}<br>${TX.music}: Pixabay — ${[...new Set(SONGS.filter(x => x.audio).map(x => x.author))].join(', ')}</div>`;
     const seg = (id, val, fn) => { const el = $(id); el.querySelectorAll('b').forEach(b => { b.classList.toggle('on', +b.dataset.v === val); b.onclick = () => { fn(+b.dataset.v); buildSettings(); }; }); };
-    seg('#segMode', mode, v => { mode = v; store.set('mode', v); });
+    seg('#segMode', mode, v => { mode = v; store.set('modo', v); });
     seg('#segVib', settings.vib, v => { settings.vib = v; saveSettings(); hapLevel(); hap('perfect'); });
     $('#rgSfx').value = settings.sfx; $('#rgSfx').oninput = e => { settings.sfx = +e.target.value; saveSettings(); applyVolumes(); };
     $('#rgSfx').onchange = () => click();
@@ -323,9 +339,7 @@
     diff = diff || store.get('diff_' + song.id, 'normal');
     store.set('diff_' + song.id, diff);
     hideAll(); hapLevel(); loadSnd();
-    // si toca anuncio, primero se ve el anuncio y recién al cerrarlo empieza la cuenta regresiva
-    if (await breakAd()) { if (G && G.over) G = null; }
-    bannerOn();
+    bannerOn(); // al dar play nunca hay anuncio de pantalla completa, solo el banner de abajo
     clearTimeout(idleT); wakeAudio();
     try { await Tone.start(); } catch (e) {}
     if (!buffers) {
@@ -586,7 +600,7 @@
   };
   $('#revCoins').onclick = () => { if (prog.coins < 50) return; prog.coins -= 50; saveProg(); doRevive(); };
   $('#revNo').onclick = () => declineRevive();
-  document.addEventListener('visibilitychange', () => { if (document.hidden) { pauseGame(); try { Tone.getContext().rawContext.suspend(); } catch (e) {} } });
+  document.addEventListener('visibilitychange', () => { if (document.hidden && !adBusy) { pauseGame(); try { Tone.getContext().rawContext.suspend(); } catch (e) {} } });
 
   function updateHud() {
     $('#score').textContent = G.score.toLocaleString();
@@ -625,7 +639,15 @@
   function heardNow() { // el momento que realmente se está escuchando (descuenta la demora del parlante)
     const r = Tone.getContext().rawContext; return r.currentTime - (r.outputLatency || r.baseLatency || 0);
   }
-  function songTime() { return G.paused ? G.pauseSt : heardNow() - G.t0; }
+  let clk = null;
+  function smoothNow() {
+    const a = heardNow(), p = performance.now() / 1000;
+    if (!clk) clk = { off: a - p };
+    const err = a - (p + clk.off);
+    if (Math.abs(err) > 0.12) clk.off = a - p; else clk.off += err * 0.08;
+    return p + clk.off;
+  }
+  function songTime() { return G.paused ? G.pauseSt : smoothNow() - G.t0; }
   function press(id, x) {
     if (!G || G.over || G.paused) return;
     const lane = laneFromX(x), st = songTime();
@@ -761,7 +783,7 @@
     try {
       sndGain = new Tone.Gain(settings.sfx).toDestination();
       const raw = Tone.getContext().rawContext;
-      SND_LIST.forEach(n => fetch('sfx/' + n + (n === 'laser' ? '.wav' : '.mp3')).then(r => r.arrayBuffer()).then(b => raw.decodeAudioData(b)).then(d => { SND[n] = d; }).catch(() => {}));
+      SND_LIST.filter(n => !SND[n]).forEach(n => fetch('sfx/' + n + (n === 'laser' ? '.wav' : '.mp3')).then(r => r.arrayBuffer()).then(b => raw.decodeAudioData(b)).then(d => { SND[n] = d; }).catch(() => {}));
     } catch (e) {}
   }
   function play(n, vol, delay) {
@@ -772,8 +794,8 @@
       src.start(raw.currentTime + (delay || 0));
     } catch (e) {}
   }
-  function playH(n, vol, at, loop) { // como play(), pero devuelve la manija para poder cortarlo
-    const d = SND[n]; if (!d || !sndGain || pianoQuiet()) return null;
+  function playH(n, vol, at, loop, force) { // como play(), pero devuelve la manija para poder cortarlo
+    const d = SND[n]; if (!d || !sndGain || (pianoQuiet() && !force)) return null;
     try {
       const raw = Tone.getContext().rawContext, src = raw.createBufferSource(), g = raw.createGain();
       const t = Math.max(raw.currentTime, at == null ? 0 : at);
@@ -797,7 +819,7 @@
   let cdSrc = null;
   function startCountdown(g) {
     stopCountdown(); g.cdIdx = -1;
-    cdSrc = playH('countdown', 1.0, g.t0 - CD_GO);
+    cdSrc = playH('countdown', 1.0, g.t0 - CD_GO, false, true);
   }
   function stopCountdown() { if (cdSrc) { fadeOut(cdSrc, 0.03); cdSrc = null; } if (G) G.cdIdx = 9; }
   function voice(n, force) { // las voces no se pisan entre ellas
@@ -1322,8 +1344,18 @@
     if (!active) { looping = false; if (G) drawFrame(0); return; }
     // calidad automática: si el celu no llega a ~45 cuadros por segundo, bajar resolución y efectos
     if (!LOWQ && raw > 22 && raw < 200) { if (++slow > 90) { LOWQ = true; resize(); } } else if (raw < 18) slow = Math.max(0, slow - 1);
+    watchAudio(now);
     drawFrame(dt);
     requestAnimationFrame(frame);
+  }
+  let wa = null, waBad = 0;
+  function watchAudio(now) {
+    if (!G || G.over || G.paused) { wa = null; waBad = 0; return; }
+    const a = Tone.getContext().rawContext.currentTime;
+    if (!wa) { wa = { a, p: now }; return; }
+    if (now - wa.p < 1000) return;
+    const rate = (a - wa.a) / ((now - wa.p) / 1000); wa = { a, p: now };
+    if (rate < 0.85 || rate > 1.2) { if (++waBad >= 2) { waBad = 0; wa = null; pauseGame(); rebuildAudio(); } } else waBad = 0;
   }
   function drawFrame(dt) {
     let pulse = 0;
@@ -1399,14 +1431,14 @@
 
   /* ---------- anuncios (AdMob) y "Quitar anuncios" (pago único) — solo en la app de Android ----------
      - Los primeros 4 minutos de cada vez que se abre la app, sin anuncios.
-     - Intersticial como mucho cada 4 minutos: al terminar una canción (antes del resultado) o al elegir otra canción
-       (antes de la cuenta regresiva: la cuenta empieza recién cuando se cierra el anuncio).
+     - Después, intersticial cada vez que termina una canción (antes de la pantalla de resultado). Al dar play, nunca.
+     - Al volver del anuncio se rehace el audio (en Android el anuncio puede dejarlo mudo o lento).
      - Banner abajo solo mientras se juega (la pista se achica para que no tape nada).
      - En el resultado siempre aparece "Calificar el juego" y, si hay anuncios, "Quitar anuncios".
      En la web no hay anuncios; con ?anuncios=prueba se simula todo para probarlo. */
   const ADS = { app: 'ca-app-pub-2217401957684585~4211549928', inter: 'ca-app-pub-2217401957684585/9563114804',
     banner: 'ca-app-pub-2217401957684585/1541154552', premio: 'ca-app-pub-2217401957684585/9517370004' };
-  const GAP = 4 * 60000, PRODUCT = 'piano3_sin_anuncios';
+  const FREE0 = 4 * 60000, PRODUCT = 'piano3_sin_anuncios';
   const PLAY_URL = 'https://play.google.com/store/apps/details?id=music.games.piano3';
   const AX = {
     es: ['Calificar el juego', '¿Te gusta el juego?', 'Quitar anuncios', '{p} · pago único, para siempre', 'Restaurar compra', '¡Gracias! Ya no vas a ver anuncios', 'No se completó la compra', 'No hay compras para restaurar', 'Disponible en la app', 'Sin anuncios ✓'],
@@ -1425,7 +1457,7 @@
   const ax = (k, v) => { const i = AXK.indexOf(k); let t = (AX[L] || AX.en)[i] || AX.en[i]; if (v) for (const x in v) t = t.replace('{' + x + '}', v[x]); return t; };
   const AD = Object.assign({ owned: false }, store.get('ads', {}));
   const adSave = () => store.set('ads', AD);
-  let lastAd = Date.now(), adEnds = 0; // los primeros 4 minutos de cada sesión, sin anuncios
+  const appStart = Date.now(); let adEnds = 0, adBusy = false; // los primeros 4 minutos de cada sesión, sin anuncios
   const adTest = /[?&]anuncios=prueba/.test(location.search);
   const AM = () => { try { return NATIVE && window.Capacitor.Plugins.AdMob || null; } catch (e) { return null; } };
   const BIL = () => { try { return NATIVE && window.Capacitor.Plugins.Billing || null; } catch (e) { return null; } };
@@ -1438,8 +1470,8 @@
     try { const ci = await waitP(M.requestConsentInfo(), 6000); if (ci && ci.isConsentFormAvailable && ci.status === 'REQUIRED') await M.showConsentForm(); } catch (e) {}
     try { await waitP(M.initialize({}), 8000); adReady = true; } catch (e) { return; }
     try {
-      M.addListener('bannerAdSizeChanged', i => { if (banWant && i && i.height > 0) setBanH(Math.ceil(i.height)); });
-      M.addListener('bannerAdFailedToLoad', () => { banShown = false; setBanH(0); });
+      // el lugar del banner queda fijo mientras se juega (si el anuncio se recarga o falla, la pista no cambia de tamaño)
+      M.addListener('bannerAdSizeChanged', i => { if (banWant && i && i.height > BAN_H) setBanH(Math.ceil(i.height)); });
     } catch (e) {}
     loadInter(); loadRew();
     if (banWant) bannerOn();
@@ -1450,13 +1482,14 @@
 
   /* intersticial: devuelve true si se mostró (y ya se cerró) */
   function breakAd() {
-    if (!adsOn() || Date.now() - lastAd < GAP) return Promise.resolve(false);
-    if (adTest) { lastAd = Date.now(); return fakeAd('Anuncio de prueba (intersticial)'); }
+    if (!adsOn() || Date.now() - appStart < FREE0) return Promise.resolve(false);
+    if (adTest) return fakeAd('Anuncio de prueba (intersticial)').then(r => { rebuildAudio(); return r; });
     const M = AM(); if (!interOk) { loadInter(); return Promise.resolve(false); }
-    interOk = false; lastAd = Date.now();
+    interOk = false; adBusy = true;
     return new Promise(ok => {
       let fin = false; const hs = [];
-      const done = r => { if (fin) return; fin = true; hs.forEach(h => { try { h.remove(); } catch (e) {} }); lastAd = Date.now(); loadInter(); setTimeout(() => ok(r), 250); };
+      const done = r => { if (fin) return; fin = true; hs.forEach(h => { try { h.remove(); } catch (e) {} }); loadInter();
+        setTimeout(() => { adBusy = false; if (r) rebuildAudio(); ok(r); }, 300); };
       Promise.all([M.addListener('interstitialAdDismissed', () => done(true)), M.addListener('interstitialAdFailedToShow', () => done(false))]).then(a => hs.push(...a)).catch(() => {});
       M.showInterstitial().catch(() => done(false));
       setTimeout(() => done(true), 90000);
@@ -1468,10 +1501,11 @@
     const M = AM(); if (!M) return 'noad';
     if (!adReady) await adStart().catch(() => {});
     if (!rewOk) { try { await waitP(M.prepareRewardVideoAd({ adId: ADS.premio }), 8000); rewOk = true; } catch (e) { loadRew(); return 'noad'; } }
-    rewOk = false;
+    rewOk = false; adBusy = true;
     return new Promise(ok => {
       let got = false, fin = false, shown = false; const hs = [];
-      const done = () => { if (fin) return; fin = true; hs.forEach(h => { try { h.remove(); } catch (e) {} }); lastAd = Date.now(); loadRew(); ok(got ? true : shown ? false : 'noad'); };
+      const done = () => { if (fin) return; fin = true; hs.forEach(h => { try { h.remove(); } catch (e) {} }); loadRew();
+        setTimeout(() => { adBusy = false; if (shown) rebuildAudio(); ok(got ? true : shown ? false : 'noad'); }, 300); };
       Promise.all([M.addListener('onRewardedVideoAdShowed', () => { shown = true; }), M.addListener('onRewardedVideoAdReward', () => { got = true; shown = true; }),
         M.addListener('onRewardedVideoAdDismissed', () => { shown = true; done(); }), M.addListener('onRewardedVideoAdFailedToShow', done)]).then(a => hs.push(...a)).catch(() => {});
       M.showRewardVideoAd().then(r => { if (r) got = true; }).catch(done);
@@ -1488,7 +1522,7 @@
     const M = AM(); if (!M || !adReady) return;
     setBanH(BAN_H || 56);
     if (banShown) M.resumeBanner().catch(() => {});
-    else { banShown = true; M.showBanner({ adId: ADS.banner, adSize: 'ADAPTIVE_BANNER', position: 'BOTTOM_CENTER', margin: 0 }).catch(() => { banShown = false; setBanH(0); }); }
+    else { banShown = true; M.showBanner({ adId: ADS.banner, adSize: 'ADAPTIVE_BANNER', position: 'BOTTOM_CENTER', margin: 0 }).catch(() => { banShown = false; }); }
   }
   function bannerOff() {
     banWant = false;
