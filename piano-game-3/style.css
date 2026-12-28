@@ -281,3 +281,21 @@ body { background: #030110; }
 #resExtra .rkchip { color: #3cf0ff; cursor: pointer; }
 @media (max-height: 640px) { #rkNum { font-size: 40px; } .rkrow { padding: 3px 10px; font-size: 13px; } .rkglobe { display: none; } }
 .rkrow span em { font-style: normal; margin-right: 6px; }
+/* puesto mundial en la lista */
+.song .rkb { display: none; align-items: center; gap: 3px; margin-left: 8px; padding: 1px 7px 1px 4px; border-radius: 10px; background: rgba(60,240,255,.12); color: #3cf0ff; font-size: 12px; letter-spacing: 0; vertical-align: middle; }
+.song .rkb.on { display: inline-flex; }
+.song .rkb img { width: 18px; height: 18px; }
+.song .rkb b { font-weight: 900; }
+.song .rkb u { text-decoration: none; font-size: 10px; }
+.song .rkb u.dn { color: #ff4d6d; } .song .rkb u.up { color: #7dff6b; }
+.song .rkb.gold { background: rgba(255,210,74,.16); color: #ffd24a; animation: rkShine 2.4s ease-in-out infinite; }
+@keyframes rkShine { 0%,100% { box-shadow: 0 0 0 rgba(255,210,74,0); } 50% { box-shadow: 0 0 10px rgba(255,210,74,.7); } }
+#rkAlert { position: fixed; left: 50%; top: calc(env(safe-area-inset-top) + 12px); transform: translate(-50%, -140%); z-index: 130; width: min(360px, calc(100% - 32px)); display: flex; gap: 10px; align-items: center;
+  padding: 12px 14px; border-radius: 16px; background: linear-gradient(90deg, #5a0f3a, #2a0f5e); border: 2px solid #ff4d6d; box-shadow: 0 6px 24px rgba(255,77,109,.45); font-size: 14px; transition: transform .35s cubic-bezier(.2,1.3,.4,1); }
+#rkAlert.on { transform: translate(-50%, 0); }
+#rkAlert span { font-size: 22px; }
+.song .st .rkb img { opacity: 1; filter: none; width: 18px; height: 18px; }
+.song .disc { position: relative; }
+.song .disc .rkb { position: absolute; left: 50%; bottom: -9px; transform: translateX(-50%); margin: 0; white-space: nowrap; background: rgba(14,6,40,.92); border: 1.5px solid rgba(60,240,255,.7); padding: 1px 6px 1px 3px; font-size: 12px; }
+.song .disc .rkb.gold { border-color: #ffd24a; background: rgba(40,24,4,.92); }
+.song .disc .rkb img { width: 16px; height: 16px; opacity: 1; filter: none; }

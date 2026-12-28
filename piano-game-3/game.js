@@ -53,6 +53,7 @@
   function saveSettings() { store.set('settings', settings); }
   const prog = Object.assign({ coins: 0, songs: {}, daily: '', unlocked: {} }, store.get('prog', {}));
   function saveProg() { store.set('prog', prog); }
+  const rkPos = store.get('rkpos', {}); // "cancion|dif": { r: puesto, t: total, d: cambio (+ bajaste, - subiste) }
   const WORLDS = (window.PG3_WORLDS || [
     { id: 'neon', name: { es: 'Ciudad Neón', en: 'Neon City', pt: 'Cidade Neon' }, need: 0, cost: 0, songs: ['dance', 'neon'], color: '#ff3df0' },
     { id: 'cristal', name: { es: 'Clásicos de Cristal', en: 'Crystal Classics', pt: 'Clássicos de Cristal' }, need: 4, cost: 300, songs: ['estrellita', 'alegria', 'elisa', 'canon'], color: '#3cf0ff' }
@@ -185,11 +186,12 @@
     const diff = store.get('diff_' + s.id, 'normal');
     const best = (prog.songs[s.id] || {})[diff];
     const el = document.createElement('div'); el.className = 'song' + (locked ? ' locked' : ''); el.style.setProperty('--c', s.color);
-    el.innerHTML = `<div class="disc"></div><div class="info"><div class="t"></div><div class="a"></div>
+    el.innerHTML = `<div class="disc"><span class="rkb" data-k="${s.id}|${diff}"></span></div><div class="info"><div class="t"></div><div class="a"></div>
       <div class="st">${starsHtml(songStars(s.id), songCrown(s.id))}<span class="sc">${best && best.score ? best.score.toLocaleString() : ''}</span></div></div>
       ${locked ? '<img class="lk" src="img/ic_lock.png">' : `<button class="play btnimg cyan">${TX.play}</button>`}
       ${locked ? '' : '<div class="diffs">' + DIFFS.map((d, i) => `<b data-d="${d}" class="${d === diff ? 'on' : ''}">${TX.d[i]}</b>`).join('') + '</div>'}`;
     const disc = el.querySelector('.disc'); disc.style.backgroundImage = `url(${coverOf(s)})`; if (s.hue) disc.style.filter = `hue-rotate(${s.hue}deg) saturate(1.15)`;
+    { const rb = el.querySelector('.rkb'); if (rb) { const h = rkBadge(rb.dataset.k); rb.innerHTML = h; rb.classList.toggle('on', !!h); rb.classList.toggle('gold', !!rkPos[rb.dataset.k] && rkPos[rb.dataset.k].r === 1); } }
     el.querySelector('.t').textContent = songTitle(s);
     el.querySelector('.a').textContent = songAuthor(s) + ' · ' + '♪'.repeat(s.level || 1);
     if (!locked) {
@@ -231,7 +233,7 @@
     });
   }
   document.querySelectorAll('#secTabs b').forEach(b => b.onclick = () => { click(); section = b.dataset.s; store.set('section', section); buildMenu(); $('#menu').scrollTop = 0; });
-  function showMenu() { hideAll(); bannerOff(); buildMenu(); $('#menu').classList.remove('hidden'); idleAudio(); }
+  function showMenu() { hideAll(); bannerOff(); buildMenu(); $('#menu').classList.remove('hidden'); idleAudio(); setTimeout(() => { try { rkActualizar(); } catch (e) {} }, 600); }
   // el audio se duerme en el menú (el reverb consume batería aunque no suene nada)
   let idleT = 0;
   function idleAudio() { clearTimeout(idleT); idleT = setTimeout(() => { if (!G || G.over || G.paused) { try { Tone.getContext().rawContext.suspend(); } catch (e) {} } }, 5000); }
@@ -264,7 +266,7 @@
   $('#btnSettings').onclick = () => { click(); buildSettings(); $('#settings').classList.remove('hidden'); };
   $('#setClose').onclick = () => { click(); $('#settings').classList.add('hidden'); buildMenu(); };
   document.querySelectorAll('[data-t]').forEach(e => { if (TX[e.dataset.t]) e.textContent = TX[e.dataset.t]; });
-  buildMenu();
+  buildMenu(); setTimeout(() => { try { rkActualizar(); } catch (e) {} }, 2500);
 
   // ---------- partida ----------
   let G = null; // estado de la partida
@@ -524,7 +526,7 @@
   async function conectarPGS(forzar) {
     const P = PGS(); if (!P) return false;
     try { const r = forzar ? await P.signIn() : await P.check(); pgsOk = !!(r && r.signedIn); } catch (e) { pgsOk = false; }
-    if (pgsOk) subirTodo(); return pgsOk;
+    if (pgsOk) { subirTodo(); rkWho = null; rkUlt = 0; setTimeout(() => { try { rkActualizar(); } catch (e) {} }, 300); } return pgsOk;
   }
   async function abrirPGS(que) {
     const P = PGS(); if (!P) return; click();
@@ -540,19 +542,19 @@
 
   /* ---------- Ranking mundial por canción (servidor propio en dmith.app; nombre de Google Play Juegos o Game Center) ---------- */
   const RK = {
-    es: { t: 'Ranking mundial', top: '¡Tenés el mejor puntaje del mundo en esta canción!', up: '¡Subiste {n} puestos!', top10: '¡Estás en el Top 10 del mundo!', of: '{n} jugadores', p: 'Jugador' },
-    en: { t: 'World ranking', top: 'You have the best score in the world on this song!', up: 'You climbed {n} places!', top10: "You're in the world Top 10!", of: '{n} players', p: 'Player' },
-    pt: { t: 'Ranking mundial', top: 'Você tem a melhor pontuação do mundo nesta música!', up: 'Você subiu {n} posições!', top10: 'Você está no Top 10 mundial!', of: '{n} jogadores', p: 'Jogador' },
-    fr: { t: 'Classement mondial', top: 'Tu as le meilleur score du monde sur cette chanson !', up: 'Tu as gagné {n} places !', top10: 'Tu es dans le Top 10 mondial !', of: '{n} joueurs', p: 'Joueur' },
-    de: { t: 'Weltrangliste', top: 'Du hast die beste Punktzahl der Welt in diesem Song!', up: 'Du bist {n} Plätze aufgestiegen!', top10: 'Du bist in den weltweiten Top 10!', of: '{n} Spieler', p: 'Spieler' },
-    it: { t: 'Classifica mondiale', top: 'Hai il punteggio migliore del mondo in questa canzone!', up: 'Sei salito di {n} posizioni!', top10: 'Sei nella Top 10 mondiale!', of: '{n} giocatori', p: 'Giocatore' },
-    ru: { t: 'Мировой рейтинг', top: 'У тебя лучший результат в мире в этой песне!', up: 'Ты поднялся на {n} мест!', top10: 'Ты в мировой десятке!', of: 'Игроков: {n}', p: 'Игрок' },
-    tr: { t: 'Dünya sıralaması', top: 'Bu şarkıda dünyanın en iyi puanı sende!', up: '{n} sıra yükseldin!', top10: "Dünya ilk 10'undasın!", of: '{n} oyuncu', p: 'Oyuncu' },
-    ar: { t: 'الترتيب العالمي', top: 'لديك أفضل نتيجة في العالم في هذه الأغنية!', up: 'تقدمت {n} مراكز!', top10: 'أنت ضمن أفضل 10 في العالم!', of: '{n} لاعب', p: 'لاعب' },
-    id: { t: 'Peringkat dunia', top: 'Kamu punya skor terbaik di dunia di lagu ini!', up: 'Kamu naik {n} peringkat!', top10: 'Kamu masuk 10 besar dunia!', of: '{n} pemain', p: 'Pemain' },
-    ko: { t: '세계 순위', top: '이 노래에서 세계 최고 점수를 가지고 있어요!', up: '{n}계단 올랐어요!', top10: '세계 10위 안에 들었어요!', of: '플레이어 {n}명', p: '플레이어' }
+    es: { t: 'Ranking mundial', top: '¡Tenés el mejor puntaje del mundo en esta canción!', up: '¡Subiste {n} puestos!', top10: '¡Estás en el Top 10 del mundo!', of: '{n} jugadores', ps: "¡Te pasaron en {s}! Ahora estás #{n}", p: 'Jugador' },
+    en: { t: 'World ranking', top: 'You have the best score in the world on this song!', up: 'You climbed {n} places!', top10: "You're in the world Top 10!", of: '{n} players', ps: "Someone passed you on {s}! You're now #{n}", p: 'Player' },
+    pt: { t: 'Ranking mundial', top: 'Você tem a melhor pontuação do mundo nesta música!', up: 'Você subiu {n} posições!', top10: 'Você está no Top 10 mundial!', of: '{n} jogadores', ps: "Te passaram em {s}! Agora você está em #{n}", p: 'Jogador' },
+    fr: { t: 'Classement mondial', top: 'Tu as le meilleur score du monde sur cette chanson !', up: 'Tu as gagné {n} places !', top10: 'Tu es dans le Top 10 mondial !', of: '{n} joueurs', ps: "On t'a dépassé sur {s} ! Tu es maintenant #{n}", p: 'Joueur' },
+    de: { t: 'Weltrangliste', top: 'Du hast die beste Punktzahl der Welt in diesem Song!', up: 'Du bist {n} Plätze aufgestiegen!', top10: 'Du bist in den weltweiten Top 10!', of: '{n} Spieler', ps: "Du wurdest in {s} überholt! Jetzt bist du #{n}", p: 'Spieler' },
+    it: { t: 'Classifica mondiale', top: 'Hai il punteggio migliore del mondo in questa canzone!', up: 'Sei salito di {n} posizioni!', top10: 'Sei nella Top 10 mondiale!', of: '{n} giocatori', ps: "Ti hanno superato in {s}! Ora sei #{n}", p: 'Giocatore' },
+    ru: { t: 'Мировой рейтинг', top: 'У тебя лучший результат в мире в этой песне!', up: 'Ты поднялся на {n} мест!', top10: 'Ты в мировой десятке!', of: 'Игроков: {n}', ps: "Тебя обогнали в «{s}»! Теперь ты #{n}", p: 'Игрок' },
+    tr: { t: 'Dünya sıralaması', top: 'Bu şarkıda dünyanın en iyi puanı sende!', up: '{n} sıra yükseldin!', top10: "Dünya ilk 10'undasın!", of: '{n} oyuncu', ps: "{s} şarkısında geçildin! Şimdi #{n} sıradasın", p: 'Oyuncu' },
+    ar: { t: 'الترتيب العالمي', top: 'لديك أفضل نتيجة في العالم في هذه الأغنية!', up: 'تقدمت {n} مراكز!', top10: 'أنت ضمن أفضل 10 في العالم!', of: '{n} لاعب', ps: "تجاوزك أحدهم في {s}! أنت الآن #{n}", p: 'لاعب' },
+    id: { t: 'Peringkat dunia', top: 'Kamu punya skor terbaik di dunia di lagu ini!', up: 'Kamu naik {n} peringkat!', top10: 'Kamu masuk 10 besar dunia!', of: '{n} pemain', ps: "Kamu disalip di {s}! Sekarang kamu #{n}", p: 'Pemain' },
+    ko: { t: '세계 순위', top: '이 노래에서 세계 최고 점수를 가지고 있어요!', up: '{n}계단 올랐어요!', top10: '세계 10위 안에 들었어요!', of: '플레이어 {n}명', ps: "{s}에서 추월당했어요! 지금 #{n}위", p: '플레이어' }
   }[L] || null;
-  const RKT = RK || { t: 'World ranking', top: 'You have the best score in the world on this song!', up: 'You climbed {n} places!', top10: "You're in the world Top 10!", of: '{n} players', p: 'Player' };
+  const RKT = RK || { t: 'World ranking', top: 'You have the best score in the world on this song!', up: 'You climbed {n} places!', top10: "You're in the world Top 10!", of: '{n} players', p: 'Player', ps: "Someone passed you on {s}! You're now #{n}" };
   const RANK_URL = 'https://dmith.app/api/piano3/puntaje';
   let rkWho = null;
   async function quienSoy() { // Google Play Juegos / Game Center; si no hay cuenta, un jugador anónimo de este aparato
@@ -585,6 +587,7 @@
   const esc = t => String(t).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
   function mostrarRanking(d, song, diff) {
     const box = $('#rank'); if (!box || !d) return;
+    rkPos[song.id + '|' + diff] = { r: d.rank, t: d.total, d: 0 }; rkGuardar();
     const start = Math.max(d.rank, d.prev || Math.min(d.total, d.list[d.list.length - 1].r));
     $('#rkTitle').textContent = RKT.t;
     $('#rkSong').textContent = songTitle(song) + ' · ' + TX.d[['easy', 'normal', 'hard'].indexOf(diff)];
@@ -616,6 +619,40 @@
       $('#rkMsg').textContent = msg; $('#rkMsg').className = msg ? 'show' : '';
     })();
     const chip = $('#rkChip'); if (chip) chip.textContent = '🌍 #' + d.rank.toLocaleString();
+  }
+  // ---- tus puestos en la lista de canciones ----
+  function rkGuardar() { store.set('rkpos', rkPos); }
+  function rkBadge(k) {
+    const p = rkPos[k]; if (!p || !p.r) return '';
+    const ic = p.r === 1 ? 'rk_1' : p.r === 2 ? 'rk_2' : p.r === 3 ? 'rk_3' : p.r <= 10 ? 'rk_top' : '';
+    const ar = p.d > 0 ? '<u class="dn">▼</u>' : p.d < 0 ? '<u class="up">▲</u>' : '';
+    return (ic ? `<img src="img/${ic}.svg" alt="">` : '') + `<b>#${p.r.toLocaleString()}</b>` + ar;
+  }
+  function rkPintar() { document.querySelectorAll('.rkb').forEach(e => { const h = rkBadge(e.dataset.k); e.innerHTML = h; e.classList.toggle('gold', !!rkPos[e.dataset.k] && rkPos[e.dataset.k].r === 1); e.classList.toggle('on', !!h); }); }
+  let rkUlt = 0;
+  async function rkActualizar() {
+    if (Date.now() - rkUlt < 30000) return; rkUlt = Date.now();
+    const keys = []; for (const id in prog.songs) for (const d of ['easy', 'normal', 'hard']) { const x = prog.songs[id][d]; if (x && x.score > 0) keys.push(id + '|' + d); }
+    if (!keys.length) return;
+    try {
+      const me = await quienSoy();
+      const ctl = new AbortController(); const to = setTimeout(() => ctl.abort(), 7000);
+      const r = await fetch(RANK_URL.replace('puntaje', 'puestos'), { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ id: me.id, keys }), signal: ctl.signal });
+      clearTimeout(to); if (!r.ok) return; const d = (await r.json()).r || {};
+      let peor = null;
+      for (const k in d) {
+        const [nr, nt] = d[k], old = rkPos[k];
+        if (old && old.r && nr !== old.r) { old.d = nr - old.r; if (old.d > 0 && (!peor || old.d > peor.d || (old.r === 1))) peor = { k, d: old.d, r: nr, was: old.r }; }
+        rkPos[k] = Object.assign(rkPos[k] || { d: 0 }, { r: nr, t: nt });
+      }
+      rkGuardar(); rkPintar();
+      if (peor && !$('#menu').classList.contains('hidden')) { const s = songById(peor.k.split('|')[0]); if (s) rkAviso(RKT.ps.replace('{s}', songTitle(s)).replace('{n}', peor.r.toLocaleString())); }
+    } catch (e) {}
+  }
+  function rkAviso(t) {
+    let e = $('#rkAlert'); if (!e) { e = document.createElement('div'); e.id = 'rkAlert'; document.body.appendChild(e); e.onclick = () => e.classList.remove('on'); }
+    e.innerHTML = '<span>⚠️</span><b></b>'; e.querySelector('b').textContent = t; e.classList.add('on'); try { hap('great'); } catch (er) {}
+    clearTimeout(e._t); e._t = setTimeout(() => e.classList.remove('on'), 5500);
   }
   function cerrarRanking() { click(); $('#rank').classList.add('hidden'); $('#result').prepend($('#confetti')); }
   $('#rkOk').onclick = cerrarRanking;
@@ -686,7 +723,7 @@
         `<span class="coinwin"><img src="img/ic_coin.png"> +${coins}</span>` + (dailyWon ? `<span class="nb">${TX.dailyDone}</span>` : '');
       paintPromo();
       $('#result').classList.remove('hidden');
-      if (rkProm) { const song = G.song, diff = G.diff; rkProm.then(d => { if (!d || G !== g) return;
+      if (rkProm) { const song = G.song, diff = G.diff; rkProm.then(d => { if (d) { rkPos[song.id + '|' + diff] = { r: d.rank, t: d.total, d: 0 }; rkGuardar(); } if (!d || G !== g) return;
         const ex = $('#resExtra'); const c = document.createElement('span'); c.id = 'rkChip'; c.className = 'rkchip'; ex.appendChild(c);
         c.onclick = () => { click(); mostrarRanking(d, song, diff); };
         setTimeout(() => { if (G === g && !$('#result').classList.contains('hidden')) mostrarRanking(d, song, diff); else c.textContent = '🌍 #' + d.rank.toLocaleString(); }, Math.max(1600, tEnd + 500));
@@ -1387,9 +1424,14 @@
     // combo
     if (G.combo >= 5) {
       const fire = G.combo >= 30, mult = Math.min(4, 1 + Math.floor(G.combo / 10));
-      const y = mode === 1 ? H * 0.22 : H * 0.13;
+      const fs = Math.min(64, W * 0.15);
+      if (!G.comboY || G.comboYW !== W + 'x' + H) { // debajo del puntaje, sin taparlo (iPhone con isla, Android con barra)
+        let hb = 0; try { const h = $('#score').getBoundingClientRect(), c = $('#cv').getBoundingClientRect(); hb = h.bottom - c.top; } catch (e) {}
+        G.comboY = Math.max(mode === 1 ? H * 0.22 : H * 0.13, hb + fs * 0.8 + 14); G.comboYW = W + 'x' + H;
+      }
+      const y = G.comboY;
       ctx.save(); ctx.textAlign = 'center';
-      ctx.font = `900 ${Math.min(64, W * 0.15)}px "Avenir Next", system-ui, sans-serif`;
+      ctx.font = `900 ${fs}px "Avenir Next", system-ui, sans-serif`;
       ctx.fillStyle = fire ? '#ffb347' : '#ffffff'; ctx.shadowColor = fire ? '#ff5a1f' : '#9b5cff'; ctx.shadowBlur = LOWQ ? 0 : 22;
       ctx.globalAlpha = 0.9; ctx.fillText(G.combo, W / 2, y);
       ctx.font = '800 15px "Avenir Next", system-ui, sans-serif'; ctx.shadowBlur = LOWQ ? 0 : 8;
