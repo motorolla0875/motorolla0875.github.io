@@ -311,23 +311,19 @@
   function scheduleMusic(g, from) {
     const song = g.song;
     g.acc = makeSampler(-11);
-    g.drums = song.drums && !g.piano ? { // en la sección Piano no hay batería
-      k: new Tone.MembraneSynth({ pitchDecay: 0.03, octaves: 6, envelope: { attack: 0.001, decay: 0.35, sustain: 0, release: 0.1 } }).connect(master),
-      s: new Tone.NoiseSynth({ noise: { type: 'white' }, envelope: { attack: 0.001, decay: 0.16, sustain: 0 } }).connect(master),
-      h: new Tone.MetalSynth({ envelope: { attack: 0.001, decay: 0.05, release: 0.01 }, harmonicity: 5.1, resonance: 4000, octaves: 1.5 }).connect(master)
-    } : null;
-    if (g.drums) { g.drums.k.volume.value = -6; g.drums.s.volume.value = -20; g.drums.h.volume.value = -34; }
+    // batería: golpes ya grabados que se programan de a poco (no sintetizadores en vivo). En la sección Piano no hay batería.
+    g.drums = null;
+    if (song.drums && !g.piano) {
+      if (!g.drumList) g.drumList = song.drums.map(d => [d[0] * song.unit, d[1]]).sort((a, b) => a[0] - b[0]);
+      g.drumIdx = 0; while (g.drumIdx < g.drumList.length && g.drumList[g.drumIdx][0] < from - 0.01) g.drumIdx++;
+      try { const raw = Tone.getContext().rawContext; g.drumOut = raw.createGain(); g.drumOut.gain.value = settings.music; g.drumOut.connect(master ? master.input : raw.destination); } catch (e) { g.drumOut = null; }
+      g.drumSrcs = [];
+    }
     // el acompañamiento se programa de a poco (1,5 s adelante), no todo junto: así no se traba en obras largas
     if (!g.accList) g.accList = (song.acc || []).map(a => [a[0] * song.unit, a[1], a[2] * song.unit + 0.2, a[3] || 0.75])
       .concat((g.notes.auto || []).map(n => [n.t, n.name, n.dur + 0.15, 0.85])).sort((a, b) => a[0] - b[0]);
     g.accIdx = 0; while (g.accIdx < g.accList.length && g.accList[g.accIdx][0] < from - 0.01) g.accIdx++;
     pumpAcc(g);
-    if (g.drums) song.drums.slice().sort((a, b) => a[0] - b[0]).forEach(d => {
-      const tt = d[0] * song.unit; if (tt < from - 0.01) return; const t = g.t0 + tt;
-      if (d[1] === 'k') g.drums.k.triggerAttackRelease('C1', 0.2, t);
-      else if (d[1] === 's') g.drums.s.triggerAttackRelease(0.12, t);
-      else g.drums.h.triggerAttackRelease('C6', 0.03, t, 0.5);
-    });
     if (song.audio) {
       g.music = new Tone.Gain(settings.music).connect(master);
       g.player = new Tone.Player(songBufs[song.id]).connect(g.music);
@@ -338,6 +334,13 @@
   function pumpAcc(g) {
     if (!g || !g.acc || !g.accList) return;
     const lim = Tone.now() + 1.5;
+    if (g.drumOut && g.drumList) {
+      const raw = Tone.getContext().rawContext;
+      while (g.drumIdx < g.drumList.length && g.t0 + g.drumList[g.drumIdx][0] < lim) {
+        const d = g.drumList[g.drumIdx++], b = FX['drum_' + d[1]]; if (!b) continue;
+        try { const src = raw.createBufferSource(); src.buffer = b; src.connect(g.drumOut); src.start(Math.max(raw.currentTime, g.t0 + d[0])); g.drumSrcs.push(src); if (g.drumSrcs.length > 40) g.drumSrcs.shift(); } catch (e) {}
+      }
+    }
     while (g.accIdx < g.accList.length && g.t0 + g.accList[g.accIdx][0] < lim) {
       const a = g.accList[g.accIdx++]; const t = Math.max(Tone.now(), g.t0 + a[0]);
       try { g.acc.triggerAttackRelease(a[1], a[2], t, a[3]); } catch (e) {}
@@ -349,6 +352,8 @@
     if (g.player) { try { g.player.stop(); g.player.dispose(); g.music.dispose(); } catch (e) {} g.player = null; }
     if (g.acc) { try { g.acc.releaseAll(); g.acc.dispose(); } catch (e) {} g.acc = null; }
     if (g.drums) { Object.values(g.drums).forEach(d => { try { d.dispose(); } catch (e) {} }); g.drums = null; }
+    if (g.drumSrcs) { g.drumSrcs.forEach(x => { try { x.stop(); } catch (e) {} }); g.drumSrcs = []; }
+    if (g.drumOut) { try { g.drumOut.disconnect(); } catch (e) {} g.drumOut = null; }
   }
 
   async function startSong(song, diff, opts) {
@@ -755,6 +760,9 @@
     ['A1', 'E1'].forEach(n => rec('boom_' + n, 1.0, () => { const b = new Tone.MembraneSynth({ pitchDecay: 0.09, octaves: 7, envelope: { attack: 0.001, decay: 0.7, sustain: 0 } }).toDestination(); b.volume.value = -6; b.triggerAttackRelease(n, 0.5, 0.005); }));
     const sw = (name, from, to, dur, vol) => rec(name, dur + 0.05, () => { const nf = new Tone.Filter(from, 'lowpass').toDestination(), g = new Tone.Gain(0); const nz = new Tone.Noise('pink').chain(g, nf); nz.start(0);
       nf.frequency.setValueAtTime(from, 0); nf.frequency.exponentialRampToValueAtTime(to, dur); g.gain.setValueAtTime(0, 0); g.gain.linearRampToValueAtTime(vol, dur * 0.6); g.gain.linearRampToValueAtTime(0, dur); });
+    rec('drum_k', 0.4, () => { const k = new Tone.MembraneSynth({ pitchDecay: 0.03, octaves: 6, envelope: { attack: 0.001, decay: 0.35, sustain: 0, release: 0.1 } }).toDestination(); k.volume.value = -6; k.triggerAttackRelease('C1', 0.2, 0.005); });
+    rec('drum_s', 0.25, () => { const n = new Tone.NoiseSynth({ noise: { type: 'white' }, envelope: { attack: 0.001, decay: 0.16, sustain: 0 } }).toDestination(); n.volume.value = -20; n.triggerAttackRelease(0.12, 0.005); });
+    rec('drum_h', 0.1, () => { const h = new Tone.MetalSynth({ envelope: { attack: 0.001, decay: 0.05, release: 0.01 }, harmonicity: 5.1, resonance: 4000, octaves: 1.5 }).toDestination(); h.volume.value = -34; h.triggerAttackRelease('C6', 0.03, 0.005, 0.5); });
     for (let l = 1; l <= 6; l++) sw('mile' + l, 300, 2500 + l * 600, 0.35, 0.22);
     sw('swFever', 200, 9000, 0.5, 0.35); sw('swOff', 6000, 300, 0.35, 0.25); sw('swMiss', 3500, 180, 0.2, 0.3); sw('swPower', 150, 12000, 0.7, 0.4);
     // de a uno (Tone.Offline cambia el contexto de audio mientras graba)
