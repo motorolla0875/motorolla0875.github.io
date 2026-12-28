@@ -353,12 +353,27 @@ def build():
         for x in r["data"]:
             print("compra", x["attributes"]["productId"], x["attributes"].get("state"))
 
+def nochina():
+    # sin China continental (pide evaluación de seguridad y declaración AIGC)
+    r = call("GET", f"/apps/{APP}/appAvailabilityV2", ok=(200, 404))
+    if not (r and r.get("data")): print("sin disponibilidad"); return
+    aid = r["data"]["id"]; url = f"https://api.appstoreconnect.apple.com/v2/appAvailabilities/{aid}/territoryAvailabilities?include=territory&limit=200"
+    while url:
+        r = call("GET", url)
+        for x in r["data"]:
+            t = x["relationships"]["territory"]["data"]["id"]
+            if t == "CHN":
+                rr = call("PATCH", f"/territoryAvailabilities/{x['id']}", {"data": {"type": "territoryAvailabilities", "id": x["id"], "attributes": {"available": False}}})
+                print("China quitada", "ok" if rr is not None else "fallo"); return
+        url = r.get("links", {}).get("next")
+    print("China no encontrada")
+
 def status():
     v, va = get_version(); print("versión", va.get("versionString"), va.get("appStoreState") or va.get("appVersionState"))
     r = call("GET", f"/apps/{APP}/inAppPurchasesV2?limit=50")
     for x in r["data"]: print("compra", x["attributes"]["productId"], x["attributes"].get("state"))
 
-STAGES = {"bundle": bundle, "findapp": findapp, "listing": listing, "shots": shots, "gamecenter": gamecenter, "iap": iap, "pricing": pricing, "agerating": agerating, "review": review, "build": build, "status": status}
+STAGES = {"bundle": bundle, "findapp": findapp, "listing": listing, "shots": shots, "gamecenter": gamecenter, "iap": iap, "pricing": pricing, "agerating": agerating, "review": review, "build": build, "status": status, "nochina": nochina}
 for s in ONLY.split(","):
     STAGES[s]()
 print("FIN")
