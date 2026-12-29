@@ -314,3 +314,44 @@ body { background: #030110; }
 #rkReto .rtt span { font-size: 12px; color: #ffd24a; font-weight: 800; }
 #rkReto button { flex: none; padding: 9px 14px; font-size: 14px; }
 #rkReto i { position: absolute; top: -10px; right: -6px; width: 26px; height: 26px; border-radius: 50%; background: #1a0a46; border: 2px solid #ffd24a; font-style: normal; font-size: 13px; display: grid; place-items: center; cursor: pointer; }
+
+/* ---------- mundos en grilla ---------- */
+#worlds.wgrid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+.wtile { position: relative; aspect-ratio: 3 / 4; border-radius: 20px; overflow: hidden; background: #1a1030 center / cover no-repeat; border: 2px solid var(--c); box-shadow: 0 0 14px color-mix(in srgb, var(--c) 55%, transparent);
+  display: flex; flex-direction: column; justify-content: flex-end; padding: 10px; cursor: pointer; }
+.wtile::before { content: ""; position: absolute; inset: 0; background: linear-gradient(180deg, rgba(7,3,26,0) 35%, rgba(7,3,26,.92) 100%); }
+.wtile > * { position: relative; }
+.wtn { font-weight: 900; font-size: 16px; line-height: 1.15; text-shadow: 0 2px 6px #000; }
+.wts { display: flex; justify-content: space-between; gap: 4px; font-size: 11px; font-weight: 800; color: #e0d8ff; margin-top: 4px; }
+.wts span { display: flex; align-items: center; gap: 3px; } .wts img { width: 13px; }
+.wtbar { height: 6px; border-radius: 4px; background: rgba(255,255,255,.15); margin-top: 6px; overflow: hidden; }
+.wtbar i { display: block; height: 100%; background: linear-gradient(90deg, var(--c), #fff35c); border-radius: 4px; }
+.wtile.closed { filter: saturate(.3) brightness(.7); }
+.wtlock { position: absolute !important; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; }
+.wtlock img { width: 40px; } .wtlock b { font-size: 13px; background: rgba(0,0,0,.6); padding: 3px 8px; border-radius: 10px; }
+.wtchest { position: absolute !important; top: 8px; right: 8px; width: 40px; animation: chestBob 1.2s ease-in-out infinite; filter: drop-shadow(0 0 8px #ffd24a); }
+@keyframes chestBob { 0%,100% { transform: translateY(0) rotate(-6deg); } 50% { transform: translateY(-5px) rotate(6deg); } }
+/* dentro de un mundo */
+#menu.inworld { background: linear-gradient(180deg, rgba(7,3,26,.55), rgba(7,3,26,.8)), var(--wbg, none) center / cover no-repeat, url(img/menu.jpg) center bottom / cover no-repeat, #07031a; }
+#menu.inworld .logoimg, #menu.inworld #modePick { display: none; }
+#worlds.wone { display: flex; flex-direction: column; gap: 12px; }
+.whead { position: sticky; top: 0; z-index: 5; display: flex; align-items: center; gap: 10px; padding: 10px 10px; border-radius: 18px; background: rgba(14,6,40,.88); border: 2px solid var(--c); backdrop-filter: blur(6px); }
+.wback { width: 42px; height: 42px; flex: none; border: 0; border-radius: 50%; font: 900 30px/1 system-ui; color: #fff; background: rgba(255,255,255,.12); padding-bottom: 4px; }
+.whn { flex: 1; min-width: 0; } .whn .wn { font-weight: 900; font-size: 19px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.whn .wst { display: flex; align-items: center; gap: 4px; font-size: 12px; color: #e0d8ff; font-weight: 800; } .whn .wst img { width: 14px; }
+.wchest { width: 50px; height: 50px; flex: none; border: 0; background: none; padding: 0; filter: grayscale(1) brightness(.6); }
+.wchest img { width: 100%; }
+.wchest.ready { filter: drop-shadow(0 0 10px #ffd24a); animation: chestBob 1.2s ease-in-out infinite; }
+.wchest.got { filter: grayscale(.2) brightness(.8); opacity: .6; }
+.wchest.opening { animation: chestOpen .7s ease-out forwards; }
+@keyframes chestOpen { 0% { transform: scale(1); } 40% { transform: scale(1.4) rotate(-10deg); } 100% { transform: scale(0); opacity: 0; } }
+/* canciones cerradas y nuevas */
+.song.slock { filter: saturate(.55); }
+.song.slock .disc { filter: brightness(.45); display: grid; place-items: center; }
+.song.slock .dlk { width: 30px; filter: none; }
+.song .need { font-size: 12px; color: #ffb3c6; font-weight: 800; margin-top: 4px; }
+.song .vid { flex: none; padding: 10px 12px 12px; font-size: 14px; min-width: 0; }
+.song.isnew { box-shadow: 0 0 0 2px #7dff6b, 0 0 18px rgba(125,255,107,.5); }
+.newtag { font-style: normal; font-size: 10px; font-weight: 900; color: #0a2a06; background: #7dff6b; padding: 2px 6px; border-radius: 8px; margin-right: 6px; vertical-align: 2px; }
+.wtile { background-size: 150% auto; background-position: center 6%; }
+.wtile.closed { filter: saturate(.55) brightness(.85); }

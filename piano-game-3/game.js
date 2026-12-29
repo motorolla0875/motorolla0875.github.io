@@ -53,6 +53,17 @@
   function saveSettings() { store.set('settings', settings); }
   const prog = Object.assign({ coins: 0, songs: {}, daily: '', unlocked: {} }, store.get('prog', {}));
   function saveProg() { store.set('prog', prog); }
+  if (!prog.open) prog.open = {}; if (!prog.chest) prog.chest = {}; if (!prog.nuevo) prog.nuevo = {};
+  function bestOf(id) { const p = prog.songs[id] || {}; return Math.max(0, ...['easy', 'normal', 'hard'].map(d => (p[d] && p[d].score) || 0)); }
+  function worldOf(id) { return WORLDS.find(w => w.songs.includes(id)); }
+  function freeCount(w) { const first = WORLDS.find(x => x.section === w.section); return first && first.id === w.id ? 5 : 3; }
+  // la canción está abierta si está entre las primeras libres, si ya la jugaste, si la abriste con video o si pasaste la anterior
+  function songOpen(id) {
+    const w = worldOf(id); if (!w) return true; const i = w.songs.indexOf(id);
+    return i < freeCount(w) || !!prog.open[id] || bestOf(id) > 0 || (i > 0 && bestOf(w.songs[i - 1]) > 0);
+  }
+  function worldDone(w) { const ids = w.songs.filter(id => SONGS.some(s => s.id === id)); return ids.length > 0 && ids.every(id => bestOf(id) > 0); }
+  function chestCoins(w) { const ws = WORLDS.filter(x => x.section === w.section); return 150 + 50 * Math.max(0, ws.indexOf(w)); }
   const rkPos = store.get('rkpos', {}); // "cancion|dif": { r: puesto, t: total, d: cambio (+ bajaste, - subiste) }
   const WORLDS = (window.PG3_WORLDS || [
     { id: 'neon', name: { es: 'Ciudad Neón', en: 'Neon City', pt: 'Cidade Neon' }, need: 0, cost: 0, songs: ['dance', 'neon'], color: '#ff3df0' },
@@ -66,7 +77,7 @@
   function worldOpen(w) { return w.need <= totalStars() || !!prog.unlocked[w.id]; }
   function dailyInfo() {
     const d = new Date(), key = d.getFullYear() + '-' + (d.getMonth() + 1) + '-' + d.getDate();
-    const pool = WORLDS.filter(w => w.section === 'ritmo' && worldOpen(w)).flatMap(w => w.songs).filter(id => SONGS.some(s => s.id === id));
+    const pool = WORLDS.filter(w => w.section === 'ritmo' && worldOpen(w)).flatMap(w => w.songs).filter(id => SONGS.some(s => s.id === id) && songOpen(id));
     let h = 0; for (const c of key) h = (h * 31 + c.charCodeAt(0)) >>> 0;
     const id = pool[h % pool.length], diff = ['easy', 'normal', 'normal', 'hard'][(h >> 3) % 4];
     return { key, id, diff, goal: diff === 'hard' ? 2 : 3, done: prog.daily === key };
@@ -175,6 +186,8 @@
   function songAuthor(s) { return (s.authors && (s.authors[L] || (L !== 'es' && s.authors.en))) || s.author; }
   function worldName(w) { return w.name[L] || (WN[w.name.en] || {})[L] || w.name.en; }
   const DIFFS = ['easy', 'normal', 'hard'];
+  const WT = {"es": {"nw": "NUEVO", "vid": "Abrir", "pass": "Pasá la anterior", "chest": "¡Mundo completo! +{n}", "unl": "🔓 Nueva canción", "songs": "{a}/{b} canciones"}, "en": {"nw": "NEW", "vid": "Unlock", "pass": "Clear the previous song", "chest": "World complete! +{n}", "unl": "🔓 New song", "songs": "{a}/{b} songs"}, "pt": {"nw": "NOVO", "vid": "Abrir", "pass": "Passe a anterior", "chest": "Mundo completo! +{n}", "unl": "🔓 Nova música", "songs": "{a}/{b} músicas"}, "fr": {"nw": "NOUVEAU", "vid": "Débloquer", "pass": "Termine la précédente", "chest": "Monde terminé ! +{n}", "unl": "🔓 Nouvelle chanson", "songs": "{a}/{b} chansons"}, "de": {"nw": "NEU", "vid": "Freischalten", "pass": "Schaffe den vorherigen Song", "chest": "Welt geschafft! +{n}", "unl": "🔓 Neuer Song", "songs": "{a}/{b} Songs"}, "it": {"nw": "NUOVO", "vid": "Sblocca", "pass": "Supera la precedente", "chest": "Mondo completato! +{n}", "unl": "🔓 Nuova canzone", "songs": "{a}/{b} canzoni"}, "ru": {"nw": "НОВОЕ", "vid": "Открыть", "pass": "Пройди предыдущую", "chest": "Мир пройден! +{n}", "unl": "🔓 Новая песня", "songs": "Песен: {a}/{b}"}, "tr": {"nw": "YENİ", "vid": "Aç", "pass": "Öncekini geç", "chest": "Dünya tamamlandı! +{n}", "unl": "🔓 Yeni şarkı", "songs": "{a}/{b} şarkı"}, "ar": {"nw": "جديد", "vid": "افتح", "pass": "اجتز الأغنية السابقة", "chest": "اكتمل العالم! +{n}", "unl": "🔓 أغنية جديدة", "songs": "{a}/{b} أغنية"}, "id": {"nw": "BARU", "vid": "Buka", "pass": "Selesaikan lagu sebelumnya", "chest": "Dunia selesai! +{n}", "unl": "🔓 Lagu baru", "songs": "{a}/{b} lagu"}, "ko": {"nw": "NEW", "vid": "열기", "pass": "이전 곡을 깨세요", "chest": "월드 완료! +{n}", "unl": "🔓 새 노래", "songs": "{a}/{b}곡"}}[L] || null;
+  const WTX = WT || {"nw": "NEW", "vid": "Unlock", "pass": "Clear the previous song", "chest": "World complete! +{n}", "unl": "\ud83d\udd13 New song", "songs": "{a}/{b} songs"};
   // en iPhone los audios incluidos en la app van con extensión .bin (el visor de iOS corta los .mp3 que se piden con fetch)
   const AEXT = IOS ? '.bin' : null;
   const localAudio = p => AEXT ? p.replace(/\.(mp3|wav)$/, AEXT) : p;
@@ -182,10 +195,18 @@
   function coverOf(s) { return s.cover || ('img/c_' + s.id + '.jpg'); }
   function songById(id) { return SONGS.find(s => s.id === id); }
   function starsHtml(n, crown) { return [0, 1, 2].map(i => `<img class="${i < n ? 'on' : ''}" src="img/ic_star.png">`).join('') + (crown ? '<img class="crown" src="img/ic_crown.png">' : ''); }
-  function songCard(s, locked) {
+  function songCard(s, locked, slock) {
     const diff = store.get('diff_' + s.id, 'normal');
     const best = (prog.songs[s.id] || {})[diff];
-    const el = document.createElement('div'); el.className = 'song' + (locked ? ' locked' : ''); el.style.setProperty('--c', s.color);
+    const el = document.createElement('div'); el.className = 'song' + (locked ? ' locked' : '') + (slock ? ' slock' : '') + (!locked && !slock && prog.nuevo[s.id] ? ' isnew' : ''); el.style.setProperty('--c', s.color);
+    if (slock && !locked) {
+      el.innerHTML = `<div class="disc"><img class="dlk" src="img/ic_lock.png"></div><div class="info"><div class="t"></div><div class="a"></div><div class="need"></div></div><button class="vid btnimg gold">▶ ${WTX.vid}</button>`;
+      el.querySelector('.disc').style.backgroundImage = `url(${coverOf(s)})`;
+      el.querySelector('.t').textContent = songTitle(s); el.querySelector('.a').textContent = songAuthor(s) + ' · ' + '♪'.repeat(s.level || 1);
+      el.querySelector('.need').textContent = '🔒 ' + WTX.pass;
+      el.querySelector('.vid').onclick = () => abrirConVideo(s);
+      return el;
+    }
     el.innerHTML = `<div class="disc"><span class="rkb" data-k="${s.id}|${diff}"></span></div><div class="info"><div class="t"></div><div class="a"></div>
       <div class="st">${starsHtml(songStars(s.id), songCrown(s.id))}<span class="sc">${best && best.score ? best.score.toLocaleString() : ''}</span></div></div>
       ${locked ? '<img class="lk" src="img/ic_lock.png">' : `<button class="play btnimg cyan">${TX.play}</button>`}
@@ -194,6 +215,7 @@
     { const rb = el.querySelector('.rkb'); if (rb) { const h = rkBadge(rb.dataset.k); rb.innerHTML = h; rb.classList.toggle('on', !!h); rb.classList.toggle('gold', !!rkPos[rb.dataset.k] && rkPos[rb.dataset.k].r === 1); } }
     el.querySelector('.disc').onclick = () => { const k = s.id + '|' + store.get('diff_' + s.id, 'normal'); if (rkPos[k]) rankingEnVivo(s, store.get('diff_' + s.id, 'normal')); };
     el.querySelector('.t').textContent = songTitle(s);
+    if (!locked && prog.nuevo[s.id]) { const nb = document.createElement('em'); nb.className = 'newtag'; nb.textContent = WTX.nw; el.querySelector('.t').prepend(nb); }
     el.querySelector('.a').textContent = songAuthor(s) + ' · ' + '♪'.repeat(s.level || 1);
     if (!locked) {
       el.querySelector('.play').onclick = () => { click(); startSong(s, store.get('diff_' + s.id, 'normal')); };
@@ -209,31 +231,77 @@
     dbox.innerHTML = ds ? `<div class="dl"><div class="dt">${TX.daily}</div><div class="dg">${TX.dailyGoal.replace('{n}', d.goal)} <b></b> · ${TX.d[DIFFS.indexOf(d.diff)]}</div>
       <div class="dr">${TX.reward}: <img src="img/ic_coin.png"> 100</div></div>${d.done ? '<div class="ddone">✔</div>' : `<button class="btnimg gold">${TX.play}</button>`}` : '';
     if (ds) { dbox.querySelector('.dg b').textContent = songTitle(ds); const b = dbox.querySelector('button'); if (b) b.onclick = () => { click(); startSong(ds, d.diff, { daily: true }); }; }
-    // mundos
+    // mundos: grilla de tarjetas; al tocar una se entra a ese mundo solo
     const box = $('#worlds'); box.innerHTML = '';
     document.querySelectorAll('#secTabs b').forEach(b => b.classList.toggle('on', b.dataset.s === section));
-    $('#daily').classList.toggle('hidden', section !== 'ritmo');
-    WORLDS.filter(w => w.section === section).forEach(w => {
-      const open = worldOpen(w), soon = !w.songs.length;
-      const sec = document.createElement('div'); sec.className = 'world' + (open ? '' : ' closed'); sec.style.setProperty('--c', w.color);
-      const got = w.songs.reduce((a, id) => a + songStars(id), 0), max = w.songs.length * 3;
-      sec.innerHTML = `<div class="wh"><div class="wn"></div><div class="wst">${soon ? TX.soon : `<img src="img/ic_star.png"> ${got}/${max}`}</div></div>`;
-      sec.querySelector('.wn').textContent = worldName(w);
-      if (!open && !soon) {
-        const lock = document.createElement('div'); lock.className = 'wlock';
-        lock.innerHTML = `<img src="img/ic_lock.png"><span>${TX.need.replace('{n}', w.need)}</span><button class="btnimg pink">${TX.unlockFor.replace('{n}', w.cost)} <img src="img/ic_coin.png"></button>`;
-        const btn = lock.querySelector('button'); if (prog.coins < w.cost) btn.classList.add('off');
-        btn.onclick = () => { if (prog.coins < w.cost) return; prog.coins -= w.cost; prog.unlocked[w.id] = true; saveProg(); hap('fever'); play('bonus'); buildMenu(); };
-        sec.appendChild(lock);
-      }
-      if (open) w.songs.forEach(id => { const s = songById(id); if (s) sec.appendChild(songCard(s, false)); });
-      else { const pv = document.createElement('div'); pv.className = 'wprev';
-        w.songs.slice(0, 5).forEach(id => { const s = songById(id); if (!s) return; const d = document.createElement('i'); d.style.backgroundImage = `url(${coverOf(s)})`; if (s.hue) d.style.filter = `hue-rotate(${s.hue}deg) grayscale(.6) brightness(.6)`; pv.appendChild(d); });
-        const c = document.createElement('span'); c.textContent = w.songs.length + ' ♪'; pv.appendChild(c); sec.appendChild(pv); }
-      box.appendChild(sec);
-    });
+    const list = WORLDS.filter(w => w.section === section);
+    let cur = curWorld && list.find(w => w.id === curWorld);
+    $('#daily').classList.toggle('hidden', section !== 'ritmo' || !!cur);
+    $('#menu').classList.toggle('inworld', !!cur);
+    if (!cur) {
+      box.className = 'wgrid';
+      list.forEach(w => {
+        const open = worldOpen(w), soon = !w.songs.length, ids = w.songs.filter(id => songById(id));
+        const got = ids.reduce((a, id) => a + songStars(id), 0), max = ids.length * 3, done = ids.filter(id => bestOf(id) > 0).length;
+        const t = document.createElement('div'); t.className = 'wtile' + (open ? '' : ' closed') + (worldDone(w) && !prog.chest[w.id] ? ' ready' : ''); t.style.setProperty('--c', w.color);
+        const c0 = songById(ids[0]);
+        t.style.backgroundImage = w.id === 'neon' ? 'url(img/bg2.jpg)' : `url(img/w/${w.id}.jpg), url(${c0 ? coverOf(c0) : 'img/bg2.jpg'})`;
+        t.innerHTML = `<div class="wtn"></div><div class="wts">${soon ? TX.soon : `<span><img src="img/ic_star.png"> ${got}/${max}</span><span>${WTX.songs.replace('{a}', done).replace('{b}', ids.length)}</span>`}</div>
+          <div class="wtbar"><i style="width:${ids.length ? Math.round(done / ids.length * 100) : 0}%"></i></div>${open ? '' : `<div class="wtlock"><img src="img/ic_lock.png"><b>${TX.need.replace('{n}', w.need)}</b></div>`}${worldDone(w) && !prog.chest[w.id] ? '<img class="wtchest" src="img/chest.svg">' : ''}`;
+        t.querySelector('.wtn').textContent = worldName(w);
+        t.onclick = () => { if (soon) return; click(); curWorld = w.id; store.set('curWorld_' + section, w.id); buildMenu(); $('#menu').scrollTop = 0; };
+        box.appendChild(t);
+      });
+      return;
+    }
+    box.className = 'wone';
+    const w = cur, open = worldOpen(w), ids = w.songs.filter(id => songById(id));
+    const got = ids.reduce((a, id) => a + songStars(id), 0), done = ids.filter(id => bestOf(id) > 0).length;
+    $('#menu').style.setProperty('--wbg', `url(img/w/${w.id}.jpg)`);
+    const head = document.createElement('div'); head.className = 'whead'; head.style.setProperty('--c', w.color);
+    head.innerHTML = `<button class="wback">‹</button><div class="whn"><div class="wn"></div><div class="wst"><img src="img/ic_star.png"> ${got}/${ids.length * 3} · ${WTX.songs.replace('{a}', done).replace('{b}', ids.length)}</div>
+      <div class="wtbar"><i style="width:${ids.length ? Math.round(done / ids.length * 100) : 0}%"></i></div></div><button class="wchest${worldDone(w) && !prog.chest[w.id] ? ' ready' : prog.chest[w.id] ? ' got' : ''}"><img src="img/chest.svg"></button>`;
+    head.querySelector('.wn').textContent = worldName(w);
+    head.querySelector('.wback').onclick = () => { click(); curWorld = null; store.set('curWorld_' + section, null); buildMenu(); $('#menu').scrollTop = 0; };
+    head.querySelector('.wchest').onclick = () => abrirCofre(w);
+    box.appendChild(head);
+    if (!open) {
+      const lock = document.createElement('div'); lock.className = 'wlock';
+      lock.innerHTML = `<img src="img/ic_lock.png"><span>${TX.need.replace('{n}', w.need)}</span><button class="btnimg pink">${TX.unlockFor.replace('{n}', w.cost)} <img src="img/ic_coin.png"></button>`;
+      const btn = lock.querySelector('button'); if (prog.coins < w.cost) btn.classList.add('off');
+      btn.onclick = () => { if (prog.coins < w.cost) return; prog.coins -= w.cost; prog.unlocked[w.id] = true; saveProg(); hap('fever'); play('bonus'); buildMenu(); };
+      box.appendChild(lock);
+    }
+    ids.forEach(id => { const s = songById(id); box.appendChild(songCard(s, !open, open && !songOpen(id))); });
   }
-  document.querySelectorAll('#secTabs b').forEach(b => b.onclick = () => { click(); section = b.dataset.s; store.set('section', section); buildMenu(); $('#menu').scrollTop = 0; });
+  let curWorld = store.get('curWorld_' + section, null);
+  async function abrirCofre(w) {
+    if (!worldDone(w) || prog.chest[w.id]) { click(); return; }
+    const n = chestCoins(w); prog.chest[w.id] = 1; prog.coins += n; saveProg();
+    hap('fever'); try { play('levelup'); } catch (e) {}
+    const b = document.querySelector('.wchest'); if (b) { b.classList.add('opening'); }
+    setTimeout(() => { toast(WTX.chest.replace('{n}', n)); buildMenu(); }, 700);
+  }
+  async function abrirConVideo(s) {
+    click();
+    let ok;
+    if (!AM() && !adTest) { $('#adSim').classList.remove('hidden'); await new Promise(r => setTimeout(r, 1800)); $('#adSim').classList.add('hidden'); ok = true; }
+    else { $('#adSim').classList.remove('hidden'); const r = await rewardAd(); $('#adSim').classList.add('hidden'); ok = r === true || r === 'noad'; }
+    if (!ok) return;
+    prog.open[s.id] = 1; prog.nuevo[s.id] = 1; saveProg(); hap('fever'); try { play('bonus'); } catch (e) {} buildMenu();
+  }
+  // deslizar a los costados para pasar de mundo
+  (function () {
+    let x0 = null, y0 = 0;
+    $('#worlds').addEventListener('touchstart', e => { if (!curWorld) return; x0 = e.touches[0].clientX; y0 = e.touches[0].clientY; }, { passive: true });
+    $('#worlds').addEventListener('touchend', e => {
+      if (x0 == null || !curWorld) return; const dx = e.changedTouches[0].clientX - x0, dy = e.changedTouches[0].clientY - y0; x0 = null;
+      if (Math.abs(dx) < 70 || Math.abs(dx) < Math.abs(dy) * 1.5) return;
+      const list = WORLDS.filter(w => w.section === section && w.songs.length), i = list.findIndex(w => w.id === curWorld), nx = list[i + (dx < 0 ? 1 : -1)];
+      if (nx) { click(); curWorld = nx.id; store.set('curWorld_' + section, nx.id); buildMenu(); $('#menu').scrollTop = 0; }
+    }, { passive: true });
+  })();
+  document.querySelectorAll('#secTabs b').forEach(b => b.onclick = () => { click(); section = b.dataset.s; store.set('section', section); curWorld = store.get('curWorld_' + section, null); buildMenu(); $('#menu').scrollTop = 0; });
   function showMenu() { hideAll(); bannerOff(); buildMenu(); $('#menu').classList.remove('hidden'); idleAudio(); setTimeout(() => { try { rkActualizar(); } catch (e) {} }, 600); }
   // el audio se duerme en el menú (el reverb consume batería aunque no suene nada)
   let idleT = 0;
@@ -366,6 +434,7 @@
   async function startSong(song, diff, opts) {
     diff = diff || store.get('diff_' + song.id, 'normal');
     store.set('diff_' + song.id, diff);
+    if (prog.nuevo[song.id]) { delete prog.nuevo[song.id]; saveProg(); }
     hideAll(); hapLevel(); loadSnd();
     bannerOn(); // al dar play nunca hay anuncio de pantalla completa, solo el banner de abajo
     await ensureAudio();
@@ -416,7 +485,7 @@
     }
     const notes = chart(song, diff);
     const end = Math.max(song.dur || 0, ...notes.map(n => n.t + n.dur)) + 1.6;
-    G = { wdT: performance.now() + 3000, song, diff, daily: !!(opts && opts.daily), notes, t0: Tone.now() + 0.15 + LEAD, end, score: 0, combo: 0, maxCombo: 0, health: 100,
+    G = { wbg: worldBg(song), wdT: performance.now() + 3000, song, diff, daily: !!(opts && opts.daily), notes, t0: Tone.now() + 0.15 + LEAD, end, score: 0, combo: 0, maxCombo: 0, health: 100,
       cnt: { perfect: 0, great: 0, good: 0, miss: 0 }, fx: [], pops: [], keyGlow: [0, 0, 0, 0], laneErr: [0, 0, 0, 0],
       travel: travelFor(notes) * (diff === 'hard' ? 0.85 : diff === 'easy' ? 1.12 : 1), gap: minGap(notes), over: false, pulse: 0, lastBeat: -1, shake: 0,
       energy: 0, power: 0, fever: false, punch: 0, beams: [], banner: null, flash: 0, holdTick: 0, lastPulseBeat: -1,
@@ -751,6 +820,7 @@
     const grade = failed ? 'F' : acc >= 0.95 ? 'S' : acc >= 0.85 ? 'A' : acc >= 0.7 ? 'B' : 'C';
     // progreso, corona, monedas y desafío diario
     const openBefore = WORLDS.filter(w => w.songs.length && worldOpen(w)).length;
+    const wSong = worldOf(G.song.id), nextId = wSong ? wSong.songs[wSong.songs.indexOf(G.song.id) + 1] : null, nextWasOpen = nextId ? songOpen(nextId) : true;
     const crown = !failed && G.cnt.miss === 0 && G.diff !== 'easy';
     const ps = prog.songs[G.song.id] || (prog.songs[G.song.id] = {});
     const pb = ps[G.diff] || { score: 0, stars: 0, crown: false };
@@ -759,6 +829,8 @@
     let coins = failed ? Math.floor(G.score / 4000) : Math.floor(G.score / 2000) + stars * 10 + (crown ? 25 : 0);
     let dailyWon = false;
     if (G.daily && !failed) { const d = dailyInfo(); if (!d.done && stars >= d.goal) { prog.daily = d.key; coins += 100; dailyWon = true; } }
+    const newSongOpen = nextId && !nextWasOpen && songOpen(nextId) && songById(nextId); if (newSongOpen) prog.nuevo[nextId] = 1;
+    const chestReady = wSong && worldDone(wSong) && !prog.chest[wSong.id];
     prog.coins += coins; saveProg();
     const rkProm = !failed && G.score > 0 ? pedirRanking(G.song, G.diff, G.score, G.notes.length) : null;
     try { pgsTrasCancion({ id: G.song.id, failed, stars, crown, dailyWon, coins, grade, diff: G.diff, mode, maxCombo: G.maxCombo, perfect: G.cnt.perfect }); } catch (e) {}
@@ -802,6 +874,7 @@
       $('#resExtra').innerHTML = (crown ? `<span class="crownwin"><img src="img/ic_crown.png"> ${TX.fullCombo}</span>` : '') +
         (newBest ? `<span class="nb">${TX.newBest}</span>` : '') +
         (newWorld ? `<span class="nb">🔓 ${worldName(newWorld)}</span>` : '') +
+        (newSongOpen ? `<span class="nb">${WTX.unl}</span>` : '') + (chestReady ? `<span class="nb">🎁 ${worldName(wSong)}</span>` : '') +
         `<span class="coinwin"><img src="img/ic_coin.png"> +${coins}</span>` + (dailyWon ? `<span class="nb">${TX.dailyDone}</span>` : '');
       paintPromo();
       $('#result').classList.remove('hidden');
@@ -820,7 +893,7 @@
     const ws = WORLDS.filter(w => w.section === (song.piano ? 'piano' : 'ritmo'));
     const wi = ws.findIndex(w => w.songs.includes(song.id)); if (wi < 0) return null;
     const list = ws.slice(wi).filter(worldOpen).flatMap(w => w.songs).map(songById).filter(Boolean);
-    const i = list.findIndex(s => s.id === song.id); return list[i + 1] || null;
+    const i = list.findIndex(s => s.id === song.id), nx = list[i + 1]; return nx && songOpen(nx.id) ? nx : null;
   }
   function confetti(n) {
     const box = $('#confetti'); box.innerHTML = ''; const cols = ['#ff3df0', '#3cf0ff', '#ffd24a', '#7dff6b', '#ffffff'];
@@ -1131,6 +1204,13 @@
   // ---------- fondo ----------
   const IMG = {}; ['bg1', 'bg2'].forEach(k => { const i = new Image(); let tries = 0; i.onerror = () => { if (tries++ < 3) setTimeout(() => { i.src = 'img/' + k + '.jpg?r=' + Date.now(); }, 1500); }; i.src = 'img/' + k + '.jpg'; IMG[k] = i; });
   const BG2_HORIZON = 410 / 1456; // altura del horizonte en bg2
+  // fondo propio de cada mundo (img/w/<mundo>.jpg); si no hay, el de Ciudad Neón
+  const WBG = {};
+  function worldBg(song) {
+    const w = worldOf(song.id); if (!w) return null;
+    if (!(w.id in WBG)) { const i = new Image(); i.onerror = () => { WBG[w.id] = null; }; i.src = 'img/w/' + w.id + '.jpg'; WBG[w.id] = i; }
+    return WBG[w.id];
+  }
   function cover(img, alignTop) {
     const s = Math.max(W / img.naturalWidth, H / img.naturalHeight), w = img.naturalWidth * s, h = img.naturalHeight * s;
     return { x: (W - w) / 2, y: alignTop ? 0 : (H - h) / 2, w, h, s };
@@ -1138,9 +1218,10 @@
   const stars = Array.from({ length: 90 }, () => ({ x: Math.random(), y: Math.random(), z: Math.random() }));
   function drawBg(dt, beatPulse) {
     if (G && mode === 3) { drawSpace(dt, beatPulse); return; }
-    const img = G ? (mode === 1 ? IMG.bg1 : IMG.bg2) : null;
+    const wb = G && G.wbg && G.wbg.complete && G.wbg.naturalWidth ? G.wbg : null;
+    const img = G ? (wb || (mode === 1 ? IMG.bg1 : IMG.bg2)) : null;
     if (img && img.complete && img.naturalWidth) {
-      const key = mode + ':' + W + 'x' + H + ':' + DPR;
+      const key = mode + ':' + W + 'x' + H + ':' + DPR + ':' + img.src;
       if (!bgCache || bgKey !== key) { // escalar la imagen una sola vez (no en cada cuadro)
         const c = cover(img, mode === 2); bgCache = document.createElement('canvas');
         bgCache.width = Math.round(W * DPR); bgCache.height = Math.round(H * DPR);
