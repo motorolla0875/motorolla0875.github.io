@@ -7,10 +7,33 @@
 <title>Piano Game 3: Music Game</title>
 <link rel="icon" href="img/icon-180.png">
 <link rel="apple-touch-icon" href="img/icon-180.png">
-<link rel="stylesheet" href="style.css?v=40">
+<link rel="stylesheet" href="style.css?v=41">
 </head>
 <body>
 <canvas id="cv"></canvas>
+
+<div id="intro">
+  <div class="studio"><div class="mk"><i></i><i></i><i></i><i></i></div><div class="nm">dmith<span>games</span></div></div>
+  <div class="ld">
+    <img class="inlogo" src="img/logo.png" alt="Piano Game 3: Music Game">
+    <div class="inbot"><div id="inTip"></div><div id="inBar"><i></i><b id="inPct">0%</b></div></div>
+  </div>
+</div>
+
+<div id="paywall" class="hidden">
+  <button id="pwX" aria-label="Cerrar">✕</button>
+  <div class="pwart"></div>
+  <div class="pwbox">
+    <div id="pwTitle"></div>
+    <div id="pwSub"></div>
+    <ul id="pwList"></ul>
+    <button id="pwVip" class="pwopt"><em class="tag"></em><span class="nm"></span><span class="pr"></span></button>
+    <button id="pwAds" class="pwopt"><span class="nm"></span><span class="pr"></span></button>
+    <button id="pwGo" class="btnimg gold"></button>
+    <div id="pwRen"></div>
+    <div class="pwlinks"><a id="pwTerms"></a> · <a id="pwPriv"></a> · <a id="pwRest"></a></div>
+  </div>
+</div>
 
 <div id="hud" class="hidden">
   <button id="btnExit" aria-label="Pausa"><img src="img/ic_pause.png" alt=""></button>

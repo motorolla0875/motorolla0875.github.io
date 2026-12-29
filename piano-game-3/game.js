@@ -53,12 +53,14 @@
   function saveSettings() { store.set('settings', settings); }
   const prog = Object.assign({ coins: 0, songs: {}, daily: '', unlocked: {} }, store.get('prog', {}));
   function saveProg() { store.set('prog', prog); }
+  let VIP = !!(store.get('ads', {}) || {}).vip; // suscripción "todo desbloqueado"
   if (!prog.open) prog.open = {}; if (!prog.chest) prog.chest = {}; if (!prog.nuevo) prog.nuevo = {};
   function bestOf(id) { const p = prog.songs[id] || {}; return Math.max(0, ...['easy', 'normal', 'hard'].map(d => (p[d] && p[d].score) || 0)); }
   function worldOf(id) { return WORLDS.find(w => w.songs.includes(id)); }
   function freeCount(w) { const first = WORLDS.find(x => x.section === w.section); return first && first.id === w.id ? 5 : 3; }
   // la canción está abierta si está entre las primeras libres, si ya la jugaste, si la abriste con video o si pasaste la anterior
   function songOpen(id) {
+    if (VIP) return true;
     const w = worldOf(id); if (!w) return true; const i = w.songs.indexOf(id);
     return i < freeCount(w) || !!prog.open[id] || bestOf(id) > 0 || (i > 0 && bestOf(w.songs[i - 1]) > 0);
   }
@@ -74,7 +76,7 @@
   function songStars(id) { const p = prog.songs[id] || {}; return Math.max(0, ...['easy', 'normal', 'hard'].map(d => (p[d] && p[d].stars) || 0)); }
   function songCrown(id) { const p = prog.songs[id] || {}; return ['normal', 'hard'].some(d => p[d] && p[d].crown); }
   function totalStars() { return SONGS.reduce((a, s) => a + songStars(s.id), 0); }
-  function worldOpen(w) { return w.need <= totalStars() || !!prog.unlocked[w.id]; }
+  function worldOpen(w) { return VIP || w.need <= totalStars() || !!prog.unlocked[w.id]; }
   function dailyInfo() {
     const d = new Date(), key = d.getFullYear() + '-' + (d.getMonth() + 1) + '-' + d.getDate();
     const pool = WORLDS.filter(w => w.section === 'ritmo' && worldOpen(w)).flatMap(w => w.songs).filter(id => SONGS.some(s => s.id === id) && songOpen(id));
@@ -1880,15 +1882,31 @@
     if (BAN_H) { BAN_H = 0; resize(); }
   }
 
-    /* pago único con RevenueCat (proyecto "Piano Game 3"), como en las otras apps */
+  /* suscripciones con RevenueCat (proyecto "Piano Game 3"):
+     piano3_vip  -> todo desbloqueado + sin anuncios (4.99/mes)
+     piano3_sinads -> solo sin anuncios (2.99/mes)
+     piano3_sin_anuncios (pago único viejo) -> sigue valiendo como "sin anuncios" */
   const RC_KEY = IOS ? 'appl_UYXfLCBypPeZvprDfBluiWPrzVM' : 'goog_ElHZFMUuwUJTgiFUWIQedCmKZQS';
+  const SUB_VIP = 'piano3_vip', SUB_ADS = 'piano3_sinads';
   const PUR = () => { try { return NATIVE && window.Capacitor.Plugins.Purchases || null; } catch (e) { return null; } };
-  let rcOk = false, rcStarting = null, rcProd = null;
-  const isMine = id => { id = String(id || ''); return id === PRODUCT || id.indexOf(PRODUCT + ':') === 0; };
-  const ownsIn = ci => !!ci && ((ci.allPurchasedProductIdentifiers || []).some(isMine) || (ci.nonSubscriptionTransactions || []).some(t => isMine(t.productIdentifier)));
-  async function rcLoad() {
-    try { const r = await PUR().getProducts({ productIdentifiers: [PRODUCT], type: 'NON_SUBSCRIPTION' }); rcProd = (r.products || []).find(p => isMine(p.identifier)) || null; if (rcProd && rcProd.priceString) price = rcProd.priceString; } catch (e) {}
+  let rcOk = false, rcStarting = null;
+  const subProd = { vip: null, ads: null }, subPrice = { vip: 'US$ 4.99', ads: 'US$ 2.99' };
+  const idIs = (id, base) => { id = String(id || ''); return id === base || id.indexOf(base + ':') === 0 || id.indexOf(base + '.') === 0; };
+  function estadoDe(ci) {
+    if (!ci) return null;
+    const act = (ci.activeSubscriptions || []).concat(Object.values((ci.entitlements && ci.entitlements.active) || {}).map(e => e.productIdentifier));
+    const vip = act.some(id => idIs(id, SUB_VIP));
+    const viejo = (ci.allPurchasedProductIdentifiers || []).some(id => idIs(id, PRODUCT)) || (ci.nonSubscriptionTransactions || []).some(t => idIs(t.productIdentifier, PRODUCT));
+    return { vip, noads: vip || viejo || act.some(id => idIs(id, SUB_ADS)) };
   }
+  async function rcLoad() {
+    try {
+      const r = await PUR().getProducts({ productIdentifiers: [SUB_VIP, SUB_ADS], type: 'SUBSCRIPTION' });
+      (r.products || []).forEach(p => { const k = idIs(p.identifier, SUB_VIP) ? 'vip' : idIs(p.identifier, SUB_ADS) ? 'ads' : null; if (k) { subProd[k] = p; if (p.priceString) subPrice[k] = p.priceString; } });
+    } catch (e) {}
+    pwPrecios();
+  }
+  function aplicarCI(ci) { const e = estadoDe(ci); if (e) setEstado(e.vip, e.noads); }
   function rcStart() {
     if (rcOk) return Promise.resolve(true);
     if (rcStarting) return rcStarting;
@@ -1897,54 +1915,153 @@
       try { await waitP(P.configure({ apiKey: RC_KEY }), 10000); rcOk = true; } catch (e) {}
       if (rcOk) {
         await rcLoad();
-        try { P.addCustomerInfoUpdateListener(ci => { if (ownsIn(ci)) setOwned(true); }); } catch (e) {}
-        try { const r = await P.getCustomerInfo(); if (ownsIn(r && r.customerInfo)) setOwned(true); } catch (e) {}
+        try { P.addCustomerInfoUpdateListener(ci => aplicarCI(ci)); } catch (e) {}
+        try { const r = await P.getCustomerInfo(); aplicarCI(r && r.customerInfo); } catch (e) {}
         paintPromo();
       }
       rcStarting = null; return rcOk;
     })();
   }
   async function billInit() { if (PUR()) await rcStart(); }
-  function setOwned(v) {
-    if (AD.owned === !!v && v) return;
-    AD.owned = !!v; adSave();
-    if (v) { const M = AM(); if (M && banShown) { try { M.removeBanner().catch(() => {}); } catch (e) {} banShown = false; } bannerOff(); }
+  function setEstado(vip, noads) {
+    vip = !!vip; noads = !!noads || vip;
+    const antes = AD.vip + '|' + AD.owned;
+    AD.vip = vip; AD.owned = noads; adSave();
+    if (antes === vip + '|' + noads) return;
+    if (VIP !== vip) { VIP = vip; try { buildMenu(); } catch (e) {} }
+    if (noads) { const M = AM(); if (M && banShown) { try { M.removeBanner().catch(() => {}); } catch (e) {} banShown = false; } bannerOff(); }
+    else if (AM()) adStart();
     paintPromo(); if (!$('#settings').classList.contains('hidden')) buildSettings();
   }
-  async function buyNoAds() {
-    const P = PUR(); if (!P) { toast(adTest ? ax('bought') : ax('web')); if (adTest) setOwned(true); return; }
+  function setOwned(v) { setEstado(AD.vip, v); }
+  async function comprar(k) {
+    const P = PUR();
+    if (!P) { if (adTest) { setEstado(k === 'vip' || AD.vip, true); toast(ax('bought')); cerrarPaywall(); } else toast(ax('web')); return; }
     if (!(await rcStart())) { toast(ax('failed') + ' (RC)'); return; }
-    if (!rcProd) await rcLoad();
-    if (!rcProd) { toast(ax('failed') + ' (sin producto)'); return; }
-    try { const r = await P.purchaseStoreProduct({ product: rcProd }); if (ownsIn(r && r.customerInfo) || r) { setOwned(true); toast(ax('bought')); } }
-    catch (e) { if (!(e && (e.userCancelled || /cancel/i.test(String(e.message || ''))))) toast(ax('failed') + (e && e.message ? ' (' + e.message + ')' : '')); }
+    if (!subProd[k]) await rcLoad();
+    const prod = subProd[k]; if (!prod) { toast(ax('failed') + ' (sin producto)'); return; }
+    try {
+      const r = await P.purchaseStoreProduct({ product: prod });
+      const e = estadoDe(r && r.customerInfo);
+      if (e) setEstado(e.vip, e.noads); else setEstado(k === 'vip' || AD.vip, true);
+      toast(ax('bought')); cerrarPaywall();
+    } catch (e) { if (!(e && (e.userCancelled || /cancel/i.test(String(e.message || ''))))) toast(ax('failed') + (e && e.message ? ' (' + e.message + ')' : '')); }
   }
+  function buyNoAds() { abrirPaywall(true); }
   async function restoreNoAds() {
     const P = PUR(); if (!P) { toast(ax('web')); return; }
     if (!(await rcStart())) { toast(ax('failed')); return; }
-    try { const r = await waitP(P.restorePurchases(), 20000); if (ownsIn(r && r.customerInfo)) { setOwned(true); toast(ax('bought')); } else toast(ax('nothing')); } catch (e) { toast(ax('failed')); }
+    try { const r = await waitP(P.restorePurchases(), 20000); const e = estadoDe(r && r.customerInfo); if (e && e.noads) { setEstado(e.vip, e.noads); toast(ax('bought')); cerrarPaywall(); } else toast(ax('nothing')); } catch (e) { toast(ax('failed')); }
   }
   let toastT = 0;
   function toast(t) { let e = document.getElementById('toast'); if (!e) { e = document.createElement('div'); e.id = 'toast'; document.body.appendChild(e); } e.textContent = t; e.classList.add('on'); clearTimeout(toastT); toastT = setTimeout(() => e.classList.remove('on'), 2400); }
   function openPlay() { try { window.open(PLAY_URL, '_blank'); } catch (e) { location.href = PLAY_URL; } }
 
+  /* ---------- pantalla de suscripción ---------- */
+  const PW = {
+    es: { t: 'Desbloqueá todo', s: 'Todas las canciones, sin anuncios', b: ['Todas las canciones y mundos', 'Sin anuncios', 'Modo piano completo'], vip: 'Todo + sin anuncios', ads: 'Solo sin anuncios', mes: '{p} / mes', best: 'MEJOR OPCIÓN', go: 'CONTINUAR', ren: 'Se renueva cada mes. Cancelá cuando quieras desde la tienda.', terms: 'Términos', priv: 'Privacidad', rest: 'Restaurar', prem: 'Premium', act: 'Premium activo ✓' },
+    en: { t: 'Unlock everything', s: 'All songs, no ads', b: ['All songs and worlds', 'No ads', 'Full piano mode'], vip: 'Everything + no ads', ads: 'Ads-free only', mes: '{p} / month', best: 'BEST VALUE', go: 'CONTINUE', ren: 'Renews monthly. Cancel anytime in the store.', terms: 'Terms', priv: 'Privacy', rest: 'Restore', prem: 'Premium', act: 'Premium active ✓' },
+    pt: { t: 'Desbloqueie tudo', s: 'Todas as músicas, sem anúncios', b: ['Todas as músicas e mundos', 'Sem anúncios', 'Modo piano completo'], vip: 'Tudo + sem anúncios', ads: 'Só sem anúncios', mes: '{p} / mês', best: 'MELHOR OPÇÃO', go: 'CONTINUAR', ren: 'Renova todo mês. Cancele quando quiser na loja.', terms: 'Termos', priv: 'Privacidade', rest: 'Restaurar', prem: 'Premium', act: 'Premium ativo ✓' },
+    fr: { t: 'Tout débloquer', s: 'Toutes les chansons, sans pubs', b: ['Toutes les chansons et mondes', 'Sans pubs', 'Mode piano complet'], vip: 'Tout + sans pubs', ads: 'Sans pubs seulement', mes: '{p} / mois', best: 'MEILLEUR CHOIX', go: 'CONTINUER', ren: "Renouvelé chaque mois. Annule quand tu veux dans la boutique.", terms: 'Conditions', priv: 'Confidentialité', rest: 'Restaurer', prem: 'Premium', act: 'Premium actif ✓' },
+    de: { t: 'Alles freischalten', s: 'Alle Songs, keine Werbung', b: ['Alle Songs und Welten', 'Keine Werbung', 'Voller Klaviermodus'], vip: 'Alles + werbefrei', ads: 'Nur werbefrei', mes: '{p} / Monat', best: 'BESTE WAHL', go: 'WEITER', ren: 'Verlängert sich monatlich. Jederzeit im Store kündbar.', terms: 'Bedingungen', priv: 'Datenschutz', rest: 'Wiederherstellen', prem: 'Premium', act: 'Premium aktiv ✓' },
+    it: { t: 'Sblocca tutto', s: 'Tutte le canzoni, senza pubblicità', b: ['Tutte le canzoni e i mondi', 'Senza pubblicità', 'Modalità piano completa'], vip: 'Tutto + senza pubblicità', ads: 'Solo senza pubblicità', mes: '{p} / mese', best: 'SCELTA MIGLIORE', go: 'CONTINUA', ren: 'Si rinnova ogni mese. Annulla quando vuoi dallo store.', terms: 'Termini', priv: 'Privacy', rest: 'Ripristina', prem: 'Premium', act: 'Premium attivo ✓' },
+    ru: { t: 'Открой всё', s: 'Все песни без рекламы', b: ['Все песни и миры', 'Без рекламы', 'Полный режим пианино'], vip: 'Всё + без рекламы', ads: 'Только без рекламы', mes: '{p} / мес.', best: 'ЛУЧШИЙ ВЫБОР', go: 'ПРОДОЛЖИТЬ', ren: 'Продлевается каждый месяц. Отменить можно в любой момент в магазине.', terms: 'Условия', priv: 'Конфиденциальность', rest: 'Восстановить', prem: 'Премиум', act: 'Премиум активен ✓' },
+    tr: { t: 'Her şeyi aç', s: 'Tüm şarkılar, reklamsız', b: ['Tüm şarkılar ve dünyalar', 'Reklam yok', 'Tam piyano modu'], vip: 'Her şey + reklamsız', ads: 'Sadece reklamsız', mes: '{p} / ay', best: 'EN İYİ SEÇİM', go: 'DEVAM', ren: 'Her ay yenilenir. Mağazadan istediğin zaman iptal et.', terms: 'Şartlar', priv: 'Gizlilik', rest: 'Geri yükle', prem: 'Premium', act: 'Premium aktif ✓' },
+    ar: { t: 'افتح كل شيء', s: 'كل الأغاني بدون إعلانات', b: ['كل الأغاني والعوالم', 'بدون إعلانات', 'وضع البيانو الكامل'], vip: 'كل شيء + بدون إعلانات', ads: 'بدون إعلانات فقط', mes: '{p} / شهر', best: 'الخيار الأفضل', go: 'متابعة', ren: 'يتجدد شهريًا. ألغِ في أي وقت من المتجر.', terms: 'الشروط', priv: 'الخصوصية', rest: 'استعادة', prem: 'بريميوم', act: 'بريميوم مفعّل ✓' },
+    id: { t: 'Buka semuanya', s: 'Semua lagu, tanpa iklan', b: ['Semua lagu dan dunia', 'Tanpa iklan', 'Mode piano lengkap'], vip: 'Semua + tanpa iklan', ads: 'Hanya tanpa iklan', mes: '{p} / bulan', best: 'PILIHAN TERBAIK', go: 'LANJUTKAN', ren: 'Diperpanjang tiap bulan. Batalkan kapan saja di toko.', terms: 'Ketentuan', priv: 'Privasi', rest: 'Pulihkan', prem: 'Premium', act: 'Premium aktif ✓' },
+    ko: { t: '모두 잠금 해제', s: '모든 노래, 광고 없음', b: ['모든 노래와 월드', '광고 없음', '전체 피아노 모드'], vip: '전체 + 광고 없음', ads: '광고 제거만', mes: '월 {p}', best: '추천', go: '계속', ren: '매월 자동 갱신됩니다. 스토어에서 언제든 해지할 수 있어요.', terms: '이용약관', priv: '개인정보', rest: '복원', prem: '프리미엄', act: '프리미엄 이용 중 ✓' }
+  }[L] || null;
+  const PWT = PW || { t: 'Unlock everything', s: 'All songs, no ads', b: ['All songs and worlds', 'No ads', 'Full piano mode'], vip: 'Everything + no ads', ads: 'Ads-free only', mes: '{p} / month', best: 'BEST VALUE', go: 'CONTINUE', ren: 'Renews monthly. Cancel anytime in the store.', terms: 'Terms', priv: 'Privacy', rest: 'Restore', prem: 'Premium', act: 'Premium active ✓' };
+  const TERMS_URL = 'https://dmith.app/terminos/', PRIV_URL = 'https://motorolla0875.github.io/piano-game-3/privacy/';
+  let pwSel = 'vip', pwXT = 0;
+  function pwPrecios() {
+    const a = $('#pwVip .pr'), b = $('#pwAds .pr');
+    if (a) a.textContent = PWT.mes.replace('{p}', subPrice.vip);
+    if (b) b.textContent = PWT.mes.replace('{p}', subPrice.ads);
+  }
+  function armarPaywall() {
+    const e = $('#paywall'); if (!e || e.dataset.ok) return; e.dataset.ok = 1;
+    $('#pwTitle').textContent = PWT.t; $('#pwSub').textContent = PWT.s;
+    $('#pwList').innerHTML = PWT.b.map(t => `<li><b>✓</b><span></span></li>`).join('');
+    $('#pwList').querySelectorAll('span').forEach((s, i) => s.textContent = PWT.b[i]);
+    $('#pwVip .nm').textContent = PWT.vip; $('#pwAds .nm').textContent = PWT.ads; $('#pwVip .tag').textContent = PWT.best;
+    $('#pwGo').textContent = PWT.go; $('#pwRen').textContent = PWT.ren;
+    $('#pwTerms').textContent = PWT.terms; $('#pwPriv').textContent = PWT.priv; $('#pwRest').textContent = PWT.rest;
+    pwPrecios();
+    const sel = k => { pwSel = k; $('#pwVip').classList.toggle('on', k === 'vip'); $('#pwAds').classList.toggle('on', k === 'ads'); };
+    $('#pwVip').onclick = () => { click(); sel('vip'); }; $('#pwAds').onclick = () => { click(); sel('ads'); };
+    $('#pwGo').onclick = () => { click(); comprar(pwSel); };
+    $('#pwX').onclick = () => { click(); cerrarPaywall(); };
+    $('#pwTerms').onclick = () => { try { window.open(TERMS_URL, '_blank'); } catch (er) {} };
+    $('#pwPriv').onclick = () => { try { window.open(PRIV_URL, '_blank'); } catch (er) {} };
+    $('#pwRest').onclick = () => { click(); restoreNoAds(); };
+    sel('vip');
+  }
+  function abrirPaywall(xYa) {
+    armarPaywall(); const e = $('#paywall');
+    $('#pwAds').classList.toggle('hidden', !!AD.owned && !AD.vip ? true : false);
+    if (AD.owned && !AD.vip) { pwSel = 'vip'; $('#pwVip').classList.add('on'); }
+    e.classList.remove('hidden'); requestAnimationFrame(() => e.classList.add('on'));
+    const x = $('#pwX'); x.classList.remove('on'); clearTimeout(pwXT);
+    pwXT = setTimeout(() => x.classList.add('on'), xYa ? 0 : 3000);
+    if (PUR()) rcStart();
+  }
+  function cerrarPaywall() { const e = $('#paywall'); if (!e || e.classList.contains('hidden')) return; e.classList.remove('on'); setTimeout(() => e.classList.add('hidden'), 250); }
+
   /* en el resultado: calificar (siempre) y quitar anuncios (si hay anuncios) */
   function paintPromo() {
     const box = $('#resPromo'); if (!box) return;
-    const showBuy = adsOn();
+    const showBuy = adsOn() || !AD.vip && (NATIVE || adTest);
     box.innerHTML = `<button class="prate"><img src="img/ic_star.png" alt=""><span>${ax('rate')}</span></button>` +
-      (showBuy ? `<button class="pbuy">${ax('remove')}<small>${ax('once', { p: price })}</small></button>` : '');
+      (showBuy ? `<button class="pbuy">${PWT.t}<small>${PWT.s}</small></button>` : '');
     box.querySelector('.prate').onclick = () => { click(); openPlay(); };
-    const b = box.querySelector('.pbuy'); if (b) b.onclick = () => { click(); buyNoAds(); };
+    const b = box.querySelector('.pbuy'); if (b) b.onclick = () => { click(); abrirPaywall(true); };
   }
-  /* en ajustes: quitar anuncios y restaurar */
+  /* en ajustes: premium y restaurar */
   function adsRow() {
     if (!NATIVE && !adTest) return '';
-    if (AD.owned) return `<div class="row adsrow"><div class="lb">${ax('owned')}</div></div>`;
-    return `<div class="row adsrow"><button id="setBuy" class="pbuy">${ax('remove')}<small>${ax('once', { p: price })}</small></button><button id="setRestore" class="link">${ax('restore')}</button></div>`;
+    if (AD.vip) return `<div class="row adsrow"><div class="lb">${PWT.act}</div></div>`;
+    return `<div class="row adsrow">${AD.owned ? `<div class="lb">${ax('owned')}</div>` : ''}<button id="setBuy" class="pbuy">${PWT.prem}<small>${PWT.s}</small></button><button id="setRestore" class="link">${ax('restore')}</button></div>`;
   }
   if (!AD.owned && AM()) adStart(); // AdMob arranca enseguida, sin esperar a la tienda
   billInit();
+  /* ---------- intro: logo del estudio -> carga -> suscripción ---------- */
+  const TIPS = {
+    es: ['Tocá justo en el golpe del bombo para sacar PERFECTO', 'Juntá estrellas para abrir mundos nuevos', 'Mantené apretadas las notas largas hasta el final', 'Completá un mundo entero y abrí su cofre'],
+    en: ['Tap right on the kick drum beat to get PERFECT', 'Collect stars to open new worlds', 'Hold long notes until the very end', 'Finish a whole world and open its chest'],
+    pt: ['Toque bem na batida do bumbo para tirar PERFEITO', 'Junte estrelas para abrir mundos novos', 'Segure as notas longas até o fim', 'Complete um mundo inteiro e abra o baú'],
+    fr: ['Touche pile sur la grosse caisse pour un PARFAIT', 'Gagne des étoiles pour ouvrir de nouveaux mondes', "Maintiens les notes longues jusqu'au bout", 'Termine un monde entier et ouvre son coffre'],
+    de: ['Tippe genau auf den Bass-Schlag für PERFEKT', 'Sammle Sterne, um neue Welten zu öffnen', 'Halte lange Noten bis zum Ende', 'Schaffe eine ganze Welt und öffne ihre Truhe'],
+    it: ['Tocca proprio sul colpo di cassa per un PERFETTO', 'Raccogli stelle per aprire nuovi mondi', 'Tieni premute le note lunghe fino alla fine', 'Completa un mondo intero e apri il suo forziere'],
+    ru: ['Жми точно в удар бочки — получишь ИДЕАЛЬНО', 'Собирай звёзды, чтобы открыть новые миры', 'Держи длинные ноты до самого конца', 'Пройди весь мир и открой его сундук'],
+    tr: ['MÜKEMMEL için tam bas vuruşunda dokun', 'Yeni dünyaları açmak için yıldız topla', 'Uzun notaları sonuna kadar basılı tut', 'Bir dünyayı bitir ve sandığını aç'],
+    ar: ['اضغط مع ضربة الطبل تمامًا لتحصل على ممتاز', 'اجمع النجوم لفتح عوالم جديدة', 'استمر بالضغط على النغمات الطويلة حتى النهاية', 'أكمل عالمًا كاملًا وافتح صندوقه'],
+    id: ['Ketuk tepat di ketukan drum untuk SEMPURNA', 'Kumpulkan bintang untuk membuka dunia baru', 'Tahan nada panjang sampai akhir', 'Selesaikan satu dunia dan buka petinya'],
+    ko: ['킥 드럼 박자에 맞춰 누르면 PERFECT!', '별을 모아 새 월드를 열어보세요', '긴 노트는 끝까지 누르고 있으세요', '월드를 모두 깨고 상자를 열어보세요']
+  }[L] || ['Tap right on the kick drum beat to get PERFECT', 'Collect stars to open new worlds', 'Hold long notes until the very end', 'Finish a whole world and open its chest'];
+  function intro() {
+    const e = $('#intro'); if (!e) return;
+    const auto = /[?&](sinintro|test)=/.test(location.search) || navigator.webdriver;
+    if (auto) { e.remove(); return; }
+    $('#inTip').textContent = TIPS[Math.floor(Math.random() * TIPS.length)];
+    const urls = ['img/intro.jpg', 'img/logo.png', 'img/bg2.jpg', 'img/pw.jpg'].concat(WORLDS.map(w => `img/w/${w.id}.jpg`));
+    let hechos = 0, shown = 0, listo = false; const t0 = Date.now(), MIN = 3200;
+    const bar = $('#inBar i'), pct = $('#inPct');
+    urls.forEach(u => { const im = new Image(); im.onload = im.onerror = () => { hechos++; }; im.src = u; });
+    setTimeout(() => e.classList.add('load'), 1500); // logo del estudio 1.5 s, después la carga
+    (function tick() {
+      const real = hechos / urls.length, tiempo = Math.min(1, (Date.now() - t0) / MIN);
+      const obj = Math.min(real, tiempo); shown += (obj - shown) * 0.12; if (obj >= 1 && shown > 0.995) shown = 1;
+      bar.style.width = (shown * 100).toFixed(1) + '%'; pct.textContent = Math.round(shown * 100) + '%';
+      if (shown >= 1 || Date.now() - t0 > 9000) {
+        if (listo) return; listo = true; bar.style.width = '100%'; pct.textContent = '100%';
+        setTimeout(() => { e.classList.add('out'); setTimeout(() => e.remove(), 400); if (!AD.vip) abrirPaywall(false); }, 250);
+        return;
+      }
+      requestAnimationFrame(tick);
+    })();
+  }
+  intro();
 
   resize();
 
