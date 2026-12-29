@@ -2048,7 +2048,6 @@
     let hechos = 0, shown = 0, listo = false; const t0 = Date.now(), MIN = 3200;
     const bar = $('#inBar i'), pct = $('#inPct');
     urls.forEach(u => { const im = new Image(); im.onload = im.onerror = () => { hechos++; }; im.src = u; });
-    setTimeout(() => e.classList.add('load'), 1500); // logo del estudio 1.5 s, después la carga
     (function tick() {
       const real = hechos / urls.length, tiempo = Math.min(1, (Date.now() - t0) / MIN);
       const obj = Math.min(real, tiempo); shown += (obj - shown) * 0.12; if (obj >= 1 && shown > 0.995) shown = 1;
