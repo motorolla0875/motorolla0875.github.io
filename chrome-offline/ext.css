@@ -1,0 +1,17 @@
+/* Solo en la extensión de Chrome */
+.tarjeta.bloqueada .icono { position: relative; }
+.tarjeta.bloqueada .icono img { filter: grayscale(.55) brightness(.8); }
+.tarjeta.bloqueada .icono::after { content: ""; position: absolute; right: 6%; bottom: 6%; width: 30%; height: 30%; background: url(../img/candado.png) center/contain no-repeat; filter: drop-shadow(0 2px 3px rgba(0,0,0,.45)); }
+#app { max-width: 1100px; margin: 0 auto; }
+#ext-promo { position: fixed; inset: 0; z-index: 999; display: flex; align-items: center; justify-content: center; background: rgba(20, 6, 40, .6); opacity: 0; pointer-events: none; transition: opacity .18s; }
+#ext-promo.ver { opacity: 1; pointer-events: auto; }
+#ext-promo .ext-caja { width: min(360px, 88vw); background: #fff; border-radius: 26px; padding: 26px 22px 18px; text-align: center; color: #3a1466; box-shadow: 0 18px 50px rgba(0,0,0,.35); transform: scale(.92); transition: transform .18s; }
+#ext-promo.ver .ext-caja { transform: scale(1); }
+#ext-promo .ext-ic { width: 96px; height: 96px; border-radius: 22px; margin-top: -62px; box-shadow: 0 8px 20px rgba(0,0,0,.25); background: #fff; }
+#ext-promo h3 { margin: 12px 0 2px; font-size: 22px; color: #3a1466 !important; display: block !important; }
+#ext-promo .ext-sub { margin: 0 0 8px; font-weight: 800; color: #8a3ad6; }
+#ext-promo p { margin: 0 0 16px; font-size: 15px; line-height: 1.4; color: #5b4a73; }
+#ext-promo button { display: block; width: 100%; border: 0; border-radius: 16px; font: inherit; font-weight: 800; cursor: pointer; }
+#ext-promo .ext-play { padding: 14px; font-size: 16px; color: #fff; background: linear-gradient(#34c46a, #1f9e50); box-shadow: 0 4px 0 #157a3c; margin-bottom: 10px; }
+#ext-promo .ext-play:disabled { background: linear-gradient(#9a7fc7, #7a5cae); box-shadow: 0 4px 0 #5c4290; cursor: default; }
+#ext-promo .ext-ok { padding: 10px; background: none; color: #8a76a6; }
