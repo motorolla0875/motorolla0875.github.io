@@ -63,7 +63,7 @@
   // la canción está abierta si está entre las primeras libres, si ya la jugaste, si la abriste con video o si pasaste la anterior
   function songOpen(id) {
     if (VIP) return true;
-    const w = worldOf(id); if (!w) return true; const i = w.songs.indexOf(id);
+    const w = worldOf(id); if (!w || w.section === 'bandas') return true; const i = w.songs.indexOf(id);
     return i < freeCount(w) || !!prog.open[id] || bestOf(id) > 0 || (i > 0 && bestOf(w.songs[i - 1]) > 0);
   }
   function worldDone(w) { const ids = w.songs.filter(id => SONGS.some(s => s.id === id)); return ids.length > 0 && ids.every(id => bestOf(id) > 0); }
@@ -72,7 +72,7 @@
   const WORLDS = (window.PG3_WORLDS || [
     { id: 'neon', name: { es: 'Ciudad Neón', en: 'Neon City', pt: 'Cidade Neon' }, need: 0, cost: 0, songs: ['dance', 'neon'], color: '#ff3df0' },
     { id: 'cristal', name: { es: 'Clásicos de Cristal', en: 'Crystal Classics', pt: 'Clássicos de Cristal' }, need: 4, cost: 300, songs: ['estrellita', 'alegria', 'elisa', 'canon'], color: '#3cf0ff' }
-  ]).filter(w => w.id !== 'cristal').map(w => Object.assign({ section: 'ritmo' }, w)).concat(window.PG3_PIANO_WORLDS || [])
+  ]).filter(w => w.id !== 'cristal').map(w => Object.assign({ section: 'ritmo' }, w)).concat(window.PG3_PIANO_WORLDS || []).concat(window.PG3_BAND_WORLDS || [])
     .filter(w => w.songs.some(id => SONGS.some(s => s.id === id)));
   let section = store.get('section', 'ritmo');
   function songStars(id) { const p = prog.songs[id] || {}; return Math.max(0, ...['easy', 'normal', 'hard'].map(d => (p[d] && p[d].stars) || 0)); }
@@ -188,6 +188,31 @@
   // ---------- menú ----------
   function songTitle(s) { return (s.titles && (s.titles[L] || (L !== 'es' && s.titles.en))) || s.title; }
   function songAuthor(s) { return (s.authors && (s.authors[L] || (L !== 'es' && s.authors.en))) || s.author; }
+  const BT = ({
+    es: { tab: '🎸 BANDAS', t: 'Descubrí bandas emergentes', s: 'Jugá los temas de bandas nuevas y conocé música distinta', send: '¿Tenés una banda? Enviá tus temas', songs: 'temas', from: 'De' },
+    en: { tab: '🎸 BANDS', t: 'Discover emerging bands', s: 'Play songs by new bands and find fresh music', send: 'Got a band? Send us your songs', songs: 'songs', from: 'From' },
+    pt: { tab: '🎸 BANDAS', t: 'Descubra bandas emergentes', s: 'Jogue as músicas de bandas novas e conheça música diferente', send: 'Tem uma banda? Envie suas músicas', songs: 'músicas', from: 'De' },
+    fr: { tab: '🎸 GROUPES', t: 'Découvre des groupes émergents', s: 'Joue les chansons de nouveaux groupes', send: 'Tu as un groupe ? Envoie tes chansons', songs: 'chansons', from: 'De' },
+    de: { tab: '🎸 BANDS', t: 'Entdecke neue Bands', s: 'Spiele Songs von neuen Bands und entdecke neue Musik', send: 'Hast du eine Band? Schick uns deine Songs', songs: 'Songs', from: 'Aus' },
+    it: { tab: '🎸 BAND', t: 'Scopri band emergenti', s: 'Suona i brani di nuove band e scopri musica diversa', send: 'Hai una band? Inviaci i tuoi brani', songs: 'brani', from: 'Da' },
+    ru: { tab: '🎸 ГРУППЫ', t: 'Открой новые группы', s: 'Играй песни молодых групп и находи новую музыку', send: 'У тебя есть группа? Пришли свои песни', songs: 'песен', from: 'Из' },
+    tr: { tab: '🎸 GRUPLAR', t: 'Yeni grupları keşfet', s: 'Yeni grupların şarkılarını çal, farklı müzik keşfet', send: 'Grubun mu var? Şarkılarını gönder', songs: 'şarkı', from: '' },
+    ar: { tab: '🎸 فرق', t: 'اكتشف فرقًا صاعدة', s: 'العب أغاني فرق جديدة واكتشف موسيقى مختلفة', send: 'لديك فرقة؟ أرسل لنا أغانيك', songs: 'أغانٍ', from: 'من' },
+    id: { tab: '🎸 BAND', t: 'Temukan band baru', s: 'Mainkan lagu dari band baru dan temukan musik berbeda', send: 'Punya band? Kirim lagumu', songs: 'lagu', from: 'Dari' },
+    ko: { tab: '🎸 밴드', t: '신인 밴드를 만나보세요', s: '새로운 밴드의 노래를 플레이하고 새 음악을 발견하세요', send: '밴드가 있나요? 노래를 보내주세요', songs: '곡', from: '' }
+  })[L] || { tab: '🎸 BANDS', t: 'Discover emerging bands', s: 'Play songs by new bands and find fresh music', send: 'Got a band? Send us your songs', songs: 'songs', from: 'From' };
+  function bandSend() { const b = document.createElement('button'); b.className = 'bsend'; b.textContent = '📩 ' + BT.send; b.onclick = () => { click(); try { window.open((window.PG3_BANDS_URL || 'https://dmith.app/bandas/') + '?l=' + L, '_blank'); } catch (e) {} }; return b; }
+  function bandCard(b) {
+    const d = document.createElement('div'); d.className = 'bcard'; d.style.setProperty('--c', b.color || '#ff7b29');
+    const ic = { spotify: 'Spotify', youtube: 'YouTube', instagram: 'Instagram', bandcamp: 'Bandcamp', tiktok: 'TikTok', web: 'Web' };
+    d.innerHTML = `<div class="bph"></div><div class="bin"><div class="bmeta"></div><p class="bbio"></p><div class="blinks"></div></div>`;
+    d.querySelector('.bph').style.backgroundImage = `url(${b.photo})`;
+    d.querySelector('.bmeta').textContent = [b.genre, (BT.from ? BT.from + ' ' : '') + (b.city || '')].filter(Boolean).join(' · ');
+    d.querySelector('.bbio').textContent = (b.bio && (b.bio[L] || b.bio.en || b.bio.es)) || '';
+    const lk = d.querySelector('.blinks');
+    Object.entries(b.links || {}).forEach(([k, u]) => { const a = document.createElement('button'); a.className = 'blink b_' + k; a.textContent = ic[k] || k; a.onclick = () => { click(); try { window.open(u, '_blank'); } catch (e) {} }; lk.appendChild(a); });
+    return d;
+  }
   function worldName(w) { return w.name[L] || (WN[w.name.en] || {})[L] || w.name.en; }
   const DIFFS = ['easy', 'normal', 'hard'];
   const WT = {"es": {"nw": "NUEVO", "vid": "Abrir", "pass": "Pasá la anterior", "chest": "¡Mundo completo! +{n}", "unl": "🔓 Nueva canción", "songs": "{a}/{b} canciones"}, "en": {"nw": "NEW", "vid": "Unlock", "pass": "Clear the previous song", "chest": "World complete! +{n}", "unl": "🔓 New song", "songs": "{a}/{b} songs"}, "pt": {"nw": "NOVO", "vid": "Abrir", "pass": "Passe a anterior", "chest": "Mundo completo! +{n}", "unl": "🔓 Nova música", "songs": "{a}/{b} músicas"}, "fr": {"nw": "NOUVEAU", "vid": "Débloquer", "pass": "Termine la précédente", "chest": "Monde terminé ! +{n}", "unl": "🔓 Nouvelle chanson", "songs": "{a}/{b} chansons"}, "de": {"nw": "NEU", "vid": "Freischalten", "pass": "Schaffe den vorherigen Song", "chest": "Welt geschafft! +{n}", "unl": "🔓 Neuer Song", "songs": "{a}/{b} Songs"}, "it": {"nw": "NUOVO", "vid": "Sblocca", "pass": "Supera la precedente", "chest": "Mondo completato! +{n}", "unl": "🔓 Nuova canzone", "songs": "{a}/{b} canzoni"}, "ru": {"nw": "НОВОЕ", "vid": "Открыть", "pass": "Пройди предыдущую", "chest": "Мир пройден! +{n}", "unl": "🔓 Новая песня", "songs": "Песен: {a}/{b}"}, "tr": {"nw": "YENİ", "vid": "Aç", "pass": "Öncekini geç", "chest": "Dünya tamamlandı! +{n}", "unl": "🔓 Yeni şarkı", "songs": "{a}/{b} şarkı"}, "ar": {"nw": "جديد", "vid": "افتح", "pass": "اجتز الأغنية السابقة", "chest": "اكتمل العالم! +{n}", "unl": "🔓 أغنية جديدة", "songs": "{a}/{b} أغنية"}, "id": {"nw": "BARU", "vid": "Buka", "pass": "Selesaikan lagu sebelumnya", "chest": "Dunia selesai! +{n}", "unl": "🔓 Lagu baru", "songs": "{a}/{b} lagu"}, "ko": {"nw": "NEW", "vid": "열기", "pass": "이전 곡을 깨세요", "chest": "월드 완료! +{n}", "unl": "🔓 새 노래", "songs": "{a}/{b}곡"}}[L] || null;
@@ -244,24 +269,26 @@
     $('#menu').classList.toggle('inworld', !!cur);
     if (!cur) {
       box.className = 'wgrid';
+      if (section === 'bandas') { const h = document.createElement('div'); h.className = 'bhead'; h.innerHTML = '<div class="bht"></div><div class="bhs"></div>'; h.querySelector('.bht').textContent = BT.t; h.querySelector('.bhs').textContent = BT.s; box.appendChild(h); }
       list.forEach(w => {
         const open = worldOpen(w), soon = !w.songs.length, ids = w.songs.filter(id => songById(id));
         const got = ids.reduce((a, id) => a + songStars(id), 0), max = ids.length * 3, done = ids.filter(id => bestOf(id) > 0).length;
         const t = document.createElement('div'); t.className = 'wtile' + (open ? '' : ' closed') + (worldDone(w) && !prog.chest[w.id] ? ' ready' : ''); t.style.setProperty('--c', w.color);
         const c0 = songById(ids[0]);
-        t.style.backgroundImage = w.id === 'neon' ? 'url(img/bg2.jpg)' : `url(img/w/${w.id}.jpg), url(${c0 ? coverOf(c0) : 'img/bg2.jpg'})`;
+        t.style.backgroundImage = w.band ? `url(${w.band.photo})` : w.id === 'neon' ? 'url(img/bg2.jpg)' : `url(img/w/${w.id}.jpg), url(${c0 ? coverOf(c0) : 'img/bg2.jpg'})`;
         t.innerHTML = `<div class="wtn"></div><div class="wts">${soon ? TX.soon : `<span><img src="img/ic_star.png"> ${got}/${max}</span><span>${WTX.songs.replace('{a}', done).replace('{b}', ids.length)}</span>`}</div>
           <div class="wtbar"><i style="width:${ids.length ? Math.round(done / ids.length * 100) : 0}%"></i></div>${open ? '' : `<div class="wtlock"><img src="img/ic_lock.png"><b>${TX.need.replace('{n}', w.need)}</b></div>`}${worldDone(w) && !prog.chest[w.id] ? '<img class="wtchest" src="img/chest.svg">' : ''}`;
         t.querySelector('.wtn').textContent = worldName(w);
         t.onclick = () => { if (soon) return; click(); curWorld = w.id; store.set('curWorld_' + section, w.id); buildMenu(); $('#menu').scrollTop = 0; };
         box.appendChild(t);
       });
+      if (section === 'bandas') box.appendChild(bandSend());
       return;
     }
     box.className = 'wone';
     const w = cur, open = worldOpen(w), ids = w.songs.filter(id => songById(id));
     const got = ids.reduce((a, id) => a + songStars(id), 0), done = ids.filter(id => bestOf(id) > 0).length;
-    $('#menu').style.setProperty('--wbg', `url(img/w/${w.id}.jpg)`);
+    $('#menu').style.setProperty('--wbg', w.band ? `url(${w.band.photo})` : `url(img/w/${w.id}.jpg)`);
     const head = document.createElement('div'); head.className = 'whead'; head.style.setProperty('--c', w.color);
     head.innerHTML = `<button class="wback">‹</button><div class="whn"><div class="wn"></div><div class="wst"><img src="img/ic_star.png"> ${got}/${ids.length * 3} · ${WTX.songs.replace('{a}', done).replace('{b}', ids.length)}</div>
       <div class="wtbar"><i style="width:${ids.length ? Math.round(done / ids.length * 100) : 0}%"></i></div></div><button class="wchest${worldDone(w) && !prog.chest[w.id] ? ' ready' : prog.chest[w.id] ? ' got' : ''}"><img src="img/chest.svg"></button>`;
@@ -276,7 +303,9 @@
       btn.onclick = () => { if (prog.coins < w.cost) return; prog.coins -= w.cost; prog.unlocked[w.id] = true; saveProg(); hap('fever'); play('bonus'); buildMenu(); };
       box.appendChild(lock);
     }
+    if (w.band) box.appendChild(bandCard(w.band));
     ids.forEach(id => { const s = songById(id); box.appendChild(songCard(s, !open, open && !songOpen(id))); });
+    if (w.band) box.appendChild(bandSend());
   }
   let curWorld = store.get('curWorld_' + section, null);
   async function abrirCofre(w) {
@@ -305,6 +334,7 @@
       if (nx) { click(); curWorld = nx.id; store.set('curWorld_' + section, nx.id); buildMenu(); $('#menu').scrollTop = 0; }
     }, { passive: true });
   })();
+  { const tb = document.querySelector('#secTabs b[data-s="bandas"] span'); if (tb) tb.textContent = BT.tab; }
   document.querySelectorAll('#secTabs b').forEach(b => b.onclick = () => { click(); section = b.dataset.s; store.set('section', section); curWorld = store.get('curWorld_' + section, null); buildMenu(); $('#menu').scrollTop = 0; });
   // pantalla de suscripción: al volver al menú después de jugar; la primera vez de cada apertura y después cada 10 minutos
   var pwJugadas = 0, pwUlt = -Infinity;
