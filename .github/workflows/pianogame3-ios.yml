@@ -32,7 +32,7 @@ jobs:
         run: |
           mkdir -p $RUNNER_TEMP/app && cd $RUNNER_TEMP/app
           npm init -y > /dev/null
-          npm install --no-audit --no-fund @capacitor/core@^8.5.2 @capacitor/cli@^8.5.2 @capacitor/ios@^8.5.2 @capacitor/app@^8 @capacitor-community/admob@8.4.2 @revenuecat/purchases-capacitor@^13
+          npm install --no-audit --no-fund @capacitor/core@^8.5.2 @capacitor/cli@^8.5.2 @capacitor/ios@^8.5.2 @capacitor/app@^8 @capacitor/share@^8 @capacitor/filesystem@^8 @capacitor-community/admob@8.4.2 @revenuecat/purchases-capacitor@^13
           # Game Center (plugin propio: logros y rankings)
           mkdir -p plugins && cp -r $GITHUB_WORKSPACE/plugins/gamecenter plugins/
           npm install --no-audit --no-fund ./plugins/gamecenter
@@ -74,6 +74,13 @@ jobs:
           $B -c "Add :UIViewControllerBasedStatusBarAppearance bool false" $P || $B -c "Set :UIViewControllerBasedStatusBarAppearance false" $P
           $B -c "Add :UIRequiresFullScreen bool true" $P || true
           $B -c "Add :ITSAppUsesNonExemptEncryption bool false" $P || true
+          # links de desafío: pianogame3://cancion?s=...
+          $B -c "Delete :CFBundleURLTypes" $P || true
+          $B -c "Add :CFBundleURLTypes array" $P
+          $B -c "Add :CFBundleURLTypes:0 dict" $P
+          $B -c "Add :CFBundleURLTypes:0:CFBundleURLName string com.dmithbuilds.pianogame3" $P
+          $B -c "Add :CFBundleURLTypes:0:CFBundleURLSchemes array" $P
+          $B -c "Add :CFBundleURLTypes:0:CFBundleURLSchemes:0 string pianogame3" $P
           # nombre del ícono
           $B -c "Set :CFBundleDisplayName Piano Game 3" $P || $B -c "Add :CFBundleDisplayName string Piano Game 3" $P
           # AdMob: ID de la app Piano Game 3 para iPhone (cuenta dmith.builds)

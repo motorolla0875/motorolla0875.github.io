@@ -192,6 +192,7 @@
       ${locked ? '' : '<div class="diffs">' + DIFFS.map((d, i) => `<b data-d="${d}" class="${d === diff ? 'on' : ''}">${TX.d[i]}</b>`).join('') + '</div>'}`;
     const disc = el.querySelector('.disc'); disc.style.backgroundImage = `url(${coverOf(s)})`; if (s.hue) disc.style.filter = `hue-rotate(${s.hue}deg) saturate(1.15)`;
     { const rb = el.querySelector('.rkb'); if (rb) { const h = rkBadge(rb.dataset.k); rb.innerHTML = h; rb.classList.toggle('on', !!h); rb.classList.toggle('gold', !!rkPos[rb.dataset.k] && rkPos[rb.dataset.k].r === 1); } }
+    el.querySelector('.disc').onclick = () => { const k = s.id + '|' + store.get('diff_' + s.id, 'normal'); if (rkPos[k]) rankingEnVivo(s, store.get('diff_' + s.id, 'normal')); };
     el.querySelector('.t').textContent = songTitle(s);
     el.querySelector('.a').textContent = songAuthor(s) + ' · ' + '♪'.repeat(s.level || 1);
     if (!locked) {
@@ -542,19 +543,19 @@
 
   /* ---------- Ranking mundial por canción (servidor propio en dmith.app; nombre de Google Play Juegos o Game Center) ---------- */
   const RK = {
-    es: { t: 'Ranking mundial', top: '¡Tenés el mejor puntaje del mundo en esta canción!', up: '¡Subiste {n} puestos!', top10: '¡Estás en el Top 10 del mundo!', of: '{n} jugadores', ps: "¡Te pasaron en {s}! Ahora estás #{n}", p: 'Jugador' },
-    en: { t: 'World ranking', top: 'You have the best score in the world on this song!', up: 'You climbed {n} places!', top10: "You're in the world Top 10!", of: '{n} players', ps: "Someone passed you on {s}! You're now #{n}", p: 'Player' },
-    pt: { t: 'Ranking mundial', top: 'Você tem a melhor pontuação do mundo nesta música!', up: 'Você subiu {n} posições!', top10: 'Você está no Top 10 mundial!', of: '{n} jogadores', ps: "Te passaram em {s}! Agora você está em #{n}", p: 'Jogador' },
-    fr: { t: 'Classement mondial', top: 'Tu as le meilleur score du monde sur cette chanson !', up: 'Tu as gagné {n} places !', top10: 'Tu es dans le Top 10 mondial !', of: '{n} joueurs', ps: "On t'a dépassé sur {s} ! Tu es maintenant #{n}", p: 'Joueur' },
-    de: { t: 'Weltrangliste', top: 'Du hast die beste Punktzahl der Welt in diesem Song!', up: 'Du bist {n} Plätze aufgestiegen!', top10: 'Du bist in den weltweiten Top 10!', of: '{n} Spieler', ps: "Du wurdest in {s} überholt! Jetzt bist du #{n}", p: 'Spieler' },
-    it: { t: 'Classifica mondiale', top: 'Hai il punteggio migliore del mondo in questa canzone!', up: 'Sei salito di {n} posizioni!', top10: 'Sei nella Top 10 mondiale!', of: '{n} giocatori', ps: "Ti hanno superato in {s}! Ora sei #{n}", p: 'Giocatore' },
-    ru: { t: 'Мировой рейтинг', top: 'У тебя лучший результат в мире в этой песне!', up: 'Ты поднялся на {n} мест!', top10: 'Ты в мировой десятке!', of: 'Игроков: {n}', ps: "Тебя обогнали в «{s}»! Теперь ты #{n}", p: 'Игрок' },
-    tr: { t: 'Dünya sıralaması', top: 'Bu şarkıda dünyanın en iyi puanı sende!', up: '{n} sıra yükseldin!', top10: "Dünya ilk 10'undasın!", of: '{n} oyuncu', ps: "{s} şarkısında geçildin! Şimdi #{n} sıradasın", p: 'Oyuncu' },
-    ar: { t: 'الترتيب العالمي', top: 'لديك أفضل نتيجة في العالم في هذه الأغنية!', up: 'تقدمت {n} مراكز!', top10: 'أنت ضمن أفضل 10 في العالم!', of: '{n} لاعب', ps: "تجاوزك أحدهم في {s}! أنت الآن #{n}", p: 'لاعب' },
-    id: { t: 'Peringkat dunia', top: 'Kamu punya skor terbaik di dunia di lagu ini!', up: 'Kamu naik {n} peringkat!', top10: 'Kamu masuk 10 besar dunia!', of: '{n} pemain', ps: "Kamu disalip di {s}! Sekarang kamu #{n}", p: 'Pemain' },
-    ko: { t: '세계 순위', top: '이 노래에서 세계 최고 점수를 가지고 있어요!', up: '{n}계단 올랐어요!', top10: '세계 10위 안에 들었어요!', of: '플레이어 {n}명', ps: "{s}에서 추월당했어요! 지금 #{n}위", p: '플레이어' }
+    es: { t: 'Ranking mundial', top: '¡Tenés el mejor puntaje del mundo en esta canción!', up: '¡Subiste {n} puestos!', top10: '¡Estás en el Top 10 del mundo!', of: '{n} jugadores', ps: "¡Te pasaron en {s}! Ahora estás #{n}", sh: "Compartir", dare: "¿Me ganás en {s}?", w: "DEL MUNDO", reto: "{n} te desafía en {s}", goal: "Superá {p} puntos", cp: "Link copiado", p: 'Jugador' },
+    en: { t: 'World ranking', top: 'You have the best score in the world on this song!', up: 'You climbed {n} places!', top10: "You're in the world Top 10!", of: '{n} players', ps: "Someone passed you on {s}! You're now #{n}", sh: "Share", dare: "Can you beat me on {s}?", w: "IN THE WORLD", reto: "{n} challenges you on {s}", goal: "Beat {p} points", cp: "Link copied", p: 'Player' },
+    pt: { t: 'Ranking mundial', top: 'Você tem a melhor pontuação do mundo nesta música!', up: 'Você subiu {n} posições!', top10: 'Você está no Top 10 mundial!', of: '{n} jogadores', ps: "Te passaram em {s}! Agora você está em #{n}", sh: "Compartilhar", dare: "Consegue me vencer em {s}?", w: "DO MUNDO", reto: "{n} te desafia em {s}", goal: "Supere {p} pontos", cp: "Link copiado", p: 'Jogador' },
+    fr: { t: 'Classement mondial', top: 'Tu as le meilleur score du monde sur cette chanson !', up: 'Tu as gagné {n} places !', top10: 'Tu es dans le Top 10 mondial !', of: '{n} joueurs', ps: "On t'a dépassé sur {s} ! Tu es maintenant #{n}", sh: "Partager", dare: "Tu peux me battre sur {s} ?", w: "DU MONDE", reto: "{n} te défie sur {s}", goal: "Bats {p} points", cp: "Lien copié", p: 'Joueur' },
+    de: { t: 'Weltrangliste', top: 'Du hast die beste Punktzahl der Welt in diesem Song!', up: 'Du bist {n} Plätze aufgestiegen!', top10: 'Du bist in den weltweiten Top 10!', of: '{n} Spieler', ps: "Du wurdest in {s} überholt! Jetzt bist du #{n}", sh: "Teilen", dare: "Schlägst du mich in {s}?", w: "DER WELT", reto: "{n} fordert dich in {s} heraus", goal: "Schlage {p} Punkte", cp: "Link kopiert", p: 'Spieler' },
+    it: { t: 'Classifica mondiale', top: 'Hai il punteggio migliore del mondo in questa canzone!', up: 'Sei salito di {n} posizioni!', top10: 'Sei nella Top 10 mondiale!', of: '{n} giocatori', ps: "Ti hanno superato in {s}! Ora sei #{n}", sh: "Condividi", dare: "Riesci a battermi in {s}?", w: "DEL MONDO", reto: "{n} ti sfida in {s}", goal: "Supera {p} punti", cp: "Link copiato", p: 'Giocatore' },
+    ru: { t: 'Мировой рейтинг', top: 'У тебя лучший результат в мире в этой песне!', up: 'Ты поднялся на {n} мест!', top10: 'Ты в мировой десятке!', of: 'Игроков: {n}', ps: "Тебя обогнали в «{s}»! Теперь ты #{n}", sh: "Поделиться", dare: "Обгонишь меня в «{s}»?", w: "В МИРЕ", reto: "{n} бросает тебе вызов в «{s}»", goal: "Набери больше {p}", cp: "Ссылка скопирована", p: 'Игрок' },
+    tr: { t: 'Dünya sıralaması', top: 'Bu şarkıda dünyanın en iyi puanı sende!', up: '{n} sıra yükseldin!', top10: "Dünya ilk 10'undasın!", of: '{n} oyuncu', ps: "{s} şarkısında geçildin! Şimdi #{n} sıradasın", sh: "Paylaş", dare: "{s} şarkısında beni geçebilir misin?", w: "DÜNYADA", reto: "{n} sana {s} şarkısında meydan okuyor", goal: "{p} puanı geç", cp: "Bağlantı kopyalandı", p: 'Oyuncu' },
+    ar: { t: 'الترتيب العالمي', top: 'لديك أفضل نتيجة في العالم في هذه الأغنية!', up: 'تقدمت {n} مراكز!', top10: 'أنت ضمن أفضل 10 في العالم!', of: '{n} لاعب', ps: "تجاوزك أحدهم في {s}! أنت الآن #{n}", sh: "مشاركة", dare: "هل تستطيع هزيمتي في {s}؟", w: "في العالم", reto: "{n} يتحداك في {s}", goal: "تجاوز {p} نقطة", cp: "تم نسخ الرابط", p: 'لاعب' },
+    id: { t: 'Peringkat dunia', top: 'Kamu punya skor terbaik di dunia di lagu ini!', up: 'Kamu naik {n} peringkat!', top10: 'Kamu masuk 10 besar dunia!', of: '{n} pemain', ps: "Kamu disalip di {s}! Sekarang kamu #{n}", sh: "Bagikan", dare: "Bisa kalahkan aku di {s}?", w: "DI DUNIA", reto: "{n} menantangmu di {s}", goal: "Kalahkan {p} poin", cp: "Tautan disalin", p: 'Pemain' },
+    ko: { t: '세계 순위', top: '이 노래에서 세계 최고 점수를 가지고 있어요!', up: '{n}계단 올랐어요!', top10: '세계 10위 안에 들었어요!', of: '플레이어 {n}명', ps: "{s}에서 추월당했어요! 지금 #{n}위", sh: "공유", dare: "{s}에서 나를 이길 수 있어?", w: "세계", reto: "{n}님이 {s}에서 도전했어요", goal: "{p}점을 넘어보세요", cp: "링크 복사됨", p: '플레이어' }
   }[L] || null;
-  const RKT = RK || { t: 'World ranking', top: 'You have the best score in the world on this song!', up: 'You climbed {n} places!', top10: "You're in the world Top 10!", of: '{n} players', p: 'Player', ps: "Someone passed you on {s}! You're now #{n}" };
+  const RKT = RK || { t: 'World ranking', top: 'You have the best score in the world on this song!', up: 'You climbed {n} places!', top10: "You're in the world Top 10!", of: '{n} players', p: 'Player', ps: "Someone passed you on {s}! You're now #{n}", sh: "Share", dare: "Can you beat me on {s}?", w: "IN THE WORLD", reto: "{n} challenges you on {s}", goal: "Beat {p} points", cp: "Link copied" };
   const RANK_URL = 'https://dmith.app/api/piano3/puntaje';
   let rkWho = null;
   async function quienSoy() { // Google Play Juegos / Game Center; si no hay cuenta, un jugador anónimo de este aparato
@@ -585,9 +586,10 @@
     } catch (e) { return null; }
   }
   const esc = t => String(t).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
-  function mostrarRanking(d, song, diff) {
+  let rkUlt_d = null, rkUlt_s = null, rkUlt_df = 'normal';
+  function mostrarRanking(d, song, diff, rapido) {
     const box = $('#rank'); if (!box || !d) return;
-    rkPos[song.id + '|' + diff] = { r: d.rank, t: d.total, d: 0 }; rkGuardar();
+    rkPos[song.id + '|' + diff] = Object.assign(rkPos[song.id + '|' + diff] || {}, { r: d.rank, t: d.total, d: 0 }); rkGuardar(); rkUlt_d = d; rkUlt_s = song; rkUlt_df = diff;
     const start = Math.max(d.rank, d.prev || Math.min(d.total, d.list[d.list.length - 1].r));
     $('#rkTitle').textContent = RKT.t;
     $('#rkSong').textContent = songTitle(song) + ' · ' + TX.d[['easy', 'normal', 'hard'].indexOf(diff)];
@@ -599,23 +601,24 @@
     const cur = $('#rkCur'), num = $('#rkNum');
     box.classList.remove('hidden', 'gold'); box.onclick = null;
     // la barra sube desde abajo hasta tu fila mientras el número cuenta hasta tu puesto
-    const from = rows.length - 1, t0 = performance.now(), dur = start > d.rank ? 1700 : 700;
+    const from = rapido ? mi : rows.length - 1, t0 = performance.now(), dur = rapido ? 1 : start > d.rank ? 1700 : 700;
     let lastN = -1;
     (function step() {
       if (box.classList.contains('hidden')) return;
       const k = Math.min(1, (performance.now() - t0) / dur), e = 1 - Math.pow(1 - k, 3);
       const n = Math.round(start - (start - d.rank) * e);
       num.textContent = '#' + n.toLocaleString();
-      if (n !== lastN) { if (lastN !== -1) { try { arp([['E6']], 0); } catch (er) {} } lastN = n; }
+      if (n !== lastN) { if (lastN !== -1 && !rapido) { try { arp([['E6']], 0); } catch (er) {} } lastN = n; }
       const row = rows[Math.round(from - (from - mi) * e)];
       if (row) { cur.style.top = row.offsetTop + 'px'; cur.style.height = row.offsetHeight + 'px'; }
       if (k < 1) return requestAnimationFrame(step);
-      rows[mi].classList.add('hit'); hap('star');
+      rows[mi].classList.add('hit'); if (!rapido) hap('star');
       let msg = '';
-      if (d.rank === 1) { msg = '🏆 ' + RKT.top; box.classList.add('gold'); box.appendChild($('#confetti')); confetti(110); try { play('record', 1); } catch (er) {} }
+      if (rapido) { if (d.rank === 1) { box.classList.add('gold'); msg = '🏆 ' + RKT.top; } }
+      else if (d.rank === 1) { msg = '🏆 ' + RKT.top; box.classList.add('gold'); box.appendChild($('#confetti')); confetti(110); try { play('record', 1); } catch (er) {} }
       else if (d.prev && d.rank < d.prev) msg = RKT.up.replace('{n}', (d.prev - d.rank).toLocaleString());
       else if (d.rank <= 10) msg = RKT.top10;
-      if (d.rank > 1 && msg) { try { arp([['C6'], ['E6'], ['G6']], 0); } catch (er) {} }
+      if (d.rank > 1 && msg && !rapido) { try { arp([['C6'], ['E6'], ['G6']], 0); } catch (er) {} }
       $('#rkMsg').textContent = msg; $('#rkMsg').className = msg ? 'show' : '';
     })();
     const chip = $('#rkChip'); if (chip) chip.textContent = '🌍 #' + d.rank.toLocaleString();
@@ -654,8 +657,87 @@
     e.innerHTML = '<span>⚠️</span><b></b>'; e.querySelector('b').textContent = t; e.classList.add('on'); try { hap('great'); } catch (er) {}
     clearTimeout(e._t); e._t = setTimeout(() => e.classList.remove('on'), 5500);
   }
+  async function rankingEnVivo(song, diff) {
+    const k = song.id + '|' + diff, p = rkPos[k]; if (!p) return;
+    click(); const d = await pedirRanking(song, diff, 0, p.n || 1);
+    if (d) mostrarRanking(d, song, diff, true); else toast(TX.noNet.split('.')[0]);
+  }
+  const RETO_URL = 'https://dmith.app/piano3/r/';
+  function linkReto(d, song, diff, me) {
+    const q = new URLSearchParams({ s: song.id, t: songTitle(song), d: diff, n: (me && me.name) || '', p: String(d.best || 0), r: String(d.rank), c: miPais || '' });
+    return RETO_URL + '?' + q.toString();
+  }
+  function cargarImg(src) { return new Promise(ok => { const i = new Image(); i.onload = () => ok(i); i.onerror = () => ok(null); i.src = src; }); }
+  async function tarjeta(d, song, diff, me) {
+    if (!CanvasRenderingContext2D.prototype.roundRect) CanvasRenderingContext2D.prototype.roundRect = function (x, y, w, h, r) { this.moveTo(x + r, y); this.arcTo(x + w, y, x + w, y + h, r); this.arcTo(x + w, y + h, x, y + h, r); this.arcTo(x, y + h, x, y, r); this.arcTo(x, y, x + w, y, r); this.closePath(); };
+    const W = 1080, H = 1350, c = document.createElement('canvas'); c.width = W; c.height = H; const x = c.getContext('2d');
+    const g = x.createLinearGradient(0, 0, 0, H); g.addColorStop(0, '#2a0f5e'); g.addColorStop(.55, '#140636'); g.addColorStop(1, '#07031a'); x.fillStyle = g; x.fillRect(0, 0, W, H);
+    for (let i = 0; i < 70; i++) { x.fillStyle = `rgba(255,255,255,${Math.random() * .5})`; x.fillRect(Math.random() * W, Math.random() * H * .6, 3, 3); }
+    const gold = d.rank === 1, ac = gold ? '#ffd24a' : '#3cf0ff';
+    x.strokeStyle = ac; x.lineWidth = 8; x.shadowColor = ac; x.shadowBlur = 30; x.beginPath(); x.roundRect(30, 30, W - 60, H - 60, 48); x.stroke(); x.shadowBlur = 0;
+    const F = '"Avenir Next", system-ui, sans-serif'; x.textAlign = 'center';
+    const logo = await cargarImg('img/logo.png'); if (logo) { const lw = 620, lh = logo.height * lw / logo.width; x.drawImage(logo, (W - lw) / 2, 70, lw, lh); }
+    const cov = await cargarImg(coverOf(song)); const cs = 300, cy = 330;
+    if (cov) { x.save(); x.shadowColor = ac; x.shadowBlur = 40; x.beginPath(); x.roundRect((W - cs) / 2, cy, cs, cs, 40); x.clip(); x.drawImage(cov, (W - cs) / 2, cy, cs, cs); x.restore(); }
+    if (d.rank <= 3) { const ic = await cargarImg('img/rk_' + d.rank + '.svg'); if (ic) x.drawImage(ic, (W + cs) / 2 - 70, cy - 50, 130, 130); }
+    x.fillStyle = '#fff'; x.font = `900 52px ${F}`; x.fillText(songTitle(song), W / 2, cy + cs + 80);
+    x.fillStyle = '#b9b0e8'; x.font = `700 34px ${F}`; x.fillText(TX.d[['easy', 'normal', 'hard'].indexOf(diff)], W / 2, cy + cs + 128);
+    x.fillStyle = ac; x.shadowColor = gold ? '#ff9d00' : '#ff3df0'; x.shadowBlur = 40; x.font = `900 210px ${F}`; x.fillText('#' + d.rank.toLocaleString(), W / 2, cy + cs + 330); x.shadowBlur = 0;
+    x.fillStyle = '#fff'; x.font = `900 46px ${F}`; x.fillText(RKT.w, W / 2, cy + cs + 395);
+    x.font = `800 44px ${F}`; x.fillText(bandera(miPais) + '  ' + ((me && me.name) || ''), W / 2, cy + cs + 480);
+    x.fillStyle = '#fff35c'; x.font = `900 60px ${F}`; x.fillText((d.best || 0).toLocaleString(), W / 2, cy + cs + 555);
+    x.fillStyle = '#7dff6b'; x.font = `900 44px ${F}`; x.fillText(RKT.dare.replace('{s}', songTitle(song)), W / 2, H - 90);
+    return c;
+  }
+  async function compartir(d, song, diff) {
+    if (!d) return; click();
+    const me = await quienSoy(), link = linkReto(d, song, diff, me);
+    const txt = '🏆 #' + d.rank + ' ' + RKT.w.toLowerCase() + ' — ' + RKT.dare.replace('{s}', songTitle(song));
+    let png = null; try { png = (await tarjeta(d, song, diff, me)).toDataURL('image/png'); } catch (e) {}
+    const P = window.Capacitor && window.Capacitor.Plugins;
+    if (NATIVE && P && P.Share) {
+      try {
+        let files;
+        if (png && P.Filesystem) { const w = await P.Filesystem.writeFile({ path: 'pg3-ranking.png', data: png.split(',')[1], directory: 'CACHE' }); files = [w.uri]; }
+        await P.Share.share(Object.assign({ title: 'Piano Game 3', text: txt + '\n' + link, dialogTitle: RKT.sh }, files ? { files } : { url: link }));
+        return;
+      } catch (e) { if (String(e && e.message || e).toLowerCase().includes('cancel')) return; }
+    }
+    try {
+      if (png && navigator.canShare) { const b = await (await fetch(png)).blob(), f = new File([b], 'piano-game-3.png', { type: 'image/png' });
+        if (navigator.canShare({ files: [f] })) { await navigator.share({ files: [f], text: txt + '\n' + link }); return; } }
+      if (navigator.share) { await navigator.share({ text: txt, url: link }); return; }
+    } catch (e) { return; }
+    try { await navigator.clipboard.writeText(txt + '\n' + link); toast(RKT.cp); } catch (e) { toast(link); }
+  }
+  // desafío recibido por link: pianogame3://cancion?s=...  (en la web: ?s=...)
+  function abrirReto(url) {
+    try {
+      const q = new URL(String(url).replace(/^pianogame3:\/\/[^?]*/, 'https://x/')).searchParams;
+      const song = songById(q.get('s') || ''); if (!song) return;
+      const diff = ['easy', 'normal', 'hard'].includes(q.get('d')) ? q.get('d') : 'normal';
+      const n = (q.get('n') || '').slice(0, 22), pts = parseInt(q.get('p') || '0', 10) || 0, cc = (q.get('c') || '').toUpperCase();
+      let e = $('#rkReto'); if (!e) { e = document.createElement('div'); e.id = 'rkReto'; document.body.appendChild(e); }
+      e.innerHTML = `<div class="rtc"></div><div class="rtt"><b></b><span></span></div><button class="btnimg gold">${TX.play}</button><i>✕</i>`;
+      e.querySelector('.rtc').style.backgroundImage = `url(${coverOf(song)})`;
+      e.querySelector('b').textContent = RKT.reto.replace('{n}', (bandera(cc) + ' ' + (n || RKT.p)).trim()).replace('{s}', songTitle(song));
+      e.querySelector('span').textContent = RKT.goal.replace('{p}', pts.toLocaleString()) + ' · ' + TX.d[['easy', 'normal', 'hard'].indexOf(diff)];
+      e.querySelector('button').onclick = () => { e.classList.remove('on'); store.set('diff_' + song.id, diff); click(); startSong(song, diff); };
+      e.querySelector('i').onclick = () => e.classList.remove('on');
+      e.classList.add('on'); try { hap('fever'); } catch (er) {}
+    } catch (e) {}
+  }
+  try {
+    const AppP = window.Capacitor && window.Capacitor.Plugins && window.Capacitor.Plugins.App;
+    if (NATIVE && AppP) {
+      AppP.addListener('appUrlOpen', ev => { if (ev && ev.url && ev.url.startsWith('pianogame3:')) setTimeout(() => abrirReto(ev.url), 400); });
+      AppP.getLaunchUrl && AppP.getLaunchUrl().then(r => { if (r && r.url && r.url.startsWith('pianogame3:')) setTimeout(() => abrirReto(r.url), 1500); }).catch(() => {});
+    } else if (/[?&]s=/.test(location.search)) setTimeout(() => abrirReto('pianogame3://cancion' + location.search), 1500);
+  } catch (e) {}
   function cerrarRanking() { click(); $('#rank').classList.add('hidden'); $('#result').prepend($('#confetti')); }
   $('#rkOk').onclick = cerrarRanking;
+  $('#rkShare').onclick = () => compartir(rkUlt_d, rkUlt_s, rkUlt_df);
+  $('#rkShare').textContent = '📤 ' + RKT.sh;
 
   function endSong(failed, final) {
     if (!G || G.over) return;
@@ -723,7 +805,7 @@
         `<span class="coinwin"><img src="img/ic_coin.png"> +${coins}</span>` + (dailyWon ? `<span class="nb">${TX.dailyDone}</span>` : '');
       paintPromo();
       $('#result').classList.remove('hidden');
-      if (rkProm) { const song = G.song, diff = G.diff; rkProm.then(d => { if (d) { rkPos[song.id + '|' + diff] = { r: d.rank, t: d.total, d: 0 }; rkGuardar(); } if (!d || G !== g) return;
+      if (rkProm) { const song = G.song, diff = G.diff, rkNotas = G.notes.length; rkProm.then(d => { if (d) { rkPos[song.id + '|' + diff] = { r: d.rank, t: d.total, d: 0, n: rkNotas }; rkGuardar(); } if (!d || G !== g) return;
         const ex = $('#resExtra'); const c = document.createElement('span'); c.id = 'rkChip'; c.className = 'rkchip'; ex.appendChild(c);
         c.onclick = () => { click(); mostrarRanking(d, song, diff); };
         setTimeout(() => { if (G === g && !$('#result').classList.contains('hidden')) mostrarRanking(d, song, diff); else c.textContent = '🌍 #' + d.rank.toLocaleString(); }, Math.max(1600, tEnd + 500));
