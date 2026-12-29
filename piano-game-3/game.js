@@ -204,13 +204,15 @@
   function bandSend() { const b = document.createElement('button'); b.className = 'bsend'; b.textContent = '📩 ' + BT.send; b.onclick = () => { click(); try { window.open((window.PG3_BANDS_URL || 'https://dmith.app/bandas/') + '?l=' + L, '_blank'); } catch (e) {} }; return b; }
   function bandCard(b) {
     const d = document.createElement('div'); d.className = 'bcard'; d.style.setProperty('--c', b.color || '#ff7b29');
-    const ic = { spotify: 'Spotify', youtube: 'YouTube', instagram: 'Instagram', bandcamp: 'Bandcamp', tiktok: 'TikTok', web: 'Web' };
-    d.innerHTML = `<div class="bph"></div><div class="bin"><div class="bmeta"></div><p class="bbio"></p><div class="blinks"></div></div>`;
+    const ic = { spotify: 'Spotify', youtube: 'YouTube', instagram: 'Instagram', facebook: 'Facebook', soundcloud: 'SoundCloud', bandcamp: 'Bandcamp', tiktok: 'TikTok', web: 'Web' };
+    d.innerHTML = `<div class="bph"></div><div class="bin"><div class="bmeta"></div><p class="bbio"></p><div class="blinks"></div><div class="bvids"></div></div>`;
     d.querySelector('.bph').style.backgroundImage = `url(${b.photo})`;
     d.querySelector('.bmeta').textContent = [b.genre, (BT.from ? BT.from + ' ' : '') + (b.city || '')].filter(Boolean).join(' · ');
     d.querySelector('.bbio').textContent = (b.bio && (b.bio[L] || b.bio.en || b.bio.es)) || '';
     const lk = d.querySelector('.blinks');
     Object.entries(b.links || {}).forEach(([k, u]) => { const a = document.createElement('button'); a.className = 'blink b_' + k; a.textContent = ic[k] || k; a.onclick = () => { click(); try { window.open(u, '_blank'); } catch (e) {} }; lk.appendChild(a); });
+    const bv = d.querySelector('.bvids');
+    (b.videos || []).forEach(v => { const a = document.createElement('button'); a.className = 'bvid'; a.textContent = '▶ ' + v.title; a.onclick = () => { click(); try { window.open(v.url, '_blank'); } catch (e) {} }; bv.appendChild(a); });
     return d;
   }
   function worldName(w) { return w.name[L] || (WN[w.name.en] || {})[L] || w.name.en; }

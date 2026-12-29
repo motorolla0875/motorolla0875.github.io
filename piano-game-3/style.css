@@ -413,10 +413,13 @@ body { background: #030110; }
 .bhs { color: #d8ccff; font: 600 14px/1.3 system-ui, sans-serif; margin-top: 4px; }
 .bsend { grid-column: 1 / -1; width: 100%; margin: 12px 0 4px; padding: 14px 12px; border-radius: 16px; border: 2px dashed rgba(255,210,63,.8); background: rgba(255,210,63,.1); color: #ffe27a; font: 800 15px system-ui, sans-serif; cursor: pointer; }
 .bcard { border-radius: 18px; overflow: hidden; background: rgba(12,6,32,.85); border: 2px solid var(--c); box-shadow: 0 0 18px color-mix(in srgb, var(--c) 45%, transparent); margin: 4px 0 12px; }
-.bcard .bph { height: 170px; background: center 30% / cover no-repeat; }
+.bcard .bph { height: 190px; background: center 25% / cover no-repeat; }
 .bcard .bin { padding: 12px 14px 14px; }
 .bcard .bmeta { color: var(--c); font: 800 13px system-ui, sans-serif; letter-spacing: .3px; }
 .bcard .bbio { color: #eee; font: 500 14px/1.4 system-ui, sans-serif; margin: 6px 0 10px; }
 .bcard .blinks { display: flex; flex-wrap: wrap; gap: 8px; }
 .bcard .blink { padding: 8px 12px; border-radius: 12px; border: none; color: #fff; font: 800 13px system-ui, sans-serif; cursor: pointer; background: #333; }
 .bcard .b_spotify { background: #1db954; } .bcard .b_youtube { background: #ff0033; } .bcard .b_instagram { background: linear-gradient(45deg,#f58529,#dd2a7b,#8134af); } .bcard .b_bandcamp { background: #1da0c3; }
+.bcard .b_facebook { background: #1877f2; } .bcard .b_soundcloud { background: #ff5500; }
+.bcard .bvids { display: flex; flex-direction: column; gap: 6px; margin-top: 10px; }
+.bcard .bvid { text-align: left; padding: 9px 12px; border-radius: 12px; border: 1px solid rgba(255,255,255,.25); background: rgba(255,255,255,.07); color: #fff; font: 700 13px system-ui, sans-serif; cursor: pointer; }
