@@ -565,7 +565,7 @@ Offline Games přináší do Chromu 30 zábavných a návykových her, které fu
 
 ★ Hrajte offline: všechny hry fungují bez připojení
 ★ 30 her v jedné: hlavolamy, logické, deskové a arkádové hry
-★ Tisíce úrovní, které postupně ztěžují
+★ Tisíce úrovní, které se postupně ztěžují
 ★ Spustí se za vteřinu, ideální na krátkou pauzu
 ★ Zdarma, nenáročné a bezpečné: bez účtu a osobních údajů
 

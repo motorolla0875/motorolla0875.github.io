@@ -130,7 +130,7 @@ T = {
   g="Mukana olevat pelit:", c="Haluatko lisää? Androidin Offline Games -sovelluksessa on yli 100 peliä ilman nettiä."),
 'cs': dict(n="Hry bez internetu: Offline Games", d="30 offline her zdarma bez Wi-Fi: hlavolamy, logické hry a arkádové klasiky. Hrajte bez internetu a bez registrace.",
   i="Offline Games přináší do Chromu 30 zábavných a návykových her, které fungují bez internetu. Nudíte se bez Wi-Fi? Otevřete a hrajte hned.",
-  f=["Hrajte offline: všechny hry fungují bez připojení", "30 her v jedné: hlavolamy, logické, deskové a arkádové hry", "Tisíce úrovní, které postupně ztěžují", "Spustí se za vteřinu, ideální na krátkou pauzu", "Zdarma, nenáročné a bezpečné: bez účtu a osobních údajů"],
+  f=["Hrajte offline: všechny hry fungují bez připojení", "30 her v jedné: hlavolamy, logické, deskové a arkádové hry", "Tisíce úrovní, které se postupně ztěžují", "Spustí se za vteřinu, ideální na krátkou pauzu", "Zdarma, nenáročné a bezpečné: bez účtu a osobních údajů"],
   g="Obsažené hry:", c="Chcete víc? Aplikace Offline Games pro Android má přes 100 her bez internetu."),
 'sk': dict(n="Hry bez internetu: Offline Games", d="30 offline hier zadarmo bez Wi-Fi: hlavolamy, logické hry a arkádové klasiky. Hrajte bez internetu a bez registrácie.",
   i="Offline Games prináša do Chromu 30 zábavných a návykových hier, ktoré fungujú bez internetu. Nudíte sa bez Wi-Fi? Otvorte a hrajte hneď.",

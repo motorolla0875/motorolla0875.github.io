@@ -432,6 +432,7 @@
   }
 
   async function startSong(song, diff, opts) {
+    { const a = document.getElementById('rkAlert'); if (a) { a.classList.remove('on'); clearTimeout(a._t); } }
     diff = diff || store.get('diff_' + song.id, 'normal');
     store.set('diff_' + song.id, diff);
     if (prog.nuevo[song.id]) { delete prog.nuevo[song.id]; saveProg(); }
