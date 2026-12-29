@@ -399,3 +399,6 @@ body { background: #030110; }
 #pwRen { color: rgba(255,255,255,.55); text-align: center; font: 500 12px/1.35 system-ui, sans-serif; }
 .pwlinks { color: rgba(255,255,255,.45); text-align: center; font: 500 12px system-ui, sans-serif; }
 .pwlinks a { color: #8fe8ff; text-decoration: underline; cursor: pointer; }
+
+.selLang { flex: 1; max-width: 220px; padding: 9px 12px; border-radius: 12px; border: 2px solid rgba(255,255,255,.25); background: rgba(255,255,255,.08); color: #fff; font: 700 15px system-ui, sans-serif; }
+.selLang option { color: #111; }

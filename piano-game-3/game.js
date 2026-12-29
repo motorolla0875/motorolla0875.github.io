@@ -18,9 +18,11 @@
   // ---------- idioma ----------
   // idioma automático según el teléfono; si no está, inglés
   const LANGS = ['es', 'en', 'pt', 'fr', 'de', 'it', 'ru', 'tr', 'ar', 'id', 'ko'];
-  const L = (() => { const ls = (navigator.languages && navigator.languages.length ? navigator.languages : [navigator.language || 'en']);
+  const L = (() => { try { const f = JSON.parse(localStorage.getItem('pg3_lang') || 'null'); if (f && LANGS.includes(f)) return f; } catch (e) {}
+    const ls = (navigator.languages && navigator.languages.length ? navigator.languages : [navigator.language || 'en']);
     for (const x of ls) { let c = String(x || '').toLowerCase().slice(0, 2); if (c === 'in') c = 'id'; if (LANGS.includes(c)) return c; } return 'en'; })();
   try { document.documentElement.lang = L; } catch (e) {}
+  const LANG_NAMES = [['es', 'Español'], ['en', 'English'], ['pt', 'Português'], ['fr', 'Français'], ['de', 'Deutsch'], ['it', 'Italiano'], ['ru', 'Русский'], ['tr', 'Türkçe'], ['ar', 'العربية'], ['id', 'Bahasa Indonesia'], ['ko', '한국어']];
   const TX = {
     es: { mode1: 'Modo 1 · Teclas', mode2: 'Modo 2 · Pista', mode3: 'Modo 3 · Espacio', play: 'JUGAR', loading: 'Cargando piano…', download: 'Descargando canción', clearShort: '¡CANCIÓN COMPLETADA!', failShort: '¡CASI! PROBÁ OTRA VEZ', next: 'Siguiente', music: 'Música', secRitmo: '🎵 RITMO', secPiano: '🎹 PIANO', noNet: 'No se pudo descargar. Revisá tu conexión a internet.', retry: 'Otra vez', menu: 'Canciones',
       perfect: 'PERFECTO', great: 'GENIAL', good: 'BIEN', miss: 'FALLO', combo: 'COMBO', fail: '¡Casi! Probá otra vez', clear: '¡Canción completada!',
@@ -320,6 +322,7 @@
       <div class="row"><div class="lb">${TX.sfxVol}</div><input type="range" id="rgSfx" min="0" max="1" step="0.05"></div>
       <div class="row"><div class="lb">${TX.musVol}</div><input type="range" id="rgMus" min="0" max="1" step="0.05"></div>
       <div class="row"><div class="lb">${TX.kickVol}</div><input type="range" id="rgKick" min="0" max="1" step="0.05"></div>
+      <div class="row"><div class="lb">🌐 ${({ es: 'Idioma', en: 'Language', pt: 'Idioma', fr: 'Langue', de: 'Sprache', it: 'Lingua', ru: 'Язык', tr: 'Dil', ar: 'اللغة', id: 'Bahasa', ko: '언어' })[L] || 'Language'}</div><select id="selLang" class="selLang">${LANG_NAMES.map(([c, n]) => `<option value="${c}"${c === L ? ' selected' : ''}>${n}</option>`).join('')}</select></div>
       ${adsRow()}
       <div class="credit2">${TX.credit}<br>${TX.music}: Pixabay — ${[...new Set(SONGS.filter(x => x.audio).map(x => x.author))].join(', ')}</div>`;
     const seg = (id, val, fn) => { const el = $(id); el.querySelectorAll('b').forEach(b => { b.classList.toggle('on', +b.dataset.v === val); b.onclick = () => { fn(+b.dataset.v); buildSettings(); }; }); };
@@ -331,6 +334,7 @@
     $('#rgKick').onchange = () => { if (settings.kick > 0) play('kick', 1.1 * settings.kick); };
     const ba = $('#setBuy'); if (ba) ba.onclick = () => { click(); buyNoAds(); };
     const br = $('#setRestore'); if (br) br.onclick = () => { click(); restoreNoAds(); };
+    $('#selLang').onchange = e => { store.set('lang', e.target.value); location.reload(); };
     $('#rgMus').value = settings.music; $('#rgMus').oninput = e => { settings.music = +e.target.value; saveSettings(); applyVolumes(); };
   }
   function applyVolumes() { try { if (sndGain) sndGain.gain.value = settings.sfx; if (fxBus) fxBus.gain.value = 0.9 * settings.sfx; if (lead) lead.volume.value = -2 + 20 * Math.log10(Math.max(0.05, settings.music)); } catch (e) {} }
