@@ -306,7 +306,11 @@
     }, { passive: true });
   })();
   document.querySelectorAll('#secTabs b').forEach(b => b.onclick = () => { click(); section = b.dataset.s; store.set('section', section); curWorld = store.get('curWorld_' + section, null); buildMenu(); $('#menu').scrollTop = 0; });
-  function showMenu() { hideAll(); bannerOff(); buildMenu(); $('#menu').classList.remove('hidden'); idleAudio(); setTimeout(() => { try { rkActualizar(); } catch (e) {} }, 600); }
+  // pantalla de suscripción: al volver al menú después de jugar; la primera vez de cada apertura y después cada 10 minutos
+  var pwJugadas = 0, pwUlt = -Infinity;
+  function showMenu() { hideAll(); bannerOff(); buildMenu(); $('#menu').classList.remove('hidden'); idleAudio(); setTimeout(() => { try { rkActualizar(); } catch (e) {} }, 600);
+    if (pwJugadas > 0 && !AD.vip && Date.now() - pwUlt >= 600000) { pwUlt = Date.now(); setTimeout(() => { if (!$('#menu').classList.contains('hidden')) abrirPaywall(false); }, 450); }
+  }
   // el audio se duerme en el menú (el reverb consume batería aunque no suene nada)
   let idleT = 0;
   function idleAudio() { clearTimeout(idleT); idleT = setTimeout(() => { if (!G || G.over || G.paused) { try { Tone.getContext().rawContext.suspend(); } catch (e) {} } }, 5000); }
@@ -438,6 +442,7 @@
   }
 
   async function startSong(song, diff, opts) {
+    pwJugadas++;
     { const a = document.getElementById('rkAlert'); if (a) { a.classList.remove('on'); clearTimeout(a._t); } }
     diff = diff || store.get('diff_' + song.id, 'normal');
     store.set('diff_' + song.id, diff);
@@ -730,7 +735,7 @@
   }
   function rkAviso(t) {
     let e = $('#rkAlert'); if (!e) { e = document.createElement('div'); e.id = 'rkAlert'; document.body.appendChild(e); e.onclick = () => e.classList.remove('on'); }
-    e.innerHTML = '<span>⚠️</span><b></b>'; e.querySelector('b').textContent = t; e.classList.add('on'); try { hap('great'); } catch (er) {}
+    e.innerHTML = '<span>⚠️</span><b></b><i class="rkx" aria-label="close">✕</i>'; e.querySelector('b').textContent = t; e.classList.add('on'); try { hap('great'); } catch (er) {}
     clearTimeout(e._t); e._t = setTimeout(() => e.classList.remove('on'), 5500);
   }
   async function rankingEnVivo(song, diff) {
@@ -2058,7 +2063,7 @@
       bar.style.width = (shown * 100).toFixed(1) + '%'; pct.textContent = Math.round(shown * 100) + '%';
       if (shown >= 1 || Date.now() - t0 > 9000) {
         if (listo) return; listo = true; bar.style.width = '100%'; pct.textContent = '100%';
-        setTimeout(() => { e.classList.add('out'); setTimeout(() => e.remove(), 400); if (!AD.vip) abrirPaywall(false); }, 250);
+        setTimeout(() => { e.classList.add('out'); setTimeout(() => e.remove(), 400); }, 250);
         return;
       }
       requestAnimationFrame(tick);

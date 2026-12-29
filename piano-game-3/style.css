@@ -290,7 +290,7 @@ body { background: #030110; }
 .song .rkb u.dn { color: #ff4d6d; } .song .rkb u.up { color: #7dff6b; }
 .song .rkb.gold { background: rgba(255,210,74,.16); color: #ffd24a; animation: rkShine 2.4s ease-in-out infinite; }
 @keyframes rkShine { 0%,100% { box-shadow: 0 0 0 rgba(255,210,74,0); } 50% { box-shadow: 0 0 10px rgba(255,210,74,.7); } }
-#rkAlert { position: fixed; left: 50%; top: max(48px, calc(env(safe-area-inset-top) + 16px)); transform: translate(-50%, -140%); z-index: 130; width: min(360px, calc(100% - 32px)); display: flex; gap: 10px; align-items: center;
+#rkAlert { position: fixed; left: 50%; top: max(64px, calc(env(safe-area-inset-top) + 14px)); transform: translate(-50%, -140%); z-index: 130; width: min(360px, calc(100% - 32px)); display: flex; gap: 10px; align-items: center;
   padding: 12px 14px; border-radius: 16px; background: linear-gradient(90deg, #5a0f3a, #2a0f5e); border: 2px solid #ff4d6d; box-shadow: 0 6px 24px rgba(255,77,109,.45); font-size: 14px; transition: transform .35s cubic-bezier(.2,1.3,.4,1); }
 #rkAlert.on { transform: translate(-50%, 0); }
 #rkAlert span { font-size: 22px; }
@@ -402,3 +402,6 @@ body { background: #030110; }
 
 .selLang { flex: 1; max-width: 220px; padding: 9px 12px; border-radius: 12px; border: 2px solid rgba(255,255,255,.25); background: rgba(255,255,255,.08); color: #fff; font: 700 15px system-ui, sans-serif; }
 .selLang option { color: #111; }
+
+#rkAlert b { flex: 1; }
+#rkAlert .rkx { font-style: normal; width: 28px; height: 28px; flex: none; border-radius: 50%; background: rgba(255,255,255,.15); display: flex; align-items: center; justify-content: center; font-size: 14px; color: #fff; }
