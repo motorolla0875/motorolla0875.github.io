@@ -221,4 +221,4 @@ for k in ('en_US', 'en_GB', 'en_AU'):
 
 def larga(k):
     x = T[k]
-    return x['i'] + '\n\n' + '\n'.join('★ ' + f for f in x['f']) + '\n\n' + x['g'] + '\n' + JUEGOS + '\n\n' + x['c']
+    return x['i'] + '\n\n' + '\n'.join('★ ' + f for f in x['f']) + '\n\n' + x['c']
