@@ -6,6 +6,9 @@
   const cv = $('#cv'), ctx = cv.getContext('2d');
   const SONGS = window.PG3_SONGS;
   const COLORS = ['#ff3df0', '#3cf0ff', '#ffd24a', '#7dff6b'];
+  const GCOL = ['#ff3b3b', '#35e05a', '#38b6ff', '#ffd23a']; // modo guitarra (sección bandas)
+  function LC(i) { return G && G.gtr ? GCOL[i] : COLORS[i]; }
+  let gtrPrevMode = null;
   const GEM_LANE = ['pink', 'cyan', 'amber', 'lime'], GEM = {};
   ['pink', 'cyan', 'amber', 'lime', 'gold'].forEach(k => { const im = new Image(); im.src = 'img/gem_' + k + '.png'; GEM[k] = im; });
   // margen de audio más grande: evita que la música se corte en tablets y celus lentos
@@ -340,7 +343,7 @@
   document.querySelectorAll('#secTabs b').forEach(b => b.onclick = () => { click(); section = b.dataset.s; store.set('section', section); curWorld = store.get('curWorld_' + section, null); buildMenu(); $('#menu').scrollTop = 0; });
   // pantalla de suscripción: al volver al menú después de jugar; la primera vez de cada apertura y después cada 10 minutos
   var pwJugadas = 0, pwUlt = -Infinity;
-  function showMenu() { hideAll(); bannerOff(); buildMenu(); $('#menu').classList.remove('hidden'); idleAudio(); setTimeout(() => { try { rkActualizar(); } catch (e) {} }, 600);
+  function showMenu() { if (gtrPrevMode != null) { mode = gtrPrevMode; gtrPrevMode = null; } hideAll(); bannerOff(); buildMenu(); $('#menu').classList.remove('hidden'); idleAudio(); setTimeout(() => { try { rkActualizar(); } catch (e) {} }, 600);
     if (pwJugadas > 0 && !AD.vip && Date.now() - pwUlt >= 600000) { pwUlt = Date.now(); setTimeout(() => { if (!$('#menu').classList.contains('hidden')) abrirPaywall(false); }, 450); }
   }
   // el audio se duerme en el menú (el reverb consume batería aunque no suene nada)
@@ -475,6 +478,7 @@
 
   async function startSong(song, diff, opts) {
     pwJugadas++;
+    if (song.band) { if (gtrPrevMode == null) gtrPrevMode = mode; mode = 2; } else if (gtrPrevMode != null) { mode = gtrPrevMode; gtrPrevMode = null; }
     { const a = document.getElementById('rkAlert'); if (a) { a.classList.remove('on'); clearTimeout(a._t); } }
     diff = diff || store.get('diff_' + song.id, 'normal');
     store.set('diff_' + song.id, diff);
@@ -533,7 +537,7 @@
       cnt: { perfect: 0, great: 0, good: 0, miss: 0 }, fx: [], pops: [], keyGlow: [0, 0, 0, 0], laneErr: [0, 0, 0, 0],
       travel: travelFor(notes) * (diff === 'hard' ? 0.85 : diff === 'easy' ? 1.12 : 1), gap: minGap(notes), over: false, pulse: 0, lastBeat: -1, shake: 0,
       energy: 0, power: 0, fever: false, punch: 0, beams: [], banner: null, flash: 0, holdTick: 0, lastPulseBeat: -1,
-      paused: false, resumeAt: -1e9, revived: false,
+      paused: false, resumeAt: -1e9, revived: false, gtr: !!song.band, rate: 1, slow: 0, gflame: [0, 0, 0, 0],
       piano: (WORLDS.find(w => w.songs.includes(song.id)) || {}).section === 'piano' };
     scheduleMusic(G, -LEAD);
     startCountdown(G);
@@ -555,7 +559,7 @@
     G.wdT = performance.now() + 3000;
     clearTimeout(idleT); wakeAudio();
     const from = Math.max(-1, G.pauseSt - 3); // vuelve 3 segundos para que veas lo que viene
-    G.t0 = Tone.now() + 0.12 - from; G.resumeAt = G.pauseSt; G.paused = false;
+    G.rate = 1; G.slow = 0; G.t0 = Tone.now() + 0.12 - from; G.resumeAt = G.pauseSt; G.paused = false;
     scheduleMusic(G, from); kick();
     $('#pause').classList.add('hidden'); $('#revive').classList.add('hidden');
   }
@@ -1008,7 +1012,13 @@
     if (Math.abs(err) > 0.12) clk.off = a - p; else clk.off += err * 0.08;
     return p + clk.off;
   }
-  function songTime() { return G.paused ? G.pauseSt : smoothNow() - G.t0; }
+  function songTime() { return G.paused ? G.pauseSt : (smoothNow() - G.t0) * (G.rate || 1); }
+  function setRate(r) { // modo guitarra: al fallar el tema se "traba" (baja la velocidad y el tono) y vuelve
+    if (!G || !G.player || G.paused) return;
+    r = Math.max(0.5, Math.min(1, r)); if (Math.abs(r - G.rate) < 0.002) return;
+    const cur = songTime(); G.rate = r; G.t0 = smoothNow() - cur / r;
+    try { G.player.playbackRate = r; } catch (e) {}
+  }
   function press(id, x) {
     if (!G || G.over || G.paused) return;
     const lane = laneFromX(x), st = songTime();
@@ -1033,6 +1043,7 @@
       playKick();
       G.laneErr[lane] = 1; if (G.combo >= 10) G.shake = 0.25;
       if (G.combo >= 30) feverLost(); else { missSound(); hap('good'); }
+      if (G.gtr) gtrTraba(0.6);
       G.combo = 0; G.health -= 3; updateHud();
       if (!G.song.audio) lead.triggerAttackRelease(['C3', 'D3', 'E3', 'F3'][lane], 0.15, Tone.now(), 0.25);
       if (G.health <= 0) endSong(true);
@@ -1050,12 +1061,13 @@
       if (G.combo >= 10) G.shake = 0.3;
       if (G.combo >= 30) feverLost(); else { missSound(); hap('miss'); }
       G.combo = 0; G.health -= 6;
-      duck();
+      if (G.gtr) gtrTraba(1); else duck();
       G.laneErr[n.lane] = 1;
       pop(TX.miss, n.lane, '#ff4d6d');
       if (G.health <= 0) endSong(true);
     } else {
       G.combo++; G.maxCombo = Math.max(G.maxCombo, G.combo);
+      if (G.gtr) { G.gflame[n.lane] = 1; flames(n.lane); }
       const mult = Math.min(4, 1 + Math.floor(G.combo / 10)) * (G.power > 0 ? 2 : 1);
       G.score += { perfect: 300, great: 200, good: 100 }[j] * mult;
       G.energy = Math.min(1, G.energy + (j === 'perfect' ? 0.022 : j === 'great' ? 0.012 : 0.004));
@@ -1078,6 +1090,10 @@
       hitSfx.triggerAttackRelease(j === 'perfect' ? 'G5' : 'D5', 0.03, Tone.now());
     } catch (e) {}
   }
+  function gtrTraba(k) { // modo guitarra: la canción se frena un poco (como un disco que se traba) y suena la cuerda desafinada
+    G.slow = Math.min(1, Math.max(G.slow, k)); G.shake = Math.max(G.shake, 0.18 * k);
+    try { const n = Tone.now(); gtrBad.triggerAttackRelease('E2', 0.35, n, 0.5 * k); gtrBad.frequency.setValueAtTime(82, n); gtrBad.frequency.exponentialRampToValueAtTime(58, n + 0.35); } catch (e) {}
+  }
   function duck() { // al fallar, la música se apaga un instante
     if (!G || !G.music) return;
     const g = G.music.gain, now = Tone.now();
@@ -1087,6 +1103,7 @@
   // ---------- efectos: se graban UNA vez al cargar y después se reproducen como sonidos cortos ----------
   // (antes eran sintetizadores en vivo: en tablets y celus lentos trababan la música)
   const LANE_TONES = ['A4', 'D5', 'E5', 'A5'];
+  let gtrBad = null; try { gtrBad = new Tone.MonoSynth({ oscillator: { type: 'sawtooth' }, envelope: { attack: 0.005, decay: 0.3, sustain: 0, release: 0.1 }, filterEnvelope: { attack: 0.001, decay: 0.25, sustain: 0, baseFrequency: 300, octaves: 3 }, volume: -10 }).toDestination(); } catch (e) {}
   const FX = {}; let fxBus = null, fxReady = null;
   function renderFx() {
     if (fxReady) return fxReady;
@@ -1204,7 +1221,7 @@
   }
   function shards(lane, k) {
     if (LOWQ) k = Math.ceil(k / 2); if (G.fx.length > 240) k = Math.min(k, 3);
-    const p = hitPoint(lane), c = COLORS[lane];
+    const p = hitPoint(lane), c = LC(lane);
     for (let i = 0; i < k; i++) {
       const a = -Math.PI / 2 + (Math.random() - 0.5) * Math.PI * 1.6, v = 250 + Math.random() * 550;
       G.fx.push({ shard: true, x: p.x + (Math.random() - 0.5) * 30, y: p.y, vx: Math.cos(a) * v, vy: Math.sin(a) * v, life: 0.45 + Math.random() * 0.35, t: 0,
@@ -1222,9 +1239,13 @@
     const b = document.getElementById('btnPower'); if (!b) return;
     b.classList.toggle('hidden', !(G && !G.over && G.energy >= 1 && !(G.power > 0)));
   }
+  function flames(lane) { // llamas que suben del botón (modo guitarra)
+    const p = hitPoint(lane), c = GCOL[lane], n = LOWQ ? 6 : 12;
+    for (let i = 0; i < n; i++) G.fx.push({ up: true, x: p.x + (Math.random() - 0.5) * 26, y: p.y - 6, vx: (Math.random() - 0.5) * 50, vy: -260 - Math.random() * 260, life: 0.35 + Math.random() * 0.25, t: 0, c: Math.random() < 0.45 ? '#ffb02e' : Math.random() < 0.5 ? '#fff3c0' : c, r: 5 + Math.random() * 7 });
+  }
   function burst(lane, k) {
     if (LOWQ) k = Math.ceil(k / 2); if (G.fx.length > 240) k = Math.min(k, 4);
-    const p = hitPoint(lane), c = COLORS[lane];
+    const p = hitPoint(lane), c = LC(lane);
     for (let i = 0; i < k; i++) {
       const a = -Math.PI / 2 + (Math.random() - 0.5) * Math.PI * 1.3, v = 180 + Math.random() * 420;
       G.fx.push({ x: p.x, y: p.y, vx: Math.cos(a) * v, vy: Math.sin(a) * v, life: 0.5 + Math.random() * 0.4, t: 0, c, r: 2 + Math.random() * 3 });
@@ -1261,6 +1282,7 @@
   }
   const stars = Array.from({ length: 90 }, () => ({ x: Math.random(), y: Math.random(), z: Math.random() }));
   function drawBg(dt, beatPulse) {
+    if (G && G.gtr) { drawGtrBg(beatPulse); return; }
     if (G && mode === 3) { drawSpace(dt, beatPulse); return; }
     const wb = G && G.wbg && G.wbg.complete && G.wbg.naturalWidth ? G.wbg : null;
     const img = G ? (wb || (mode === 1 ? IMG.bg1 : IMG.bg2)) : null;
@@ -1493,6 +1515,113 @@
       ctx.lineWidth = 3; ctx.strokeStyle = c; ctx.beginPath(); ctx.ellipse(x, hy, w / 2, 16 + gl * 4, 0, 0, Math.PI * 2); ctx.stroke();
       ctx.fillStyle = hexA(c, 0.35 + gl * 0.6); ctx.beginPath(); ctx.ellipse(x, hy + 2 * gl, w / 2 - 6, 11, 0, 0, Math.PI * 2); ctx.fill();
     }
+  }
+
+  // ---------- modo guitarra (sección bandas) ----------
+  const GIMG = {}; ['gtr_bg', 'gtr_side'].forEach(k => { const i = new Image(); i.src = 'img/gtr/' + k + '.jpg'; GIMG[k] = i; });
+  let carbon = null;
+  function carbonPat() {
+    if (carbon) return carbon;
+    const c = document.createElement('canvas'); c.width = c.height = 8; const x = c.getContext('2d');
+    x.fillStyle = '#17171b'; x.fillRect(0, 0, 8, 8); x.fillStyle = '#2a2a31'; x.fillRect(0, 0, 4, 4); x.fillRect(4, 4, 4, 4);
+    x.fillStyle = 'rgba(255,255,255,0.06)'; x.fillRect(0, 0, 4, 1); x.fillRect(4, 4, 4, 1);
+    carbon = ctx.createPattern(c, 'repeat'); return carbon;
+  }
+  function drawGtrBg(pulse) {
+    const bg = GIMG.gtr_bg;
+    if (bg.complete && bg.naturalWidth) { const c = cover(bg, true); ctx.drawImage(bg, c.x, c.y, c.w, c.h); }
+    else {
+      const g = ctx.createLinearGradient(0, 0, 0, H); g.addColorStop(0, '#1a0638'); g.addColorStop(0.5, '#3a0a6e'); g.addColorStop(1, '#05020c');
+      ctx.fillStyle = g; ctx.fillRect(0, 0, W, H);
+      for (let i = 0; i < 5; i++) { // reflectores
+        const x = W * (0.1 + i * 0.2), a = 0.10 + pulse * 0.08; const lg = ctx.createLinearGradient(x, 0, x, H * 0.6);
+        lg.addColorStop(0, `rgba(${i % 2 ? '120,180,255' : '255,80,220'},${a})`); lg.addColorStop(1, 'rgba(0,0,0,0)');
+        ctx.fillStyle = lg; ctx.beginPath(); ctx.moveTo(x - 10, 0); ctx.lineTo(x + 10, 0); ctx.lineTo(x + W * 0.18, H * 0.6); ctx.lineTo(x - W * 0.18, H * 0.6); ctx.closePath(); ctx.fill();
+      }
+    }
+    if (G.slow > 0.05) { ctx.fillStyle = `rgba(255,20,40,${G.slow * 0.18})`; ctx.fillRect(0, 0, W, H); }
+  }
+  function drawGuitar(st) {
+    const T = G.travel, hy = P.hitY(), hw = P.half();
+    const top = proj(1), ext = proj(-0.1);
+    const twTop = hw * top.s * 1.06, twBot = hw * ext.s * 1.06;
+    // diapasón de fibra de carbono
+    ctx.save();
+    ctx.beginPath(); ctx.moveTo(W / 2 - twTop, top.y); ctx.lineTo(W / 2 + twTop, top.y); ctx.lineTo(W / 2 + twBot, ext.y + 40); ctx.lineTo(W / 2 - twBot, ext.y + 40); ctx.closePath();
+    ctx.fillStyle = carbonPat(); ctx.fill();
+    const sh = ctx.createLinearGradient(0, top.y, 0, ext.y); sh.addColorStop(0, 'rgba(0,0,0,0.85)'); sh.addColorStop(0.35, 'rgba(0,0,0,0.2)'); sh.addColorStop(1, 'rgba(0,0,0,0.05)');
+    ctx.fillStyle = sh; ctx.fill();
+    ctx.clip();
+    // carriles iluminados
+    for (let i = 0; i < 4; i++) {
+      const gl = G.keyGlow[i] * 0.35 + G.laneErr[i] * 0.4; if (gl < 0.02) continue;
+      const l0 = W / 2 - twTop + i * twTop / 2, l1 = W / 2 - twBot + i * twBot / 2;
+      ctx.beginPath(); ctx.moveTo(l0, top.y); ctx.lineTo(l0 + twTop / 2, top.y); ctx.lineTo(l1 + twBot / 2, ext.y + 40); ctx.lineTo(l1, ext.y + 40); ctx.closePath();
+      const lg = ctx.createLinearGradient(0, top.y, 0, ext.y); const c = G.laneErr[i] > G.keyGlow[i] ? '#ff2850' : GCOL[i];
+      lg.addColorStop(0, hexA(c, 0)); lg.addColorStop(1, hexA(c, gl)); ctx.fillStyle = lg; ctx.fill();
+    }
+    // trastes metálicos que vienen hacia vos (uno por tiempo)
+    const beat = G.song.unit;
+    for (let k = Math.floor(st / beat) - 1; k < st / beat + T / beat + 1; k++) {
+      const z = (k * beat - st) / T; if (z < -0.1 || z > 1) continue;
+      const p = proj(z), w = hw * p.s * 1.06, th = Math.max(1.5, 5 * p.s);
+      const fg = ctx.createLinearGradient(0, p.y - th, 0, p.y + th); fg.addColorStop(0, '#5d5d66'); fg.addColorStop(0.45, '#f2f2f7'); fg.addColorStop(1, '#3a3a42');
+      ctx.fillStyle = fg; ctx.fillRect(W / 2 - w, p.y - th / 2, w * 2, th);
+      if (k % 4 === 2) { const zm = ((k + 0.5) * beat - st) / T; if (zm > -0.1 && zm < 1) { const q = proj(zm); ctx.fillStyle = 'rgba(235,235,245,0.55)'; ctx.beginPath(); ctx.ellipse(W / 2, q.y, 5 * q.s + 1, 2.5 * q.s + 0.6, 0, 0, Math.PI * 2); ctx.fill(); } } // marcador del diapasón
+    }
+    // cuerdas (una por carril)
+    for (let i = 0; i < 4; i++) {
+      const x0 = W / 2 - twTop + (i + 0.5) * twTop / 2, x1 = W / 2 - twBot + (i + 0.5) * twBot / 2, vib = G.gflame[i] * Math.sin(performance.now() / 18) * 2.2;
+      ctx.strokeStyle = G.gflame[i] > 0.05 ? hexA(GCOL[i], 0.9) : 'rgba(225,225,235,0.75)'; ctx.lineWidth = 1.2 + i * 0.5;
+      ctx.beginPath(); ctx.moveTo(x0, top.y); ctx.quadraticCurveTo((x0 + x1) / 2 + vib, (top.y + ext.y) / 2, x1, ext.y + 40); ctx.stroke();
+    }
+    ctx.restore();
+    // bordes azules metálicos
+    for (const sgn of [-1, 1]) {
+      ctx.strokeStyle = '#2a7bff'; ctx.lineWidth = 5; ctx.beginPath(); ctx.moveTo(W / 2 + sgn * twTop, top.y); ctx.lineTo(W / 2 + sgn * twBot, ext.y + 40); ctx.stroke();
+      ctx.strokeStyle = 'rgba(160,210,255,0.9)'; ctx.lineWidth = 1.5; ctx.stroke();
+    }
+    // notas redondas
+    const vis = [];
+    for (const n of G.notes) { const z = (n.t - st) / T; if (z > 1.02) break; if (z + n.dur / T < -0.1) continue; vis.push(n); }
+    for (let i = vis.length - 1; i >= 0; i--) {
+      const n = vis[i], c = G.power > 0 ? '#9fd4ff' : G.fever ? '#ffcf4a' : GCOL[n.lane];
+      let z = (n.t - st) / T;
+      if (n.judged && n.judged !== 'miss' && !n.hold) continue;
+      if (n.judged === 'miss') ctx.globalAlpha = 0.28;
+      if (n.hold) { // estela de nota larga
+        let z0 = z, z1 = Math.min((n.t + n.dur - st) / T, 1);
+        if (n.judged && n.judged !== 'miss') z0 = Math.max(0, z0);
+        if (z1 > z0) {
+          const a = proj(z0), b = proj(z1), wa = hw / 2 * a.s * 0.16, wb = hw / 2 * b.s * 0.16, xa = laneX2(n.lane, a.s), xb = laneX2(n.lane, b.s);
+          const lg = ctx.createLinearGradient(0, b.y, 0, a.y); lg.addColorStop(0, hexA(c, 0.25)); lg.addColorStop(1, hexA(c, n.holding ? 1 : 0.7));
+          ctx.beginPath(); ctx.moveTo(xa - wa, a.y); ctx.lineTo(xa + wa, a.y); ctx.lineTo(xb + wb, b.y); ctx.lineTo(xb - wb, b.y); ctx.closePath(); ctx.fillStyle = lg; ctx.fill();
+          if (n.holding) { ctx.globalCompositeOperation = 'lighter'; ctx.fillStyle = hexA(c, 0.35); ctx.fill(); ctx.globalCompositeOperation = 'source-over'; }
+        }
+        if (n.judged && n.judged !== 'miss') { ctx.globalAlpha = 1; continue; }
+      }
+      if (z < -0.1) { ctx.globalAlpha = 1; continue; }
+      const p = proj(z), x = laneX2(n.lane, p.s), rx = (hw / 2) * p.s * 0.36, ry = rx * 0.55;
+      ctx.fillStyle = 'rgba(0,0,0,0.45)'; ctx.beginPath(); ctx.ellipse(x, p.y + ry * 0.5, rx * 1.05, ry, 0, 0, Math.PI * 2); ctx.fill();
+      const g = ctx.createRadialGradient(x, p.y - ry * 0.3, rx * 0.1, x, p.y, rx); g.addColorStop(0, '#ffffff'); g.addColorStop(0.35, c); g.addColorStop(1, hexA(c, 0.75));
+      ctx.fillStyle = g; ctx.beginPath(); ctx.ellipse(x, p.y, rx, ry, 0, 0, Math.PI * 2); ctx.fill();
+      ctx.strokeStyle = '#ffffff'; ctx.lineWidth = Math.max(1, 2.5 * p.s); ctx.beginPath(); ctx.ellipse(x, p.y, rx * 0.55, ry * 0.55, 0, 0, Math.PI * 2); ctx.stroke();
+      ctx.fillStyle = 'rgba(255,255,255,0.9)'; ctx.beginPath(); ctx.ellipse(x, p.y, rx * 0.2, ry * 0.2, 0, 0, Math.PI * 2); ctx.fill();
+      ctx.globalAlpha = 1;
+    }
+    // botones de golpe metálicos
+    for (let i = 0; i < 4; i++) {
+      const x = laneX2(i, 1), r = hw / 2 * 0.36, c = GCOL[i], gl = Math.max(G.keyGlow[i], G.gflame[i]);
+      const ring = ctx.createLinearGradient(0, hy - r, 0, hy + r); ring.addColorStop(0, '#e6e6ee'); ring.addColorStop(0.5, '#6b6b75'); ring.addColorStop(1, '#2b2b31');
+      ctx.fillStyle = 'rgba(0,0,0,0.55)'; ctx.beginPath(); ctx.ellipse(x, hy + 6, r * 1.3, r * 0.72, 0, 0, Math.PI * 2); ctx.fill();
+      ctx.fillStyle = ring; ctx.beginPath(); ctx.ellipse(x, hy, r * 1.22, r * 0.66, 0, 0, Math.PI * 2); ctx.fill();
+      ctx.fillStyle = '#111'; ctx.beginPath(); ctx.ellipse(x, hy, r * 0.95, r * 0.5, 0, 0, Math.PI * 2); ctx.fill();
+      const cap = ctx.createRadialGradient(x, hy - r * 0.2, r * 0.05, x, hy, r * 0.8); cap.addColorStop(0, '#ffffff'); cap.addColorStop(0.3, hexA(c, 0.6 + gl * 0.4)); cap.addColorStop(1, hexA(c, 0.25 + gl * 0.5));
+      ctx.fillStyle = cap; ctx.beginPath(); ctx.ellipse(x, hy + gl * 2, r * 0.78, r * 0.4, 0, 0, Math.PI * 2); ctx.fill();
+      if (gl > 0.05) { ctx.save(); ctx.globalCompositeOperation = 'lighter'; ctx.fillStyle = hexA(c, gl * 0.5); ctx.beginPath(); ctx.ellipse(x, hy, r * 1.5, r * 0.8, 0, 0, Math.PI * 2); ctx.fill(); ctx.restore(); }
+    }
+    // guitarra eléctrica al costado
+    const gs = GIMG.gtr_side; if (gs.complete && gs.naturalWidth) { const h = H * 0.2, w = h * gs.naturalWidth / gs.naturalHeight; ctx.drawImage(gs, 4, H * 0.1, w, h); }
   }
 
   // ---------- dibujo modo 3 ----------
@@ -1777,6 +1906,7 @@
           } else if (st > n.t + 0.2) n.holdDone = true;
         }
       }
+      if (G.gtr) { G.slow = Math.max(0, G.slow - dt * 1.4); setRate(1 - 0.22 * G.slow); for (let i = 0; i < 4; i++) G.gflame[i] = Math.max(0, G.gflame[i] - dt * 2.2); }
       if (st > G.end) endSong(false);
       for (let i = 0; i < 4; i++) { G.keyGlow[i] = Math.max(0, G.keyGlow[i] - dt * 4); G.laneErr[i] = Math.max(0, G.laneErr[i] - dt * 3); }
       if (Math.random() < 0.2) updateHud();
@@ -1788,7 +1918,7 @@
       const st = songTime();
       const hy = mode === 1 ? hitY1() : P.hitY(), z = 1 + (G.punch || 0) * 0.028;
       ctx.save(); ctx.translate(W / 2, hy); ctx.scale(z, z); ctx.translate(-W / 2, -hy);
-      if (mode === 1) drawMode1(st); else if (mode === 3) drawMode3(st); else drawMode2(st);
+      if (G.gtr) drawGuitar(st); else if (mode === 1) drawMode1(st); else if (mode === 3) drawMode3(st); else drawMode2(st);
       drawBeams();
       drawFx(dt);
       ctx.restore();
