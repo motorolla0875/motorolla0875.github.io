@@ -272,6 +272,7 @@
     let cur = curWorld && list.find(w => w.id === curWorld);
     $('#daily').classList.toggle('hidden', section !== 'ritmo' || !!cur);
     $('#menu').classList.toggle('inworld', !!cur);
+    $('#menu').classList.toggle('secband', section === 'bandas' && !cur);
     if (!cur) {
       box.className = 'wgrid';
       if (section === 'bandas') { const h = document.createElement('div'); h.className = 'bhead'; h.innerHTML = '<div class="bht"></div><div class="bhs"></div>'; h.querySelector('.bht').textContent = BT.t; h.querySelector('.bhs').textContent = BT.s; box.appendChild(h); }
@@ -478,6 +479,7 @@
   function stopMusic(g) {
     if (!g) return;
     if (g === G) { stopCountdown(); g.notes.forEach(holdStop); }
+    crowdOff(g);
     if (g.player) { try { g.player.stop(); g.player.dispose(); g.music.dispose(); } catch (e) {} g.player = null; }
     if (g.acc) { try { g.acc.releaseAll(); g.acc.dispose(); } catch (e) {} g.acc = null; }
     if (g.drums) { Object.values(g.drums).forEach(d => { try { d.dispose(); } catch (e) {} }); g.drums = null; }
@@ -570,6 +572,7 @@
     const from = Math.max(-1, G.pauseSt - 3); // vuelve 3 segundos para que veas lo que viene
     G.rate = 1; G.slow = 0; G.t0 = Tone.now() + 0.12 - from; G.resumeAt = G.pauseSt; G.paused = false;
     scheduleMusic(G, from); kick();
+    if (G.gtr) crowdOn(G, false);
     $('#pause').classList.add('hidden'); $('#revive').classList.add('hidden');
   }
   function tryRevive() {
@@ -1182,7 +1185,7 @@
   function powerSound() { fx('boom_E1'); fx('swPower'); arp(['E5', 'A5', 'C#6', 'E6', 'A6'], 0.05); }
 
   // ---------- sonidos grabados y voces (Pixabay) ----------
-  const SND = {}, SND_LIST = ['kick', 'laser', 'countdown', 'palillo', 'button', 'record', 'levelup', 'bonus', 'daily', 'coins', 'voz/great', 'voz/awesome', 'voz/insane', 'voz/superb', 'voz/epic', 'voz/crazy', 'voz/magnificent', 'voz/unimaginable'];
+  const SND = {}, SND_LIST = ['kick', 'laser', 'countdown', 'palillo', 'estadio', 'button', 'record', 'levelup', 'bonus', 'daily', 'coins', 'voz/great', 'voz/awesome', 'voz/insane', 'voz/superb', 'voz/epic', 'voz/crazy', 'voz/magnificent', 'voz/unimaginable'];
   let sndGain = null, lastVoice = 0;
   const sndPend = {};
   function loadSnd() { // carga los efectos que falten (si alguno falló, lo reintenta la próxima vez)
@@ -1223,6 +1226,12 @@
   function holdStop(n) { if (n && n.hs) { fadeOut(n.hs, n.holdDone ? 0.12 : 0.05); n.hs = null; } }
   // cuenta 3-2-1-GO: el "GO" cae justo cuando arranca la canción
   let cdSrc = null;
+  function crowdOn(g, intro) { // multitud de estadio (bandas): fuerte antes de las baquetas, después bajita y en loop
+    crowdOff(g); const h = playH('estadio', intro ? 0.85 : 0.2, null, true, true); if (!h) return; g.crowd = h;
+    if (intro) { try { const raw = Tone.getContext().rawContext, now = raw.currentTime, t0 = Math.max(now + 0.5, g.t0 - 0.4);
+      h.g.gain.setValueAtTime(0.85, t0); h.g.gain.linearRampToValueAtTime(0.2, t0 + 1.6); } catch (e) {} }
+  }
+  function crowdOff(g) { if (g && g.crowd) { try { fadeOut(g.crowd, 0.25); } catch (e) {} g.crowd = null; } }
   let bqSynth = null;
   function baquetaAt(at) { // golpe de baqueta: el sonido grabado si ya cargó; si no, uno sintetizado para que nunca falte
     const h = playH('palillo', 1.0, at, false, true); if (h) return h;
@@ -1240,6 +1249,7 @@
       const ph = ((g.song.phase || 0) % u + u) % u;
       g.bqAt = [4, 3, 2, 1].map(k => ph - k * u);
       try { loadSnd(); } catch (e) {}
+      crowdOn(g, true);
       g.bqH = g.bqAt.map(t => baquetaAt(g.t0 + t));
       cdSrc = null; return;
     }
