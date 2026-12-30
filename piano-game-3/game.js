@@ -1841,21 +1841,16 @@
       const down = Math.max(G.keyGlow[i], G.gflame[i]) > 0.35, im = PIMG[(down ? 'keyp' : 'key') + i];
       if (!gok(im)) continue; const h = kw * im.naturalHeight / im.naturalWidth; keys.push([i, im, h, down]);
     }
+    const edge = hw * zOfY(hy).p; // borde de la pista a la altura de las teclas
     for (const [i, im, h, down] of keys) {
-      const x = laneX2(i, 1), dy = down ? 5 : 0;
-      ctx.drawImage(im, x - kw / 2, hy - h * 0.42 + dy, kw, h);
+      let x = laneX2(i, 1), w = kw;
+      if (i === 0 || i === 3) { const eb = hw * zOfY(hy + h * 0.5).p, outer = i === 0 ? W / 2 - eb : W / 2 + eb, inner = x + (i === 0 ? kw / 2 : -kw / 2); w = Math.abs(inner - outer) * 0.98; x = (inner + outer) / 2; } // las de los costados llegan hasta el borde de la pista
+      const hh = h * w / kw, dy = down ? 5 : 0;
+      ctx.drawImage(im, x - w / 2, hy - hh * 0.42 + dy, w, hh);
       const gl = Math.max(G.keyGlow[i], G.gflame[i]);
       if (gl > 0.05) { ctx.save(); ctx.globalCompositeOperation = 'lighter'; const rg = ctx.createRadialGradient(x, hy, 2, x, hy, kw * 0.8); rg.addColorStop(0, hexA(PCOL[i], 0.55 * gl)); rg.addColorStop(1, hexA(PCOL[i], 0)); ctx.fillStyle = rg; ctx.fillRect(x - kw, hy - kw, kw * 2, kw * 2); ctx.restore(); }
     }
-    if (keys.length) {
-      const h0 = keys[0][2];
-      for (let i = 1; i < 4; i++) {
-        const x = (laneX2(i - 1, 1) + laneX2(i, 1)) / 2, bw = kw * 0.26, bh = h0 * 0.5, y = hy - h0 * 0.46;
-        const g = ctx.createLinearGradient(0, y, 0, y + bh); g.addColorStop(0, '#3a3a40'); g.addColorStop(0.15, '#0c0c10'); g.addColorStop(1, '#000');
-        ctx.fillStyle = g; ctx.beginPath(); if (ctx.roundRect) ctx.roundRect(x - bw / 2, y, bw, bh, 5); else ctx.rect(x - bw / 2, y, bw, bh); ctx.fill();
-        ctx.fillStyle = 'rgba(255,255,255,0.18)'; ctx.fillRect(x - bw / 2 + 3, y + 3, bw - 6, 3);
-      }
-    }
+    // (teclas negras de adorno sacadas: quedaban raras)
   }
 
   // ---------- dibujo modo 3 ----------
