@@ -386,6 +386,13 @@
   let G = null; // estado de la partida
   const songBufs = {};
   let hitSfx = null;
+  function gtrChart(song, diff) { // bandas: más amigable (Fácil = solo golpes fuertes, Normal = el fácil de antes, Difícil = el normal de antes)
+    const base = chart(song, diff === 'hard' ? 'normal' : 'easy');
+    const gap = diff === 'hard' ? 0.2 : diff === 'normal' ? 0.32 : 0.55;
+    const out = []; let last = -9;
+    for (const n of base) { if (n.t - last < gap) continue; if (diff === 'easy') { n.hold = n.dur > 0.6; if (!n.hold) n.dur = 0; } out.push(n); last = n.t + (n.hold ? n.dur : 0); }
+    return out;
+  }
   function chart(song, diff) {
     diff = diff || 'normal';
     if (song.charts) {
@@ -531,7 +538,7 @@
       }
       $('#loading').classList.add('hidden');
     }
-    const notes = chart(song, diff);
+    const notes = song.band ? gtrChart(song, diff) : chart(song, diff);
     const end = Math.max(song.dur || 0, ...notes.map(n => n.t + n.dur)) + 1.6;
     G = { wbg: worldBg(song), wdT: performance.now() + 3000, song, diff, daily: !!(opts && opts.daily), notes, t0: Tone.now() + 0.15 + LEAD, end, score: 0, combo: 0, maxCombo: 0, health: 100,
       cnt: { perfect: 0, great: 0, good: 0, miss: 0 }, fx: [], pops: [], keyGlow: [0, 0, 0, 0], laneErr: [0, 0, 0, 0],
@@ -1030,10 +1037,11 @@
       if (n.judged || n.lane !== lane) continue;
       const d = Math.abs(n.t - st);
       if (d < bd) { bd = d; best = n; }
-      if (n.t - st > WIN.good) break;
+      if (n.t - st > WIN.good * 1.45) break;
     }
-    if (best && bd <= WIN.good) {
-      const j = bd <= WIN.perfect ? 'perfect' : bd <= WIN.great ? 'great' : 'good';
+    const wk = G.gtr ? 1.45 : 1;
+    if (best && bd <= WIN.good * wk) {
+      const j = bd <= WIN.perfect * wk ? 'perfect' : bd <= WIN.great * wk ? 'great' : 'good';
       judge(best, j);
       if (best.name) lead.triggerAttackRelease(best.name, Math.max(best.dur, 0.35) + 0.4, Tone.now(), j === 'good' ? 0.7 : 0.95);
       
@@ -1043,8 +1051,8 @@
       playKick();
       G.laneErr[lane] = 1; if (G.combo >= 10) G.shake = 0.25;
       if (G.combo >= 30) feverLost(); else { missSound(); hap('good'); }
-      if (G.gtr) gtrTraba(0.6);
-      G.combo = 0; G.health -= 3; updateHud();
+      if (G.gtr) gtrTraba(0.5);
+      G.combo = 0; G.health -= G.gtr ? 1.5 : 3; updateHud();
       if (!G.song.audio) lead.triggerAttackRelease(['C3', 'D3', 'E3', 'F3'][lane], 0.15, Tone.now(), 0.25);
       if (G.health <= 0) endSong(true);
     }
@@ -1060,7 +1068,7 @@
     if (j === 'miss') {
       if (G.combo >= 10) G.shake = 0.3;
       if (G.combo >= 30) feverLost(); else { missSound(); hap('miss'); }
-      G.combo = 0; G.health -= 6;
+      G.combo = 0; G.health -= G.gtr ? 3 : 6;
       if (G.gtr) gtrTraba(1); else duck();
       G.laneErr[n.lane] = 1;
       pop(TX.miss, n.lane, '#ff4d6d');
@@ -1193,7 +1201,7 @@
   // bombo al tocar: suena justo en el golpe de la canción (el momento exacto de la nota), aunque el dedo llegue un poquito antes.
   // En la sección Piano no hay bombo. Mientras sostenés una nota larga suena el láser hasta que soltás.
   function noteAt(n) { return G.t0 + n.t; } // momento de la nota en el reloj del audio (mismo que la música)
-  function playKick(at) { if (settings.kick > 0 && !(G && G.piano)) playH('kick', 1.1 * settings.kick, at); }
+  function playKick(at) { if (settings.kick > 0 && !(G && (G.piano || G.gtr))) playH('kick', 1.1 * settings.kick, at); }
   function holdStart(n) { if (settings.kick > 0) n.hs = playH('laser', 0.55 * settings.kick, noteAt(n), true); }
   function holdStop(n) { if (n && n.hs) { fadeOut(n.hs, n.holdDone ? 0.12 : 0.05); n.hs = null; } }
   // cuenta 3-2-1-GO: el "GO" cae justo cuando arranca la canción
@@ -1517,111 +1525,97 @@
     }
   }
 
-  // ---------- modo guitarra (sección bandas) ----------
-  const GIMG = {}; ['gtr_bg', 'gtr_side'].forEach(k => { const i = new Image(); i.src = 'img/gtr/' + k + '.jpg'; GIMG[k] = i; });
-  let carbon = null;
-  function carbonPat() {
-    if (carbon) return carbon;
-    const c = document.createElement('canvas'); c.width = c.height = 8; const x = c.getContext('2d');
-    x.fillStyle = '#17171b'; x.fillRect(0, 0, 8, 8); x.fillStyle = '#2a2a31'; x.fillRect(0, 0, 4, 4); x.fillRect(4, 4, 4, 4);
-    x.fillStyle = 'rgba(255,255,255,0.06)'; x.fillRect(0, 0, 4, 1); x.fillRect(4, 4, 4, 1);
-    carbon = ctx.createPattern(c, 'repeat'); return carbon;
-  }
+  // ---------- modo guitarra (sección bandas) — arte de Gemini en img/gtr ----------
+  const GIMG = {}; ['bg.jpg', 'fret.jpg', 'guitar.png', 'btn0.png', 'btn1.png', 'btn2.png', 'btn3.png', 'note0.png', 'note1.png', 'note2.png', 'note3.png']
+    .forEach(f => { const i = new Image(); i.src = 'img/gtr/' + f; GIMG[f.split('.')[0]] = i; });
+  function gok(i) { return i && i.complete && i.naturalWidth; }
   function drawGtrBg(pulse) {
-    const bg = GIMG.gtr_bg;
-    if (bg.complete && bg.naturalWidth) { const c = cover(bg, true); ctx.drawImage(bg, c.x, c.y, c.w, c.h); }
-    else {
-      const g = ctx.createLinearGradient(0, 0, 0, H); g.addColorStop(0, '#1a0638'); g.addColorStop(0.5, '#3a0a6e'); g.addColorStop(1, '#05020c');
-      ctx.fillStyle = g; ctx.fillRect(0, 0, W, H);
-      for (let i = 0; i < 5; i++) { // reflectores
-        const x = W * (0.1 + i * 0.2), a = 0.10 + pulse * 0.08; const lg = ctx.createLinearGradient(x, 0, x, H * 0.6);
-        lg.addColorStop(0, `rgba(${i % 2 ? '120,180,255' : '255,80,220'},${a})`); lg.addColorStop(1, 'rgba(0,0,0,0)');
-        ctx.fillStyle = lg; ctx.beginPath(); ctx.moveTo(x - 10, 0); ctx.lineTo(x + 10, 0); ctx.lineTo(x + W * 0.18, H * 0.6); ctx.lineTo(x - W * 0.18, H * 0.6); ctx.closePath(); ctx.fill();
-      }
-    }
-    if (G.slow > 0.05) { ctx.fillStyle = `rgba(255,20,40,${G.slow * 0.18})`; ctx.fillRect(0, 0, W, H); }
+    const bg = GIMG.bg;
+    if (gok(bg)) { const c = cover(bg, true); ctx.drawImage(bg, c.x, c.y, c.w, c.h); ctx.fillStyle = `rgba(10,0,30,${0.25 - pulse * 0.12})`; ctx.fillRect(0, 0, W, H); }
+    else { ctx.fillStyle = '#12052a'; ctx.fillRect(0, 0, W, H); }
+    if (G.slow > 0.05) { ctx.fillStyle = `rgba(255,20,40,${G.slow * 0.16})`; ctx.fillRect(0, 0, W, H); }
+  }
+  function zOfY(y) { // inversa de proj(): de la altura en pantalla a la profundidad
+    const pmin = 1 / (1 + P.K), ho = P.horizon(), hy = P.hitY();
+    const p = pmin + (y - ho) / (hy - ho) * (1 - pmin); return { p, z: (1 / p - 1) / P.K };
   }
   function drawGuitar(st) {
-    const T = G.travel, hy = P.hitY(), hw = P.half();
-    const top = proj(1), ext = proj(-0.1);
-    const twTop = hw * top.s * 1.06, twBot = hw * ext.s * 1.06;
-    // diapasón de fibra de carbono
-    ctx.save();
-    ctx.beginPath(); ctx.moveTo(W / 2 - twTop, top.y); ctx.lineTo(W / 2 + twTop, top.y); ctx.lineTo(W / 2 + twBot, ext.y + 40); ctx.lineTo(W / 2 - twBot, ext.y + 40); ctx.closePath();
-    ctx.fillStyle = carbonPat(); ctx.fill();
-    const sh = ctx.createLinearGradient(0, top.y, 0, ext.y); sh.addColorStop(0, 'rgba(0,0,0,0.85)'); sh.addColorStop(0.35, 'rgba(0,0,0,0.2)'); sh.addColorStop(1, 'rgba(0,0,0,0.05)');
-    ctx.fillStyle = sh; ctx.fill();
-    ctx.clip();
-    // carriles iluminados
+    const T = G.travel, hy = P.hitY(), hw = P.half(), ho = P.horizon(), beat = G.song.unit, BW = 1.12;
+    const top = proj(1);
+    // diapasón: la textura de Gemini en perspectiva, una franja por fila; un traste por tiempo
+    const tex = GIMG.fret;
+    if (gok(tex)) {
+      const tw = tex.naturalWidth, th = tex.naturalHeight, step = LOWQ ? 3 : 2;
+      for (let y = Math.floor(top.y); y < H; y += step) {
+        const q = zOfY(y + step / 2), w = hw * q.p * BW;
+        let v = ((st + q.z * T) / beat) % 1; if (v < 0) v += 1;
+        const sy = (1 - v) * th; ctx.globalAlpha = Math.min(1, Math.max(0, (1 - q.z) * 2.2)); ctx.drawImage(tex, 0, Math.min(th - 1, sy), tw, 1, W / 2 - w, y, w * 2, step + 0.6);
+      }
+      ctx.globalAlpha = 1;
+    }
+    // carril iluminado al tocar / rojo al fallar
     for (let i = 0; i < 4; i++) {
-      const gl = G.keyGlow[i] * 0.35 + G.laneErr[i] * 0.4; if (gl < 0.02) continue;
-      const l0 = W / 2 - twTop + i * twTop / 2, l1 = W / 2 - twBot + i * twBot / 2;
-      ctx.beginPath(); ctx.moveTo(l0, top.y); ctx.lineTo(l0 + twTop / 2, top.y); ctx.lineTo(l1 + twBot / 2, ext.y + 40); ctx.lineTo(l1, ext.y + 40); ctx.closePath();
-      const lg = ctx.createLinearGradient(0, top.y, 0, ext.y); const c = G.laneErr[i] > G.keyGlow[i] ? '#ff2850' : GCOL[i];
+      const gl = G.keyGlow[i] * 0.3 + G.laneErr[i] * 0.35; if (gl < 0.02) continue;
+      const t0 = top.y, w0 = hw * top.s, w1 = hw * 1.25, y1 = H;
+      const l0 = W / 2 - w0 + i * w0 / 2, l1 = W / 2 - w1 + i * w1 / 2;
+      ctx.beginPath(); ctx.moveTo(l0, t0); ctx.lineTo(l0 + w0 / 2, t0); ctx.lineTo(l1 + w1 / 2, y1); ctx.lineTo(l1, y1); ctx.closePath();
+      const lg = ctx.createLinearGradient(0, t0, 0, hy); const c = G.laneErr[i] > G.keyGlow[i] ? '#ff2850' : GCOL[i];
       lg.addColorStop(0, hexA(c, 0)); lg.addColorStop(1, hexA(c, gl)); ctx.fillStyle = lg; ctx.fill();
     }
-    // trastes metálicos que vienen hacia vos (uno por tiempo)
-    const beat = G.song.unit;
-    for (let k = Math.floor(st / beat) - 1; k < st / beat + T / beat + 1; k++) {
-      const z = (k * beat - st) / T; if (z < -0.1 || z > 1) continue;
-      const p = proj(z), w = hw * p.s * 1.06, th = Math.max(1.5, 5 * p.s);
-      const fg = ctx.createLinearGradient(0, p.y - th, 0, p.y + th); fg.addColorStop(0, '#5d5d66'); fg.addColorStop(0.45, '#f2f2f7'); fg.addColorStop(1, '#3a3a42');
-      ctx.fillStyle = fg; ctx.fillRect(W / 2 - w, p.y - th / 2, w * 2, th);
-      if (k % 4 === 2) { const zm = ((k + 0.5) * beat - st) / T; if (zm > -0.1 && zm < 1) { const q = proj(zm); ctx.fillStyle = 'rgba(235,235,245,0.55)'; ctx.beginPath(); ctx.ellipse(W / 2, q.y, 5 * q.s + 1, 2.5 * q.s + 0.6, 0, 0, Math.PI * 2); ctx.fill(); } } // marcador del diapasón
-    }
-    // cuerdas (una por carril)
+    // cuerdas de metal que vibran al tocar (onda estacionaria)
+    const now = performance.now() / 1000;
     for (let i = 0; i < 4; i++) {
-      const x0 = W / 2 - twTop + (i + 0.5) * twTop / 2, x1 = W / 2 - twBot + (i + 0.5) * twBot / 2, vib = G.gflame[i] * Math.sin(performance.now() / 18) * 2.2;
-      ctx.strokeStyle = G.gflame[i] > 0.05 ? hexA(GCOL[i], 0.9) : 'rgba(225,225,235,0.75)'; ctx.lineWidth = 1.2 + i * 0.5;
-      ctx.beginPath(); ctx.moveTo(x0, top.y); ctx.quadraticCurveTo((x0 + x1) / 2 + vib, (top.y + ext.y) / 2, x1, ext.y + 40); ctx.stroke();
+      const A = G.gflame[i], thick = 1.6 + i * 0.7, seg = 24;
+      const pts = [];
+      for (let k = 0; k <= seg; k++) {
+        const u = k / seg, y = top.y + (H - top.y) * u, q = zOfY(y), x = W / 2 - hw * q.p + (i + 0.5) * (2 * hw * q.p / 4);
+        const vib = A * Math.sin(Math.PI * u) * Math.sin(now * 95 + i) * (4 + 10 * q.p);
+        pts.push([x + vib, y, q.p]);
+      }
+      const drawLine = (lw, col) => { ctx.strokeStyle = col; ctx.lineWidth = lw; ctx.beginPath(); pts.forEach((p, k) => k ? ctx.lineTo(p[0], p[1]) : ctx.moveTo(p[0], p[1])); ctx.stroke(); };
+      if (A > 0.05) { ctx.save(); ctx.globalCompositeOperation = 'lighter'; drawLine(thick * 5, hexA(GCOL[i], 0.25 * A)); drawLine(thick * 2.2, hexA(GCOL[i], 0.7 * A)); ctx.restore(); }
+      drawLine(thick + 1.2, 'rgba(20,20,25,0.7)');
+      const sg = ctx.createLinearGradient(0, top.y, 0, H); sg.addColorStop(0, 'rgba(150,150,160,0.6)'); sg.addColorStop(0.6, '#f4f4fa'); sg.addColorStop(1, '#ffffff');
+      drawLine(thick, sg);
     }
-    ctx.restore();
-    // bordes azules metálicos
-    for (const sgn of [-1, 1]) {
-      ctx.strokeStyle = '#2a7bff'; ctx.lineWidth = 5; ctx.beginPath(); ctx.moveTo(W / 2 + sgn * twTop, top.y); ctx.lineTo(W / 2 + sgn * twBot, ext.y + 40); ctx.stroke();
-      ctx.strokeStyle = 'rgba(160,210,255,0.9)'; ctx.lineWidth = 1.5; ctx.stroke();
-    }
-    // notas redondas
+    // notas (de atrás hacia adelante)
     const vis = [];
     for (const n of G.notes) { const z = (n.t - st) / T; if (z > 1.02) break; if (z + n.dur / T < -0.1) continue; vis.push(n); }
     for (let i = vis.length - 1; i >= 0; i--) {
-      const n = vis[i], c = G.power > 0 ? '#9fd4ff' : G.fever ? '#ffcf4a' : GCOL[n.lane];
-      let z = (n.t - st) / T;
+      const n = vis[i], c = GCOL[n.lane];
+      const z = (n.t - st) / T;
       if (n.judged && n.judged !== 'miss' && !n.hold) continue;
-      if (n.judged === 'miss') ctx.globalAlpha = 0.28;
-      if (n.hold) { // estela de nota larga
-        let z0 = z, z1 = Math.min((n.t + n.dur - st) / T, 1);
+      if (n.judged === 'miss') ctx.globalAlpha = 0.3;
+      if (n.hold) { // estela de luz de la nota larga
+        let z0 = z; const z1 = Math.min((n.t + n.dur - st) / T, 1);
         if (n.judged && n.judged !== 'miss') z0 = Math.max(0, z0);
         if (z1 > z0) {
-          const a = proj(z0), b = proj(z1), wa = hw / 2 * a.s * 0.16, wb = hw / 2 * b.s * 0.16, xa = laneX2(n.lane, a.s), xb = laneX2(n.lane, b.s);
-          const lg = ctx.createLinearGradient(0, b.y, 0, a.y); lg.addColorStop(0, hexA(c, 0.25)); lg.addColorStop(1, hexA(c, n.holding ? 1 : 0.7));
+          const a = proj(z0), b = proj(z1), wa = hw / 2 * a.s * 0.13, wb = hw / 2 * b.s * 0.13, xa = laneX2(n.lane, a.s), xb = laneX2(n.lane, b.s);
+          ctx.save(); ctx.globalCompositeOperation = 'lighter';
+          const lg = ctx.createLinearGradient(0, b.y, 0, a.y); lg.addColorStop(0, hexA(c, 0.15)); lg.addColorStop(1, hexA(c, n.holding ? 1 : 0.75));
+          ctx.beginPath(); ctx.moveTo(xa - wa * 2.2, a.y); ctx.lineTo(xa + wa * 2.2, a.y); ctx.lineTo(xb + wb * 2.2, b.y); ctx.lineTo(xb - wb * 2.2, b.y); ctx.closePath(); ctx.fillStyle = hexA(c, 0.18); ctx.fill();
           ctx.beginPath(); ctx.moveTo(xa - wa, a.y); ctx.lineTo(xa + wa, a.y); ctx.lineTo(xb + wb, b.y); ctx.lineTo(xb - wb, b.y); ctx.closePath(); ctx.fillStyle = lg; ctx.fill();
-          if (n.holding) { ctx.globalCompositeOperation = 'lighter'; ctx.fillStyle = hexA(c, 0.35); ctx.fill(); ctx.globalCompositeOperation = 'source-over'; }
+          ctx.restore();
         }
         if (n.judged && n.judged !== 'miss') { ctx.globalAlpha = 1; continue; }
       }
       if (z < -0.1) { ctx.globalAlpha = 1; continue; }
-      const p = proj(z), x = laneX2(n.lane, p.s), rx = (hw / 2) * p.s * 0.36, ry = rx * 0.55;
-      ctx.fillStyle = 'rgba(0,0,0,0.45)'; ctx.beginPath(); ctx.ellipse(x, p.y + ry * 0.5, rx * 1.05, ry, 0, 0, Math.PI * 2); ctx.fill();
-      const g = ctx.createRadialGradient(x, p.y - ry * 0.3, rx * 0.1, x, p.y, rx); g.addColorStop(0, '#ffffff'); g.addColorStop(0.35, c); g.addColorStop(1, hexA(c, 0.75));
-      ctx.fillStyle = g; ctx.beginPath(); ctx.ellipse(x, p.y, rx, ry, 0, 0, Math.PI * 2); ctx.fill();
-      ctx.strokeStyle = '#ffffff'; ctx.lineWidth = Math.max(1, 2.5 * p.s); ctx.beginPath(); ctx.ellipse(x, p.y, rx * 0.55, ry * 0.55, 0, 0, Math.PI * 2); ctx.stroke();
-      ctx.fillStyle = 'rgba(255,255,255,0.9)'; ctx.beginPath(); ctx.ellipse(x, p.y, rx * 0.2, ry * 0.2, 0, 0, Math.PI * 2); ctx.fill();
+      const p = proj(z), x = laneX2(n.lane, p.s), im = GIMG['note' + n.lane], w = (hw / 2) * p.s * 0.82;
+      if (gok(im)) { const h = w * im.naturalHeight / im.naturalWidth; ctx.drawImage(im, x - w / 2, p.y - h * 0.55, w, h); }
+      else { ctx.fillStyle = c; ctx.beginPath(); ctx.ellipse(x, p.y, w / 2, w / 4, 0, 0, Math.PI * 2); ctx.fill(); }
       ctx.globalAlpha = 1;
     }
-    // botones de golpe metálicos
+    // botones de golpe (Gemini)
     for (let i = 0; i < 4; i++) {
-      const x = laneX2(i, 1), r = hw / 2 * 0.36, c = GCOL[i], gl = Math.max(G.keyGlow[i], G.gflame[i]);
-      const ring = ctx.createLinearGradient(0, hy - r, 0, hy + r); ring.addColorStop(0, '#e6e6ee'); ring.addColorStop(0.5, '#6b6b75'); ring.addColorStop(1, '#2b2b31');
-      ctx.fillStyle = 'rgba(0,0,0,0.55)'; ctx.beginPath(); ctx.ellipse(x, hy + 6, r * 1.3, r * 0.72, 0, 0, Math.PI * 2); ctx.fill();
-      ctx.fillStyle = ring; ctx.beginPath(); ctx.ellipse(x, hy, r * 1.22, r * 0.66, 0, 0, Math.PI * 2); ctx.fill();
-      ctx.fillStyle = '#111'; ctx.beginPath(); ctx.ellipse(x, hy, r * 0.95, r * 0.5, 0, 0, Math.PI * 2); ctx.fill();
-      const cap = ctx.createRadialGradient(x, hy - r * 0.2, r * 0.05, x, hy, r * 0.8); cap.addColorStop(0, '#ffffff'); cap.addColorStop(0.3, hexA(c, 0.6 + gl * 0.4)); cap.addColorStop(1, hexA(c, 0.25 + gl * 0.5));
-      ctx.fillStyle = cap; ctx.beginPath(); ctx.ellipse(x, hy + gl * 2, r * 0.78, r * 0.4, 0, 0, Math.PI * 2); ctx.fill();
-      if (gl > 0.05) { ctx.save(); ctx.globalCompositeOperation = 'lighter'; ctx.fillStyle = hexA(c, gl * 0.5); ctx.beginPath(); ctx.ellipse(x, hy, r * 1.5, r * 0.8, 0, 0, Math.PI * 2); ctx.fill(); ctx.restore(); }
+      const x = laneX2(i, 1), im = GIMG['btn' + i], w = hw / 2 * 0.92, gl = Math.max(G.keyGlow[i], G.gflame[i]);
+      if (gok(im)) {
+        const h = w * im.naturalHeight / im.naturalWidth, dy = gl * 3;
+        ctx.drawImage(im, x - w / 2, hy - h * 0.55 + dy, w, h);
+        if (gl > 0.05) { ctx.save(); ctx.globalCompositeOperation = 'lighter'; const rg = ctx.createRadialGradient(x, hy - h * 0.1 + dy, 2, x, hy - h * 0.1 + dy, w * 0.7); rg.addColorStop(0, hexA(GCOL[i], 0.9 * gl)); rg.addColorStop(1, hexA(GCOL[i], 0)); ctx.fillStyle = rg; ctx.fillRect(x - w, hy - h, w * 2, h * 2); ctx.restore(); }
+      }
     }
-    // guitarra eléctrica al costado
-    const gs = GIMG.gtr_side; if (gs.complete && gs.naturalWidth) { const h = H * 0.2, w = h * gs.naturalWidth / gs.naturalHeight; ctx.drawImage(gs, 4, H * 0.1, w, h); }
+    // guitarra eléctrica arriba a la izquierda
+    const gi = GIMG.guitar; if (gok(gi)) { const h = Math.min(H * 0.17, 150), w = h * gi.naturalWidth / gi.naturalHeight; ctx.save(); ctx.translate(16 + h * 0.3, top.y + h * 0.55); ctx.rotate(0.38); ctx.drawImage(gi, -w / 2, -h / 2, w, h); ctx.restore(); }
   }
 
   // ---------- dibujo modo 3 ----------
@@ -1896,7 +1890,7 @@
       // notas que pasaron sin tocar
       for (const n of G.notes) {
         if (n.t - st > 0.2) break;
-        if (!n.judged && st - n.t > WIN.good) judge(n, 'miss');
+        if (!n.judged && st - n.t > WIN.good * (G.gtr ? 1.45 : 1)) judge(n, 'miss');
         if (n.hold && n.judged && n.judged !== 'miss' && !n.holdDone) {
           if (n.holding != null) {
             G.score += Math.round(dt * 400); G.keyGlow[n.lane] = Math.max(G.keyGlow[n.lane], 0.8);
@@ -1906,7 +1900,7 @@
           } else if (st > n.t + 0.2) n.holdDone = true;
         }
       }
-      if (G.gtr) { G.slow = Math.max(0, G.slow - dt * 1.4); setRate(1 - 0.22 * G.slow); for (let i = 0; i < 4; i++) G.gflame[i] = Math.max(0, G.gflame[i] - dt * 2.2); }
+      if (G.gtr) { G.slow = Math.max(0, G.slow - dt * 2.2); setRate(1 - 0.16 * G.slow); for (let i = 0; i < 4; i++) G.gflame[i] = Math.max(0, G.gflame[i] - dt * 2.2); }
       if (st > G.end) endSong(false);
       for (let i = 0; i < 4; i++) { G.keyGlow[i] = Math.max(0, G.keyGlow[i] - dt * 4); G.laneErr[i] = Math.max(0, G.laneErr[i] - dt * 3); }
       if (Math.random() < 0.2) updateHud();
