@@ -1,0 +1,27 @@
+name: App Store Connect - Gossip Town
+
+# Ficha de Gossip Town en todos los idiomas y capturas por idioma, por la API de App Store Connect.
+on:
+  workflow_dispatch:
+    inputs:
+      que:
+        description: "etapas separadas por coma: dump, listing, shots"
+        default: "dump"
+
+permissions:
+  contents: read
+
+jobs:
+  asc:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          sparse-checkout: gossip-town-ios
+      - run: pip install pyjwt cryptography requests
+      - name: Cargar en App Store Connect
+        env:
+          ASC_KEY_ID: ${{ secrets.ASC_KEY_ID }}
+          ASC_ISSUER_ID: ${{ secrets.ASC_ISSUER_ID }}
+          ASC_KEY_P8: ${{ secrets.ASC_KEY_P8 }}
+        run: python3 gossip-town-ios/asc_listing.py "${{ github.event.inputs.que }}"
