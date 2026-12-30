@@ -1601,9 +1601,18 @@
       const lg = ctx.createLinearGradient(0, t0, 0, hy); const c = G.laneErr[i] > G.keyGlow[i] ? '#ff2850' : GCOL[i];
       lg.addColorStop(0, hexA(c, 0)); lg.addColorStop(1, hexA(c, gl)); ctx.fillStyle = lg; ctx.fill();
     }
-    // cuerdas de metal que vibran al tocar (onda estacionaria)
+    // sección Ritmo: sin cuerdas, solo las divisiones finas entre carriles (como antes)
+    if (neon) {
+      const pb = zOfY(H).p;
+      for (let i = 1; i < 4; i++) {
+        const x0 = W / 2 - hw * top.s + i * (2 * hw * top.s / 4), x1 = W / 2 - hw * pb + i * (2 * hw * pb / 4);
+        const lg = ctx.createLinearGradient(0, top.y, 0, H); lg.addColorStop(0, 'rgba(255,255,255,0)'); lg.addColorStop(1, 'rgba(255,255,255,0.22)');
+        ctx.strokeStyle = lg; ctx.lineWidth = 1.5; ctx.beginPath(); ctx.moveTo(x0, top.y); ctx.lineTo(x1, H); ctx.stroke();
+      }
+    }
+    // cuerdas de metal que vibran al tocar (onda estacionaria) — solo en bandas
     const now = performance.now() / 1000;
-    for (let i = 0; i < 4; i++) {
+    for (let i = 0; i < (neon ? 0 : 4); i++) {
       const A = G.gflame[i], thick = 1.6 + i * 0.7, seg = 24;
       const pts = [];
       for (let k = 0; k <= seg; k++) {
