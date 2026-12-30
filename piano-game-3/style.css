@@ -589,3 +589,26 @@ body { background: #030110; }
   color: #ffe27a !important; text-shadow: 0 0 8px rgba(255,200,60,.7); box-shadow: 0 0 14px rgba(255,200,60,.38), inset 0 0 10px rgba(255,200,60,.14) !important; }
 #rkOk:active, #rkShare:active { transform: scale(.95); filter: brightness(1.25); }
 #rkReto { background: var(--glass2) !important; border: 1.5px solid rgba(255,61,240,.55) !important; box-shadow: 0 0 18px rgba(255,61,240,.3) !important; }
+
+/* pantalla de resultado con el estilo vidrio + neón */
+.rsong { background: var(--glass) !important; border: 1.5px solid rgba(255,61,240,.5) !important; border-radius: 18px !important; box-shadow: 0 0 16px rgba(255,61,240,.2) !important; }
+#resDisc { border: 1.5px solid rgba(60,240,255,.55); box-shadow: 0 0 10px rgba(60,240,255,.3); }
+#resExtra span { background: var(--glass) !important; border: 1.5px solid rgba(255,255,255,.16) !important; }
+#resExtra .crownwin { border-color: rgba(255,210,63,.6) !important; box-shadow: 0 0 10px rgba(255,210,63,.3); }
+#resExtra .nb { border-color: rgba(125,255,107,.55) !important; box-shadow: 0 0 10px rgba(125,255,107,.25); }
+#resStats { background: var(--glass) !important; border: 1.5px solid rgba(60,240,255,.4) !important; border-radius: 16px !important; box-shadow: 0 0 14px rgba(60,240,255,.18), inset 0 0 10px rgba(60,240,255,.08) !important; padding: 10px 14px !important; }
+.prate, .pbuy { border-radius: 999px !important; padding: 11px 12px !important; }
+.prate { background: linear-gradient(rgba(40,24,6,.82), rgba(40,24,6,.82)) padding-box, linear-gradient(90deg, #ffe27a, #ffb52e) border-box !important; border: 2px solid transparent !important;
+  color: #ffe27a !important; text-shadow: 0 0 8px rgba(255,200,60,.7); box-shadow: 0 0 14px rgba(255,200,60,.35), inset 0 0 10px rgba(255,200,60,.14) !important; }
+.pbuy { background: linear-gradient(var(--glass), var(--glass)) padding-box, linear-gradient(90deg, var(--neP), var(--neC)) border-box !important; border: 2px solid transparent !important;
+  color: #fff !important; text-shadow: 0 0 8px rgba(255,61,240,.7); box-shadow: 0 0 14px rgba(255,61,240,.3), inset 0 0 10px rgba(60,240,255,.12) !important; }
+.prate:active, .pbuy:active { transform: scale(.95); filter: brightness(1.25); }
+.rround { color: #fff; font-weight: 800; font-size: 13px; gap: 6px; }
+.rround .ric { width: 72px; height: 72px; border-radius: 50%; display: flex; align-items: center; justify-content: center;
+  background: linear-gradient(var(--glass), var(--glass)) padding-box, linear-gradient(135deg, var(--c1), var(--c2)) border-box; border: 2.5px solid transparent;
+  box-shadow: 0 0 18px color-mix(in srgb, var(--c1) 45%, transparent), inset 0 0 14px color-mix(in srgb, var(--c2) 25%, transparent); transition: transform .15s; }
+.rround .ric svg { width: 32px; height: 32px; color: var(--c1); filter: drop-shadow(0 0 6px var(--c1)); }
+.rround:active .ric { transform: scale(.9); }
+#btnRetry { --c1: #ff5ff2; --c2: #b65cff; } #btnMenu { --c1: #3cf0ff; --c2: #7a8cff; } #btnNext { --c1: #ffd23f; --c2: #ff8a3d; }
+#btnNext .ric { animation: nextpulse 1.2s ease-in-out infinite; }
+#btnNext img { animation: none; }
