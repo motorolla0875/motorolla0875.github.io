@@ -91,6 +91,11 @@ def get_version():
     vers = call("GET", f"/apps/{APP}/appStoreVersions?filter[platform]=IOS")["data"]
     return vers[0]["id"], vers[0]["attributes"]
 
+def sin_emojis(t):  # Apple no acepta emojis en la descripción (Google Play sí)
+    import re
+    t = re.sub("[\U0001F000-\U0001FAFF\u2600-\u27BF\uFE0F\u200D]+ ?", "", t)
+    return "\n".join(l.strip() if l.strip() else "" for l in t.split("\n"))
+
 def listing():
     call("PATCH", f"/apps/{APP}", {"data": {"type": "apps", "id": APP, "attributes": {"contentRightsDeclaration": "USES_THIRD_PARTY_CONTENT"}}})
     infos = call("GET", f"/apps/{APP}/appInfos")["data"]
@@ -123,7 +128,7 @@ def listing():
     have = {x["attributes"]["locale"]: x["id"] for x in call("GET", f"/appStoreVersions/{v}/appStoreVersionLocalizations")["data"]}
     for loc in LOCS:
         L = T["loc"][loc]
-        a = {"description": L["description"], "keywords": L["keywords"], "promotionalText": L["promo"],
+        a = {"description": sin_emojis(L["description"]), "keywords": L["keywords"], "promotionalText": L["promo"],
              "supportUrl": T["support"], "marketingUrl": T["marketing"]}
         if loc in have:
             r = call("PATCH", f"/appStoreVersionLocalizations/{have[loc]}", {"data": {"type": "appStoreVersionLocalizations", "id": have[loc], "attributes": a}})
