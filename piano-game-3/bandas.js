@@ -39,15 +39,19 @@
   ];
   const S = window.PG3_SONGS || [];
   const worlds = [];
-  BANDS.forEach(b => {
+  // arma el mundo de una banda (también lo usa el juego para las bandas que llegan del servidor)
+  function makeBandWorld(b) {
     const ids = [];
     b.songs.forEach(t => {
       const base = t.base ? S.find(s => s.id === t.base) : null; if (!base && !t.audio) return;
+      if (S.some(s => s.id === t.id)) { ids.push(t.id); return; }
       const s = Object.assign({}, base || {}, t, { titles: {}, author: b.name, band: b.id, cover: t.cover || b.cover || b.photo, hue: 0 });
       delete s.base; S.push(s); ids.push(s.id);
     });
-    worlds.push({ id: 'banda_' + b.id, band: b, name: { es: b.name, en: b.name }, need: 0, cost: 0, color: b.color, section: 'bandas', songs: ids });
-  });
+    return { id: 'banda_' + b.id, band: b, name: { es: b.name, en: b.name }, need: 0, cost: 0, color: b.color, section: 'bandas', songs: ids };
+  }
+  BANDS.forEach(b => worlds.push(makeBandWorld(b)));
+  window.PG3_makeBandWorld = makeBandWorld;
   window.PG3_BANDS = BANDS;
   window.PG3_BAND_WORLDS = worlds;
   window.PG3_BANDS_URL = 'https://dmith.app/bandas/';

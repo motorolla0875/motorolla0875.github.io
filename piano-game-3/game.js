@@ -205,6 +205,37 @@
     id: { tab: '🎸 BAND', t: 'Temukan band baru', s: 'Mainkan lagu dari band baru dan temukan musik berbeda', send: 'Punya band? Kirim lagumu', songs: 'lagu', from: 'Dari' },
     ko: { tab: '🎸 밴드', t: '신인 밴드를 만나보세요', s: '새로운 밴드의 노래를 플레이하고 새 음악을 발견하세요', send: '밴드가 있나요? 노래를 보내주세요', songs: '곡', from: '' }
   })[L] || { tab: '🎸 BANDS', t: 'Discover emerging bands', s: 'Play songs by new bands and find fresh music', send: 'Got a band? Send us your songs', songs: 'songs', from: 'From' };
+  // ---------- bandas que llegan del servidor (las que aprueba Diego en dmith.app/bandas/admin), sin compilar ----------
+  const BANDAS_LISTA = 'https://dmith.app/bandas-media/lista.json', BANDAS_API = 'https://dmith.app/api/bandas';
+  const BCOL = ['#ff3df0', '#3cf0ff', '#ffc93a', '#7dff6b', '#ff7b29', '#b47cff'];
+  function bandasServidor(lista) {
+    if (!lista || !Array.isArray(lista.bandas)) return false;
+    let cambio = false; const vivas = new Set(lista.bandas.map(b => 'banda_' + b.id));
+    for (let i = WORLDS.length - 1; i >= 0; i--) if (WORLDS[i].band && WORLDS[i].band.dyn && !vivas.has(WORLDS[i].id)) { WORLDS.splice(i, 1); cambio = true; } // quitadas del juego
+    lista.bandas.forEach(b => {
+      if (!b || !b.id || !Array.isArray(b.songs)) return;
+      const wid = 'banda_' + b.id, color = BCOL[[...b.id].reduce((a, c) => a + c.charCodeAt(0), 0) % BCOL.length];
+      const songs = b.songs.filter(t => t && t.bpm && t.audio && t.chart).map(t => ({ id: t.id, title: t.title, audio: t.audio, remote: true, bundled: false, chartUrl: t.chart, dur: t.dur || 0, bpm: t.bpm,
+        unit: 60 / t.bpm, phase: t.phase || 0, level: t.nps > 3.2 ? 3 : t.nps > 2.2 ? 2 : 1, color, explicit: !!t.explicit }));
+      const old = WORLDS.find(w => w.id === wid);
+      if (old && old.songs.length === songs.length) return;
+      if (old) WORLDS.splice(WORLDS.indexOf(old), 1);
+      const band = { id: b.id, name: b.name, color, photo: b.photo || b.cover, cover: b.cover || b.photo, genre: b.genre || '', city: b.city || '', bio: b.bio || {}, links: b.links || {}, videos: [], dyn: true, nueva: b.nueva || 0, songs };
+      const w = window.PG3_makeBandWorld ? window.PG3_makeBandWorld(band) : null;
+      if (w && w.songs.length) { WORLDS.push(Object.assign({ section: 'bandas' }, w)); cambio = true; }
+    });
+    return cambio;
+  }
+  try { bandasServidor(store.get('bandasLista', null)); } catch (e) {}
+  function cargarBandasServidor() {
+    fetch(BANDAS_LISTA + '?t=' + Math.floor(Date.now() / 60000), { cache: 'no-store' }).then(r => r.ok ? r.json() : null).then(l => {
+      if (!l) return; store.set('bandasLista', l);
+      if (bandasServidor(l) && !$('#menu').classList.contains('hidden') && section === 'bandas') buildMenu();
+    }).catch(() => {});
+  }
+  const bandaNueva = w => w.band && w.band.dyn && w.band.nueva && Date.now() - w.band.nueva < 14 * 86400000 && !store.get('bvista_' + w.id, false);
+  function bandaAviso(tipo, s) { try { if (!s || !(worldOf(s.id) || {}).band || !worldOf(s.id).band.dyn) return; const body = JSON.stringify({ cancion: s.id, tipo }); if (navigator.sendBeacon) navigator.sendBeacon(BANDAS_API + '/jugada', body); else fetch(BANDAS_API + '/jugada', { method: 'POST', body, keepalive: true }); } catch (e) {} }
+  const RPT = ({ es: ['Reportar', '¿Qué problema tiene esta banda o tema?', '¡Gracias! Lo vamos a revisar'], en: ['Report', 'What is wrong with this band or song?', 'Thanks! We will review it'], pt: ['Denunciar', 'Qual é o problema com esta banda ou música?', 'Obrigado! Vamos analisar'] })[L] || ['Report', 'What is wrong with this band or song?', 'Thanks! We will review it'];
   function bandSend() { const b = document.createElement('button'); b.className = 'bsend'; b.textContent = '📩 ' + BT.send; b.onclick = () => { click(); try { window.open((window.PG3_BANDS_URL || 'https://dmith.app/bandas/') + '?l=' + L, '_blank'); } catch (e) {} }; return b; }
   function bandCard(b) {
     const d = document.createElement('div'); d.className = 'bcard'; d.style.setProperty('--c', b.color || '#ff7b29');
@@ -213,6 +244,7 @@
     d.querySelector('.blcov').style.backgroundImage = `url(${b.cover || b.photo})`;
     d.querySelector('.bltx b').textContent = PT[0]; d.querySelector('.bltx small').textContent = PT[1] + ' · ' + ((WORLDS.find(w => w.band === b) || { songs: [] }).songs.length) + ' ' + BT.songs;
     d.querySelector('.blisten').onclick = () => plOpen(b);
+    if (b.dyn) { const rp = document.createElement('button'); rp.className = 'breport'; rp.textContent = '⚑ ' + RPT[0]; rp.onclick = () => { click(); const m = prompt(RPT[1]); if (!m) return; try { fetch(BANDAS_API + '/reportar', { method: 'POST', body: JSON.stringify({ cancion: b.id, motivo: m }) }); } catch (e) {} toast(RPT[2]); }; d.querySelector('.bin').appendChild(rp); }
     d.querySelector('.bph').style.backgroundImage = `url(${b.photo})`;
     d.querySelector('.bmeta').textContent = [b.genre, (BT.from ? BT.from + ' ' : '') + (b.city || '')].filter(Boolean).join(' · ');
     d.querySelector('.bbio').textContent = (b.bio && (b.bio[L] || b.bio.en || b.bio.es)) || '';
@@ -229,7 +261,7 @@
   // en iPhone los audios incluidos en la app van con extensión .bin (el visor de iOS corta los .mp3 que se piden con fetch)
   const AEXT = IOS ? '.bin' : null;
   const localAudio = p => AEXT ? p.replace(/\.(mp3|wav)$/, AEXT) : p;
-  function audioUrl(s) { return s.remote && !(NATIVE && s.bundled) ? 'https://dmith.app/piano3/' + s.audio : localAudio(s.audio); }
+  function audioUrl(s) { if (/^https?:\/\//.test(s.audio || '')) return s.audio; return s.remote && !(NATIVE && s.bundled) ? 'https://dmith.app/piano3/' + s.audio : localAudio(s.audio); }
   function coverOf(s) { return s.cover || ('img/c_' + s.id + '.jpg'); }
   function songById(id) { return SONGS.find(s => s.id === id); }
   function starsHtml(n, crown) { return [0, 1, 2].map(i => `<img class="${i < n ? 'on' : ''}" src="img/ic_star.png">`).join('') + (crown ? '<img class="crown" src="img/ic_crown.png">' : ''); }
@@ -278,7 +310,7 @@
     if (PL.a) { PL.a.pause(); PL.a.src = ''; }
     PL.a = new Audio(audioUrl(s)); PL.a.preload = 'auto';
     PL.a.onended = () => plLoad(PL.i + 1, true); PL.a.ontimeupdate = plProg; PL.a.onplay = PL.a.onpause = plUI; PL.a.onloadedmetadata = plProg;
-    if (go) PL.a.play().catch(() => {});
+    if (go) { PL.a.play().catch(() => {}); bandaAviso('escucha', s); }
     plUI();
   }
   function plToggle() { if (!PL.a) return plLoad(0, true); if (PL.a.paused) PL.a.play().catch(() => {}); else PL.a.pause(); }
@@ -359,7 +391,8 @@
         t.innerHTML = `<div class="wtn"></div><div class="wts">${soon ? TX.soon : `<span><img src="img/ic_star.png"> ${got}/${max}</span><span>${WTX.songs.replace('{a}', done).replace('{b}', ids.length)}</span>`}</div>
           <div class="wtbar"><i style="width:${ids.length ? Math.round(done / ids.length * 100) : 0}%"></i></div>${open ? '' : `<div class="wtlock"><img src="img/ic_lock.png"><b>${TX.need.replace('{n}', w.need)}</b></div>`}${worldDone(w) && !prog.chest[w.id] ? '<img class="wtchest" src="img/chest.svg">' : ''}`;
         t.querySelector('.wtn').textContent = worldName(w);
-        t.onclick = () => { if (soon) return; click(); curWorld = w.id; store.set('curWorld_' + section, w.id); buildMenu(); $('#menu').scrollTop = 0; };
+        if (bandaNueva(w)) { const nb = document.createElement('em'); nb.className = 'newtag wtnew'; nb.textContent = WTX.nw; t.appendChild(nb); }
+        t.onclick = () => { if (soon) return; click(); if (w.band && w.band.dyn) store.set('bvista_' + w.id, true); curWorld = w.id; store.set('curWorld_' + section, w.id); buildMenu(); $('#menu').scrollTop = 0; };
         box.appendChild(t);
       });
       if (section === 'bandas') box.appendChild(bandSend());
@@ -435,7 +468,7 @@
     }, { passive: true });
   })();
   { const tb = document.querySelector('#secTabs b[data-s="bandas"] span'); if (tb) tb.textContent = BT.tab; }
-  document.querySelectorAll('#secTabs b').forEach(b => b.onclick = () => { click(); section = b.dataset.s; store.set('section', section); curWorld = store.get('curWorld_' + section, null); buildMenu(); $('#menu').scrollTop = 0; });
+  document.querySelectorAll('#secTabs b').forEach(b => b.onclick = () => { click(); section = b.dataset.s; if (section === 'bandas') cargarBandasServidor(); store.set('section', section); curWorld = store.get('curWorld_' + section, null); buildMenu(); $('#menu').scrollTop = 0; });
   // pantalla de suscripción: al volver al menú después de jugar; la primera vez de cada apertura y después cada 10 minutos
   var pwJugadas = 0, pwUlt = -Infinity;
   function showMenu() { try { if (PL.i >= 0) setTimeout(plUI, 50); } catch (e) {} if (gtrPrevMode != null) { mode = gtrPrevMode; gtrPrevMode = null; } hideAll(); bannerOff(); buildMenu(); $('#menu').classList.remove('hidden'); idleAudio(); setTimeout(() => { try { rkActualizar(); } catch (e) {} }, 600);
@@ -582,6 +615,7 @@
   const LOADC = ({ es: 'Cargando canciones…', en: 'Loading songs…', pt: 'Carregando músicas…', fr: 'Chargement des chansons…', de: 'Songs werden geladen…', it: 'Caricamento brani…', ru: 'Загрузка песен…', tr: 'Şarkılar yükleniyor…', ar: 'جارٍ تحميل الأغاني…', id: 'Memuat lagu…', ko: '노래 불러오는 중…' })[L] || 'Loading songs…';
   function loadMsg(song) { return (WORLDS.find(w => w.songs.includes(song.id)) || {}).section === 'piano' ? TX.loading : LOADC; } // Piano: "Cargando piano…"; Ritmo y Bandas: "Cargando canciones…"
   async function startSong(song, diff, opts) {
+    bandaAviso('partida', song);
     try { plStop(); const mm = $('#bmini'); if (mm) mm.classList.add('hid'); } catch (e) {}
     pwJugadas++;
     if (song.band) { if (gtrPrevMode == null) gtrPrevMode = mode; mode = 2; } else if (gtrPrevMode != null) { mode = gtrPrevMode; gtrPrevMode = null; }
@@ -2608,6 +2642,7 @@
     })();
   }
   intro();
+  cargarBandasServidor(); setInterval(() => { if (!G || G.over) cargarBandasServidor(); }, 300000);
 
   resize();
 
