@@ -685,7 +685,7 @@
       cnt: { perfect: 0, great: 0, good: 0, miss: 0 }, fx: [], pops: [], keyGlow: [0, 0, 0, 0], laneErr: [0, 0, 0, 0],
       travel: travelFor(notes) * (diff === 'hard' ? 0.85 : diff === 'easy' ? 1.12 : 1), gap: minGap(notes), over: false, pulse: 0, lastBeat: -1, shake: 0,
       energy: 0, power: 0, fever: false, punch: 0, beams: [], banner: null, flash: 0, holdTick: 0, lastPulseBeat: -1,
-      paused: false, resumeAt: -1e9, revived: false, gtr: !!song.band, gflame: [0, 0, 0, 0], metal: false, rate: 1, slow: 0, gflame: [0, 0, 0, 0],
+      paused: false, resumeAt: -1e9, revived: false, gtr: !!song.band, gbg: song.band ? fondoBanda(song) : null, gflame: [0, 0, 0, 0], metal: false, rate: 1, slow: 0, gflame: [0, 0, 0, 0],
       piano: (WORLDS.find(w => w.songs.includes(song.id)) || {}).section === 'piano' };
     scheduleMusic(G, -LEAD);
     startCountdown(G);
@@ -1765,10 +1765,64 @@
   const GIMG = {}; ['bg.jpg', 'fret.jpg', 'fret_nb.jpg', 'mesh_nb.jpg', 'pad0.png', 'pad1.png', 'pad2.png', 'pad3.png', 'guitar.png', 'btn0.png', 'btn1.png', 'btn2.png', 'btn3.png', 'note0.png', 'note1.png', 'note2.png', 'note3.png']
     .forEach(f => { const i = new Image(); i.src = 'img/gtr/' + f; GIMG[f.split('.')[0]] = i; });
   function gok(i) { return i && i.complete && i.naturalWidth; }
+  // efectos de show en vivo para bandas: reflectores que barren, chispas que suben, destellos con el ritmo
+  const GSPK = Array.from({ length: 70 }, () => ({ x: Math.random(), y: Math.random(), v: 0.4 + Math.random(), r: Math.random(), c: Math.random() }));
+  const GDUST = Array.from({ length: 50 }, () => ({ x: Math.random(), y: Math.random(), z: Math.random(), ph: Math.random() * 7 }));
+  let gtrFire = [];
+  // cada banda tiene su escenario (siempre el mismo para la misma banda)
+  const GFONDOS = ['', 'estadio', 'festival', 'bar', 'terraza'], GFIMG = {};
+  function fondoBanda(song) {
+    const w = worldOf(song.id), id = (w && w.id) || song.id; let h = 0;
+    for (let i = 0; i < id.length; i++) h = (h * 31 + id.charCodeAt(i)) >>> 0;
+    const n = GFONDOS[h % GFONDOS.length]; if (!n) return null;
+    if (!GFIMG[n]) { const i = new Image(); i.src = 'img/gtr/fondos/' + n + '.jpg'; GFIMG[n] = i; }
+    return GFIMG[n];
+  }
   function drawGtrBg(pulse) {
-    const bg = GIMG.bg;
+    const bg = gok(G.gbg) ? G.gbg : GIMG.bg, dt = Math.min(0.05, G.__dt || 0.016), t = performance.now() / 1000;
     if (gok(bg)) { const c = cover(bg, true); ctx.drawImage(bg, c.x, c.y, c.w, c.h); ctx.fillStyle = `rgba(10,0,30,${0.25 - pulse * 0.12})`; ctx.fillRect(0, 0, W, H); }
     else { ctx.fillStyle = '#12052a'; ctx.fillRect(0, 0, W, H); }
+    const fuego = G.combo >= 30 || G.fever, ritmo = Math.min(1, (G.combo || 0) / 40);
+    ctx.save(); ctx.globalCompositeOperation = 'lighter';
+    // reflectores desde arriba que barren el escenario
+    const COLS = fuego ? ['255,120,40', '255,60,140', '255,200,80', '255,90,60'] : ['255,60,220', '70,220,255', '170,90,255', '255,90,200'];
+    for (let i = 0; i < 4; i++) {
+      const ox = W * (0.12 + i * 0.25), oy = -H * 0.02, ang = Math.sin(t * (0.5 + i * 0.13) + i * 1.7) * 0.55, len = H * 0.95, ww = W * 0.11;
+      const a = 0.07 + pulse * 0.13 + ritmo * 0.04;
+      ctx.save(); ctx.translate(ox, oy); ctx.rotate(ang);
+      const lg = ctx.createLinearGradient(0, 0, 0, len); lg.addColorStop(0, `rgba(${COLS[i]},${a * 2.2})`); lg.addColorStop(1, `rgba(${COLS[i]},0)`);
+      ctx.fillStyle = lg; ctx.beginPath(); ctx.moveTo(-4, 0); ctx.lineTo(4, 0); ctx.lineTo(ww, len); ctx.lineTo(-ww, len); ctx.closePath(); ctx.fill();
+      ctx.restore();
+      const fg = ctx.createRadialGradient(ox, 4, 0, ox, 4, 26 + pulse * 18); fg.addColorStop(0, `rgba(255,255,255,${0.5 + pulse * 0.4})`); fg.addColorStop(0.3, `rgba(${COLS[i]},${0.4 + pulse * 0.3})`); fg.addColorStop(1, `rgba(${COLS[i]},0)`);
+      ctx.fillStyle = fg; ctx.fillRect(ox - 50, -40, 100, 100);
+    }
+    // destello del escenario con cada golpe
+    if (pulse > 0.01) {
+      const c = fuego ? '255,110,40' : (Math.floor(t * 0.5) % 2 ? '70,200,255' : '255,60,220');
+      const rg = ctx.createRadialGradient(W / 2, H * 0.22, 0, W / 2, H * 0.22, W * 0.95); rg.addColorStop(0, `rgba(${c},${pulse * 0.3})`); rg.addColorStop(1, 'rgba(0,0,0,0)');
+      ctx.fillStyle = rg; ctx.fillRect(0, 0, W, H);
+    }
+    // polvo y humo con luz flotando
+    GDUST.forEach(d => {
+      d.y -= dt * (0.01 + d.z * 0.02); d.x += Math.sin(t * 0.6 + d.ph) * dt * 0.01; if (d.y < -0.05) { d.y = 1.05; d.x = Math.random(); }
+      ctx.fillStyle = `rgba(220,200,255,${(0.12 + d.z * 0.3) * (0.7 + pulse * 0.6)})`; const r = 0.8 + d.z * 1.8; ctx.fillRect(d.x * W, d.y * H, r, r);
+    });
+    // chispas que suben desde abajo (más rápidas y más con el combo)
+    const nsp = Math.round(25 + ritmo * 45);
+    for (let k = 0; k < nsp; k++) {
+      const p = GSPK[k]; p.y -= dt * p.v * (0.12 + ritmo * 0.18 + pulse * 0.08); p.x += Math.sin(t * 2 + p.r * 9) * dt * 0.02;
+      if (p.y < 0.25) { p.y = 1 + Math.random() * 0.1; p.x = Math.random(); }
+      const life = Math.min(1, (p.y - 0.25) / 0.35), col = fuego || p.c < 0.4 ? '255,170,70' : p.c < 0.7 ? '255,90,220' : '110,230,255';
+      const sz = 1 + p.r * 2.2; ctx.fillStyle = `rgba(${col},${0.85 * life})`;
+      ctx.fillRect(p.x * W, p.y * H, sz, sz * 2.4);
+    }
+    // con racha grande: fuegos artificiales a los costados
+    if (fuego && pulse > 0.9 && Math.random() < 0.35) gtrFire.push({ x: Math.random() < 0.5 ? W * 0.08 : W * 0.92, t: 0 });
+    gtrFire = gtrFire.filter(f => (f.t += dt) < 0.7);
+    gtrFire.forEach(f => {
+      for (let j = 0; j < 14; j++) { const h = f.t * H * 0.55 * (0.6 + (j % 5) * 0.1), sx = f.x + Math.sin(j * 1.9) * 18 * f.t * 3; ctx.fillStyle = `rgba(255,${150 + j * 6},60,${0.9 * (1 - f.t / 0.7)})`; ctx.fillRect(sx, H * 0.62 - h, 2.5, 6); }
+    });
+    ctx.restore();
     if (G.slow > 0.05) { ctx.fillStyle = `rgba(255,20,40,${G.slow * 0.16})`; ctx.fillRect(0, 0, W, H); }
   }
   const FMIPS = {};
@@ -2318,6 +2372,7 @@
     }
     ctx.save();
     if (G && G.shake > 0) { G.shake -= dt; const m = G.shake * 30; ctx.translate((Math.random() - 0.5) * m, (Math.random() - 0.5) * m); }
+    if (G) G.__dt = dt;
     drawBg(dt, pulse);
     if (G) {
       const st = songTime();
