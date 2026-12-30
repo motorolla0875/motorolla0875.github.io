@@ -2337,11 +2337,24 @@
   const waitP = (p, ms) => Promise.race([Promise.resolve(p), new Promise((_, no) => setTimeout(() => no(new Error('timeout')), ms))]);
   let adReady = false, interOk = false, rewOk = false, price = 'US$ 4.99';
 
+  // ATT: iOS solo muestra el cartel con la app activa y en primer plano; si todavía no lo estaba, espera, reintenta y lo vuelve a pedir al activarse
+  const attStatus = async M => { try { const t = await waitP(M.trackingAuthorizationStatus(), 4000); return t && t.status; } catch (e) { return null; } };
+  async function askTracking(M) {
+    for (let i = 0; i < 3; i++) {
+      if (document.visibilityState !== 'visible') await new Promise(r => { const f = () => { if (document.visibilityState === 'visible') { document.removeEventListener('visibilitychange', f); r(); } }; document.addEventListener('visibilitychange', f); });
+      await waitMs(900);
+      if ((await attStatus(M)) !== 'notDetermined') return;
+      try { await waitP(M.requestTrackingAuthorization(), 60000); } catch (e) {}
+      if ((await attStatus(M)) !== 'notDetermined') return;
+      await waitMs(1500);
+    }
+  }
+  try { const AP = window.Capacitor && window.Capacitor.Plugins && window.Capacitor.Plugins.App; if (IOS && AP) AP.addListener('appStateChange', st => { const M = AM(); if (st && st.isActive && M) attStatus(M).then(x => { if (x === 'notDetermined') M.requestTrackingAuthorization().catch(() => {}); }); }); } catch (e) {}
   let adStarting = null;
   function adStart() { return adStarting || (adStarting = adStart0().finally(() => { adStarting = null; })); }
   async function adStart0() {
     const M = AM(); if (!M || AD.owned || adReady) return;
-    try { if (IOS) { const t = await waitP(M.trackingAuthorizationStatus(), 4000); if (t && t.status === 'notDetermined') await M.requestTrackingAuthorization(); } } catch (e) {}
+    if (IOS) await askTracking(M); // permiso de rastreo de Apple (ATT) antes de cargar cualquier anuncio
     try { const ci = await waitP(M.requestConsentInfo(), 6000); if (ci && ci.isConsentFormAvailable && ci.status === 'REQUIRED') await M.showConsentForm(); } catch (e) {}
     try { await waitP(M.initialize({}), 8000); adReady = true; } catch (e) { return; }
     try {
