@@ -2361,7 +2361,7 @@
   resize();
 
   // para pruebas automáticas
-  window.__pg3 = { get G() { return G; }, startSong, songs: SONGS, setMode: m => { mode = m; buildMenu(); },
+  window.__pg3 = { get G() { return G; }, startSong, songs: SONGS, rk: (d, s, df) => mostrarRanking(d, s, df, true), setMode: m => { mode = m; buildMenu(); },
     pgs: { boards, st, revisar: revisarLogros, ach: () => st.ach },
     demoResult: (id, p) => { const song = songById(id || 'dance'); hideAll(); G = { song, diff: 'normal', notes: new Array(100).fill(0), cnt: { perfect: p || 95, great: 4, good: 1, miss: 100 - (p || 95) - 5 > 0 ? 100 - (p || 95) - 5 : 0 }, score: 123456, maxCombo: 88, fx: [], over: false, daily: false, health: 100 }; endSong(false); } };
 })();
