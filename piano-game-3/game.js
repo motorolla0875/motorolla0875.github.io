@@ -1537,7 +1537,7 @@
   }
 
   // ---------- modo guitarra (sección bandas) — arte de Gemini en img/gtr ----------
-  const GIMG = {}; ['bg.jpg', 'fret.jpg', 'fret_nb.jpg', 'guitar.png', 'btn0.png', 'btn1.png', 'btn2.png', 'btn3.png', 'note0.png', 'note1.png', 'note2.png', 'note3.png']
+  const GIMG = {}; ['bg.jpg', 'fret.jpg', 'fret_nb.jpg', 'mesh_nb.jpg', 'pad0.png', 'pad1.png', 'pad2.png', 'pad3.png', 'guitar.png', 'btn0.png', 'btn1.png', 'btn2.png', 'btn3.png', 'note0.png', 'note1.png', 'note2.png', 'note3.png']
     .forEach(f => { const i = new Image(); i.src = 'img/gtr/' + f; GIMG[f.split('.')[0]] = i; });
   function gok(i) { return i && i.complete && i.naturalWidth; }
   function drawGtrBg(pulse) {
@@ -1567,7 +1567,7 @@
     const T = G.travel, hy = P.hitY(), hw = P.half(), ho = P.horizon(), beat = G.song.unit, BW = 1.12;
     const top = proj(1);
     // diapasón: la textura de Gemini en perspectiva, una franja por fila; un traste por tiempo
-    const mips = fretMips(neon ? 'fret_nb' : 'fret');
+    const mips = fretMips(neon ? 'mesh_nb' : 'fret');
     if (mips) {
       // cada fila toma de la textura justo el pedazo que le corresponde (y de una versión más chica si está lejos): así la malla no hace "rayas" al ir rápido
       const step = LOWQ ? 3 : 2; ctx.imageSmoothingEnabled = true; try { ctx.imageSmoothingQuality = 'high'; } catch (e) {}
@@ -1653,11 +1653,11 @@
       else { ctx.fillStyle = c; ctx.beginPath(); ctx.ellipse(x, p.y, w / 2, w / 4, 0, 0, Math.PI * 2); ctx.fill(); }
       ctx.globalAlpha = 1;
     }
-    // botones de golpe (Gemini)
+    // botones de golpe (Gemini): en bandas los de metal, en Ritmo los pads de máquina de ritmo
     for (let i = 0; i < 4; i++) {
-      const x = laneX2(i, 1), im = GIMG['btn' + i], w = hw / 2 * 0.92, gl = Math.max(G.keyGlow[i], G.gflame[i]);
+      const x = laneX2(i, 1), im = GIMG[(neon ? 'pad' : 'btn') + i], w = hw / 2 * (neon ? 0.96 : 0.92), gl = Math.max(G.keyGlow[i], G.gflame[i]);
       if (gok(im)) {
-        const h = w * im.naturalHeight / im.naturalWidth, dy = gl * 3;
+        const h = w * im.naturalHeight / im.naturalWidth * (neon ? 0.72 : 1), dy = gl * 3;
         ctx.drawImage(im, x - w / 2, hy - h * 0.55 + dy, w, h);
         if (gl > 0.05) { ctx.save(); ctx.globalCompositeOperation = 'lighter'; const rg = ctx.createRadialGradient(x, hy - h * 0.1 + dy, 2, x, hy - h * 0.1 + dy, w * 0.7); rg.addColorStop(0, hexA(GCOL[i], 0.9 * gl)); rg.addColorStop(1, hexA(GCOL[i], 0)); ctx.fillStyle = rg; ctx.fillRect(x - w, hy - h, w * 2, h * 2); ctx.restore(); }
       }
