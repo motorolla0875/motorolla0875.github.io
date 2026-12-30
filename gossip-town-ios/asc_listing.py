@@ -72,9 +72,9 @@ def dump():
 def listing():
     T = json.load(open(os.path.join(HERE, "listing.json"), encoding="utf-8"))
     info = get_info()
-    have = {x["attributes"]["locale"]: x["id"] for x in call("GET", f"/appInfos/{info}/appInfoLocalizations")["data"]}
+    have = {x["attributes"]["locale"]: x["id"] for x in call("GET", f"/appInfos/{info}/appInfoLocalizations?limit=200")["data"]}
     v, _ = get_version()
-    vhave = {x["attributes"]["locale"]: x for x in call("GET", f"/appStoreVersions/{v}/appStoreVersionLocalizations")["data"]}
+    vhave = {x["attributes"]["locale"]: x for x in call("GET", f"/appStoreVersions/{v}/appStoreVersionLocalizations?limit=200")["data"]}
     en = vhave.get("en-US", {}).get("attributes", {})
     ok, bad = [], []
     for loc, L in T["loc"].items():
@@ -87,6 +87,8 @@ def listing():
             a["name"] = T["fallback_name"]; r = put(a)
         if r is None: bad.append(loc); print("INFO FALLO", loc); continue
         if r and r.get("data"): have[loc] = r["data"]["id"]
+        if loc not in vhave:
+            for x in call("GET", f"/appStoreVersions/{v}/appStoreVersionLocalizations?limit=200")["data"]: vhave[x["attributes"]["locale"]] = x
         va = {"description": L["description"], "keywords": L["keywords"], "promotionalText": L["promo"],
               "supportUrl": en.get("supportUrl") or T["support"]}
         if en.get("marketingUrl"): va["marketingUrl"] = en["marketingUrl"]
