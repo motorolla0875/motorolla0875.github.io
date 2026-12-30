@@ -1262,7 +1262,9 @@
   }
   function gtrTraba(k) { // modo guitarra: la canción se frena un poco (como un disco que se traba) y suena la cuerda desafinada
     G.slow = Math.min(1, Math.max(G.slow, k)); G.shake = Math.max(G.shake, 0.18 * k);
-    try { const n = Tone.now(); gtrBad.triggerAttackRelease('E2', 0.35, n, 0.5 * k); gtrBad.frequency.setValueAtTime(82, n); gtrBad.frequency.exponentialRampToValueAtTime(58, n + 0.35); } catch (e) {}
+    if (FX.clank) fx('clank', 0.6 + 0.4 * k);
+    else try { const n = Tone.now(); gtrBad.triggerAttackRelease('E2', 0.35, n, 0.5 * k); gtrBad.frequency.setValueAtTime(82, n); gtrBad.frequency.exponentialRampToValueAtTime(58, n + 0.35); } catch (e) {}
+    G.errFlash = Math.max(G.errFlash || 0, 0.6 + 0.4 * k); // bordes rojos
   }
   function duck() { // al fallar, la música se apaga un instante
     if (!G || !G.music) return;
@@ -1291,6 +1293,12 @@
     rec('drum_s', 0.25, () => { const n = new Tone.NoiseSynth({ noise: { type: 'white' }, envelope: { attack: 0.001, decay: 0.16, sustain: 0 } }).toDestination(); n.volume.value = -20; n.triggerAttackRelease(0.12, 0.005); });
     rec('drum_h', 0.1, () => { const h = new Tone.MetalSynth({ envelope: { attack: 0.001, decay: 0.05, release: 0.01 }, harmonicity: 5.1, resonance: 4000, octaves: 1.5 }).toDestination(); h.volume.value = -34; h.triggerAttackRelease('C6', 0.03, 0.005, 0.5); });
     for (let l = 1; l <= 6; l++) sw('mile' + l, 300, 2500 + l * 600, 0.35, 0.22);
+    rec('clank', 0.5, () => { // cuerda errada: golpe de cuerdas apagadas + nota desafinada que cae
+      const d = new Tone.Distortion(0.6).toDestination(), f = new Tone.Filter(1800, 'lowpass').connect(d);
+      const nz = new Tone.NoiseSynth({ noise: { type: 'white' }, envelope: { attack: 0.001, decay: 0.05, sustain: 0 } }).connect(new Tone.Filter(2500, 'bandpass').connect(d)); nz.volume.value = -8; nz.triggerAttackRelease(0.04, 0.001);
+      [['E2', 0], ['F2', 0], ['A#2', 0]].forEach(([n]) => { const o = new Tone.MonoSynth({ oscillator: { type: 'sawtooth' }, envelope: { attack: 0.002, decay: 0.32, sustain: 0, release: 0.05 }, filterEnvelope: { attack: 0.001, decay: 0.2, sustain: 0, baseFrequency: 250, octaves: 3 } }).connect(f);
+        o.volume.value = -14; o.triggerAttackRelease(n, 0.3, 0.003); o.frequency.exponentialRampToValueAtTime(Tone.Frequency(n).toFrequency() * 0.7, 0.35); });
+    });
     sw('swFever', 200, 9000, 0.5, 0.35); sw('swOff', 6000, 300, 0.35, 0.25); sw('swMiss', 3500, 180, 0.2, 0.3); sw('swPower', 150, 12000, 0.7, 0.4);
     // de a uno (Tone.Offline cambia el contexto de audio mientras graba)
     fxReady = (async () => { for (const [name, dur, fn] of jobs) { try { FX[name] = (await Tone.Offline(fn, dur)).get(); } catch (e) {} } })();
@@ -1897,8 +1905,18 @@
     for (let i = 0; i < 4; i++) {
       const x = laneX2(i, 1), im = GIMG[(neon ? 'pad' : 'btn') + i], w = hw / 2 * (neon ? 0.96 : 0.92), gl = Math.max(G.keyGlow[i], G.gflame[i]);
       if (gok(im)) {
-        const h = w * im.naturalHeight / im.naturalWidth * (neon ? 0.72 : 1), dy = gl * 3;
-        ctx.drawImage(im, x - w / 2, hy - h * 0.55 + dy, w, h);
+        const h = w * im.naturalHeight / im.naturalWidth * (neon ? 0.72 : 1), dy = gl * 3, er = G.gtr ? G.laneErr[i] : 0;
+        const ex = er > 0.05 ? Math.sin(performance.now() / 18) * 5 * er : 0;
+        ctx.drawImage(im, x - w / 2 + ex, hy - h * 0.55 + dy, w, h);
+        if (er > 0.05) { // error en este carril: el botón se pone rojo con una X
+          const cx = x + ex, cy = hy - h * 0.12, r = w * 0.3;
+          ctx.save(); ctx.globalCompositeOperation = 'lighter';
+          const rg = ctx.createRadialGradient(cx, cy, 2, cx, cy, w * 0.75); rg.addColorStop(0, `rgba(255,30,50,${0.85 * er})`); rg.addColorStop(1, 'rgba(255,0,30,0)');
+          ctx.fillStyle = rg; ctx.fillRect(cx - w, cy - w, w * 2, w * 2); ctx.restore();
+          ctx.save(); ctx.globalAlpha = Math.min(1, er * 1.4); ctx.lineCap = 'round';
+          ctx.strokeStyle = 'rgba(60,0,10,0.8)'; ctx.lineWidth = w * 0.16; ctx.beginPath(); ctx.moveTo(cx - r, cy - r); ctx.lineTo(cx + r, cy + r); ctx.moveTo(cx + r, cy - r); ctx.lineTo(cx - r, cy + r); ctx.stroke();
+          ctx.strokeStyle = '#ff3355'; ctx.lineWidth = w * 0.09; ctx.stroke(); ctx.restore();
+        }
         if (gl > 0.05) { ctx.save(); ctx.globalCompositeOperation = 'lighter'; const rg = ctx.createRadialGradient(x, hy - h * 0.1 + dy, 2, x, hy - h * 0.1 + dy, w * 0.7); rg.addColorStop(0, hexA(GCOL[i], 0.9 * gl)); rg.addColorStop(1, hexA(GCOL[i], 0)); ctx.fillStyle = rg; ctx.fillRect(x - w, hy - h, w * 2, h * 2); ctx.restore(); }
       }
     }
@@ -2215,8 +2233,21 @@
     }
     ctx.restore();
   }
+  let errVig = null, errVigK = '';
+  function drawErrFlash(dt) { // bordes de la pantalla en rojo al errar (modo bandas)
+    if (!G.errFlash || G.errFlash <= 0) return;
+    const k = W + 'x' + H;
+    if (!errVig || errVigK !== k) { // se dibuja una sola vez en chico y se estira
+      errVig = document.createElement('canvas'); errVig.width = 120; errVig.height = Math.max(60, Math.round(120 * H / W)); const v = errVig.getContext('2d'), vw = errVig.width, vh = errVig.height;
+      const rg = v.createRadialGradient(vw / 2, vh / 2, Math.min(vw, vh) * 0.42, vw / 2, vh / 2, Math.hypot(vw, vh) * 0.52);
+      rg.addColorStop(0, 'rgba(255,0,30,0)'); rg.addColorStop(0.6, 'rgba(255,20,40,0.3)'); rg.addColorStop(1, 'rgba(255,30,50,0.95)'); v.fillStyle = rg; v.fillRect(0, 0, vw, vh); errVigK = k;
+    }
+    ctx.save(); ctx.globalAlpha = Math.min(1, G.errFlash); ctx.drawImage(errVig, 0, 0, W, H); ctx.restore();
+    G.errFlash = Math.max(0, G.errFlash - dt * 2.2);
+  }
   function drawOverlay(dt) {
     const t = performance.now() / 1000;
+    if (G.gtr) drawErrFlash(dt);
     // fiebre: llamas en los bordes
     if (G.fever || G.power > 0) {
       ctx.save(); ctx.globalCompositeOperation = 'lighter';
