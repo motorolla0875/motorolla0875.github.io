@@ -209,7 +209,10 @@
   function bandCard(b) {
     const d = document.createElement('div'); d.className = 'bcard'; d.style.setProperty('--c', b.color || '#ff7b29');
     const ic = { spotify: 'Spotify', youtube: 'YouTube', instagram: 'Instagram', facebook: 'Facebook', soundcloud: 'SoundCloud', bandcamp: 'Bandcamp', tiktok: 'TikTok', web: 'Web' };
-    d.innerHTML = `<div class="bph"></div><div class="bin"><div class="bmeta"></div><p class="bbio"></p><div class="blinks"></div><div class="bvids"></div></div>`;
+    d.innerHTML = `<div class="bph"></div><div class="bin"><div class="bmeta"></div><p class="bbio"></p><button class="blisten"><span class="blcov"></span><span class="bltx"><b></b><small></small></span><i>${IC.play}</i></button><div class="blinks"></div><div class="bvids"></div></div>`;
+    d.querySelector('.blcov').style.backgroundImage = `url(${b.cover || b.photo})`;
+    d.querySelector('.bltx b').textContent = PT[0]; d.querySelector('.bltx small').textContent = PT[1] + ' · ' + ((WORLDS.find(w => w.band === b) || { songs: [] }).songs.length) + ' ' + BT.songs;
+    d.querySelector('.blisten').onclick = () => plOpen(b);
     d.querySelector('.bph').style.backgroundImage = `url(${b.photo})`;
     d.querySelector('.bmeta').textContent = [b.genre, (BT.from ? BT.from + ' ' : '') + (b.city || '')].filter(Boolean).join(' · ');
     d.querySelector('.bbio').textContent = (b.bio && (b.bio[L] || b.bio.en || b.bio.es)) || '';
@@ -243,7 +246,7 @@
       el.querySelector('.buy').onclick = () => abrirConMonedas(s);
       return el;
     }
-    el.innerHTML = `<div class="disc"><span class="rkb" data-k="${s.id}|${diff}"></span>${!locked && (worldOf(s.id) || {}).band ? `<button class="listen${listenId === s.id && listenA && !listenA.paused ? ' on' : ''}" aria-label="Escuchar"><svg viewBox="0 0 24 24"><path class="pl" d="M8 5.5v13l10.5-6.5z"/><path class="pa" d="M7 5h3.6v14H7zM13.4 5H17v14h-3.6z"/></svg></button>` : ''}</div><div class="info"><div class="t"></div><div class="a"></div>
+    el.innerHTML = `<div class="disc"><span class="rkb" data-k="${s.id}|${diff}"></span></div><div class="info"><div class="t"></div><div class="a"></div>
       <div class="st">${starsHtml(songStars(s.id), songCrown(s.id))}<span class="sc">${best && best.score ? best.score.toLocaleString() : ''}</span></div></div>
       ${locked ? '<img class="lk" src="img/ic_lock.png">' : `<button class="play btnimg cyan">${TX.play}</button>`}
       ${locked ? '' : '<div class="diffs">' + DIFFS.map((d, i) => `<b data-d="${d}" class="${d === diff ? 'on' : ''}">${TX.d[i]}</b>`).join('') + '</div>'}`;
@@ -254,22 +257,79 @@
     if (!locked && prog.nuevo[s.id]) { const nb = document.createElement('em'); nb.className = 'newtag'; nb.textContent = WTX.nw; el.querySelector('.t').prepend(nb); }
     el.querySelector('.a').textContent = songAuthor(s) + ' · ' + '♪'.repeat(s.level || 1);
     if (!locked) {
-      el.querySelector('.play').onclick = () => { click(); listenStop(); startSong(s, store.get('diff_' + s.id, 'normal')); };
-      const lb = el.querySelector('.listen'); if (lb) lb.onclick = e => { e.stopPropagation(); listenToggle(s, lb); };
+      el.querySelector('.play').onclick = () => { click(); startSong(s, store.get('diff_' + s.id, 'normal')); };
       el.querySelectorAll('.diffs b').forEach(b => b.onclick = () => { click(); store.set('diff_' + s.id, b.dataset.d); el.replaceWith(songCard(s, false)); });
     }
     return el;
   }
-  // escuchar un tema de banda sin jugarlo
-  let listenA = null, listenId = null;
-  function listenStop() { if (listenA) { listenA.pause(); } document.querySelectorAll('.song .listen.on').forEach(b => b.classList.remove('on')); }
-  function listenToggle(s, btn) {
-    try { wakeAudio(); } catch (e) {} hap('good');
-    if (listenA && listenId === s.id && !listenA.paused) { listenStop(); return; }
-    listenStop();
-    if (!listenA || listenId !== s.id) { if (listenA) listenA.src = ''; listenA = new Audio(audioUrl(s)); listenA.preload = 'auto'; listenId = s.id; listenA.onended = () => listenStop(); }
-    listenA.play().then(() => btn.classList.add('on')).catch(() => { btn.classList.remove('on'); });
-    btn.classList.add('on');
+  // reproductor del disco de la banda (escuchar sin jugar, estilo Spotify)
+  const PT = ({ es: ['Escuchar disco', 'Disco completo', 'Sonando'], en: ['Listen to album', 'Full album', 'Now playing'], pt: ['Ouvir álbum', 'Álbum completo', 'Tocando'],
+    fr: ["Écouter l'album", 'Album complet', 'En cours'], de: ['Album anhören', 'Ganzes Album', 'Läuft gerade'], it: ["Ascolta l'album", 'Album completo', 'In riproduzione'],
+    ru: ['Слушать альбом', 'Весь альбом', 'Сейчас играет'], tr: ['Albümü dinle', 'Tüm albüm', 'Çalıyor'], ar: ['استمع إلى الألبوم', 'الألبوم كاملًا', 'قيد التشغيل'],
+    id: ['Dengarkan album', 'Album lengkap', 'Sedang diputar'], ko: ['앨범 듣기', '전체 앨범', '재생 중'] })[L] || ['Listen to album', 'Full album', 'Now playing'];
+  const PL = { band: null, list: [], i: -1, a: null };
+  const fmtT = t => !isFinite(t) ? '0:00' : Math.floor(t / 60) + ':' + String(Math.floor(t % 60)).padStart(2, '0');
+  const IC = { play: '<svg viewBox="0 0 24 24"><path d="M8 5.5v13l10.5-6.5z"/></svg>', pause: '<svg viewBox="0 0 24 24"><path d="M7 5h3.6v14H7zM13.4 5H17v14h-3.6z"/></svg>',
+    prev: '<svg viewBox="0 0 24 24"><path d="M6 5h2.4v14H6zM19 5.5v13L9.5 12z"/></svg>', next: '<svg viewBox="0 0 24 24"><path d="M15.6 5H18v14h-2.4zM5 5.5v13L14.5 12z"/></svg>' };
+  function plSong() { return PL.list[PL.i]; }
+  function plPlaying() { return PL.a && !PL.a.paused; }
+  function plLoad(i, go) {
+    PL.i = (i + PL.list.length) % PL.list.length; const s = plSong();
+    if (PL.a) { PL.a.pause(); PL.a.src = ''; }
+    PL.a = new Audio(audioUrl(s)); PL.a.preload = 'auto';
+    PL.a.onended = () => plLoad(PL.i + 1, true); PL.a.ontimeupdate = plProg; PL.a.onplay = PL.a.onpause = plUI; PL.a.onloadedmetadata = plProg;
+    if (go) PL.a.play().catch(() => {});
+    plUI();
+  }
+  function plToggle() { if (!PL.a) return plLoad(0, true); if (PL.a.paused) PL.a.play().catch(() => {}); else PL.a.pause(); }
+  function plStop() { if (PL.a) PL.a.pause(); }
+  function plProg() {
+    const a = PL.a; if (!a) return; const p = a.duration ? a.currentTime / a.duration : 0;
+    document.querySelectorAll('.bpbar i, .bmbar i').forEach(e => e.style.width = (p * 100).toFixed(2) + '%');
+    const t = document.querySelector('#bplayer .bptime'); if (t) t.innerHTML = `<span>${fmtT(a.currentTime)}</span><span>${fmtT(a.duration)}</span>`;
+  }
+  function plUI() {
+    const s = plSong(), on = plPlaying();
+    const ov = $('#bplayer');
+    if (ov) {
+      ov.querySelector('.bpt').textContent = s ? songTitle(s) : PL.band.name;
+      ov.querySelector('.bpgo').innerHTML = on ? IC.pause : IC.play;
+      ov.querySelector('.bpcov').classList.toggle('spin', on);
+      ov.querySelectorAll('.bprow').forEach((r, k) => { r.classList.toggle('on', k === PL.i); r.querySelector('.bpn').innerHTML = k === PL.i && on ? '<i class="eq"><b></b><b></b><b></b></i>' : String(k + 1); });
+    }
+    let m = $('#bmini');
+    if (s && !ov) {
+      if (!m) { m = document.createElement('div'); m.id = 'bmini'; document.body.appendChild(m);
+        m.innerHTML = `<div class="bmcov"></div><div class="bminf"><b></b><span></span></div><button class="bmgo"></button><button class="bmx">✕</button><div class="bmbar"><i></i></div>`;
+        m.onclick = e => { if (e.target.closest('.bmgo')) { hap('good'); plToggle(); } else if (e.target.closest('.bmx')) { plStop(); m.remove(); } else plOpen(PL.band); }; }
+      m.querySelector('.bmcov').style.backgroundImage = `url(${PL.band.cover || PL.band.photo})`;
+      m.querySelector('b').textContent = songTitle(s); m.querySelector('span').textContent = PL.band.name;
+      m.querySelector('.bmgo').innerHTML = on ? IC.pause : IC.play;
+      m.classList.toggle('hid', !!(G && !G.over));
+    } else if (m && ov) m.remove();
+    plProg();
+  }
+  function plOpen(b) {
+    click();
+    if (PL.band !== b) { plStop(); PL.band = b; PL.list = (WORLDS.find(w => w.band === b) || { songs: [] }).songs.map(songById).filter(Boolean); PL.i = -1; PL.a = null; }
+    const old = $('#bplayer'); if (old) old.remove(); const mm = $('#bmini'); if (mm) mm.remove();
+    const ov = document.createElement('div'); ov.id = 'bplayer'; ov.style.setProperty('--c', b.color || '#ff3df0');
+    ov.innerHTML = `<div class="bp"><button class="bpx" aria-label="Cerrar">⌄</button>
+      <div class="bpcov"></div><div class="bpt"></div><div class="bpa"></div>
+      <div class="bpbar"><i></i></div><div class="bptime"><span>0:00</span><span>0:00</span></div>
+      <div class="bpctl"><button class="bpprev">${IC.prev}</button><button class="bpgo">${IC.play}</button><button class="bpnext">${IC.next}</button></div>
+      <button class="bpall">${IC.play} ${PT[1]}</button><div class="bplist"></div></div>`;
+    ov.querySelector('.bpcov').style.backgroundImage = `url(${b.cover || b.photo})`;
+    ov.querySelector('.bpa').textContent = b.name;
+    const li = ov.querySelector('.bplist');
+    PL.list.forEach((s, k) => { const r = document.createElement('button'); r.className = 'bprow'; r.innerHTML = `<span class="bpn"></span><span class="bpnm"></span>`; r.querySelector('.bpnm').textContent = songTitle(s); r.onclick = () => { hap('good'); plLoad(k, true); }; li.appendChild(r); });
+    ov.querySelector('.bpx').onclick = () => { click(); ov.remove(); plUI(); };
+    ov.querySelector('.bpgo').onclick = () => { hap('good'); plToggle(); };
+    ov.querySelector('.bpprev').onclick = () => { hap('good'); if (PL.a && PL.a.currentTime > 3) { PL.a.currentTime = 0; return; } plLoad(PL.i - 1, true); };
+    ov.querySelector('.bpnext').onclick = () => { hap('good'); plLoad(PL.i + 1, true); };
+    ov.querySelector('.bpall').onclick = () => { hap('good'); plLoad(0, true); };
+    ov.querySelector('.bpbar').onclick = e => { if (!PL.a || !PL.a.duration) return; const r = e.currentTarget.getBoundingClientRect(); PL.a.currentTime = Math.max(0, Math.min(1, (e.clientX - r.left) / r.width)) * PL.a.duration; };
+    document.body.appendChild(ov); plUI();
   }
   function buildMenu() {
     const mp = $('#modePick'); if (mp) mp.remove(); if (false) { mp.innerHTML = ''; [2, 1, 3].forEach(v => { const b = document.createElement('b'); b.textContent = TX['mode' + v].split('·').pop().trim(); b.className = mode === v ? 'on' : ''; b.onclick = () => { click(); mode = v; store.set('modo', v); buildMenu(); }; mp.appendChild(b); }); }
@@ -378,14 +438,14 @@
   document.querySelectorAll('#secTabs b').forEach(b => b.onclick = () => { click(); section = b.dataset.s; store.set('section', section); curWorld = store.get('curWorld_' + section, null); buildMenu(); $('#menu').scrollTop = 0; });
   // pantalla de suscripción: al volver al menú después de jugar; la primera vez de cada apertura y después cada 10 minutos
   var pwJugadas = 0, pwUlt = -Infinity;
-  function showMenu() { if (gtrPrevMode != null) { mode = gtrPrevMode; gtrPrevMode = null; } hideAll(); bannerOff(); buildMenu(); $('#menu').classList.remove('hidden'); idleAudio(); setTimeout(() => { try { rkActualizar(); } catch (e) {} }, 600);
+  function showMenu() { try { if (PL.i >= 0) setTimeout(plUI, 50); } catch (e) {} if (gtrPrevMode != null) { mode = gtrPrevMode; gtrPrevMode = null; } hideAll(); bannerOff(); buildMenu(); $('#menu').classList.remove('hidden'); idleAudio(); setTimeout(() => { try { rkActualizar(); } catch (e) {} }, 600);
     if (pwJugadas > 0 && !AD.vip && Date.now() - pwUlt >= 600000) { pwUlt = Date.now(); setTimeout(() => { if (!$('#menu').classList.contains('hidden')) abrirPaywall(false); }, 450); }
   }
   // el audio se duerme en el menú (el reverb consume batería aunque no suene nada)
   let idleT = 0;
   function idleAudio() { clearTimeout(idleT); idleT = setTimeout(() => { if (!G || G.over || G.paused) { try { Tone.getContext().rawContext.suspend(); } catch (e) {} } }, 5000); }
   function wakeAudio() { try { const c = Tone.getContext().rawContext; if (c.state === 'suspended') c.resume(); } catch (e) {} }
-  function hideAll() { try { padsShow(false); listenStop(); } catch (e) {} ['#menu', '#result', '#pause', '#revive', '#settings', '#adSim'].forEach(q => $(q).classList.add('hidden')); $('#hud').classList.add('hidden'); }
+  function hideAll() { try { padsShow(false); } catch (e) {} ['#menu', '#result', '#pause', '#revive', '#settings', '#adSim'].forEach(q => $(q).classList.add('hidden')); $('#hud').classList.add('hidden'); }
   function click() { try { wakeAudio(); if (Tone.context.state !== 'running') Tone.start(); loadSnd(); } catch (e) {} play('button', 0.8); hap('good'); idleAudio(); }
   function feverSoundMenu() { arp(['A5', 'C#6', 'E6', 'A6'], 0.06); }
   // ajustes
@@ -522,6 +582,7 @@
   const LOADC = ({ es: 'Cargando canciones…', en: 'Loading songs…', pt: 'Carregando músicas…', fr: 'Chargement des chansons…', de: 'Songs werden geladen…', it: 'Caricamento brani…', ru: 'Загрузка песен…', tr: 'Şarkılar yükleniyor…', ar: 'جارٍ تحميل الأغاني…', id: 'Memuat lagu…', ko: '노래 불러오는 중…' })[L] || 'Loading songs…';
   function loadMsg(song) { return (WORLDS.find(w => w.songs.includes(song.id)) || {}).section === 'piano' ? TX.loading : LOADC; } // Piano: "Cargando piano…"; Ritmo y Bandas: "Cargando canciones…"
   async function startSong(song, diff, opts) {
+    try { plStop(); const mm = $('#bmini'); if (mm) mm.classList.add('hid'); } catch (e) {}
     pwJugadas++;
     if (song.band) { if (gtrPrevMode == null) gtrPrevMode = mode; mode = 2; } else if (gtrPrevMode != null) { mode = gtrPrevMode; gtrPrevMode = null; }
     { const a = document.getElementById('rkAlert'); if (a) { a.classList.remove('on'); clearTimeout(a._t); } }
