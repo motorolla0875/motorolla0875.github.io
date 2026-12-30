@@ -1182,7 +1182,7 @@
   function powerSound() { fx('boom_E1'); fx('swPower'); arp(['E5', 'A5', 'C#6', 'E6', 'A6'], 0.05); }
 
   // ---------- sonidos grabados y voces (Pixabay) ----------
-  const SND = {}, SND_LIST = ['kick', 'laser', 'countdown', 'baqueta', 'button', 'record', 'levelup', 'bonus', 'daily', 'coins', 'voz/great', 'voz/awesome', 'voz/insane', 'voz/superb', 'voz/epic', 'voz/crazy', 'voz/magnificent', 'voz/unimaginable'];
+  const SND = {}, SND_LIST = ['kick', 'laser', 'countdown', 'palillo', 'button', 'record', 'levelup', 'bonus', 'daily', 'coins', 'voz/great', 'voz/awesome', 'voz/insane', 'voz/superb', 'voz/epic', 'voz/crazy', 'voz/magnificent', 'voz/unimaginable'];
   let sndGain = null, lastVoice = 0;
   const sndPend = {};
   function loadSnd() { // carga los efectos que falten (si alguno falló, lo reintenta la próxima vez)
@@ -1225,7 +1225,7 @@
   let cdSrc = null;
   let bqSynth = null;
   function baquetaAt(at) { // golpe de baqueta: el sonido grabado si ya cargó; si no, uno sintetizado para que nunca falte
-    const h = playH('baqueta', 1.0, at, false, true); if (h) return h;
+    const h = playH('palillo', 1.0, at, false, true); if (h) return h;
     try {
       if (!bqSynth) bqSynth = new Tone.MetalSynth({ frequency: 520, envelope: { attack: 0.001, decay: 0.07, release: 0.02 }, harmonicity: 3.1, modulationIndex: 12, resonance: 3200, octaves: 0.6, volume: -8 }).toDestination();
       bqSynth.triggerAttackRelease(0.05, Math.max(Tone.now(), at));
