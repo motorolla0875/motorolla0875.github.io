@@ -561,3 +561,12 @@ body { background: #030110; }
 #dpSolo { position: absolute; left: 0; top: -26px; white-space: nowrap; color: #ffd23f; font: 900 13px system-ui, sans-serif; text-shadow: 0 0 10px rgba(255,200,60,.9); }
 .dpf { position: fixed; z-index: 7; pointer-events: none; font: 900 15px system-ui, sans-serif; font-style: normal; white-space: nowrap; text-shadow: 0 0 10px currentColor; animation: dpFloat .8s ease-out forwards; }
 @keyframes dpFloat { from { transform: translateY(0); opacity: 1; } to { transform: translateY(-36px); opacity: 0; } }
+
+/* botón PODER con el arte de Gemini */
+#btnPower { writing-mode: horizontal-tb !important; background: none !important; box-shadow: none !important; padding: 0 !important; border-radius: 50% !important;
+  width: 84px; display: flex; flex-direction: column; align-items: center; gap: 2px; color: #ffe27a !important; letter-spacing: 1px !important;
+  animation: pwN .7s ease-in-out infinite alternate !important; -webkit-tap-highlight-color: transparent; }
+#btnPower img { width: 84px; height: 84px; display: block; filter: drop-shadow(0 0 12px rgba(255,210,63,.55)); }
+#btnPower span { font: 900 13px system-ui, sans-serif; text-shadow: 0 0 10px rgba(255,200,60,.9), 0 1px 2px #000; }
+#btnPower:active { transform: scale(.9); }
+@keyframes pwN { from { transform: scale(1); filter: brightness(1); } to { transform: scale(1.07); filter: brightness(1.3); } }

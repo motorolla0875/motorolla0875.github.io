@@ -358,7 +358,6 @@
   function buildSettings() {
     const box = $('#setBody');
     box.innerHTML = `      <div class="row"><div class="lb">${TX.vib}</div><div class="seg" id="segVib">${TX.vibOpts.map((o, i) => `<b data-v="${i}">${o}</b>`).join('')}</div></div>
-      <div class="row"><div class="lb">🥁 ${({ es: 'Pads de batería (Ritmo)', en: 'Drum pads (Rhythm)', pt: 'Pads de bateria (Ritmo)', fr: 'Pads de batterie (Rythme)', de: 'Drum-Pads (Rhythmus)', it: 'Pad batteria (Ritmo)', ru: 'Пэды ударных (Ритм)', tr: 'Davul pedleri (Ritim)', ar: 'وسادات الطبول (إيقاع)', id: 'Pad drum (Ritme)', ko: '드럼 패드 (리듬)' })[L] || 'Drum pads'}</div><div class="seg" id="segPads"><b data-v="1">ON</b><b data-v="0">OFF</b></div></div>
       <div class="row"><div class="lb">${TX.sfxVol}</div><input type="range" id="rgSfx" min="0" max="1" step="0.05"></div>
       <div class="row"><div class="lb">${TX.musVol}</div><input type="range" id="rgMus" min="0" max="1" step="0.05"></div>
       <div class="row"><div class="lb">${TX.kickVol}</div><input type="range" id="rgKick" min="0" max="1" step="0.05"></div>
@@ -366,7 +365,6 @@
       ${adsRow()}
       <div class="credit2">${TX.credit}<br>${TX.music}: Pixabay — ${[...new Set(SONGS.filter(x => x.audio).map(x => x.author))].join(', ')}</div>`;
     const seg = (id, val, fn) => { const el = $(id); el.querySelectorAll('b').forEach(b => { b.classList.toggle('on', +b.dataset.v === val); b.onclick = () => { fn(+b.dataset.v); buildSettings(); }; }); };
-    seg('#segPads', settings.pads === 0 ? 0 : 1, v => { settings.pads = v; saveSettings(); });
     seg('#segVib', settings.vib, v => { settings.vib = v; saveSettings(); hapLevel(); hap('perfect'); });
     $('#rgSfx').value = settings.sfx; $('#rgSfx').oninput = e => { settings.sfx = +e.target.value; saveSettings(); applyVolumes(); };
     $('#rgSfx').onchange = () => click();
@@ -552,7 +550,7 @@
       piano: (WORLDS.find(w => w.songs.includes(song.id)) || {}).section === 'piano' };
     scheduleMusic(G, -LEAD);
     startCountdown(G);
-    padsShow(!G.gtr && !G.piano && settings.pads !== 0);
+    padsShow(false); // pads de batería probados y descartados
     kick();
     updatePowerBtn();
     updateHud();
@@ -2033,7 +2031,7 @@
       }
       if (G.gtr) { G.slow = Math.max(0, G.slow - dt * 2.2); setRate(1 - 0.16 * G.slow); }
       if (G.gtr || G.metal) for (let i = 0; i < 4; i++) G.gflame[i] = Math.max(0, G.gflame[i] - dt * 2.2);
-      if (!G.gtr && !G.piano && (G.soloT = (G.soloT || 0) + dt) > 0.2) { G.soloT = 0; const dp = $('#drumPads'); if (dp && !dp.classList.contains('hidden')) { const on = st > 0 && restNow(st); dp.classList.toggle('solo', on); const sl = $('#dpSolo'); if (sl) sl.textContent = on ? PADT[1] : ''; } }
+      if (false && (G.soloT = (G.soloT || 0) + dt) > 0.2) { G.soloT = 0; const dp = $('#drumPads'); if (dp && !dp.classList.contains('hidden')) { const on = st > 0 && restNow(st); dp.classList.toggle('solo', on); const sl = $('#dpSolo'); if (sl) sl.textContent = on ? PADT[1] : ''; } }
       if (st > G.end) endSong(false);
       for (let i = 0; i < 4; i++) { G.keyGlow[i] = Math.max(0, G.keyGlow[i] - dt * 4); G.laneErr[i] = Math.max(0, G.laneErr[i] - dt * 3); }
       if (Math.random() < 0.2) updateHud();
