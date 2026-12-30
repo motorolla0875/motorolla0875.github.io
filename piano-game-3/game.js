@@ -208,7 +208,7 @@
   // ---------- bandas que llegan del servidor (las que aprueba Diego en dmith.app/bandas/admin), sin compilar ----------
   const BANDAS_LISTA = 'https://dmith.app/bandas-media/lista.json', BANDAS_API = 'https://dmith.app/api/bandas';
   const BCOL = ['#ff3df0', '#3cf0ff', '#ffc93a', '#7dff6b', '#ff7b29', '#b47cff'];
-  function bandasServidor(lista) {
+  function bandasServidor(lista, avisar) {
     if (!lista || !Array.isArray(lista.bandas)) return false;
     let cambio = false; const vivas = new Set(lista.bandas.map(b => 'banda_' + b.id));
     for (let i = WORLDS.length - 1; i >= 0; i--) if (WORLDS[i].band && WORLDS[i].band.dyn && !vivas.has(WORLDS[i].id)) { WORLDS.splice(i, 1); cambio = true; } // quitadas del juego
@@ -222,7 +222,15 @@
       if (old) WORLDS.splice(WORLDS.indexOf(old), 1);
       const band = { id: b.id, name: b.name, color, photo: b.photo || b.cover, cover: b.cover || b.photo, genre: b.genre || '', city: b.city || '', bio: b.bio || {}, links: b.links || {}, videos: [], dyn: true, nueva: b.nueva || 0, songs };
       const w = window.PG3_makeBandWorld ? window.PG3_makeBandWorld(band) : null;
-      if (w && w.songs.length) { WORLDS.push(Object.assign({ section: 'bandas' }, w)); cambio = true; }
+      if (w && w.songs.length) {
+        WORLDS.push(Object.assign({ section: 'bandas' }, w)); cambio = true;
+        // aviso en la campanita: una sola vez por banda nueva
+        if (avisar && band.nueva && Date.now() - band.nueva < 14 * 86400000 && !store.get('bavisada_' + b.id, false)) {
+          store.set('bavisada_' + b.id, true);
+          const NBT = ({ es: '🎸 Nueva banda: {n}. ¡Jugá su disco!', en: '🎸 New band: {n}. Play their album!', pt: '🎸 Banda nova: {n}. Jogue o álbum!' })[L] || '🎸 New band: {n}. Play their album!';
+          try { avAgregar(NBT.replace('{n}', b.name), 'banda'); } catch (e) {}
+        }
+      }
     });
     return cambio;
   }
@@ -230,7 +238,7 @@
   function cargarBandasServidor() {
     fetch(BANDAS_LISTA + '?t=' + Math.floor(Date.now() / 60000), { cache: 'no-store' }).then(r => r.ok ? r.json() : null).then(l => {
       if (!l) return; store.set('bandasLista', l);
-      if (bandasServidor(l) && !$('#menu').classList.contains('hidden') && section === 'bandas') buildMenu();
+      if (bandasServidor(l, true) && !$('#menu').classList.contains('hidden') && section === 'bandas') buildMenu();
     }).catch(() => {});
   }
   const bandaNueva = w => w.band && w.band.dyn && w.band.nueva && Date.now() - w.band.nueva < 14 * 86400000 && !store.get('bvista_' + w.id, false);
