@@ -386,7 +386,8 @@
   let G = null; // estado de la partida
   const songBufs = {};
   let hitSfx = null;
-  function gtrChart(song, diff) { // bandas: más amigable (Fácil = solo golpes fuertes, Normal = el fácil de antes, Difícil = el normal de antes)
+  function gtrChart(song, diff) { // bandas: charts de guitarra con respiros y notas largas (g_easy/g_normal/g_hard, generados de la canción)
+    if (song.charts && song.charts['g_' + diff]) return chart(song, 'g_' + diff);
     const base = chart(song, diff === 'hard' ? 'normal' : 'easy');
     const gap = diff === 'hard' ? 0.2 : diff === 'normal' ? 0.32 : 0.55;
     const out = []; let last = -9;
@@ -1202,7 +1203,7 @@
   // En la sección Piano no hay bombo. Mientras sostenés una nota larga suena el láser hasta que soltás.
   function noteAt(n) { return G.t0 + n.t; } // momento de la nota en el reloj del audio (mismo que la música)
   function playKick(at) { if (settings.kick > 0 && !(G && (G.piano || G.gtr))) playH('kick', 1.1 * settings.kick, at); }
-  function holdStart(n) { if (settings.kick > 0) n.hs = playH('laser', 0.55 * settings.kick, noteAt(n), true); }
+  function holdStart(n) { if (settings.kick > 0 && !(G && G.gtr)) n.hs = playH('laser', 0.55 * settings.kick, noteAt(n), true); }
   function holdStop(n) { if (n && n.hs) { fadeOut(n.hs, n.holdDone ? 0.12 : 0.05); n.hs = null; } }
   // cuenta 3-2-1-GO: el "GO" cae justo cuando arranca la canción
   let cdSrc = null;
