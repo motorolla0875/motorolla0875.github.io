@@ -2502,11 +2502,11 @@
   }[L] || ['Tap right on the kick drum beat to get PERFECT', 'Collect stars to open new worlds', 'Hold long notes until the very end', 'Finish a whole world and open its chest'];
   function intro() {
     const e = $('#intro'); if (!e) return;
-    const auto = /[?&](sinintro|test)=/.test(location.search) || navigator.webdriver;
+    const auto = /[?&](sinintro|test)=/.test(location.search) || (navigator.webdriver && !/[?&]conintro=/.test(location.search));
     if (auto) { e.remove(); return; }
     $('#inTip').textContent = TIPS[Math.floor(Math.random() * TIPS.length)];
-    const urls = ['img/intro.jpg', 'img/logo.png', 'img/bg2.jpg', 'img/pw.jpg'].concat(WORLDS.map(w => `img/w/${w.id}.jpg`));
-    let hechos = 0, shown = 0, listo = false; const t0 = Date.now(), MIN = 3200;
+    const urls = ['img/intro.jpg', 'img/intro2.jpg', 'img/logo.png', 'img/bg2.jpg', 'img/pw.jpg'].concat(WORLDS.map(w => `img/w/${w.id}.jpg`));
+    let hechos = 0, shown = 0, listo = false; const t0 = Date.now(), MIN = 4200; // da tiempo a ver el piano y después la banda de rock
     const bar = $('#inBar i'), pct = $('#inPct');
     urls.forEach(u => { const im = new Image(); im.onload = im.onerror = () => { hechos++; }; im.src = u; });
     (function tick() {

@@ -620,3 +620,15 @@ body { background: #030110; }
 .wlock { flex-wrap: wrap; }
 .wlock .ubtns { flex-basis: 100%; display: flex; gap: 8px; }
 .wlock .ubtns .btnimg { flex: 1; }
+
+/* intro animado: piano neón → banda de rock neón (2026-12) */
+#intro .ld { background: #07031a; isolation: isolate; }
+#intro .ld > .inbg { position: absolute; inset: 0; z-index: -1; background: center / cover no-repeat; will-change: transform, opacity; }
+#intro .ld > .inbg.a { background-image: url(img/intro.jpg); animation: inZoom 8s ease-in-out infinite alternate; }
+#intro .ld > .inbg.b { background-image: url(img/intro2.jpg); opacity: 0; animation: inSwap 4.2s ease-in-out forwards, inZoom 8s ease-in-out infinite alternate; }
+#intro .ld > .inflash { position: absolute; inset: 0; z-index: -1; pointer-events: none; opacity: 0; mix-blend-mode: screen;
+  background: radial-gradient(circle at 50% 62%, rgba(255,90,220,.9), rgba(120,80,255,.45) 35%, transparent 70%); animation: inFlash 4.2s ease-in-out forwards; }
+@keyframes inZoom { from { transform: scale(1); } to { transform: scale(1.08); } }
+@keyframes inSwap { 0%, 38% { opacity: 0; } 46%, 100% { opacity: 1; } }
+@keyframes inFlash { 0%, 35% { opacity: 0; } 42% { opacity: .9; } 56%, 100% { opacity: 0; } }
+@media (prefers-reduced-motion: reduce) { #intro .ld > .inbg, #intro .ld > .inflash { animation: none; } }
