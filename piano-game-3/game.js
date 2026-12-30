@@ -685,7 +685,7 @@
       cnt: { perfect: 0, great: 0, good: 0, miss: 0 }, fx: [], pops: [], keyGlow: [0, 0, 0, 0], laneErr: [0, 0, 0, 0],
       travel: travelFor(notes) * (diff === 'hard' ? 0.85 : diff === 'easy' ? 1.12 : 1), gap: minGap(notes), over: false, pulse: 0, lastBeat: -1, shake: 0,
       energy: 0, power: 0, fever: false, punch: 0, beams: [], banner: null, flash: 0, holdTick: 0, lastPulseBeat: -1,
-      paused: false, resumeAt: -1e9, revived: false, gtr: !!song.band, gbg: song.band ? fondoBanda(song) : null, gflame: [0, 0, 0, 0], metal: false, rate: 1, slow: 0, gflame: [0, 0, 0, 0],
+      paused: false, resumeAt: -1e9, revived: false, gtr: !!song.band, gflame: [0, 0, 0, 0], metal: false, rate: 1, slow: 0, gflame: [0, 0, 0, 0],
       piano: (WORLDS.find(w => w.songs.includes(song.id)) || {}).section === 'piano' };
     scheduleMusic(G, -LEAD);
     startCountdown(G);
@@ -1765,73 +1765,25 @@
   const GIMG = {}; ['bg.jpg', 'fret.jpg', 'fret_nb.jpg', 'mesh_nb.jpg', 'pad0.png', 'pad1.png', 'pad2.png', 'pad3.png', 'guitar.png', 'btn0.png', 'btn1.png', 'btn2.png', 'btn3.png', 'note0.png', 'note1.png', 'note2.png', 'note3.png']
     .forEach(f => { const i = new Image(); i.src = 'img/gtr/' + f; GIMG[f.split('.')[0]] = i; });
   function gok(i) { return i && i.complete && i.naturalWidth; }
-  // efectos de show en vivo para bandas: reflectores que barren, chispas que suben, destellos con el ritmo
-  const GSPK = Array.from({ length: 70 }, () => ({ x: Math.random(), y: Math.random(), v: 0.4 + Math.random(), r: Math.random(), c: Math.random() }));
-  const GDUST = Array.from({ length: 50 }, () => ({ x: Math.random(), y: Math.random(), z: Math.random(), ph: Math.random() * 7 }));
-  let gtrFire = [], gfxC = null, gbgC = null, gbgK = '';
-  // cada banda tiene su escenario (siempre el mismo para la misma banda)
-  const GFONDOS = ['', 'estadio', 'festival', 'bar', 'terraza'], GFIMG = {};
-  function fondoBanda(song) {
-    const w = worldOf(song.id), id = (w && w.id) || song.id; let h = 0;
-    for (let i = 0; i < id.length; i++) h = (h * 31 + id.charCodeAt(i)) >>> 0;
-    const n = GFONDOS[h % GFONDOS.length]; if (!n) return null;
-    if (!GFIMG[n]) { const i = new Image(); i.src = 'img/gtr/fondos/' + n + '.jpg'; GFIMG[n] = i; }
-    return GFIMG[n];
-  }
+  // fondo de bandas: el escenario original con el mismo efecto que Ritmo (parpadeo con el ritmo y puntitos que bajan)
+  let gbgC = null, gbgK = '';
   function drawGtrBg(pulse) {
-    const bg = gok(G.gbg) ? G.gbg : GIMG.bg, dt = Math.min(0.05, G.__dt || 0.016), t = performance.now() / 1000;
-    if (gok(bg)) {
+    const bg = GIMG.bg, dt = Math.min(0.05, G.__dt || 0.016);
+    if (gok(bg)) { // escalado una sola vez, no en cada cuadro
       const k = W + 'x' + H + ':' + DPR + ':' + bg.src;
       if (!gbgC || gbgK !== k) { const c = cover(bg, true); gbgC = document.createElement('canvas'); gbgC.width = Math.round(W * DPR); gbgC.height = Math.round(H * DPR); const b = gbgC.getContext('2d'); b.setTransform(DPR, 0, 0, DPR, 0, 0); b.drawImage(bg, c.x, c.y, c.w, c.h); gbgK = k; }
       ctx.save(); ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.drawImage(gbgC, 0, 0); ctx.restore();
       ctx.fillStyle = `rgba(10,0,30,${0.25 - pulse * 0.12})`; ctx.fillRect(0, 0, W, H);
     } else { ctx.fillStyle = '#12052a'; ctx.fillRect(0, 0, W, H); }
-    const fuego = G.combo >= 30 || G.fever, ritmo = Math.min(1, (G.combo || 0) / 40);
-    // las luces (reflectores y destello) se dibujan en un lienzo chico (1/4 del tamaño) y se agrandan:
-    // como son suaves se ven igual, pero cuestan ~16 veces menos que pintarlas a tamaño completo
-    const q = 0.25, fw = Math.max(1, Math.round(W * q)), fh = Math.max(1, Math.round(H * q));
-    if (!gfxC || gfxC.width !== fw || gfxC.height !== fh) { gfxC = document.createElement('canvas'); gfxC.width = fw; gfxC.height = fh; }
-    const x = gfxC.getContext('2d'); x.setTransform(1, 0, 0, 1, 0, 0); x.clearRect(0, 0, fw, fh); x.setTransform(q, 0, 0, q, 0, 0);
-    x.globalCompositeOperation = 'lighter';
-    const COLS = fuego ? ['255,120,40', '255,60,140', '255,200,80', '255,90,60'] : ['255,60,220', '70,220,255', '170,90,255', '255,90,200'];
-    for (let i = 0; i < 4; i++) {
-      const ox = W * (0.12 + i * 0.25), oy = -H * 0.02, ang = Math.sin(t * (0.5 + i * 0.13) + i * 1.7) * 0.55, len = H * 0.95, ww = W * 0.11;
-      const a = 0.07 + pulse * 0.13 + ritmo * 0.04;
-      x.save(); x.translate(ox, oy); x.rotate(ang);
-      const lg = x.createLinearGradient(0, 0, 0, len); lg.addColorStop(0, `rgba(${COLS[i]},${a * 2.2})`); lg.addColorStop(1, `rgba(${COLS[i]},0)`);
-      x.fillStyle = lg; x.beginPath(); x.moveTo(-4, 0); x.lineTo(4, 0); x.lineTo(ww, len); x.lineTo(-ww, len); x.closePath(); x.fill();
-      x.restore();
-      const fg = x.createRadialGradient(ox, 4, 0, ox, 4, 26 + pulse * 18); fg.addColorStop(0, `rgba(255,255,255,${0.5 + pulse * 0.4})`); fg.addColorStop(0.3, `rgba(${COLS[i]},${0.4 + pulse * 0.3})`); fg.addColorStop(1, `rgba(${COLS[i]},0)`);
-      x.fillStyle = fg; x.fillRect(ox - 50, -40, 100, 100);
+    if (G.combo >= 30) { ctx.fillStyle = 'rgba(255,80,40,0.08)'; ctx.fillRect(0, 0, W, H); }
+    if (pulse > 0.01) {
+      ctx.save(); ctx.globalCompositeOperation = 'lighter';
+      const hy = P.horizon(), warm = G.fever ? '255,110,40' : G.power > 0 ? '80,150,255' : '255,60,220';
+      const rg = ctx.createRadialGradient(W / 2, hy, 0, W / 2, hy, W * 0.9);
+      rg.addColorStop(0, `rgba(${warm},${pulse * (G.fever || G.power > 0 ? 0.45 : 0.28)})`); rg.addColorStop(1, 'rgba(0,0,0,0)');
+      ctx.fillStyle = rg; ctx.fillRect(0, 0, W, H); ctx.restore();
     }
-    if (pulse > 0.01) { // destello del escenario con cada golpe
-      const c = fuego ? '255,110,40' : (Math.floor(t * 0.5) % 2 ? '70,200,255' : '255,60,220');
-      const rg = x.createRadialGradient(W / 2, H * 0.22, 0, W / 2, H * 0.22, W * 0.95); rg.addColorStop(0, `rgba(${c},${pulse * 0.3})`); rg.addColorStop(1, 'rgba(0,0,0,0)');
-      x.fillStyle = rg; x.fillRect(0, 0, W, H);
-    }
-    ctx.save(); ctx.globalCompositeOperation = 'lighter';
-    ctx.drawImage(gfxC, 0, 0, W, H);
-    // polvo y humo con luz flotando
-    GDUST.forEach(d => {
-      d.y -= dt * (0.01 + d.z * 0.02); d.x += Math.sin(t * 0.6 + d.ph) * dt * 0.01; if (d.y < -0.05) { d.y = 1.05; d.x = Math.random(); }
-      ctx.fillStyle = `rgba(220,200,255,${(0.12 + d.z * 0.3) * (0.7 + pulse * 0.6)})`; const r = 0.8 + d.z * 1.8; ctx.fillRect(d.x * W, d.y * H, r, r);
-    });
-    // chispas que suben desde abajo (más rápidas y más con el combo)
-    const nsp = Math.round(25 + ritmo * 45);
-    for (let k = 0; k < nsp; k++) {
-      const p = GSPK[k]; p.y -= dt * p.v * (0.12 + ritmo * 0.18 + pulse * 0.08); p.x += Math.sin(t * 2 + p.r * 9) * dt * 0.02;
-      if (p.y < 0.25) { p.y = 1 + Math.random() * 0.1; p.x = Math.random(); }
-      const life = Math.min(1, (p.y - 0.25) / 0.35), col = fuego || p.c < 0.4 ? '255,170,70' : p.c < 0.7 ? '255,90,220' : '110,230,255';
-      const sz = 1 + p.r * 2.2; ctx.fillStyle = `rgba(${col},${0.85 * life})`;
-      ctx.fillRect(p.x * W, p.y * H, sz, sz * 2.4);
-    }
-    // con racha grande: fuegos artificiales a los costados
-    if (fuego && pulse > 0.9 && Math.random() < 0.35) gtrFire.push({ x: Math.random() < 0.5 ? W * 0.08 : W * 0.92, t: 0 });
-    gtrFire = gtrFire.filter(f => (f.t += dt) < 0.7);
-    gtrFire.forEach(f => {
-      for (let j = 0; j < 14; j++) { const h = f.t * H * 0.55 * (0.6 + (j % 5) * 0.1), sx = f.x + Math.sin(j * 1.9) * 18 * f.t * 3; ctx.fillStyle = `rgba(255,${150 + j * 6},60,${0.9 * (1 - f.t / 0.7)})`; ctx.fillRect(sx, H * 0.62 - h, 2.5, 6); }
-    });
-    ctx.restore();
+    drawStars(dt, 0.5);
     if (G.slow > 0.05) { ctx.fillStyle = `rgba(255,20,40,${G.slow * 0.16})`; ctx.fillRect(0, 0, W, H); }
   }
   const FMIPS = {};
