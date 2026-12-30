@@ -27,7 +27,7 @@ jobs:
         run: |
           mkdir -p $RUNNER_TEMP/app && cd $RUNNER_TEMP/app
           npm init -y > /dev/null
-          npm install --no-audit --no-fund @capacitor/core@^8.5.2 @capacitor/cli@^8.5.2 @capacitor/ios@^8.5.2 @capacitor/app@^8 @capacitor-community/admob@8.4.2 @revenuecat/purchases-capacitor@13.6.0
+          npm install --no-audit --no-fund @capacitor/core@^8.5.2 @capacitor/cli@^8.5.2 @capacitor/ios@^8.5.2 @capacitor/app@^8 @revenuecat/purchases-capacitor@13.6.0
           # avisos del Azan (plugin propio)
           mkdir -p plugins && cp -r $GITHUB_WORKSPACE/plugins/adhani plugins/
           npm install --no-audit --no-fund ./plugins/adhani
@@ -63,12 +63,7 @@ jobs:
           # el Azan dentro de la app se escucha aunque la app pase a segundo plano
           $B -c "Add :UIBackgroundModes array" $P || true
           $B -c "Add :UIBackgroundModes:0 string audio" $P || true
-          # anuncios de Google AdMob: ID de la app, aviso de seguimiento de Apple y red de Google
-          $B -c "Add :GADApplicationIdentifier string ca-app-pub-2217401957684585~1321174031" $P
-          $B -c "Add :NSUserTrackingUsageDescription string This lets us show you more relevant ads. If you don't allow it, you'll still see ads, just less personalized." $P
-          $B -c "Add :SKAdNetworkItems array" $P || true
-          $B -c "Add :SKAdNetworkItems:0 dict" $P
-          $B -c "Add :SKAdNetworkItems:0:SKAdNetworkIdentifier string cstr6suwn9.skadnetwork" $P
+          # sin anuncios en iPhone (Premium por suscripción): no hay AdMob ni aviso de seguimiento
           # nombre del ícono
           $B -c "Set :CFBundleDisplayName Adhani" $P || $B -c "Add :CFBundleDisplayName string Adhani" $P
           # nombre del ícono en árabe y urdu

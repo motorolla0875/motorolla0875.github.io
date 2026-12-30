@@ -26,7 +26,8 @@
       const day = new Date(base.getFullYear(), base.getMonth(), base.getDate() + d, 12);
       const tm = times(day); if (!tm) continue;
       for (const k of FIVE) {
-        const mode = (S.azan && S.azan[k]) || "azan";
+        let mode = (S.azan && S.azan[k]) || "azan";
+        if (mode === "azan" && window.__adhaniLocked && window.__adhaniLocked()) mode = "beep"; // sin Premium: tono simple
         const at = tm[k].getTime();
         if (mode !== "silent" && at > now) ev.push({ at, kind: k, mode, file, title: tt(k), body: L[0].replace("{p}", tt(k)) + (S.place ? " · " + S.place : "") });
       }

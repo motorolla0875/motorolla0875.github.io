@@ -8,6 +8,7 @@
    En la web no hay nada de esto; con ?anuncios=prueba se simula para probar el flujo. */
 (() => {
 "use strict";
+if (window.__ADHANI_SUBS) return; // en iPhone va la suscripción (premium.js)
 const ADMOB = {
   android: { reward: "ca-app-pub-2217401957684585/6125944008" },
   ios: { reward: "ca-app-pub-2217401957684585/4118727765" }

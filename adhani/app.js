@@ -19,6 +19,7 @@ const DEF = {
 };
 let S;
 try { S = Object.assign({}, DEF, JSON.parse(localStorage.getItem(KEY) || "{}")); } catch (e) { S = Object.assign({}, DEF); }
+window.__adhaniResched = () => { try { if (S.done && window.AdhaniNative && AdhaniNative.schedule) AdhaniNative.schedule(S, times, FIVE); } catch (e) {} };
 const save = () => { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) {} if (S.done && window.AdhaniNative && AdhaniNative.schedule) AdhaniNative.schedule(S, times, FIVE); };
 
 /* ---------- idioma ---------- */
