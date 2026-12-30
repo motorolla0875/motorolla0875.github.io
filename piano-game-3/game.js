@@ -53,7 +53,7 @@
     get(k, d) { try { const v = localStorage.getItem('pg3_' + k); return v == null ? d : JSON.parse(v); } catch (e) { return d; } },
     set(k, v) { try { localStorage.setItem('pg3_' + k, JSON.stringify(v)); } catch (e) {} }
   };
-  let mode = store.get('modo', 2);
+  let mode = 2; // un solo estilo de juego: la pista de Ritmo (Teclas y Espacio se sacaron); bandas usa el diapasón de guitarra
   const settings = Object.assign({ vib: 2, sfx: 0.9, music: 1, kick: 0.8 }, store.get('settings', {}));
   function saveSettings() { store.set('settings', settings); }
   const prog = Object.assign({ coins: 0, songs: {}, daily: '', unlocked: {} }, store.get('prog', {}));
@@ -258,7 +258,7 @@
     return el;
   }
   function buildMenu() {
-    const mp = $('#modePick'); if (mp) { mp.innerHTML = ''; [2, 1, 3].forEach(v => { const b = document.createElement('b'); b.textContent = TX['mode' + v].split('·').pop().trim(); b.className = mode === v ? 'on' : ''; b.onclick = () => { click(); mode = v; store.set('modo', v); buildMenu(); }; mp.appendChild(b); }); }
+    const mp = $('#modePick'); if (mp) mp.remove(); if (false) { mp.innerHTML = ''; [2, 1, 3].forEach(v => { const b = document.createElement('b'); b.textContent = TX['mode' + v].split('·').pop().trim(); b.className = mode === v ? 'on' : ''; b.onclick = () => { click(); mode = v; store.set('modo', v); buildMenu(); }; mp.appendChild(b); }); }
     $('#totStars').textContent = totalStars(); $('#totCoins').textContent = prog.coins.toLocaleString();
     // desafío del día
     const d = dailyInfo(), ds = songById(d.id), dbox = $('#daily');
@@ -357,8 +357,7 @@
   // ajustes
   function buildSettings() {
     const box = $('#setBody');
-    box.innerHTML = `<div class="row"><div class="lb">${TX.modeL}</div><div class="seg" id="segMode"><b data-v="2">${TX.mode2}</b><b data-v="1">${TX.mode1}</b><b data-v="3">${TX.mode3}</b></div></div>
-      <div class="row"><div class="lb">${TX.vib}</div><div class="seg" id="segVib">${TX.vibOpts.map((o, i) => `<b data-v="${i}">${o}</b>`).join('')}</div></div>
+    box.innerHTML = `      <div class="row"><div class="lb">${TX.vib}</div><div class="seg" id="segVib">${TX.vibOpts.map((o, i) => `<b data-v="${i}">${o}</b>`).join('')}</div></div>
       <div class="row"><div class="lb">${TX.sfxVol}</div><input type="range" id="rgSfx" min="0" max="1" step="0.05"></div>
       <div class="row"><div class="lb">${TX.musVol}</div><input type="range" id="rgMus" min="0" max="1" step="0.05"></div>
       <div class="row"><div class="lb">${TX.kickVol}</div><input type="range" id="rgKick" min="0" max="1" step="0.05"></div>
@@ -366,7 +365,6 @@
       ${adsRow()}
       <div class="credit2">${TX.credit}<br>${TX.music}: Pixabay — ${[...new Set(SONGS.filter(x => x.audio).map(x => x.author))].join(', ')}</div>`;
     const seg = (id, val, fn) => { const el = $(id); el.querySelectorAll('b').forEach(b => { b.classList.toggle('on', +b.dataset.v === val); b.onclick = () => { fn(+b.dataset.v); buildSettings(); }; }); };
-    seg('#segMode', mode, v => { mode = v; store.set('modo', v); });
     seg('#segVib', settings.vib, v => { settings.vib = v; saveSettings(); hapLevel(); hap('perfect'); });
     $('#rgSfx').value = settings.sfx; $('#rgSfx').oninput = e => { settings.sfx = +e.target.value; saveSettings(); applyVolumes(); };
     $('#rgSfx').onchange = () => click();

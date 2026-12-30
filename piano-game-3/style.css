@@ -535,3 +535,12 @@ body { background: #030110; }
 #inBar b { z-index: 1; font-size: 15px !important; text-shadow: 0 1px 3px rgba(0,0,0,.6) !important; }
 #inTip { background: rgba(12,6,34,.65); border: 1px solid rgba(255,255,255,.12); border-radius: 14px; padding: 8px 14px; }
 #secTabs b { min-width: 0; white-space: nowrap; overflow: hidden; font-size: 14px !important; letter-spacing: 0 !important; padding: 11px 4px !important; }
+
+/* botón de pausa con el estilo nuevo */
+#btnExit { width: 44px !important; height: 44px !important; border-radius: 50% !important; padding: 0 !important; display: flex; align-items: center; justify-content: center; gap: 5px;
+  background: linear-gradient(var(--glass), var(--glass)) padding-box, linear-gradient(135deg, var(--neC), var(--neP)) border-box !important; border: 2px solid transparent !important;
+  box-shadow: 0 0 14px rgba(60,240,255,.4), inset 0 0 10px rgba(255,61,240,.2) !important; }
+#btnExit i { display: block; width: 5px; height: 16px; border-radius: 3px; background: #fff; box-shadow: 0 0 6px var(--neC); }
+#btnExit:active { transform: scale(.92); }
+/* sección bandas sin el logo */
+#menu.secband .logoimg { display: none; }
