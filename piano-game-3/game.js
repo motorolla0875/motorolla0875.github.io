@@ -7,7 +7,7 @@
   const SONGS = window.PG3_SONGS;
   const COLORS = ['#ff3df0', '#3cf0ff', '#ffd24a', '#7dff6b'];
   const GCOL = ['#ff3b3b', '#35e05a', '#38b6ff', '#ffd23a']; // modo guitarra (sección bandas)
-  function LC(i) { return G && G.gtr ? GCOL[i] : COLORS[i]; }
+  function LC(i) { return G && (G.gtr || G.metal) ? GCOL[i] : COLORS[i]; }
   let gtrPrevMode = null;
   const GEM_LANE = ['pink', 'cyan', 'amber', 'lime'], GEM = {};
   ['pink', 'cyan', 'amber', 'lime', 'gold'].forEach(k => { const im = new Image(); im.src = 'img/gem_' + k + '.png'; GEM[k] = im; });
@@ -545,7 +545,7 @@
       cnt: { perfect: 0, great: 0, good: 0, miss: 0 }, fx: [], pops: [], keyGlow: [0, 0, 0, 0], laneErr: [0, 0, 0, 0],
       travel: travelFor(notes) * (diff === 'hard' ? 0.85 : diff === 'easy' ? 1.12 : 1), gap: minGap(notes), over: false, pulse: 0, lastBeat: -1, shake: 0,
       energy: 0, power: 0, fever: false, punch: 0, beams: [], banner: null, flash: 0, holdTick: 0, lastPulseBeat: -1,
-      paused: false, resumeAt: -1e9, revived: false, gtr: !!song.band, rate: 1, slow: 0, gflame: [0, 0, 0, 0],
+      paused: false, resumeAt: -1e9, revived: false, gtr: !!song.band, metal: !song.band && mode === 2 && (WORLDS.find(w => w.songs.includes(song.id)) || {}).section !== 'piano', rate: 1, slow: 0, gflame: [0, 0, 0, 0],
       piano: (WORLDS.find(w => w.songs.includes(song.id)) || {}).section === 'piano' };
     scheduleMusic(G, -LEAD);
     startCountdown(G);
@@ -1458,7 +1458,7 @@
       const gl = G.keyGlow[i] * 0.5 + G.laneErr[i] * 0.4; if (gl < 0.02) continue;
       const l0 = W / 2 - twTop + i * twTop / 2, l1 = W / 2 - twBot + i * twBot / 2;
       ctx.beginPath(); ctx.moveTo(l0, top.y); ctx.lineTo(l0 + twTop / 2, top.y); ctx.lineTo(l1 + twBot / 2, ext.y); ctx.lineTo(l1, ext.y); ctx.closePath();
-      const lg = ctx.createLinearGradient(0, top.y, 0, ext.y); const c = G.laneErr[i] > G.keyGlow[i] ? '#ff2850' : COLORS[i];
+      const lg = ctx.createLinearGradient(0, top.y, 0, ext.y); const c = G.laneErr[i] > G.keyGlow[i] ? '#ff2850' : LC(i);
       lg.addColorStop(0, hexA(c, 0)); lg.addColorStop(1, hexA(c, gl)); ctx.fillStyle = lg; ctx.fill();
     }
     // líneas de tiempo que vienen hacia vos (sensación de velocidad)
@@ -1481,7 +1481,7 @@
     const vis = [];
     for (const n of G.notes) { const z = (n.t - st) / T; if (z > 1.02) break; if (z + n.dur / T < -0.15) continue; vis.push(n); }
     for (let i = vis.length - 1; i >= 0; i--) {
-      const n = vis[i], c = COLORS[n.lane];
+      const n = vis[i], c = LC(n.lane);
       let z = (n.t - st) / T;
       if (n.judged && n.judged !== 'miss' && !n.hold) {
         const k = (performance.now() - n.hitAt) / 220; if (k > 1) continue;
@@ -1503,6 +1503,8 @@
       if (z < -0.15) { ctx.globalAlpha = 1; continue; }
       const p = proj(z), x = laneX2(n.lane, p.s), w = (hw / 2) * p.s * 0.86, h = Math.max(8, 38 * p.s);
       const cc = G.power > 0 ? '#9fd4ff' : G.fever ? '#ffcf4a' : c;
+      const mi = G.metal ? GIMG['note' + n.lane] : null; // notas de metal (arte de Gemini) en la sección Ritmo
+      if (mi && gok(mi)) { const mw = w * 0.95, mh = mw * mi.naturalHeight / mi.naturalWidth; if (G.power > 0 || G.fever) { ctx.fillStyle = hexA(cc, 0.3); ctx.beginPath(); ctx.ellipse(x, p.y, mw * 0.6, mh * 0.6, 0, 0, Math.PI * 2); ctx.fill(); } ctx.drawImage(mi, x - mw / 2, p.y - mh * 0.55, mw, mh); ctx.globalAlpha = 1; continue; }
       // gema
       const gi = GEM[G.power > 0 ? 'cyan' : G.fever ? 'gold' : GEM_LANE[n.lane]];
       if (gi.complete && gi.naturalWidth) {
@@ -1518,6 +1520,14 @@
       ctx.globalAlpha = 1;
     }
     // teclas de golpe
+    if (G.metal && gok(GIMG.btn0)) { // botones de metal (arte de Gemini)
+      for (let i = 0; i < 4; i++) {
+        const x = laneX2(i, 1), im = GIMG['btn' + i], w = hw / 2 * 0.92, gl = G.keyGlow[i], h = w * im.naturalHeight / im.naturalWidth, dy = gl * 3;
+        if (gok(im)) ctx.drawImage(im, x - w / 2, hy - h * 0.55 + dy, w, h);
+        if (gl > 0.05) { ctx.save(); ctx.globalCompositeOperation = 'lighter'; const rg = ctx.createRadialGradient(x, hy - h * 0.1 + dy, 2, x, hy - h * 0.1 + dy, w * 0.7); rg.addColorStop(0, hexA(GCOL[i], 0.9 * gl)); rg.addColorStop(1, hexA(GCOL[i], 0)); ctx.fillStyle = rg; ctx.fillRect(x - w, hy - h, w * 2, h * 2); ctx.restore(); }
+      }
+      return;
+    }
     for (let i = 0; i < 4; i++) {
       const x = laneX2(i, 1), w = hw / 2 * 0.86, c = COLORS[i], gl = G.keyGlow[i];
       ctx.fillStyle = hexA(c, 0.15 + gl * 0.5); ctx.beginPath(); ctx.ellipse(x, hy, w / 2 + 8 + gl * 6, 22 + gl * 8, 0, 0, Math.PI * 2); ctx.fill();
