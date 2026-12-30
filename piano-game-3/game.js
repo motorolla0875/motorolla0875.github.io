@@ -14,7 +14,8 @@
   // margen de audio más grande: evita que la música se corte en tablets y celus lentos
   try { Tone.setContext(new Tone.Context({ latencyHint: 'balanced', lookAhead: 0.12 })); } catch (e) {}
   const LEAD = 3.4;                       // segundos antes de la primera nota (entra la cuenta 3-2-1-GO)
-  const CD_GO = 2.918, CD_AT = [0, 0.986, 1.872, 2.918]; // momentos de "3", "2", "1" y "GO" dentro de sfx/countdown.mp3
+  const CD_GO = 2.918, CD_AT = [0, 0.986, 1.872, 2.918];
+  const BQ_GO = 2.49, BQ_AT = [0.035, 0.639, 1.277, 1.881]; // bandas: cuenta 1-2-3-4 con baquetas (sfx/baquetas.mp3), sin voz // momentos de "3", "2", "1" y "GO" dentro de sfx/countdown.mp3
   const WIN = { perfect: 0.055, great: 0.1, good: 0.16 };
   const AUTO = /[?&]auto=1/.test(location.search); // juega solo (para capturas y pruebas)
 
@@ -1166,7 +1167,7 @@
   function powerSound() { fx('boom_E1'); fx('swPower'); arp(['E5', 'A5', 'C#6', 'E6', 'A6'], 0.05); }
 
   // ---------- sonidos grabados y voces (Pixabay) ----------
-  const SND = {}, SND_LIST = ['kick', 'laser', 'countdown', 'button', 'record', 'levelup', 'bonus', 'daily', 'coins', 'voz/great', 'voz/awesome', 'voz/insane', 'voz/superb', 'voz/epic', 'voz/crazy', 'voz/magnificent', 'voz/unimaginable'];
+  const SND = {}, SND_LIST = ['kick', 'laser', 'countdown', 'baquetas', 'button', 'record', 'levelup', 'bonus', 'daily', 'coins', 'voz/great', 'voz/awesome', 'voz/insane', 'voz/superb', 'voz/epic', 'voz/crazy', 'voz/magnificent', 'voz/unimaginable'];
   let sndGain = null, lastVoice = 0;
   function loadSnd() {
     if (sndGain) return;
@@ -1209,7 +1210,8 @@
   let cdSrc = null;
   function startCountdown(g) {
     stopCountdown(); g.cdIdx = -1;
-    cdSrc = playH('countdown', 1.0, g.t0 - CD_GO, false, true);
+    const bq = !!(g.song && g.song.band);
+    cdSrc = playH(bq ? 'baquetas' : 'countdown', 1.0, g.t0 - (bq ? BQ_GO : CD_GO), false, true);
   }
   function stopCountdown() { if (cdSrc) { fadeOut(cdSrc, 0.03); cdSrc = null; } if (G) G.cdIdx = 9; }
   function voice(n, force) { // las voces no se pisan entre ellas
@@ -1924,8 +1926,9 @@
       if (G.power > 0) { G.power -= dt; if (G.power <= 0) { G.power = 0; updatePowerBtn(); } }
       G.punch = Math.max(0, G.punch - dt * 6); G.flash = Math.max(0, G.flash - dt * 2.5);
       if (G.cdIdx != null && G.cdIdx < 3 && st < 0.5) { // cuenta 3-2-1-GO en pantalla, sincronizada con la voz
-        let k = -1; for (let i = 0; i < 4; i++) if (st >= CD_AT[i] - CD_GO) k = i;
-        if (k > G.cdIdx) { G.cdIdx = k; G.banner = { text: ['3', '2', '1', 'GO!'][k], t: 0, cd: true }; if (k === 3) G.flash = 0.6; hap(k === 3 ? 'milestone' : 'good'); }
+        const AT = G.gtr ? BQ_AT : CD_AT, GO = G.gtr ? BQ_GO : CD_GO;
+        let k = -1; for (let i = 0; i < 4; i++) if (st >= AT[i] - GO) k = i;
+        if (k > G.cdIdx) { G.cdIdx = k; G.banner = { text: (G.gtr ? ['1', '2', '3', '4'] : ['3', '2', '1', 'GO!'])[k], t: 0, cd: true }; if (k === 3) G.flash = 0.6; hap(k === 3 ? 'milestone' : 'good'); }
       }
       if (G.banner) { G.banner.t += dt; if (G.banner.t > (G.banner.small ? 0.8 : G.banner.cd ? 0.9 : 1.6)) G.banner = null; }
       G.beams = G.beams.filter(b => (b.t += dt) < 0.32);
@@ -1967,7 +1970,7 @@
       ctx.restore();
       drawOverlay(dt);
       const cd = st < 0 ? -st : (!G.paused && st < G.resumeAt) ? G.resumeAt - st : 0;
-      if (cd > 0 && !G.over) { // cuenta regresiva (al empezar y al volver de una pausa)
+      if (cd > 0 && !G.over && !(G.gtr && st < 0)) { // cuenta regresiva (en bandas, al empezar cuentan las baquetas 1-2-3-4) (al empezar y al volver de una pausa)
         const n = Math.ceil(cd), st_ = -cd;
         if (n <= 3) {
           const k = 1 - ((-st_) % 1);
