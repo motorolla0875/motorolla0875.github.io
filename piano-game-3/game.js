@@ -545,7 +545,7 @@
       cnt: { perfect: 0, great: 0, good: 0, miss: 0 }, fx: [], pops: [], keyGlow: [0, 0, 0, 0], laneErr: [0, 0, 0, 0],
       travel: travelFor(notes) * (diff === 'hard' ? 0.85 : diff === 'easy' ? 1.12 : 1), gap: minGap(notes), over: false, pulse: 0, lastBeat: -1, shake: 0,
       energy: 0, power: 0, fever: false, punch: 0, beams: [], banner: null, flash: 0, holdTick: 0, lastPulseBeat: -1,
-      paused: false, resumeAt: -1e9, revived: false, gtr: !!song.band, metal: !song.band && mode === 2 && (WORLDS.find(w => w.songs.includes(song.id)) || {}).section !== 'piano', rate: 1, slow: 0, gflame: [0, 0, 0, 0],
+      paused: false, resumeAt: -1e9, revived: false, gtr: !!song.band, gflame: [0, 0, 0, 0], metal: !song.band && mode === 2 && (WORLDS.find(w => w.songs.includes(song.id)) || {}).section !== 'piano', rate: 1, slow: 0, gflame: [0, 0, 0, 0],
       piano: (WORLDS.find(w => w.songs.includes(song.id)) || {}).section === 'piano' };
     scheduleMusic(G, -LEAD);
     startCountdown(G);
@@ -1076,7 +1076,7 @@
       if (G.health <= 0) endSong(true);
     } else {
       G.combo++; G.maxCombo = Math.max(G.maxCombo, G.combo);
-      if (G.gtr) { G.gflame[n.lane] = 1; flames(n.lane); }
+      if (G.gtr || G.metal) { G.gflame[n.lane] = 1; flames(n.lane); }
       const mult = Math.min(4, 1 + Math.floor(G.combo / 10)) * (G.power > 0 ? 2 : 1);
       G.score += { perfect: 300, great: 200, good: 100 }[j] * mult;
       G.energy = Math.min(1, G.energy + (j === 'perfect' ? 0.022 : j === 'great' ? 0.012 : 0.004));
@@ -1537,7 +1537,7 @@
   }
 
   // ---------- modo guitarra (sección bandas) — arte de Gemini en img/gtr ----------
-  const GIMG = {}; ['bg.jpg', 'fret.jpg', 'guitar.png', 'btn0.png', 'btn1.png', 'btn2.png', 'btn3.png', 'note0.png', 'note1.png', 'note2.png', 'note3.png']
+  const GIMG = {}; ['bg.jpg', 'fret.jpg', 'fret_nb.jpg', 'guitar.png', 'btn0.png', 'btn1.png', 'btn2.png', 'btn3.png', 'note0.png', 'note1.png', 'note2.png', 'note3.png']
     .forEach(f => { const i = new Image(); i.src = 'img/gtr/' + f; GIMG[f.split('.')[0]] = i; });
   function gok(i) { return i && i.complete && i.naturalWidth; }
   function drawGtrBg(pulse) {
@@ -1546,32 +1546,33 @@
     else { ctx.fillStyle = '#12052a'; ctx.fillRect(0, 0, W, H); }
     if (G.slow > 0.05) { ctx.fillStyle = `rgba(255,20,40,${G.slow * 0.16})`; ctx.fillRect(0, 0, W, H); }
   }
-  let FMIPS = null;
-  function fretMips() { // versiones de la textura del diapasón cada vez más chicas y suaves (como hacen los juegos 3D)
-    if (FMIPS) return FMIPS; const tex = GIMG.fret; if (!gok(tex)) return null;
-    FMIPS = []; let src = tex, w = tex.naturalWidth, h = tex.naturalHeight;
+  const FMIPS = {};
+  function fretMips(key) { // versiones de la textura del diapasón cada vez más chicas y suaves (como hacen los juegos 3D)
+    key = key || 'fret'; if (FMIPS[key]) return FMIPS[key]; const tex = GIMG[key]; if (!gok(tex)) return null;
+    const M = FMIPS[key] = []; let src = tex, w = tex.naturalWidth, h = tex.naturalHeight;
     for (let k = 0; k < 5; k++) {
       const c = document.createElement('canvas'); c.width = Math.round(w); c.height = Math.round(h); const x = c.getContext('2d');
       x.imageSmoothingEnabled = true; try { x.imageSmoothingQuality = 'high'; } catch (e) {}
       if (k === 0) { try { x.filter = 'blur(0.6px)'; } catch (e) {} }
-      x.drawImage(src, 0, 0, c.width, c.height); FMIPS.push(c); src = c; w /= 2; h /= 2;
+      x.drawImage(src, 0, 0, c.width, c.height); M.push(c); src = c; w /= 2; h /= 2;
     }
-    return FMIPS;
+    return M;
   }
   function zOfY(y) { // inversa de proj(): de la altura en pantalla a la profundidad
     const pmin = 1 / (1 + P.K), ho = P.horizon(), hy = P.hitY();
     const p = pmin + (y - ho) / (hy - ho) * (1 - pmin); return { p, z: (1 / p - 1) / P.K };
   }
   function drawGuitar(st) {
+    const neon = !G.gtr; // sección Ritmo: mismo diapasón pero con bordes de neón que cambian de color
     const T = G.travel, hy = P.hitY(), hw = P.half(), ho = P.horizon(), beat = G.song.unit, BW = 1.12;
     const top = proj(1);
     // diapasón: la textura de Gemini en perspectiva, una franja por fila; un traste por tiempo
-    const mips = fretMips();
+    const mips = fretMips(neon ? 'fret_nb' : 'fret');
     if (mips) {
       // cada fila toma de la textura justo el pedazo que le corresponde (y de una versión más chica si está lejos): así la malla no hace "rayas" al ir rápido
       const step = LOWQ ? 3 : 2; ctx.imageSmoothingEnabled = true; try { ctx.imageSmoothingQuality = 'high'; } catch (e) {}
       for (let y = Math.floor(top.y); y < H; y += step) {
-        const q = zOfY(y + step / 2), q2 = zOfY(y + step), w = hw * q.p * BW;
+        const q = zOfY(y + step / 2), q2 = zOfY(y + step), w = hw * q.p * (neon ? 1 : BW);
         const m = mips.find(c => c.width <= w * 2.2) || mips[mips.length - 1], tw = m.width, th = m.height;
         let v = ((st + q.z * T) / beat) % 1; if (v < 0) v += 1;
         const span = Math.min(th * 0.5, Math.max(1, Math.abs(q.z - q2.z) * T / beat * th));
@@ -1579,6 +1580,17 @@
         ctx.globalAlpha = Math.min(1, Math.max(0, (1 - q.z) * 2.2)); ctx.drawImage(m, 0, sy, tw, span, W / 2 - w, y, w * 2, step + 0.6);
       }
       ctx.globalAlpha = 1;
+    }
+    if (neon) { // bordes de neón que van cambiando de color
+      const pb = zOfY(H).p, hue = (performance.now() / 25) % 360;
+      for (const sg of [-1, 1]) {
+        const col = `hsl(${(hue + (sg > 0 ? 160 : 0)) % 360},100%,60%)`;
+        const x0 = W / 2 + sg * hw * top.s, x1 = W / 2 + sg * hw * pb;
+        ctx.save(); ctx.strokeStyle = col; ctx.lineCap = 'round';
+        ctx.globalAlpha = 0.25; ctx.lineWidth = 14; ctx.beginPath(); ctx.moveTo(x0, top.y); ctx.lineTo(x1, H); ctx.stroke();
+        ctx.globalAlpha = 0.5; ctx.lineWidth = 6; ctx.stroke();
+        ctx.globalAlpha = 1; ctx.lineWidth = 3; ctx.stroke(); ctx.strokeStyle = 'rgba(255,255,255,0.8)'; ctx.lineWidth = 1; ctx.stroke(); ctx.restore();
+      }
     }
     // carril iluminado al tocar / rojo al fallar
     for (let i = 0; i < 4; i++) {
@@ -1642,7 +1654,7 @@
       }
     }
     // guitarra eléctrica arriba a la izquierda
-    const gi = GIMG.guitar; if (gok(gi)) { const h = Math.min(H * 0.17, 150), w = h * gi.naturalWidth / gi.naturalHeight; ctx.save(); ctx.translate(16 + h * 0.3, top.y + h * 0.55); ctx.rotate(0.38); ctx.drawImage(gi, -w / 2, -h / 2, w, h); ctx.restore(); }
+    const gi = GIMG.guitar; if (!neon && gok(gi)) { const h = Math.min(H * 0.17, 150), w = h * gi.naturalWidth / gi.naturalHeight; ctx.save(); ctx.translate(16 + h * 0.3, top.y + h * 0.55); ctx.rotate(0.38); ctx.drawImage(gi, -w / 2, -h / 2, w, h); ctx.restore(); }
   }
 
   // ---------- dibujo modo 3 ----------
@@ -1927,7 +1939,8 @@
           } else if (st > n.t + 0.2) n.holdDone = true;
         }
       }
-      if (G.gtr) { G.slow = Math.max(0, G.slow - dt * 2.2); setRate(1 - 0.16 * G.slow); for (let i = 0; i < 4; i++) G.gflame[i] = Math.max(0, G.gflame[i] - dt * 2.2); }
+      if (G.gtr) { G.slow = Math.max(0, G.slow - dt * 2.2); setRate(1 - 0.16 * G.slow); }
+      if (G.gtr || G.metal) for (let i = 0; i < 4; i++) G.gflame[i] = Math.max(0, G.gflame[i] - dt * 2.2);
       if (st > G.end) endSong(false);
       for (let i = 0; i < 4; i++) { G.keyGlow[i] = Math.max(0, G.keyGlow[i] - dt * 4); G.laneErr[i] = Math.max(0, G.laneErr[i] - dt * 3); }
       if (Math.random() < 0.2) updateHud();
@@ -1939,7 +1952,7 @@
       const st = songTime();
       const hy = mode === 1 ? hitY1() : P.hitY(), z = 1 + (G.punch || 0) * 0.028;
       ctx.save(); ctx.translate(W / 2, hy); ctx.scale(z, z); ctx.translate(-W / 2, -hy);
-      if (G.gtr) drawGuitar(st); else if (mode === 1) drawMode1(st); else if (mode === 3) drawMode3(st); else drawMode2(st);
+      if (G.gtr || G.metal) drawGuitar(st); else if (mode === 1) drawMode1(st); else if (mode === 3) drawMode3(st); else drawMode2(st);
       drawBeams();
       drawFx(dt);
       ctx.restore();
