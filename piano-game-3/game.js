@@ -1184,12 +1184,12 @@
   // ---------- sonidos grabados y voces (Pixabay) ----------
   const SND = {}, SND_LIST = ['kick', 'laser', 'countdown', 'baqueta', 'button', 'record', 'levelup', 'bonus', 'daily', 'coins', 'voz/great', 'voz/awesome', 'voz/insane', 'voz/superb', 'voz/epic', 'voz/crazy', 'voz/magnificent', 'voz/unimaginable'];
   let sndGain = null, lastVoice = 0;
-  function loadSnd() {
-    if (sndGain) return;
+  const sndPend = {};
+  function loadSnd() { // carga los efectos que falten (si alguno falló, lo reintenta la próxima vez)
     try {
-      sndGain = new Tone.Gain(settings.sfx).toDestination();
+      if (!sndGain) sndGain = new Tone.Gain(settings.sfx).toDestination();
       const raw = Tone.getContext().rawContext;
-      SND_LIST.filter(n => !SND[n]).forEach(n => fetch(localAudio('sfx/' + n + (n === 'laser' ? '.wav' : '.mp3'))).then(r => r.arrayBuffer()).then(b => raw.decodeAudioData(b)).then(d => { SND[n] = d; }).catch(() => {}));
+      SND_LIST.filter(n => !SND[n] && !sndPend[n]).forEach(n => { sndPend[n] = 1; fetch(localAudio('sfx/' + n + (n === 'laser' ? '.wav' : '.mp3'))).then(r => r.arrayBuffer()).then(b => raw.decodeAudioData(b)).then(d => { SND[n] = d; }).catch(() => {}).finally(() => { delete sndPend[n]; }); });
     } catch (e) {}
   }
   function play(n, vol, delay) {
@@ -1223,6 +1223,15 @@
   function holdStop(n) { if (n && n.hs) { fadeOut(n.hs, n.holdDone ? 0.12 : 0.05); n.hs = null; } }
   // cuenta 3-2-1-GO: el "GO" cae justo cuando arranca la canción
   let cdSrc = null;
+  let bqSynth = null;
+  function baquetaAt(at) { // golpe de baqueta: el sonido grabado si ya cargó; si no, uno sintetizado para que nunca falte
+    const h = playH('baqueta', 1.0, at, false, true); if (h) return h;
+    try {
+      if (!bqSynth) bqSynth = new Tone.MetalSynth({ frequency: 520, envelope: { attack: 0.001, decay: 0.07, release: 0.02 }, harmonicity: 3.1, modulationIndex: 12, resonance: 3200, octaves: 0.6, volume: -8 }).toDestination();
+      bqSynth.triggerAttackRelease(0.05, Math.max(Tone.now(), at));
+    } catch (e) {}
+    return null;
+  }
   function startCountdown(g) {
     stopCountdown(); g.cdIdx = -1;
     const bq = !!(g.song && g.song.band);
@@ -1230,7 +1239,8 @@
       let u = g.song.unit || 0.5; while (u < 0.4) u *= 2; while (u * 4 > LEAD - 0.2) u /= 2;
       const ph = ((g.song.phase || 0) % u + u) % u;
       g.bqAt = [4, 3, 2, 1].map(k => ph - k * u);
-      g.bqH = g.bqAt.map(t => { try { return playH('baqueta', 1.0, g.t0 + t, false, true); } catch (e) { return null; } });
+      try { loadSnd(); } catch (e) {}
+      g.bqH = g.bqAt.map(t => baquetaAt(g.t0 + t));
       cdSrc = null; return;
     }
     cdSrc = playH('countdown', 1.0, g.t0 - CD_GO, false, true);
