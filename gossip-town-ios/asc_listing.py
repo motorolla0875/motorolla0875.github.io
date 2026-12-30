@@ -120,5 +120,17 @@ def shots():
                 okk = upload_shot(sid, os.path.join(HERE, "shots", f[0]))
                 print(loc, disp, i, "ok" if okk else "FALLO")
 
-STAGES = {"dump": dump, "listing": listing, "shots": shots}
+def setbuild():
+    want = os.environ.get("BUILD", "108")
+    v, va = get_version()
+    bs = call("GET", f"/builds?filter[app]={APP}&filter[version]={want}&limit=5")["data"]
+    if not bs: print("NO EXISTE BUILD", want); return
+    b = bs[0]; print("BUILD", want, b["attributes"].get("processingState"), b["attributes"].get("version"))
+    if b["attributes"].get("processingState") != "VALID": print("BUILD NO LISTA"); return
+    r = call("PATCH", f"/appStoreVersions/{v}/relationships/build", {"data": {"type": "builds", "id": b["id"]}})
+    print("ASIGNADA", "ok" if r is not None else "FALLO")
+    cur = call("GET", f"/appStoreVersions/{v}/build")
+    print("AHORA", cur and cur.get("data") and cur["data"]["attributes"].get("version"))
+
+STAGES = {"setbuild": setbuild, "dump": dump, "listing": listing, "shots": shots}
 for s in ONLY.split(","): STAGES[s.strip()]()
