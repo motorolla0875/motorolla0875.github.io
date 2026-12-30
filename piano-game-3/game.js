@@ -485,6 +485,8 @@
     if (g.drumOut) { try { g.drumOut.disconnect(); } catch (e) {} g.drumOut = null; }
   }
 
+  const LOADC = ({ es: 'Cargando canciones…', en: 'Loading songs…', pt: 'Carregando músicas…', fr: 'Chargement des chansons…', de: 'Songs werden geladen…', it: 'Caricamento brani…', ru: 'Загрузка песен…', tr: 'Şarkılar yükleniyor…', ar: 'جارٍ تحميل الأغاني…', id: 'Memuat lagu…', ko: '노래 불러오는 중…' })[L] || 'Loading songs…';
+  function loadMsg(song) { return (WORLDS.find(w => w.songs.includes(song.id)) || {}).section === 'piano' ? TX.loading : LOADC; } // Piano: "Cargando piano…"; Ritmo y Bandas: "Cargando canciones…"
   async function startSong(song, diff, opts) {
     pwJugadas++;
     if (song.band) { if (gtrPrevMode == null) gtrPrevMode = mode; mode = 2; } else if (gtrPrevMode != null) { mode = gtrPrevMode; gtrPrevMode = null; }
@@ -496,20 +498,20 @@
     bannerOn(); // al dar play nunca hay anuncio de pantalla completa, solo el banner de abajo
     await ensureAudio();
     if (!buffers) {
-      $('#loading').classList.remove('hidden'); $('#loadTxt').textContent = TX.loading;
+      $('#loading').classList.remove('hidden'); $('#loadTxt').textContent = loadMsg(song);
       try { await loadAudio(); } catch (e) { $('#loadTxt').textContent = 'Error: ' + e; return; }
       try { await reverb.ready; } catch (e) {}
       try { await renderFx(); } catch (e) {}
       $('#loading').classList.add('hidden');
     }
     if (song.dataUrl && !song.notes) {
-      $('#loading').classList.remove('hidden'); $('#loadTxt').textContent = TX.loading;
+      $('#loading').classList.remove('hidden'); $('#loadTxt').textContent = loadMsg(song);
       try { const d = await fetch(song.dataUrl).then(r => r.json()); song.notes = d.notes; song.acc = d.acc; }
       catch (e) { $('#loadTxt').textContent = TX.noNet; setTimeout(() => { $('#loading').classList.add('hidden'); showMenu(); }, 2200); return; }
       $('#loading').classList.add('hidden');
     }
     if (song.audio && !songBufs[song.id]) {
-      $('#loading').classList.remove('hidden'); $('#loadTxt').textContent = TX.download + '…';
+      $('#loading').classList.remove('hidden'); $('#loadTxt').textContent = loadMsg(song);
       // solo guardamos en memoria la canción actual (cada canción ocupa mucha memoria)
       Object.keys(songBufs).forEach(k => { try { songBufs[k].dispose(); } catch (e) {} delete songBufs[k]; });
       try {
@@ -524,11 +526,11 @@
             const total = +r.headers.get('content-length') || 0, reader = r.body && r.body.getReader ? r.body.getReader() : null;
             if (reader && total) {
               const parts = []; let got = 0;
-              for (;;) { const { done, value } = await reader.read(); if (done) break; parts.push(value); got += value.length; $('#loadTxt').textContent = TX.download + ' ' + Math.min(99, Math.round(got / total * 100)) + '%'; }
+              for (;;) { const { done, value } = await reader.read(); if (done) break; parts.push(value); got += value.length; $('#loadTxt').textContent = loadMsg(song).replace('…', '') + ' ' + Math.min(99, Math.round(got / total * 100)) + '%'; }
               const all = new Uint8Array(got); let o = 0; parts.forEach(p => { all.set(p, o); o += p.length; }); ab = all.buffer;
             } else ab = await r.arrayBuffer();
             if (!ab || ab.byteLength < 1000) throw new Error('corto ' + (ab ? ab.byteLength : 0));
-            $('#loadTxt').textContent = TX.loading;
+            $('#loadTxt').textContent = loadMsg(song);
             dec = await Tone.getContext().rawContext.decodeAudioData(ab);
             break;
           } catch (e) { lastErr = e; ab = null; dec = null; }
