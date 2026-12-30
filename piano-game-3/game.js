@@ -545,7 +545,7 @@
       cnt: { perfect: 0, great: 0, good: 0, miss: 0 }, fx: [], pops: [], keyGlow: [0, 0, 0, 0], laneErr: [0, 0, 0, 0],
       travel: travelFor(notes) * (diff === 'hard' ? 0.85 : diff === 'easy' ? 1.12 : 1), gap: minGap(notes), over: false, pulse: 0, lastBeat: -1, shake: 0,
       energy: 0, power: 0, fever: false, punch: 0, beams: [], banner: null, flash: 0, holdTick: 0, lastPulseBeat: -1,
-      paused: false, resumeAt: -1e9, revived: false, gtr: !!song.band, gflame: [0, 0, 0, 0], metal: !song.band && mode === 2 && (WORLDS.find(w => w.songs.includes(song.id)) || {}).section !== 'piano', rate: 1, slow: 0, gflame: [0, 0, 0, 0],
+      paused: false, resumeAt: -1e9, revived: false, gtr: !!song.band, gflame: [0, 0, 0, 0], metal: false, rate: 1, slow: 0, gflame: [0, 0, 0, 0],
       piano: (WORLDS.find(w => w.songs.includes(song.id)) || {}).section === 'piano' };
     scheduleMusic(G, -LEAD);
     startCountdown(G);
