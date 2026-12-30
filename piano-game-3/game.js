@@ -15,7 +15,6 @@
   try { Tone.setContext(new Tone.Context({ latencyHint: 'balanced', lookAhead: 0.12 })); } catch (e) {}
   const LEAD = 3.4;                       // segundos antes de la primera nota (entra la cuenta 3-2-1-GO)
   const CD_GO = 2.918, CD_AT = [0, 0.986, 1.872, 2.918];
-  const BQ_GO = 2.49, BQ_AT = [0.035, 0.639, 1.277, 1.881]; // bandas: cuenta 1-2-3-4 con baquetas (sfx/baquetas.mp3), sin voz // momentos de "3", "2", "1" y "GO" dentro de sfx/countdown.mp3
   const WIN = { perfect: 0.055, great: 0.1, good: 0.16 };
   const AUTO = /[?&]auto=1/.test(location.search); // juega solo (para capturas y pruebas)
 
@@ -378,6 +377,7 @@
     $('#rgMus').value = settings.music; $('#rgMus').oninput = e => { settings.music = +e.target.value; saveSettings(); applyVolumes(); };
   }
   function applyVolumes() { try { if (sndGain) sndGain.gain.value = settings.sfx; if (fxBus) fxBus.gain.value = 0.9 * settings.sfx; if (lead) lead.volume.value = -2 + 20 * Math.log10(Math.max(0.05, settings.music)); } catch (e) {} }
+  { const bb = $('#btnAvisos'); if (bb) bb.onclick = avAbrir; } setTimeout(() => { try { avPintar(); } catch (e) {} }, 0);
   $('#btnSettings').onclick = () => { click(); buildSettings(); $('#settings').classList.remove('hidden'); };
   $('#setClose').onclick = () => { click(); $('#settings').classList.add('hidden'); buildMenu(); };
   document.querySelectorAll('[data-t]').forEach(e => { if (TX[e.dataset.t]) e.textContent = TX[e.dataset.t]; });
@@ -768,15 +768,30 @@
       const ctl = new AbortController(); const to = setTimeout(() => ctl.abort(), 7000);
       const r = await fetch(RANK_URL.replace('puntaje', 'puestos'), { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ id: me.id, keys }), signal: ctl.signal });
       clearTimeout(to); if (!r.ok) return; const d = (await r.json()).r || {};
-      let peor = null;
+      const nuevos = [];
       for (const k in d) {
         const [nr, nt] = d[k], old = rkPos[k];
-        if (old && old.r && nr !== old.r) { old.d = nr - old.r; if (old.d > 0 && (!peor || old.d > peor.d || (old.r === 1))) peor = { k, d: old.d, r: nr, was: old.r }; }
+        if (old && old.r && nr !== old.r) { old.d = nr - old.r; if (old.d > 0 && old.r <= 10) nuevos.push({ k, r: nr, was: old.r }); }
         rkPos[k] = Object.assign(rkPos[k] || { d: 0 }, { r: nr, t: nt });
       }
       rkGuardar(); rkPintar();
-      if (peor && !$('#menu').classList.contains('hidden')) { const s = songById(peor.k.split('|')[0]); if (s) rkAviso(RKT.ps.replace('{s}', songTitle(s)).replace('{n}', peor.r.toLocaleString())); }
+      nuevos.forEach(x => { const [sid, df] = x.k.split('|'), s = songById(sid); if (s) avAgregar(RKT.ps.replace('{s}', songTitle(s) + ' (' + TX.d[['easy', 'normal', 'hard'].indexOf(df)] + ')').replace('{n}', x.r.toLocaleString()), x.k); });
     } catch (e) {}
+  }
+  // avisos (campanita al lado de la ruedita): te pasaron estando en el top 10, etc. No interrumpen el juego.
+  const AVT = ({ es: ['Avisos', 'No tenés avisos nuevos.', 'Cerrar'], en: ['Notifications', 'No new notifications.', 'Close'], pt: ['Avisos', 'Nenhum aviso novo.', 'Fechar'], fr: ['Notifications', 'Aucune nouvelle notification.', 'Fermer'], de: ['Mitteilungen', 'Keine neuen Mitteilungen.', 'Schließen'], it: ['Notifiche', 'Nessuna nuova notifica.', 'Chiudi'], ru: ['Уведомления', 'Новых уведомлений нет.', 'Закрыть'], tr: ['Bildirimler', 'Yeni bildirim yok.', 'Kapat'], ar: ['الإشعارات', 'لا توجد إشعارات جديدة.', 'إغلاق'], id: ['Notifikasi', 'Tidak ada notifikasi baru.', 'Tutup'], ko: ['알림', '새 알림이 없습니다.', '닫기'] })[L] || ['Notifications', 'No new notifications.', 'Close'];
+  let avisos = store.get('avisos', []) || [];
+  function avGuardar() { avisos = avisos.slice(0, 30); store.set('avisos', avisos); avPintar(); }
+  function avAgregar(t, k) { avisos.unshift({ t, k: k || '', ts: Date.now(), nv: 1 }); avGuardar(); try { hap('good'); } catch (e) {} }
+  function avPintar() { const b = $('#avBadge'); if (!b) return; const n = avisos.filter(a => a.nv).length; b.textContent = n > 9 ? '9+' : String(n); b.classList.toggle('on', n > 0); }
+  function avAbrir() {
+    click(); let m = $('#avisos');
+    if (!m) { m = document.createElement('div'); m.id = 'avisos'; m.className = 'screen modal hidden'; m.innerHTML = '<div class="panel"><div class="ptitle"></div><div id="avList"></div><button class="btnimg cyan" id="avClose"></button></div>'; document.body.appendChild(m); m.querySelector('#avClose').onclick = () => { click(); m.classList.add('hidden'); }; m.onclick = e => { if (e.target === m) m.classList.add('hidden'); }; }
+    m.querySelector('.ptitle').textContent = '🔔 ' + AVT[0]; m.querySelector('#avClose').textContent = AVT[2];
+    const lst = m.querySelector('#avList');
+    lst.innerHTML = avisos.length ? avisos.map(a => `<div class="avrow${a.nv ? ' nv' : ''}"><b></b><i>${new Date(a.ts).toLocaleDateString(undefined, { day: 'numeric', month: 'short' })} ${new Date(a.ts).toLocaleTimeString(undefined, { hour: '2-digit', minute: '2-digit' })}</i></div>`).join('') : `<div class="avnone">${AVT[1]}</div>`;
+    [...lst.querySelectorAll('.avrow b')].forEach((e, i) => e.textContent = avisos[i].t);
+    m.classList.remove('hidden'); avisos.forEach(a => a.nv = 0); avGuardar();
   }
   function rkAviso(t) {
     let e = $('#rkAlert'); if (!e) { e = document.createElement('div'); e.id = 'rkAlert'; document.body.appendChild(e); e.onclick = () => e.classList.remove('on'); }
@@ -1167,7 +1182,7 @@
   function powerSound() { fx('boom_E1'); fx('swPower'); arp(['E5', 'A5', 'C#6', 'E6', 'A6'], 0.05); }
 
   // ---------- sonidos grabados y voces (Pixabay) ----------
-  const SND = {}, SND_LIST = ['kick', 'laser', 'countdown', 'baquetas', 'button', 'record', 'levelup', 'bonus', 'daily', 'coins', 'voz/great', 'voz/awesome', 'voz/insane', 'voz/superb', 'voz/epic', 'voz/crazy', 'voz/magnificent', 'voz/unimaginable'];
+  const SND = {}, SND_LIST = ['kick', 'laser', 'countdown', 'baqueta', 'button', 'record', 'levelup', 'bonus', 'daily', 'coins', 'voz/great', 'voz/awesome', 'voz/insane', 'voz/superb', 'voz/epic', 'voz/crazy', 'voz/magnificent', 'voz/unimaginable'];
   let sndGain = null, lastVoice = 0;
   function loadSnd() {
     if (sndGain) return;
@@ -1211,9 +1226,16 @@
   function startCountdown(g) {
     stopCountdown(); g.cdIdx = -1;
     const bq = !!(g.song && g.song.band);
-    cdSrc = playH(bq ? 'baquetas' : 'countdown', 1.0, g.t0 - (bq ? BQ_GO : CD_GO), false, true);
+    if (bq) { // bandas: 4 golpes de baqueta al tempo del tema; el tema entra en el tiempo siguiente
+      let u = g.song.unit || 0.5; while (u < 0.4) u *= 2; while (u * 4 > LEAD - 0.2) u /= 2;
+      const ph = ((g.song.phase || 0) % u + u) % u;
+      g.bqAt = [4, 3, 2, 1].map(k => ph - k * u);
+      g.bqH = g.bqAt.map(t => { try { return playH('baqueta', 1.0, g.t0 + t, false, true); } catch (e) { return null; } });
+      cdSrc = null; return;
+    }
+    cdSrc = playH('countdown', 1.0, g.t0 - CD_GO, false, true);
   }
-  function stopCountdown() { if (cdSrc) { fadeOut(cdSrc, 0.03); cdSrc = null; } if (G) G.cdIdx = 9; }
+  function stopCountdown() { if (cdSrc) { fadeOut(cdSrc, 0.03); cdSrc = null; } if (G && G.bqH) { G.bqH.forEach(h => { try { if (h) fadeOut(h, 0.02); } catch (e) {} }); G.bqH = null; } if (G) G.cdIdx = 9; }
   function voice(n, force) { // las voces no se pisan entre ellas
     const now = performance.now(); if (!force && now - lastVoice < 1300) return; lastVoice = now; play('voz/' + n, 1.1);
   }
@@ -1926,8 +1948,7 @@
       if (G.power > 0) { G.power -= dt; if (G.power <= 0) { G.power = 0; updatePowerBtn(); } }
       G.punch = Math.max(0, G.punch - dt * 6); G.flash = Math.max(0, G.flash - dt * 2.5);
       if (G.cdIdx != null && G.cdIdx < 3 && st < 0.5) { // cuenta 3-2-1-GO en pantalla, sincronizada con la voz
-        const AT = G.gtr ? BQ_AT : CD_AT, GO = G.gtr ? BQ_GO : CD_GO;
-        let k = -1; for (let i = 0; i < 4; i++) if (st >= AT[i] - GO) k = i;
+        let k = -1; for (let i = 0; i < 4; i++) if (G.gtr && G.bqAt ? st >= G.bqAt[i] - 0.01 : st >= CD_AT[i] - CD_GO) k = i;
         if (k > G.cdIdx) { G.cdIdx = k; G.banner = { text: (G.gtr ? ['1', '2', '3', '4'] : ['3', '2', '1', 'GO!'])[k], t: 0, cd: true }; if (k === 3) G.flash = 0.6; hap(k === 3 ? 'milestone' : 'good'); }
       }
       if (G.banner) { G.banner.t += dt; if (G.banner.t > (G.banner.small ? 0.8 : G.banner.cd ? 0.9 : 1.6)) G.banner = null; }
