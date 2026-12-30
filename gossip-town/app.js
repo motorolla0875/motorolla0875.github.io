@@ -29,12 +29,26 @@
   if (M) {
     let ready = null, loaded = false;
     const load = () => M.prepareRewardVideoAd({ adId: AD_ID, isTesting: TEST }).then(() => { loaded = true; dbg('video cargado'); }).catch(e => { loaded = false; dbg('video falla: ' + em(e)); setTimeout(load, 30000); });
+    // ATT: iOS solo muestra el cartel con la app activa y en primer plano; si todavía no estaba activa, lo vuelve a pedir al activarse
+    const attStatus = async () => { try { const t = await M.trackingAuthorizationStatus(); return t && t.status; } catch (e) { return null; } };
+    const askTracking = async () => {
+      for (let i = 0; i < 3; i++) {
+        if (document.visibilityState !== 'visible') await new Promise(r => { const f = () => { if (document.visibilityState === 'visible') { document.removeEventListener('visibilitychange', f); r(); } }; document.addEventListener('visibilitychange', f); });
+        await new Promise(r => setTimeout(r, 700));
+        if ((await attStatus()) !== 'notDetermined') return;
+        try { await M.requestTrackingAuthorization(); } catch (e) { dbg('ATT falla: ' + em(e)); }
+        if ((await attStatus()) !== 'notDetermined') return;
+        await new Promise(r => setTimeout(r, 1500));
+      }
+    };
+    try { P.App && P.App.addListener('appStateChange', st => { if (st && st.isActive && IOS) attStatus().then(s => { if (s === 'notDetermined') M.requestTrackingAuthorization().catch(() => {}); }); }); } catch (e) {}
     const start = () => ready || (ready = (async () => {
+      if (IOS) await askTracking(); // permiso de rastreo de Apple (ATT) antes de cargar cualquier anuncio
       try { await M.initialize({}); dbg('initialize ok'); } catch (e) { dbg('initialize falla: ' + em(e)); }
       try { const ci = await M.requestConsentInfo(); if (ci && ci.isConsentFormAvailable && ci.status === 'REQUIRED') await M.showConsentForm(); } catch (e) {}
       load(); return true;
     })());
-    setTimeout(start, 3000);
+    setTimeout(start, 1500);
     window.rewardVideo = () => new Promise(res => {
       let end = false, got = false; const hs = [];
       const finish = r => { if (end) return; end = true; window.gtMute && window.gtMute(false); hs.forEach(h => { try { h.remove(); } catch (e) {} }); loaded = false; load();
