@@ -120,6 +120,12 @@ def shots():
                 okk = upload_shot(sid, os.path.join(HERE, "shots", f[0]))
                 print(loc, disp, i, "ok" if okk else "FALLO")
 
+def setver():
+    want = os.environ.get("VER", "1.0.9")
+    v, va = get_version()
+    r = call("PATCH", f"/appStoreVersions/{v}", {"data": {"type": "appStoreVersions", "id": v, "attributes": {"versionString": want}}})
+    print("VERSION", va.get("versionString"), "->", want, "ok" if r is not None else "FALLO")
+
 def setbuild():
     want = os.environ.get("BUILD", "108")
     v, va = get_version()
@@ -132,5 +138,5 @@ def setbuild():
     cur = call("GET", f"/appStoreVersions/{v}/build")
     print("AHORA", cur and cur.get("data") and cur["data"]["attributes"].get("version"))
 
-STAGES = {"setbuild": setbuild, "dump": dump, "listing": listing, "shots": shots}
+STAGES = {"setver": setver, "setbuild": setbuild, "dump": dump, "listing": listing, "shots": shots}
 for s in ONLY.split(","): STAGES[s.strip()]()
