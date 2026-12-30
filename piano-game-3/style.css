@@ -612,3 +612,11 @@ body { background: #030110; }
 #btnRetry { --c1: #ff5ff2; --c2: #b65cff; } #btnMenu { --c1: #3cf0ff; --c2: #7a8cff; } #btnNext { --c1: #ffd23f; --c2: #ff8a3d; }
 #btnNext .ric { animation: nextpulse 1.2s ease-in-out infinite; }
 #btnNext img { animation: none; }
+
+/* desbloqueo con monedas o video */
+.song.slock .ubtns { display: flex; flex-direction: column; gap: 6px; flex: none; }
+.ubtns .btnimg { font-size: 13px !important; padding: 8px 12px !important; min-width: 96px; display: flex; align-items: center; justify-content: center; gap: 4px; white-space: nowrap; }
+.ubtns .btnimg img { width: 16px; height: 16px; }
+.wlock { flex-wrap: wrap; }
+.wlock .ubtns { flex-basis: 100%; display: flex; gap: 8px; }
+.wlock .ubtns .btnimg { flex: 1; }

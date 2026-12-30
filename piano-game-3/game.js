@@ -7,7 +7,8 @@
   const SONGS = window.PG3_SONGS;
   const COLORS = ['#ff3df0', '#3cf0ff', '#ffd24a', '#7dff6b'];
   const GCOL = ['#ff3b3b', '#35e05a', '#38b6ff', '#ffd23a']; // modo guitarra (sección bandas)
-  function LC(i) { return G && (G.gtr || G.metal) ? GCOL[i] : COLORS[i]; }
+  const PCOL = ['#ffcf4a', '#8fe3ff', '#b47cff', '#ff7eb6']; // sección Piano (notas de cristal)
+  function LC(i) { return G && (G.gtr || G.metal) ? GCOL[i] : G && G.piano ? PCOL[i] : COLORS[i]; }
   let gtrPrevMode = null;
   const GEM_LANE = ['pink', 'cyan', 'amber', 'lime'], GEM = {};
   ['pink', 'cyan', 'amber', 'lime', 'gold'].forEach(k => { const im = new Image(); im.src = 'img/gem_' + k + '.png'; GEM[k] = im; });
@@ -66,8 +67,8 @@
   // la canción está abierta si está entre las primeras libres, si ya la jugaste, si la abriste con video o si pasaste la anterior
   function songOpen(id) {
     if (VIP) return true;
-    const w = worldOf(id); if (!w || w.section === 'bandas') return true; const i = w.songs.indexOf(id);
-    return i < freeCount(w) || !!prog.open[id] || bestOf(id) > 0 || (i > 0 && bestOf(w.songs[i - 1]) > 0);
+    const w = worldOf(id); if (!w) return true; const i = w.songs.indexOf(id);
+    return i < 3 || !!prog.open[id] || bestOf(id) > 0; // los 3 primeros de cada mundo/banda abiertos; el resto con monedas o video
   }
   function worldDone(w) { const ids = w.songs.filter(id => SONGS.some(s => s.id === id)); return ids.length > 0 && ids.every(id => bestOf(id) > 0); }
   function chestCoins(w) { const ws = WORLDS.filter(x => x.section === w.section); return 150 + 50 * Math.max(0, ws.indexOf(w)); }
@@ -234,11 +235,12 @@
     const best = (prog.songs[s.id] || {})[diff];
     const el = document.createElement('div'); el.className = 'song' + (locked ? ' locked' : '') + (slock ? ' slock' : '') + (!locked && !slock && prog.nuevo[s.id] ? ' isnew' : ''); el.style.setProperty('--c', s.color);
     if (slock && !locked) {
-      el.innerHTML = `<div class="disc"><img class="dlk" src="img/ic_lock.png"></div><div class="info"><div class="t"></div><div class="a"></div><div class="need"></div></div><button class="vid btnimg gold">▶ ${WTX.vid}</button>`;
+      el.innerHTML = `<div class="disc"><img class="dlk" src="img/ic_lock.png"></div><div class="info"><div class="t"></div><div class="a"></div><div class="need"></div></div><div class="ubtns"><button class="buy btnimg gold"><img src="img/ic_coin.png"> ${SONG_COST}</button><button class="vid btnimg pink">▶ ${TX.video}</button></div>`;
       el.querySelector('.disc').style.backgroundImage = `url(${coverOf(s)})`;
       el.querySelector('.t').textContent = songTitle(s); el.querySelector('.a').textContent = songAuthor(s) + ' · ' + '♪'.repeat(s.level || 1);
-      el.querySelector('.need').textContent = '🔒 ' + WTX.pass;
+      el.querySelector('.need').textContent = '🔒 ' + UNL.how;
       el.querySelector('.vid').onclick = () => abrirConVideo(s);
+      el.querySelector('.buy').onclick = () => abrirConMonedas(s);
       return el;
     }
     el.innerHTML = `<div class="disc"><span class="rkb" data-k="${s.id}|${diff}"></span></div><div class="info"><div class="t"></div><div class="a"></div>
@@ -304,9 +306,9 @@
     box.appendChild(head);
     if (!open) {
       const lock = document.createElement('div'); lock.className = 'wlock';
-      lock.innerHTML = `<img src="img/ic_lock.png"><span>${TX.need.replace('{n}', w.need)}</span><button class="btnimg pink">${TX.unlockFor.replace('{n}', w.cost)} <img src="img/ic_coin.png"></button>`;
-      const btn = lock.querySelector('button'); if (prog.coins < w.cost) btn.classList.add('off');
-      btn.onclick = () => { if (prog.coins < w.cost) return; prog.coins -= w.cost; prog.unlocked[w.id] = true; saveProg(); hap('fever'); play('bonus'); buildMenu(); };
+      lock.innerHTML = `<img src="img/ic_lock.png"><span>${TX.need.replace('{n}', w.need)}</span><div class="ubtns"><button class="buy btnimg gold"><img src="img/ic_coin.png"> ${WORLD_COST} · ${UNL.all}</button><button class="vid btnimg pink">▶ ${UNL.v3}</button></div>`;
+      lock.querySelector('.buy').onclick = () => { if (pagar(WORLD_COST)) abrirMundo(w, true); };
+      lock.querySelector('.vid').onclick = async () => { click(); if (await verVideo()) abrirMundo(w, false); };
       box.appendChild(lock);
     }
     if (w.band) box.appendChild(bandCard(w.band));
@@ -321,11 +323,31 @@
     const b = document.querySelector('.wchest'); if (b) { b.classList.add('opening'); }
     setTimeout(() => { toast(WTX.chest.replace('{n}', n)); buildMenu(); }, 700);
   }
-  async function abrirConVideo(s) {
-    click();
+  const SONG_COST = 150, WORLD_COST = 600;
+  const UNL = ({ es: { v3: '3 temas', all: 'Todo', lack: 'Te faltan {n} monedas', noad: 'No hay video ahora, probá en un rato', how: 'Abrilo con monedas o mirando un video' },
+    en: { v3: '3 songs', all: 'All', lack: 'You need {n} more coins', noad: 'No video right now, try again later', how: 'Unlock it with coins or by watching a video' },
+    pt: { v3: '3 músicas', all: 'Tudo', lack: 'Faltam {n} moedas', noad: 'Sem vídeo agora, tente mais tarde', how: 'Desbloqueie com moedas ou assistindo a um vídeo' },
+    fr: { v3: '3 chansons', all: 'Tout', lack: 'Il te manque {n} pièces', noad: 'Pas de vidéo pour le moment, réessaie plus tard', how: 'Débloque-le avec des pièces ou une vidéo' },
+    de: { v3: '3 Songs', all: 'Alles', lack: 'Dir fehlen {n} Münzen', noad: 'Gerade kein Video, versuch es später', how: 'Mit Münzen oder einem Video freischalten' },
+    it: { v3: '3 brani', all: 'Tutto', lack: 'Ti mancano {n} monete', noad: 'Nessun video ora, riprova più tardi', how: 'Sbloccalo con monete o guardando un video' },
+    ru: { v3: '3 песни', all: 'Всё', lack: 'Не хватает {n} монет', noad: 'Сейчас нет видео, попробуй позже', how: 'Открой за монеты или за просмотр видео' },
+    tr: { v3: '3 şarkı', all: 'Hepsi', lack: '{n} jeton daha lazım', noad: 'Şu an video yok, sonra dene', how: 'Jetonla ya da video izleyerek aç' },
+    ar: { v3: '3 أغانٍ', all: 'الكل', lack: 'ينقصك {n} عملة', noad: 'لا يوجد فيديو الآن، حاول لاحقًا', how: 'افتحه بالعملات أو بمشاهدة فيديو' },
+    id: { v3: '3 lagu', all: 'Semua', lack: 'Kurang {n} koin', noad: 'Belum ada video, coba lagi nanti', how: 'Buka dengan koin atau menonton video' },
+    ko: { v3: '3곡', all: '전체', lack: '코인이 {n}개 부족해요', noad: '지금은 영상이 없어요. 잠시 후 다시 시도하세요', how: '코인이나 영상 시청으로 열기' } })[L] || { v3: '3 songs', all: 'All', lack: 'You need {n} more coins', noad: 'No video right now, try again later', how: 'Unlock it with coins or by watching a video' };
+  async function verVideo() { // video con premio; devuelve true si se vio entero
     let ok;
     if (!AM() && !adTest) { $('#adSim').classList.remove('hidden'); await new Promise(r => setTimeout(r, 1800)); $('#adSim').classList.add('hidden'); ok = true; }
-    else { $('#adSim').classList.remove('hidden'); const r = await rewardAd(); $('#adSim').classList.add('hidden'); ok = r === true || r === 'noad'; }
+    else { $('#adSim').classList.remove('hidden'); const r = await rewardAd(); $('#adSim').classList.add('hidden'); if (r === 'noad') { toast(UNL.noad); return false; } ok = r === true; }
+    return ok;
+  }
+  function pagar(n) { if (prog.coins < n) { click(); toast(UNL.lack.replace('{n}', (n - prog.coins).toLocaleString())); return false; } prog.coins -= n; saveProg(); return true; }
+  function abrirCancion(s) { prog.open[s.id] = 1; prog.nuevo[s.id] = 1; saveProg(); hap('fever'); try { play('bonus'); } catch (e) {} buildMenu(); }
+  function abrirConMonedas(s) { if (pagar(SONG_COST)) abrirCancion(s); }
+  function abrirMundo(w, todo) { prog.unlocked[w.id] = true; if (todo) w.songs.forEach(id => { prog.open[id] = 1; }); saveProg(); hap('fever'); try { play('bonus'); } catch (e) {} buildMenu(); }
+  async function abrirConVideo(s) {
+    click();
+    const ok = await verVideo();
     if (!ok) return;
     prog.open[s.id] = 1; prog.nuevo[s.id] = 1; saveProg(); hap('fever'); try { play('bonus'); } catch (e) {} buildMenu();
   }
@@ -1097,6 +1119,7 @@
     } else {
       G.combo++; G.maxCombo = Math.max(G.maxCombo, G.combo);
       if (G.gtr || G.metal) { G.gflame[n.lane] = 1; flames(n.lane); }
+      if (G.piano) { G.gflame[n.lane] = 1; pnoSparks(n.lane); }
       const mult = Math.min(4, 1 + Math.floor(G.combo / 10)) * (G.power > 0 ? 2 : 1);
       G.score += { perfect: 300, great: 200, good: 100 }[j] * mult;
       G.energy = Math.min(1, G.energy + (j === 'perfect' ? 0.022 : j === 'great' ? 0.012 : 0.004));
@@ -1375,6 +1398,7 @@
   const stars = Array.from({ length: 90 }, () => ({ x: Math.random(), y: Math.random(), z: Math.random() }));
   function drawBg(dt, beatPulse) {
     if (G && G.gtr) { drawGtrBg(beatPulse); return; }
+    if (G && G.piano) { drawPnoBg(beatPulse); return; }
     if (G && mode === 3) { drawSpace(dt, beatPulse); return; }
     const wb = G && G.wbg && G.wbg.complete && G.wbg.naturalWidth ? G.wbg : null;
     const img = G ? (wb || (mode === 1 ? IMG.bg1 : IMG.bg2)) : null;
@@ -1631,7 +1655,7 @@
   }
   const FMIPS = {};
   function fretMips(key) { // versiones de la textura del diapasón cada vez más chicas y suaves (como hacen los juegos 3D)
-    key = key || 'fret'; if (FMIPS[key]) return FMIPS[key]; const tex = GIMG[key]; if (!gok(tex)) return null;
+    key = key || 'fret'; if (FMIPS[key]) return FMIPS[key]; const tex = key === 'lane_pno' ? PIMG.lane : GIMG[key]; if (!gok(tex)) return null;
     const M = FMIPS[key] = []; let src = tex, w = tex.naturalWidth, h = tex.naturalHeight;
     for (let k = 0; k < 5; k++) {
       const c = document.createElement('canvas'); c.width = Math.round(w); c.height = Math.round(h); const x = c.getContext('2d');
@@ -1747,6 +1771,91 @@
     }
     // guitarra eléctrica arriba a la izquierda
     const gi = GIMG.guitar; if (!neon && gok(gi)) { const h = Math.min(H * 0.17, 150), w = h * gi.naturalWidth / gi.naturalHeight; ctx.save(); ctx.translate(16 + h * 0.3, top.y + h * 0.55); ctx.rotate(0.38); ctx.drawImage(gi, -w / 2, -h / 2, w, h); ctx.restore(); }
+  }
+
+  // ---------- sección Piano: teclas de marfil, madera laqueada con oro y notas de cristal (arte de Gemini en img/pno) ----------
+  const PIMG = {}; ['bg.jpg', 'lane.jpg', 'key0.png', 'key1.png', 'key2.png', 'key3.png', 'keyp0.png', 'keyp1.png', 'keyp2.png', 'keyp3.png', 'note0.png', 'note1.png', 'note2.png', 'note3.png']
+    .forEach(f => { const i = new Image(); i.src = 'img/pno/' + f; PIMG[f.split('.')[0]] = i; });
+  function pnoSparks(lane) { // chispas doradas al tocar
+    const p = hitPoint(lane), n = LOWQ ? 6 : 12;
+    for (let i = 0; i < n; i++) G.fx.push({ up: true, x: p.x + (Math.random() - 0.5) * 40, y: p.y - 10, vx: (Math.random() - 0.5) * 120, vy: -180 - Math.random() * 220, life: 0.45 + Math.random() * 0.3, t: 0, c: Math.random() < 0.6 ? '#ffe9a8' : PCOL[lane], r: 3 + Math.random() * 4 });
+  }
+  function drawPnoBg(pulse) {
+    const bg = PIMG.bg;
+    if (gok(bg)) { const c = cover(bg, true); ctx.drawImage(bg, c.x, c.y, c.w, c.h); ctx.fillStyle = `rgba(8,4,0,${0.18 - pulse * 0.1})`; ctx.fillRect(0, 0, W, H); }
+    else { ctx.fillStyle = '#140a04'; ctx.fillRect(0, 0, W, H); }
+  }
+  function drawPianoTrack(st) {
+    const T = G.travel, hy = P.hitY(), hw = P.half(), beat = G.song.unit;
+    const top = proj(1);
+    const mips = fretMips('lane_pno');
+    if (mips) {
+      const step = LOWQ ? 3 : 2; ctx.imageSmoothingEnabled = true; try { ctx.imageSmoothingQuality = 'high'; } catch (e) {}
+      for (let y = Math.floor(top.y); y < H; y += step) {
+        const q = zOfY(y + step / 2), q2 = zOfY(y + step), w = hw * q.p;
+        const m = mips.find(c => c.width <= w * 2.2) || mips[mips.length - 1], tw = m.width, th = m.height;
+        let v = ((st + q.z * T) / (beat * 4)) % 1; if (v < 0) v += 1;
+        const span = Math.min(th * 0.5, Math.max(1, Math.abs(q.z - q2.z) * T / (beat * 4) * th));
+        let sy = (1 - v) * th - span / 2; if (sy < 0) sy += th; if (sy + span > th) sy = th - span;
+        ctx.globalAlpha = Math.min(1, Math.max(0, (1 - q.z) * 2.2)); ctx.drawImage(m, 0, sy, tw, span, W / 2 - w, y, w * 2, step + 0.6);
+      }
+      ctx.globalAlpha = 1;
+    }
+    // reflejo cálido en el carril que tocás
+    for (let i = 0; i < 4; i++) {
+      const gl = G.keyGlow[i] * 0.3 + G.laneErr[i] * 0.3; if (gl < 0.02) continue;
+      const w0 = hw * top.s, w1 = hw * zOfY(hy).p, l0 = W / 2 - w0 + i * w0 / 2, l1 = W / 2 - w1 + i * w1 / 2;
+      ctx.beginPath(); ctx.moveTo(l0, top.y); ctx.lineTo(l0 + w0 / 2, top.y); ctx.lineTo(l1 + w1 / 2, hy); ctx.lineTo(l1, hy); ctx.closePath();
+      const lg = ctx.createLinearGradient(0, top.y, 0, hy), c = G.laneErr[i] > G.keyGlow[i] ? '#ff2850' : PCOL[i];
+      lg.addColorStop(0, hexA(c, 0)); lg.addColorStop(1, hexA(c, gl)); ctx.fillStyle = lg; ctx.fill();
+    }
+    // notas de cristal
+    const vis = [];
+    for (const n of G.notes) { const z = (n.t - st) / T; if (z > 1.02) break; if (z + n.dur / T < -0.1) continue; vis.push(n); }
+    for (let i = vis.length - 1; i >= 0; i--) {
+      const n = vis[i], c = PCOL[n.lane], z = (n.t - st) / T;
+      if (n.judged && n.judged !== 'miss' && !n.hold) continue;
+      if (n.judged === 'miss') ctx.globalAlpha = 0.3;
+      if (n.hold) { // barra de luz que se va consumiendo
+        let z0 = z; const z1 = Math.min((n.t + n.dur - st) / T, 1);
+        if (n.judged && n.judged !== 'miss') z0 = Math.max(0, z0);
+        if (z1 > z0) {
+          const a = proj(z0), b = proj(z1), wa = hw / 2 * a.s * 0.22, wb = hw / 2 * b.s * 0.22, xa = laneX2(n.lane, a.s), xb = laneX2(n.lane, b.s);
+          ctx.save(); ctx.globalCompositeOperation = 'lighter';
+          const lg = ctx.createLinearGradient(0, b.y, 0, a.y); lg.addColorStop(0, hexA(c, 0.1)); lg.addColorStop(1, hexA(c, n.holding ? 0.95 : 0.6));
+          ctx.beginPath(); ctx.moveTo(xa - wa, a.y); ctx.lineTo(xa + wa, a.y); ctx.lineTo(xb + wb, b.y); ctx.lineTo(xb - wb, b.y); ctx.closePath(); ctx.fillStyle = lg; ctx.fill();
+          ctx.fillStyle = hexA('#ffffff', n.holding ? 0.7 : 0.35); ctx.beginPath(); ctx.moveTo(xa - wa * 0.25, a.y); ctx.lineTo(xa + wa * 0.25, a.y); ctx.lineTo(xb + wb * 0.25, b.y); ctx.lineTo(xb - wb * 0.25, b.y); ctx.closePath(); ctx.fill();
+          ctx.restore();
+        }
+        if (n.judged && n.judged !== 'miss') { ctx.globalAlpha = 1; continue; }
+      }
+      if (z < -0.1) { ctx.globalAlpha = 1; continue; }
+      const p = proj(z), x = laneX2(n.lane, p.s), im = PIMG['note' + n.lane], w = (hw / 2) * p.s * 0.9;
+      if (gok(im)) { const h = w * im.naturalHeight / im.naturalWidth; ctx.drawImage(im, x - w / 2, p.y - h / 2, w, h); }
+      else { ctx.fillStyle = c; ctx.fillRect(x - w / 2, p.y - w / 8, w, w / 4); }
+      ctx.globalAlpha = 1;
+    }
+    // teclado: 4 teclas de marfil (se hunden al tocar) y teclas negras de adorno
+    const kw = hw / 2 * 0.96, keys = [];
+    for (let i = 0; i < 4; i++) {
+      const down = Math.max(G.keyGlow[i], G.gflame[i]) > 0.35, im = PIMG[(down ? 'keyp' : 'key') + i];
+      if (!gok(im)) continue; const h = kw * im.naturalHeight / im.naturalWidth; keys.push([i, im, h, down]);
+    }
+    for (const [i, im, h, down] of keys) {
+      const x = laneX2(i, 1), dy = down ? 5 : 0;
+      ctx.drawImage(im, x - kw / 2, hy - h * 0.42 + dy, kw, h);
+      const gl = Math.max(G.keyGlow[i], G.gflame[i]);
+      if (gl > 0.05) { ctx.save(); ctx.globalCompositeOperation = 'lighter'; const rg = ctx.createRadialGradient(x, hy, 2, x, hy, kw * 0.8); rg.addColorStop(0, hexA(PCOL[i], 0.55 * gl)); rg.addColorStop(1, hexA(PCOL[i], 0)); ctx.fillStyle = rg; ctx.fillRect(x - kw, hy - kw, kw * 2, kw * 2); ctx.restore(); }
+    }
+    if (keys.length) {
+      const h0 = keys[0][2];
+      for (let i = 1; i < 4; i++) {
+        const x = (laneX2(i - 1, 1) + laneX2(i, 1)) / 2, bw = kw * 0.26, bh = h0 * 0.5, y = hy - h0 * 0.46;
+        const g = ctx.createLinearGradient(0, y, 0, y + bh); g.addColorStop(0, '#3a3a40'); g.addColorStop(0.15, '#0c0c10'); g.addColorStop(1, '#000');
+        ctx.fillStyle = g; ctx.beginPath(); if (ctx.roundRect) ctx.roundRect(x - bw / 2, y, bw, bh, 5); else ctx.rect(x - bw / 2, y, bw, bh); ctx.fill();
+        ctx.fillStyle = 'rgba(255,255,255,0.18)'; ctx.fillRect(x - bw / 2 + 3, y + 3, bw - 6, 3);
+      }
+    }
   }
 
   // ---------- dibujo modo 3 ----------
@@ -2032,7 +2141,7 @@
         }
       }
       if (G.gtr) { G.slow = Math.max(0, G.slow - dt * 2.2); setRate(1 - 0.16 * G.slow); }
-      if (G.gtr || G.metal) for (let i = 0; i < 4; i++) G.gflame[i] = Math.max(0, G.gflame[i] - dt * 2.2);
+      if (G.gtr || G.metal || G.piano) for (let i = 0; i < 4; i++) G.gflame[i] = Math.max(0, G.gflame[i] - dt * 2.2);
       if (false && (G.soloT = (G.soloT || 0) + dt) > 0.2) { G.soloT = 0; const dp = $('#drumPads'); if (dp && !dp.classList.contains('hidden')) { const on = st > 0 && restNow(st); dp.classList.toggle('solo', on); const sl = $('#dpSolo'); if (sl) sl.textContent = on ? PADT[1] : ''; } }
       if (st > G.end) endSong(false);
       for (let i = 0; i < 4; i++) { G.keyGlow[i] = Math.max(0, G.keyGlow[i] - dt * 4); G.laneErr[i] = Math.max(0, G.laneErr[i] - dt * 3); }
@@ -2045,7 +2154,7 @@
       const st = songTime();
       const hy = mode === 1 ? hitY1() : P.hitY(), z = 1 + (G.punch || 0) * 0.028;
       ctx.save(); ctx.translate(W / 2, hy); ctx.scale(z, z); ctx.translate(-W / 2, -hy);
-      if (G.gtr || G.metal) drawGuitar(st); else if (mode === 1) drawMode1(st); else if (mode === 3) drawMode3(st); else drawMode2(st);
+      if (G.gtr || G.metal) drawGuitar(st); else if (G.piano) drawPianoTrack(st); else if (mode === 1) drawMode1(st); else if (mode === 3) drawMode3(st); else drawMode2(st);
       drawBeams();
       drawFx(dt);
       ctx.restore();
