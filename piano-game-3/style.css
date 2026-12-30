@@ -632,3 +632,18 @@ body { background: #030110; }
 @keyframes inSwap { 0%, 38% { opacity: 0; } 46%, 100% { opacity: 1; } }
 @keyframes inFlash { 0%, 35% { opacity: 0; } 42% { opacity: .9; } 56%, 100% { opacity: 0; } }
 @media (prefers-reduced-motion: reduce) { #intro .ld > .inbg, #intro .ld > .inflash { animation: none; } }
+
+/* botón escuchar (solo temas de bandas) */
+.song .disc { position: relative; }
+.song .listen { position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); width: 40px; height: 40px; border-radius: 50%; padding: 0; display: grid; place-items: center; cursor: pointer;
+  background: radial-gradient(circle at 50% 40%, #4a1170, #16052e 75%); border: 2px solid #ff3df0;
+  box-shadow: 0 0 12px rgba(255,61,240,.6), inset 0 0 10px rgba(255,61,240,.35); transition: transform .12s; }
+.song .listen svg path { pointer-events: none; }
+.song .listen svg { width: 20px; height: 20px; fill: #fff; filter: drop-shadow(0 0 4px #ff8cf6); }
+.song .listen .pa { display: none; }
+.song .listen.on { border-color: #3cf0ff; background: radial-gradient(circle at 50% 40%, #0f4a6e, #061229 75%);
+  box-shadow: 0 0 14px rgba(60,240,255,.75), inset 0 0 10px rgba(60,240,255,.35); animation: lsPulse 1s ease-in-out infinite; }
+.song .listen.on svg { filter: drop-shadow(0 0 4px #9ff8ff); }
+.song .listen.on .pl { display: none; } .song .listen.on .pa { display: inline; }
+.song .listen:active { transform: translate(-50%, -50%) scale(.9); }
+@keyframes lsPulse { 50% { box-shadow: 0 0 24px rgba(60,240,255,.95), inset 0 0 12px rgba(60,240,255,.45); } }

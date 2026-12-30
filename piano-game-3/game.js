@@ -243,7 +243,7 @@
       el.querySelector('.buy').onclick = () => abrirConMonedas(s);
       return el;
     }
-    el.innerHTML = `<div class="disc"><span class="rkb" data-k="${s.id}|${diff}"></span></div><div class="info"><div class="t"></div><div class="a"></div>
+    el.innerHTML = `<div class="disc"><span class="rkb" data-k="${s.id}|${diff}"></span>${!locked && (worldOf(s.id) || {}).band ? `<button class="listen${listenId === s.id && listenA && !listenA.paused ? ' on' : ''}" aria-label="Escuchar"><svg viewBox="0 0 24 24"><path class="pl" d="M8 5.5v13l10.5-6.5z"/><path class="pa" d="M7 5h3.6v14H7zM13.4 5H17v14h-3.6z"/></svg></button>` : ''}</div><div class="info"><div class="t"></div><div class="a"></div>
       <div class="st">${starsHtml(songStars(s.id), songCrown(s.id))}<span class="sc">${best && best.score ? best.score.toLocaleString() : ''}</span></div></div>
       ${locked ? '<img class="lk" src="img/ic_lock.png">' : `<button class="play btnimg cyan">${TX.play}</button>`}
       ${locked ? '' : '<div class="diffs">' + DIFFS.map((d, i) => `<b data-d="${d}" class="${d === diff ? 'on' : ''}">${TX.d[i]}</b>`).join('') + '</div>'}`;
@@ -254,10 +254,22 @@
     if (!locked && prog.nuevo[s.id]) { const nb = document.createElement('em'); nb.className = 'newtag'; nb.textContent = WTX.nw; el.querySelector('.t').prepend(nb); }
     el.querySelector('.a').textContent = songAuthor(s) + ' · ' + '♪'.repeat(s.level || 1);
     if (!locked) {
-      el.querySelector('.play').onclick = () => { click(); startSong(s, store.get('diff_' + s.id, 'normal')); };
+      el.querySelector('.play').onclick = () => { click(); listenStop(); startSong(s, store.get('diff_' + s.id, 'normal')); };
+      const lb = el.querySelector('.listen'); if (lb) lb.onclick = e => { e.stopPropagation(); listenToggle(s, lb); };
       el.querySelectorAll('.diffs b').forEach(b => b.onclick = () => { click(); store.set('diff_' + s.id, b.dataset.d); el.replaceWith(songCard(s, false)); });
     }
     return el;
+  }
+  // escuchar un tema de banda sin jugarlo
+  let listenA = null, listenId = null;
+  function listenStop() { if (listenA) { listenA.pause(); } document.querySelectorAll('.song .listen.on').forEach(b => b.classList.remove('on')); }
+  function listenToggle(s, btn) {
+    try { wakeAudio(); } catch (e) {} hap('good');
+    if (listenA && listenId === s.id && !listenA.paused) { listenStop(); return; }
+    listenStop();
+    if (!listenA || listenId !== s.id) { if (listenA) listenA.src = ''; listenA = new Audio(audioUrl(s)); listenA.preload = 'auto'; listenId = s.id; listenA.onended = () => listenStop(); }
+    listenA.play().then(() => btn.classList.add('on')).catch(() => { btn.classList.remove('on'); });
+    btn.classList.add('on');
   }
   function buildMenu() {
     const mp = $('#modePick'); if (mp) mp.remove(); if (false) { mp.innerHTML = ''; [2, 1, 3].forEach(v => { const b = document.createElement('b'); b.textContent = TX['mode' + v].split('·').pop().trim(); b.className = mode === v ? 'on' : ''; b.onclick = () => { click(); mode = v; store.set('modo', v); buildMenu(); }; mp.appendChild(b); }); }
@@ -373,7 +385,7 @@
   let idleT = 0;
   function idleAudio() { clearTimeout(idleT); idleT = setTimeout(() => { if (!G || G.over || G.paused) { try { Tone.getContext().rawContext.suspend(); } catch (e) {} } }, 5000); }
   function wakeAudio() { try { const c = Tone.getContext().rawContext; if (c.state === 'suspended') c.resume(); } catch (e) {} }
-  function hideAll() { try { padsShow(false); } catch (e) {} ['#menu', '#result', '#pause', '#revive', '#settings', '#adSim'].forEach(q => $(q).classList.add('hidden')); $('#hud').classList.add('hidden'); }
+  function hideAll() { try { padsShow(false); listenStop(); } catch (e) {} ['#menu', '#result', '#pause', '#revive', '#settings', '#adSim'].forEach(q => $(q).classList.add('hidden')); $('#hud').classList.add('hidden'); }
   function click() { try { wakeAudio(); if (Tone.context.state !== 'running') Tone.start(); loadSnd(); } catch (e) {} play('button', 0.8); hap('good'); idleAudio(); }
   function feverSoundMenu() { arp(['A5', 'C#6', 'E6', 'A6'], 0.06); }
   // ajustes
