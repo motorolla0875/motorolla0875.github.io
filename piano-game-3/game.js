@@ -1073,7 +1073,7 @@
     if (!G || G.over || G.paused) return;
     const lane = laneFromX(x), st = songTime();
     if (st < G.resumeAt - 0.15) return; // después de una pausa, los 3 segundos de repaso no cuentan
-    G.keyGlow[lane] = 1;
+    G.keyGlow[lane] = 1; heldLane.set(id, lane);
     if (st < -0.25) return; // durante la cuenta 3-2-1 los toques no cuentan
     let best = null, bd = 1e9;
     for (const n of G.notes) {
@@ -1100,7 +1100,10 @@
       if (G.health <= 0) endSong(true);
     }
   }
+  const heldLane = new Map(); // qué carril tiene apretado cada dedo/tecla (para hundir la tecla de piano)
+  const laneHeld = i => { for (const l of heldLane.values()) if (l === i) return true; return false; };
   function release(id) {
+    heldLane.delete(id);
     const n = touches.get(id); touches.delete(id);
     if (n && n.holding === id && !n.holdDone) n.holding = null;
     if (n) holdStop(n);
@@ -1780,6 +1783,38 @@
     const p = hitPoint(lane), n = LOWQ ? 6 : 12;
     for (let i = 0; i < n; i++) G.fx.push({ up: true, x: p.x + (Math.random() - 0.5) * 40, y: p.y - 10, vx: (Math.random() - 0.5) * 120, vy: -180 - Math.random() * 220, life: 0.45 + Math.random() * 0.3, t: 0, c: Math.random() < 0.6 ? '#ffe9a8' : PCOL[lane], r: 3 + Math.random() * 4 });
   }
+  const PKB = {}; // límites horizontales opacos por fila de cada imagen de tecla
+  function keyRows(im) {
+    const k = im.src; if (PKB[k]) return PKB[k];
+    const c = document.createElement('canvas'); c.width = im.naturalWidth; c.height = im.naturalHeight; const x = c.getContext('2d'); x.drawImage(im, 0, 0);
+    const d = x.getImageData(0, 0, c.width, c.height).data, rows = [];
+    for (let y = 0; y < c.height; y++) { let a = -1, b = -1; for (let xx = 0; xx < c.width; xx++) { if (d[(y * c.width + xx) * 4 + 3] > 60) { if (a < 0) a = xx; b = xx; } } rows.push([a, b]); }
+    let gold = Math.round(c.height * 0.74); for (let y = Math.round(c.height * 0.5); y < c.height; y++) { const o = (y * c.width + (c.width >> 1)) * 4; if (d[o] > 170 && d[o + 1] > 120 && d[o + 2] < 110) { gold = y; break; } }
+    return (PKB[k] = { rows, gold, c });
+  }
+  function drawPKeysWarp(hy, hw) { // teclas deformadas en perspectiva: cada tecla ocupa todo su carril y sigue las líneas por donde bajan las notas
+    const yTop = hy - hw * 0.3, frontH = hw * 0.1;
+    for (let i = 0; i < 4; i++) {
+      const down = laneHeld(i) || Math.max(G.keyGlow[i], G.gflame[i]) > 0.6, im = PIMG[down ? 'keyp1' : 'key1']; if (!gok(im)) continue;
+      const R = keyRows(im), sh = im.naturalHeight, dy = down ? frontH * 0.8 : 0; // al presionar se hunde hasta abajo
+      const laneAt = y => { const p = zOfY(y).p, w = hw * p; return [W / 2 - w + i * w / 2, W / 2 - w + (i + 1) * w / 2]; };
+      const gapPx = 3;
+      // cara de arriba: filas 0..gold de la imagen, de yTop a hy
+      for (let y = Math.ceil(yTop); y < hy; y++) {
+        const t = (y - yTop) / (hy - yTop), sy = Math.max(0, Math.min(R.gold - 1, Math.floor(t * R.gold))), [a, b] = R.rows[sy]; if (a < 0) continue;
+        const [l, r] = laneAt(y); ctx.drawImage(R.c, a, sy, b - a + 1, 1, l + gapPx, y + dy, r - l - gapPx * 2, 1.4);
+      }
+      // frente de la tecla (con el filo dorado): filas gold..fin, debajo de la línea de golpe
+      const [l, r] = laneAt(hy);
+      const fh = frontH - dy;
+      for (let y = 0; y < fh; y++) {
+        const sy = Math.min(sh - 1, R.gold + Math.floor(y / fh * (sh - R.gold))), [a, b] = R.rows[sy]; if (a < 0) continue;
+        ctx.drawImage(R.c, a, sy, b - a + 1, 1, l + gapPx, hy + y + dy, r - l - gapPx * 2, 1.4);
+      }
+      const gl = Math.max(G.keyGlow[i], G.gflame[i]);
+      if (gl > 0.05) { const x = (l + r) / 2, kw = r - l; ctx.save(); ctx.globalCompositeOperation = 'lighter'; const rg = ctx.createRadialGradient(x, hy, 2, x, hy, kw * 0.8); rg.addColorStop(0, hexA(PCOL[i], 0.5 * gl)); rg.addColorStop(1, hexA(PCOL[i], 0)); ctx.fillStyle = rg; ctx.fillRect(x - kw, hy - kw, kw * 2, kw * 2); ctx.restore(); }
+    }
+  }
   function drawPnoBg(pulse) {
     const bg = PIMG.bg;
     if (gok(bg)) { const c = cover(bg, true); ctx.drawImage(bg, c.x, c.y, c.w, c.h); ctx.fillStyle = `rgba(8,4,0,${0.18 - pulse * 0.1})`; ctx.fillRect(0, 0, W, H); }
@@ -1841,6 +1876,7 @@
       const down = Math.max(G.keyGlow[i], G.gflame[i]) > 0.35, im = PIMG[(down ? 'keyp' : 'key') + i];
       if (!gok(im)) continue; const h = kw * im.naturalHeight / im.naturalWidth; keys.push([i, im, h, down]);
     }
+    drawPKeysWarp(hy, hw); return;
     const edge = hw * zOfY(hy).p; // borde de la pista a la altura de las teclas
     for (const [i, im, h, down] of keys) {
       let x = laneX2(i, 1), w = kw;
