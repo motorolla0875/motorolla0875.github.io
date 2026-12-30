@@ -1792,27 +1792,50 @@
     let gold = Math.round(c.height * 0.74); for (let y = Math.round(c.height * 0.5); y < c.height; y++) { const o = (y * c.width + (c.width >> 1)) * 4; if (d[o] > 170 && d[o + 1] > 120 && d[o + 2] < 110) { gold = y; break; } }
     return (PKB[k] = { rows, gold, c });
   }
-  function drawPKeysWarp(hy, hw) { // teclas deformadas en perspectiva: cada tecla ocupa todo su carril y sigue las líneas por donde bajan las notas
-    const yTop = hy - hw * 0.3, frontH = hw * 0.1;
+  function rPoly(pts, r) { // polígono con esquinas redondeadas
+    ctx.beginPath();
+    for (let k = 0; k < pts.length; k++) {
+      const p0 = pts[(k + pts.length - 1) % pts.length], p1 = pts[k], p2 = pts[(k + 1) % pts.length];
+      const m0 = [(p0[0] + p1[0]) / 2, (p0[1] + p1[1]) / 2];
+      if (k === 0) ctx.moveTo(m0[0], m0[1]);
+      ctx.arcTo(p1[0], p1[1], p2[0], p2[1], r);
+    }
+    ctx.closePath();
+  }
+  function drawPKeysWarp(hy, hw) { // teclas de marfil dibujadas en perspectiva: ocupan todo el carril y se hunden hasta abajo al presionar
+    const topH = hw * 0.30, botOff = hw * 0.12, frontH = hw * 0.15, gap = Math.max(4, hw * 0.034), r = Math.max(5, hw * 0.045);
+    const laneAt = (i, y) => { const w = hw * zOfY(y).p; return [W / 2 - w + i * w / 2, W / 2 - w + (i + 1) * w / 2]; };
     for (let i = 0; i < 4; i++) {
-      const down = laneHeld(i) || Math.max(G.keyGlow[i], G.gflame[i]) > 0.6, im = PIMG[down ? 'keyp1' : 'key1']; if (!gok(im)) continue;
-      const R = keyRows(im), sh = im.naturalHeight, dy = down ? frontH * 0.8 : 0; // al presionar se hunde hasta abajo
-      const laneAt = y => { const p = zOfY(y).p, w = hw * p; return [W / 2 - w + i * w / 2, W / 2 - w + (i + 1) * w / 2]; };
-      const gapPx = 3;
-      // cara de arriba: filas 0..gold de la imagen, de yTop a hy
-      for (let y = Math.ceil(yTop); y < hy; y++) {
-        const t = (y - yTop) / (hy - yTop), sy = Math.max(0, Math.min(R.gold - 1, Math.floor(t * R.gold))), [a, b] = R.rows[sy]; if (a < 0) continue;
-        const [l, r] = laneAt(y); ctx.drawImage(R.c, a, sy, b - a + 1, 1, l + gapPx, y + dy, r - l - gapPx * 2, 1.4);
+      const gl = Math.max(G.keyGlow[i], G.gflame[i]), down = laneHeld(i) || gl > 0.6;
+      const sink = down ? frontH * 0.82 : 0, fh = frontH - sink;
+      const y0 = hy - topH + sink, y1 = hy + botOff + sink;
+      const [a0, b0] = laneAt(i, hy - topH), [a1, b1] = laneAt(i, hy + botOff);
+      const tl = [a0 + gap, y0], tr = [b0 - gap, y0], br = [b1 - gap, y1], bl = [a1 + gap, y1];
+      // sombra sobre la pista
+      ctx.save(); ctx.fillStyle = 'rgba(0,0,0,0.55)'; ctx.filter = 'blur(6px)';
+      ctx.fillRect(bl[0] + 2, y1 + fh - 4, br[0] - bl[0] - 4, 12); ctx.restore();
+      // frente de la tecla
+      if (fh > 0.5) {
+        const fg = ctx.createLinearGradient(0, y1, 0, y1 + fh);
+        fg.addColorStop(0, '#e4ddd2'); fg.addColorStop(0.5, '#d3cabd'); fg.addColorStop(1, '#b5aa9a');
+        ctx.fillStyle = fg; rPoly([[bl[0], y1 - r], [br[0], y1 - r], [br[0], y1 + fh], [bl[0], y1 + fh]], r * 0.8); ctx.fill();
       }
-      // frente de la tecla (con el filo dorado): filas gold..fin, debajo de la línea de golpe
-      const [l, r] = laneAt(hy);
-      const fh = frontH - dy;
-      for (let y = 0; y < fh; y++) {
-        const sy = Math.min(sh - 1, R.gold + Math.floor(y / fh * (sh - R.gold))), [a, b] = R.rows[sy]; if (a < 0) continue;
-        ctx.drawImage(R.c, a, sy, b - a + 1, 1, l + gapPx, hy + y + dy, r - l - gapPx * 2, 1.4);
-      }
-      const gl = Math.max(G.keyGlow[i], G.gflame[i]);
-      if (gl > 0.05) { const x = (l + r) / 2, kw = r - l; ctx.save(); ctx.globalCompositeOperation = 'lighter'; const rg = ctx.createRadialGradient(x, hy, 2, x, hy, kw * 0.8); rg.addColorStop(0, hexA(PCOL[i], 0.5 * gl)); rg.addColorStop(1, hexA(PCOL[i], 0)); ctx.fillStyle = rg; ctx.fillRect(x - kw, hy - kw, kw * 2, kw * 2); ctx.restore(); }
+      // cara de arriba
+      const tg = ctx.createLinearGradient(0, y0, 0, y1);
+      if (down) { tg.addColorStop(0, '#ffffff'); tg.addColorStop(1, '#fff3d4'); }
+      else { tg.addColorStop(0, '#f6f1e6'); tg.addColorStop(0.6, '#fbf8f1'); tg.addColorStop(1, '#efe8da'); }
+      ctx.fillStyle = tg; rPoly([tl, tr, br, bl], r); ctx.fill();
+      // brillo suave arriba y borde fino
+      ctx.save(); rPoly([tl, tr, br, bl], r); ctx.clip();
+      const hg = ctx.createLinearGradient(tl[0], 0, tr[0], 0);
+      hg.addColorStop(0, 'rgba(255,255,255,0)'); hg.addColorStop(0.5, 'rgba(255,255,255,0.35)'); hg.addColorStop(1, 'rgba(255,255,255,0)');
+      ctx.fillStyle = hg; ctx.fillRect(tl[0], y0, tr[0] - tl[0], (y1 - y0) * 0.35); ctx.restore();
+      ctx.strokeStyle = 'rgba(120,100,70,0.35)'; ctx.lineWidth = 1; rPoly([tl, tr, br, bl], r); ctx.stroke();
+      // filo dorado entre la cara de arriba y el frente
+      const gg = ctx.createLinearGradient(bl[0], 0, br[0], 0);
+      gg.addColorStop(0, '#9c7430'); gg.addColorStop(0.5, '#f3d27a'); gg.addColorStop(1, '#9c7430');
+      ctx.fillStyle = gg; ctx.fillRect(bl[0] + r * 0.5, y1 - 1, br[0] - bl[0] - r, Math.max(2, hw * 0.012));
+      if (gl > 0.05) { const x = (a1 + b1) / 2, kw = b1 - a1; ctx.save(); ctx.globalCompositeOperation = 'lighter'; const rg = ctx.createRadialGradient(x, hy, 2, x, hy, kw * 0.8); rg.addColorStop(0, hexA(PCOL[i], 0.5 * gl)); rg.addColorStop(1, hexA(PCOL[i], 0)); ctx.fillStyle = rg; ctx.fillRect(x - kw, hy - kw, kw * 2, kw * 2); ctx.restore(); }
     }
   }
   function drawPnoBg(pulse) {
