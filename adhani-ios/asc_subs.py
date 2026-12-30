@@ -6,7 +6,7 @@ BUNDLE = "com.dmithbuilds.adhani"
 BASE = "https://api.appstoreconnect.apple.com/v1"
 HERE = os.path.dirname(os.path.abspath(__file__))
 ONLY = sys.argv[1] if len(sys.argv) > 1 else "status"
-TRIAL = os.environ.get("TRIAL", "THREE_DAYS")
+TRIAL = os.environ.get("TRIAL", "ONE_WEEK")
 GROUP = "Adhani Premium"
 SUBS = [
     {"pid": "adhani_premium_anual", "name": "Adhani Premium Yearly", "period": "ONE_YEAR", "price": "19.99", "level": 1, "trial": True},
@@ -167,7 +167,32 @@ def build():
         call("PATCH", f"/builds/{bd['id']}", {"data": {"type": "builds", "id": bd["id"], "attributes": {"usesNonExemptEncryption": False}}}, ok=(200, 409))
         print("lista para TestFlight")
 
-STAGES = {"status": status, "subs": subs, "build": build}
+def trial():
+    # cambia la prueba gratis del anual: borra la que hay y crea la nueva (TRIAL) en todos los países
+    a = app_id()
+    for g in pages(f"/apps/{a}/subscriptionGroups?limit=20"):
+        for s in pages(f"/subscriptionGroups/{g['id']}/subscriptions?limit=20"):
+            if s["attributes"]["productId"] != "adhani_premium_anual": continue
+            sid = s["id"]; ofs = pages(f"/subscriptions/{sid}/introductoryOffers?limit=200")
+            d = 0
+            for o in ofs:
+                if call("DELETE", f"/subscriptionIntroductoryOffers/{o['id']}", quiet=True) is not None: d += 1
+            print("pruebas viejas borradas", d, "de", len(ofs))
+            n = 0
+            for t in territories():
+                r = call("POST", "/subscriptionIntroductoryOffers", {"data": {"type": "subscriptionIntroductoryOffers",
+                         "attributes": {"duration": TRIAL, "offerMode": "FREE_TRIAL", "numberOfPeriods": 1, "startDate": None},
+                         "relationships": {"subscription": rel("subscriptions", sid), "territory": rel("territories", t)}}}, quiet=True)
+                if r is not None: n += 1
+            print("prueba gratis", TRIAL, "en", n, "países")
+    # capturas de revisión nuevas (la pantalla cambió)
+    for g in pages(f"/apps/{a}/subscriptionGroups?limit=20"):
+        for s in pages(f"/subscriptionGroups/{g['id']}/subscriptions?limit=20"):
+            rr = call("GET", f"/subscriptions/{s['id']}/appStoreReviewScreenshot", ok=(200, 404), quiet=True)
+            if rr and rr.get("data"): call("DELETE", f"/subscriptionAppStoreReviewScreenshots/{rr['data']['id']}", quiet=True)
+    subs()
+
+STAGES = {"status": status, "subs": subs, "build": build, "trial": trial}
 for s in ONLY.split(","):
     STAGES[s]()
 print("FIN")
