@@ -1768,7 +1768,7 @@
   // efectos de show en vivo para bandas: reflectores que barren, chispas que suben, destellos con el ritmo
   const GSPK = Array.from({ length: 70 }, () => ({ x: Math.random(), y: Math.random(), v: 0.4 + Math.random(), r: Math.random(), c: Math.random() }));
   const GDUST = Array.from({ length: 50 }, () => ({ x: Math.random(), y: Math.random(), z: Math.random(), ph: Math.random() * 7 }));
-  let gtrFire = [];
+  let gtrFire = [], gfxC = null, gbgC = null, gbgK = '';
   // cada banda tiene su escenario (siempre el mismo para la misma banda)
   const GFONDOS = ['', 'estadio', 'festival', 'bar', 'terraza'], GFIMG = {};
   function fondoBanda(song) {
@@ -1780,28 +1780,37 @@
   }
   function drawGtrBg(pulse) {
     const bg = gok(G.gbg) ? G.gbg : GIMG.bg, dt = Math.min(0.05, G.__dt || 0.016), t = performance.now() / 1000;
-    if (gok(bg)) { const c = cover(bg, true); ctx.drawImage(bg, c.x, c.y, c.w, c.h); ctx.fillStyle = `rgba(10,0,30,${0.25 - pulse * 0.12})`; ctx.fillRect(0, 0, W, H); }
-    else { ctx.fillStyle = '#12052a'; ctx.fillRect(0, 0, W, H); }
+    if (gok(bg)) {
+      const k = W + 'x' + H + ':' + DPR + ':' + bg.src;
+      if (!gbgC || gbgK !== k) { const c = cover(bg, true); gbgC = document.createElement('canvas'); gbgC.width = Math.round(W * DPR); gbgC.height = Math.round(H * DPR); const b = gbgC.getContext('2d'); b.setTransform(DPR, 0, 0, DPR, 0, 0); b.drawImage(bg, c.x, c.y, c.w, c.h); gbgK = k; }
+      ctx.save(); ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.drawImage(gbgC, 0, 0); ctx.restore();
+      ctx.fillStyle = `rgba(10,0,30,${0.25 - pulse * 0.12})`; ctx.fillRect(0, 0, W, H);
+    } else { ctx.fillStyle = '#12052a'; ctx.fillRect(0, 0, W, H); }
     const fuego = G.combo >= 30 || G.fever, ritmo = Math.min(1, (G.combo || 0) / 40);
-    ctx.save(); ctx.globalCompositeOperation = 'lighter';
-    // reflectores desde arriba que barren el escenario
+    // las luces (reflectores y destello) se dibujan en un lienzo chico (1/4 del tamaño) y se agrandan:
+    // como son suaves se ven igual, pero cuestan ~16 veces menos que pintarlas a tamaño completo
+    const q = 0.25, fw = Math.max(1, Math.round(W * q)), fh = Math.max(1, Math.round(H * q));
+    if (!gfxC || gfxC.width !== fw || gfxC.height !== fh) { gfxC = document.createElement('canvas'); gfxC.width = fw; gfxC.height = fh; }
+    const x = gfxC.getContext('2d'); x.setTransform(1, 0, 0, 1, 0, 0); x.clearRect(0, 0, fw, fh); x.setTransform(q, 0, 0, q, 0, 0);
+    x.globalCompositeOperation = 'lighter';
     const COLS = fuego ? ['255,120,40', '255,60,140', '255,200,80', '255,90,60'] : ['255,60,220', '70,220,255', '170,90,255', '255,90,200'];
     for (let i = 0; i < 4; i++) {
       const ox = W * (0.12 + i * 0.25), oy = -H * 0.02, ang = Math.sin(t * (0.5 + i * 0.13) + i * 1.7) * 0.55, len = H * 0.95, ww = W * 0.11;
       const a = 0.07 + pulse * 0.13 + ritmo * 0.04;
-      ctx.save(); ctx.translate(ox, oy); ctx.rotate(ang);
-      const lg = ctx.createLinearGradient(0, 0, 0, len); lg.addColorStop(0, `rgba(${COLS[i]},${a * 2.2})`); lg.addColorStop(1, `rgba(${COLS[i]},0)`);
-      ctx.fillStyle = lg; ctx.beginPath(); ctx.moveTo(-4, 0); ctx.lineTo(4, 0); ctx.lineTo(ww, len); ctx.lineTo(-ww, len); ctx.closePath(); ctx.fill();
-      ctx.restore();
-      const fg = ctx.createRadialGradient(ox, 4, 0, ox, 4, 26 + pulse * 18); fg.addColorStop(0, `rgba(255,255,255,${0.5 + pulse * 0.4})`); fg.addColorStop(0.3, `rgba(${COLS[i]},${0.4 + pulse * 0.3})`); fg.addColorStop(1, `rgba(${COLS[i]},0)`);
-      ctx.fillStyle = fg; ctx.fillRect(ox - 50, -40, 100, 100);
+      x.save(); x.translate(ox, oy); x.rotate(ang);
+      const lg = x.createLinearGradient(0, 0, 0, len); lg.addColorStop(0, `rgba(${COLS[i]},${a * 2.2})`); lg.addColorStop(1, `rgba(${COLS[i]},0)`);
+      x.fillStyle = lg; x.beginPath(); x.moveTo(-4, 0); x.lineTo(4, 0); x.lineTo(ww, len); x.lineTo(-ww, len); x.closePath(); x.fill();
+      x.restore();
+      const fg = x.createRadialGradient(ox, 4, 0, ox, 4, 26 + pulse * 18); fg.addColorStop(0, `rgba(255,255,255,${0.5 + pulse * 0.4})`); fg.addColorStop(0.3, `rgba(${COLS[i]},${0.4 + pulse * 0.3})`); fg.addColorStop(1, `rgba(${COLS[i]},0)`);
+      x.fillStyle = fg; x.fillRect(ox - 50, -40, 100, 100);
     }
-    // destello del escenario con cada golpe
-    if (pulse > 0.01) {
+    if (pulse > 0.01) { // destello del escenario con cada golpe
       const c = fuego ? '255,110,40' : (Math.floor(t * 0.5) % 2 ? '70,200,255' : '255,60,220');
-      const rg = ctx.createRadialGradient(W / 2, H * 0.22, 0, W / 2, H * 0.22, W * 0.95); rg.addColorStop(0, `rgba(${c},${pulse * 0.3})`); rg.addColorStop(1, 'rgba(0,0,0,0)');
-      ctx.fillStyle = rg; ctx.fillRect(0, 0, W, H);
+      const rg = x.createRadialGradient(W / 2, H * 0.22, 0, W / 2, H * 0.22, W * 0.95); rg.addColorStop(0, `rgba(${c},${pulse * 0.3})`); rg.addColorStop(1, 'rgba(0,0,0,0)');
+      x.fillStyle = rg; x.fillRect(0, 0, W, H);
     }
+    ctx.save(); ctx.globalCompositeOperation = 'lighter';
+    ctx.drawImage(gfxC, 0, 0, W, H);
     // polvo y humo con luz flotando
     GDUST.forEach(d => {
       d.y -= dt * (0.01 + d.z * 0.02); d.x += Math.sin(t * 0.6 + d.ph) * dt * 0.01; if (d.y < -0.05) { d.y = 1.05; d.x = Math.random(); }
