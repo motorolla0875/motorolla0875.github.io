@@ -1536,6 +1536,18 @@
     else { ctx.fillStyle = '#12052a'; ctx.fillRect(0, 0, W, H); }
     if (G.slow > 0.05) { ctx.fillStyle = `rgba(255,20,40,${G.slow * 0.16})`; ctx.fillRect(0, 0, W, H); }
   }
+  let FMIPS = null;
+  function fretMips() { // versiones de la textura del diapasón cada vez más chicas y suaves (como hacen los juegos 3D)
+    if (FMIPS) return FMIPS; const tex = GIMG.fret; if (!gok(tex)) return null;
+    FMIPS = []; let src = tex, w = tex.naturalWidth, h = tex.naturalHeight;
+    for (let k = 0; k < 5; k++) {
+      const c = document.createElement('canvas'); c.width = Math.round(w); c.height = Math.round(h); const x = c.getContext('2d');
+      x.imageSmoothingEnabled = true; try { x.imageSmoothingQuality = 'high'; } catch (e) {}
+      if (k === 0) { try { x.filter = 'blur(0.6px)'; } catch (e) {} }
+      x.drawImage(src, 0, 0, c.width, c.height); FMIPS.push(c); src = c; w /= 2; h /= 2;
+    }
+    return FMIPS;
+  }
   function zOfY(y) { // inversa de proj(): de la altura en pantalla a la profundidad
     const pmin = 1 / (1 + P.K), ho = P.horizon(), hy = P.hitY();
     const p = pmin + (y - ho) / (hy - ho) * (1 - pmin); return { p, z: (1 / p - 1) / P.K };
@@ -1544,13 +1556,17 @@
     const T = G.travel, hy = P.hitY(), hw = P.half(), ho = P.horizon(), beat = G.song.unit, BW = 1.12;
     const top = proj(1);
     // diapasón: la textura de Gemini en perspectiva, una franja por fila; un traste por tiempo
-    const tex = GIMG.fret;
-    if (gok(tex)) {
-      const tw = tex.naturalWidth, th = tex.naturalHeight, step = LOWQ ? 3 : 2;
+    const mips = fretMips();
+    if (mips) {
+      // cada fila toma de la textura justo el pedazo que le corresponde (y de una versión más chica si está lejos): así la malla no hace "rayas" al ir rápido
+      const step = LOWQ ? 3 : 2; ctx.imageSmoothingEnabled = true; try { ctx.imageSmoothingQuality = 'high'; } catch (e) {}
       for (let y = Math.floor(top.y); y < H; y += step) {
-        const q = zOfY(y + step / 2), w = hw * q.p * BW;
+        const q = zOfY(y + step / 2), q2 = zOfY(y + step), w = hw * q.p * BW;
+        const m = mips.find(c => c.width <= w * 2.2) || mips[mips.length - 1], tw = m.width, th = m.height;
         let v = ((st + q.z * T) / beat) % 1; if (v < 0) v += 1;
-        const sy = (1 - v) * th; ctx.globalAlpha = Math.min(1, Math.max(0, (1 - q.z) * 2.2)); ctx.drawImage(tex, 0, Math.min(th - 1, sy), tw, 1, W / 2 - w, y, w * 2, step + 0.6);
+        const span = Math.min(th * 0.5, Math.max(1, Math.abs(q.z - q2.z) * T / beat * th));
+        let sy = (1 - v) * th - span / 2; if (sy < 0) sy += th; if (sy + span > th) sy = th - span;
+        ctx.globalAlpha = Math.min(1, Math.max(0, (1 - q.z) * 2.2)); ctx.drawImage(m, 0, sy, tw, span, W / 2 - w, y, w * 2, step + 0.6);
       }
       ctx.globalAlpha = 1;
     }
