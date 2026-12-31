@@ -74,17 +74,21 @@ def es_ip(host):
     except ValueError: return False
 
 
+YT_DEBUG = []
 def yt_vivo(url):
     """Devuelve el id del video en vivo de un canal de YouTube (o None)."""
     try:
-        _, d = bajar(url, 15, {"Accept-Language": "es-AR,es;q=0.9", "Cookie": "CONSENT=YES+1; SOCS=CAI"})
+        r, d = bajar(url, 15, {"Accept-Language": "es-AR,es;q=0.9", "Cookie": "CONSENT=YES+cb.20210328-17-p0.es+FX+000; SOCS=CAESEwgDEgk0ODE3Nzk3MjQaAmVzIAEaBgiA_LyaBg"})
         s = d.decode("utf-8", "replace")
-        if '"isLiveNow":true' not in s and '"isLive":true' not in s: return None
-        m = re.search(r'<link rel="canonical" href="https://www\.youtube\.com/watch\?v=([\w-]{11})"', s)
-        if not m: return None
+        vivo = any(x in s for x in ('"isLiveNow":true', '"isLive":true', '"isLiveContent":true', 'hlsManifestUrl'))
+        m = (re.search(r'<link rel="canonical" href="https://www\.youtube\.com/watch\?v=([\w-]{11})"', s)
+             or re.search(r'"videoDetails":\{"videoId":"([\w-]{11})"', s))
+        if len(YT_DEBUG) < 6: YT_DEBUG.append((url, r.geturl()[:80], len(s), vivo, bool(m), "consent" in r.geturl()))
+        if not (vivo and m): return None
         if '"playableInEmbed":false' in s: return None
         return m.group(1)
-    except Exception:
+    except Exception as e:
+        if len(YT_DEBUG) < 6: YT_DEBUG.append((url, "error", str(e)[:80]))
         return None
 
 
@@ -151,6 +155,7 @@ def canales():
         if r["t"] == "yt": item["v"] = r["v"]
         else: item["u"] = c["url"]
         out.append(item)
+    for x in YT_DEBUG: print("yt:", x)
     print(f"canales: {len(lista)} en Free-TV, {len(cand)} pasan el filtro, {len(out)} andan")
     return out
 
@@ -218,7 +223,12 @@ def peliculas():
             print("falló búsqueda", q, e)
     print("películas candidatas:", len(docs))
 
+    PROHIBIDO = ("sex", "nudis", "nude", "burlesque", "strip", "erotic", "marihuana", "marijuana", "reefer",
+                 "cocaine", "narcotic", "dope", "hitler", "nazi", "propaganda", "triumph of the will", "kkk")
+
     def armar(d):
+        t = (texto(d.get("title")) + " " + texto(d.get("subject"))).lower()
+        if any(x in t for x in PROHIBIDO): return None
         a = ia_archivo(d["identifier"])
         if not a: return None
         suj = texto(d.get("subject")).lower() + " " + texto(d.get("title")).lower()
