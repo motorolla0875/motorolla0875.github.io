@@ -70,6 +70,9 @@ jobs:
           $B -c "Add :NSBonjourServices array" $P || true
           $B -c "Add :NSBonjourServices:0 string _googlecast._tcp" $P
           $B -c "Add :NSBonjourServices:1 string _CC1AD845._googlecast._tcp" $P
+          # el SDK de Google Cast menciona micrófono y bluetooth por dentro (la app no los usa, pero Apple pide el texto)
+          $B -c "Add :NSMicrophoneUsageDescription string Mi Tele no usa el micrófono. Lo pide el sistema de Chromecast." $P || true
+          $B -c "Add :NSBluetoothAlwaysUsageDescription string Mi Tele puede usar bluetooth para encontrar tu Chromecast." $P || true
           # seguir sonando con la pantalla bloqueada
           $B -c "Add :UIBackgroundModes array" $P || true
           $B -c "Add :UIBackgroundModes:0 string audio" $P || true
