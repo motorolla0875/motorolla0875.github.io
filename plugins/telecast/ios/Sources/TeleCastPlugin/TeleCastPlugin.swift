@@ -13,7 +13,8 @@ public class TeleCastPlugin: CAPPlugin, CAPBridgedPlugin, GCKSessionManagerListe
         CAPPluginMethod(name: "elegir", returnType: CAPPluginReturnPromise),
         CAPPluginMethod(name: "cargar", returnType: CAPPluginReturnPromise),
         CAPPluginMethod(name: "cortar", returnType: CAPPluginReturnPromise),
-        CAPPluginMethod(name: "relevo", returnType: CAPPluginReturnPromise)
+        CAPPluginMethod(name: "relevo", returnType: CAPPluginReturnPromise),
+        CAPPluginMethod(name: "subir", returnType: CAPPluginReturnPromise)
     ]
 
     private var listo = false
@@ -77,7 +78,16 @@ public class TeleCastPlugin: CAPPlugin, CAPBridgedPlugin, GCKSessionManagerListe
         }
     }
 
+    // el celular baja el canal y lo sube a dmith.app para el Chromecast (link https)
+    @objc func subir(_ call: CAPPluginCall) {
+        guard let u = call.getString("url") else { call.reject("sin url"); return }
+        Subida.shared.arrancar(fuente: u, ref: call.getString("ref"), ua: call.getString("ua")) { link in
+            if let l = link { call.resolve(["url": l]) } else { call.reject("no se pudo subir esta señal") }
+        }
+    }
+
     @objc func cortar(_ call: CAPPluginCall) {
+        Subida.shared.parar()
         Relevo.shared.dormir()
         DispatchQueue.main.async {
             GCKCastContext.sharedInstance().sessionManager.endSessionAndStopCasting(true)
@@ -100,6 +110,7 @@ public class TeleCastPlugin: CAPPlugin, CAPBridgedPlugin, GCKSessionManagerListe
         b.contentType = "application/x-mpegurl"
         b.streamType = .live
         b.hlsSegmentFormat = .TS
+        b.hlsVideoSegmentFormat = .MPEG2TS
         b.metadata = meta
         let op = GCKMediaLoadOptions()
         op.autoplay = true
@@ -139,6 +150,7 @@ public class TeleCastPlugin: CAPPlugin, CAPBridgedPlugin, GCKSessionManagerListe
         notifyListeners("sesion", data: info())
     }
     public func sessionManager(_ sessionManager: GCKSessionManager, didEnd session: GCKCastSession, withError error: Error?) {
+        Subida.shared.parar()
         Relevo.shared.dormir()
         notifyListeners("sesion", data: info())
     }
