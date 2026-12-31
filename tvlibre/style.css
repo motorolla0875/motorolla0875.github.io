@@ -125,7 +125,7 @@ main{padding:8px 0 30px;max-width:1500px;margin:0 auto}
 
 /* celular: menú abajo, como una app */
 @media (max-width:760px){
-  #top{padding:calc(var(--sa-t) + 8px) 14px 8px}
+  #top{padding:calc(var(--sa-t) + 8px) 14px 8px;backdrop-filter:none;-webkit-backdrop-filter:none;background:var(--fondo)}
   #nav{position:fixed;left:0;right:0;bottom:0;margin:0;justify-content:space-around;background:rgba(15,27,45,.97);border-top:1px solid var(--linea);padding:6px 6px calc(var(--sa-b) + 6px);z-index:30}
   #nav button{flex-direction:column;gap:3px;padding:6px 10px;font-size:11px;background:none!important}
   #nav button.on{color:var(--senal)}

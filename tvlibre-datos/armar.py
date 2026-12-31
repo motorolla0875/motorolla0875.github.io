@@ -81,9 +81,11 @@ def yt_vivo(url):
         r, d = bajar(url, 15, {"Accept-Language": "es-AR,es;q=0.9", "Cookie": "CONSENT=YES+cb.20210328-17-p0.es+FX+000; SOCS=CAESEwgDEgk0ODE3Nzk3MjQaAmVzIAEaBgiA_LyaBg"})
         s = d.decode("utf-8", "replace")
         vivo = any(x in s for x in ('"isLiveNow":true', '"isLive":true', '"isLiveContent":true', 'hlsManifestUrl'))
-        m = (re.search(r'<link rel="canonical" href="https://www\.youtube\.com/watch\?v=([\w-]{11})"', s)
-             or re.search(r'"videoDetails":\{"videoId":"([\w-]{11})"', s))
-        if len(YT_DEBUG) < 6: YT_DEBUG.append((url, r.geturl()[:80], len(s), vivo, bool(m), "consent" in r.geturl()))
+        m = (re.search(r'rel="canonical" href="https://(?:www|m)\.youtube\.com/watch\?v=([\w-]{11})', s)
+             or re.search(r'og:url" content="https://(?:www|m)\.youtube\.com/watch\?v=([\w-]{11})', s)
+             or re.search(r'"videoDetails":\{"videoId":"([\w-]{11})"', s)
+             or re.search(r'"currentVideoEndpoint":\{[^{}]*?"videoId":"([\w-]{11})"', s))
+        if len(YT_DEBUG) < 14 and any(k in url for k in ('todonoticias','c5n','TVPublica','Euronews','A24','LaNacion')): YT_DEBUG.append((url, r.geturl()[:80], len(s), vivo, bool(m), "consent" in r.geturl()))
         if not (vivo and m): return None
         if '"playableInEmbed":false' in s: return None
         return m.group(1)
