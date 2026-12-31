@@ -7,10 +7,10 @@
 <title>Uma Hairstyles</title>
 <link rel="icon" href="img/uma.webp">
 <style>
-:root{--pink:#ff5fa8;--pink2:#ffd1e6;--lila:#b48cff;--ink:#4a2650;--cream:#fff7fb}
+:root{--banner:0px;--pink:#ff5fa8;--pink2:#ffd1e6;--lila:#b48cff;--ink:#4a2650;--cream:#fff7fb}
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent;user-select:none;-webkit-user-select:none}
 html,body{margin:0;height:100%;overflow:hidden;background:#f3c4de;font-family:"Baloo 2","Nunito","Trebuchet MS",system-ui,sans-serif;color:var(--ink)}
-#app{position:fixed;inset:0;max-width:520px;margin:0 auto;overflow:hidden;background:#f3c4de}
+#app{position:fixed;inset:0 0 var(--banner) 0;max-width:520px;margin:0 auto;overflow:hidden;background:#f3c4de}
 canvas#stage{position:absolute;inset:0;width:100%;height:100%;touch-action:none}
 .screen{position:absolute;inset:0;display:none}
 .screen.on{display:block}
@@ -321,14 +321,38 @@ const today=()=>new Date().toISOString().slice(0,10);
 // En el celular (app de Android) se usa el video con premio de AdMob; en la web, un video de prueba de 3 segundos.
 // AHORA ES EL BLOQUE DE PRUEBA DE GOOGLE. Para producción: poner el bloque bonificado real de AdMob.
 // Bloque real de AdMob (cuenta dmith.builds, app Uma Hairstyles ca-app-pub-2217401957684585~1536602930)
-const ADS={premio:"ca-app-pub-2217401957684585/7870222785"};
+// Intersticial y banner creados el 31/12/2026 en la misma app de AdMob
+const ADS={premio:"ca-app-pub-2217401957684585/7870222785",inter:"ca-app-pub-2217401957684585/9619465873",banner:"ca-app-pub-2217401957684585/4385595691"};
 const AM=()=>{const C=window.Capacitor;return C&&C.isNativePlatform&&C.isNativePlatform()&&C.getPlatform()==="android"&&C.Plugins&&C.Plugins.AdMob?C.Plugins.AdMob:null};
 let premioCargado=false,adsListos=false;
 function cargarPremio(){const M=AM();if(!M||!adsListos)return;M.prepareRewardVideoAd({adId:ADS.premio}).then(()=>{premioCargado=true}).catch(()=>{premioCargado=false;setTimeout(cargarPremio,30000)})}
 async function arrancarAnuncios(){const M=AM();if(!M)return;
   try{const ci=await M.requestConsentInfo();if(ci&&ci.isConsentFormAvailable&&ci.status==="REQUIRED")await M.showConsentForm()}catch(e){}
   try{await M.initialize({tagForChildDirectedTreatment:true,tagForUnderAgeOfConsent:true,maxAdContentRating:"G"})}catch(e){return}
-  adsListos=true;cargarPremio()}
+  adsListos=true;
+  // banner abajo todo el tiempo: el juego se achica para que no lo tape
+  try{M.addListener("bannerAdSizeChanged",z=>{document.documentElement.style.setProperty("--banner",(z&&z.height?z.height:0)+"px");setTimeout(resize,50)})}catch(e){}
+  M.showBanner({adId:ADS.banner,adSize:"ADAPTIVE_BANNER",position:"BOTTOM_CENTER",margin:0}).catch(()=>{});
+  cargarPremio();cargarInter()}
+/* ============ intersticial ============ */
+// Sale al tocar Jugar, al elegir un nivel, al terminar el pedido y al tocar Siguiente o Repetir,
+// pero nunca dos seguidos: tiene que pasar al menos ESPERA_INTER entre uno y otro (regla de AdMob).
+const ESPERA_INTER=45000;
+let interCargado=false,enInter=false,ultInter=0;
+function cargarInter(){const M=AM();if(!M||!adsListos)return;M.prepareInterstitial({adId:ADS.inter}).then(()=>{interCargado=true}).catch(()=>{interCargado=false;setTimeout(cargarInter,30000)})}
+async function conAnuncio(seguir){
+  const M=AM();
+  if(!M||!adsListos||enInter||Date.now()-ultInter<ESPERA_INTER||!interCargado){if(M&&adsListos&&!interCargado)cargarInter();seguir();return}
+  enInter=true;const was=musNow;Object.values(MUS).forEach(m=>m.pause());
+  let fin=false;const hs=[];
+  const terminar=()=>{if(fin)return;fin=true;hs.forEach(h=>{try{h.remove()}catch(e){}});enInter=false;ultInter=Date.now();interCargado=false;cargarInter();if(was)music(was);seguir()};
+  try{
+    hs.push(await M.addListener("onInterstitialAdDismissed",terminar));
+    hs.push(await M.addListener("onInterstitialAdFailedToShow",terminar));
+    M.showInterstitial().catch(terminar);
+  }catch(e){terminar()}
+  setTimeout(terminar,90000);
+}
 arrancarAnuncios();
 function rewardVideo(){
   const was=musNow;Object.values(MUS).forEach(m=>m.pause());stopLoop();
@@ -337,7 +361,7 @@ function rewardVideo(){
     const t=setInterval(()=>{n--;$("#adv-n").textContent=n;if(n<=0){clearInterval(t);v.classList.remove("on");if(was)music(was);res(true)}},1000)});
   return new Promise(async ok=>{
     let dado=false,fin=false;const hs=[];
-    const terminar=r=>{if(fin)return;fin=true;hs.forEach(h=>{try{h.remove()}catch(e){}});premioCargado=false;cargarPremio();if(was)music(was);ok(r)};
+    const terminar=r=>{if(fin)return;fin=true;ultInter=Date.now();hs.forEach(h=>{try{h.remove()}catch(e){}});premioCargado=false;cargarPremio();if(was)music(was);ok(r)};
     try{
       if(!premioCargado)await M.prepareRewardVideoAd({adId:ADS.premio});
       hs.push(await M.addListener("onRewardedVideoAdReward",()=>{dado=true}));
@@ -597,6 +621,7 @@ function finishLevel(){
   if(st===0)SND.bad(); else {sfx("gana");setTimeout(()=>sfx("monedas"),300+st*350)}
   $("#r-next").style.display=st>0&&G.n<LEVELS.length?"":"none";
   updCoins();
+  setTimeout(()=>{if($("#result").classList.contains("on")&&!$("#modal").classList.contains("on"))conAnuncio(()=>{})},300+st*350+900);
 }
 /* pedir calificación: tras un nivel con 3 estrellas (desde el nivel 4), hasta que toque Calificar; máx. 1 vez por día */
 const STORE_URL="https://play.google.com/store/apps/details?id=com.dmithbuilds.umabeautysalon";
@@ -628,8 +653,8 @@ $("#r-fix").onclick=async()=>{if(!(await rewardVideo()))return;
   drawOrder($("#r-got"),G.L.c,G.L.style,G.L.color,G.L.acc);
   $("#r-title").textContent=T.perfect;[...$("#r-stars").children].forEach((s,i)=>setTimeout(()=>{s.classList.add("on");SND.star(i)},i*200));
   $("#r-coins").innerHTML=coinTxt("+"+G.got);$("#r-next").style.display=G.n<LEVELS.length?"":"none";sfx("gana");resultExtras()};
-$("#r-retry").onclick=()=>{hide("result");newGame(G.n)};
-$("#r-next").onclick=()=>{hide("result");newGame(G.n+1)};
+$("#r-retry").onclick=()=>{hide("result");const n=G.n;conAnuncio(()=>newGame(n))};
+$("#r-next").onclick=()=>{hide("result");const n=G.n+1;conAnuncio(()=>newGame(n))};
 
 /* ============ pantallas ============ */
 function show(id,overlay){if(!overlay)document.querySelectorAll(".screen").forEach(s=>s.classList.remove("on"));$("#"+id).classList.add("on")}
@@ -654,10 +679,10 @@ function renderLevels(){
     b.innerHTML=early?`<img class="vid" src="img/u-video.webp" alt=""><small>${n}</small>`:lock?"🔒":`${n}<small>${"★".repeat(S.stars[n]||0)}${"☆".repeat(3-(S.stars[n]||0))}</small>`;
     if(early)b.onclick=()=>{SND.pop();modal(`<img class="ico" src="img/${ZONE(n)}.webp" alt="" style="width:130px;height:190px;object-fit:cover;border-radius:16px"><h3>${T.zoneT}</h3><p>${T.zoneD}</p><div class="col" id="m-c"></div>`);
       $("#m-c").appendChild(vbtn(T.watch,async()=>{closeModal();if(await rewardVideo()){S.unlocked=n;save();sfx("compra");toast(T.unlocked);renderLevels()}}))};
-    if(!lock)b.onclick=()=>{SND.pop();newGame(n)};g.appendChild(b)});
+    if(!lock)b.onclick=()=>{SND.pop();conAnuncio(()=>newGame(n))};g.appendChild(b)});
   show("levels");
 }
-$("#b-play").onclick=()=>{ac();SND.pop();music("game");newGame(Math.min(S.unlocked,LEVELS.length))};
+$("#b-play").onclick=()=>{ac();SND.pop();conAnuncio(()=>{music("game");newGame(Math.min(S.unlocked,LEVELS.length))})};
 $("#b-levels").onclick=()=>{ac();SND.pop();music("menu");renderLevels()};
 $("#b-mus").onclick=()=>{musOn=!musOn;S.music=musOn;save();$("#b-mus").textContent=musOn?"🎵":"🔇";music(musNow||"menu")};
 function updChest(){const ok=S.chestDay!==today();$("#b-chest").style.display=ok?"":"none"}
