@@ -172,10 +172,24 @@ async function ver(c) {
   lista = fuentes(c, false); intento = 0;
   probar();
 }
-function probar() {
+// Algunas señales oficiales (Telefe) no son el video: son una página que devuelve el link del video.
+// En la app del iPhone se pide desde el celular (Argentina), sin el bloqueo del navegador.
+async function resolverOficial(url) {
+  if (!NATIVO || !/\/Api\/|GetSourceUrl/i.test(url)) return url;
+  try {
+    const H = Capacitor.Plugins.CapacitorHttp;
+    const r = await H.request({ url, method: "GET", responseType: "text", headers: { "User-Agent": navigator.userAgent, "Referer": "https://mitelefe.com/" } });
+    const txt = typeof r.data === "string" ? r.data : JSON.stringify(r.data);
+    if (txt.trim().startsWith("#EXTM3U")) return r.url || url;
+    const m = txt.replace(/\\\//g, "/").match(/https?:\/\/[^"'\s<>]+?\.m3u8[^"'\s<>]*/);
+    return m ? m[0] : url;
+  } catch (e) { return url; }
+}
+async function probar() {
   pararVideo();
   if (intento >= lista.length) return fallo();
   const f = lista[intento];
+  if (f.tipo === "dir" && !f.resuelto) { f.url = await resolverOficial(f.url); f.resuelto = true; if (lista[intento] !== f) return; }
   $("pSenal").textContent = `Señal ${intento + 1}/${lista.length}`;
   $("pNom").textContent = actual.n + (f.n ? " · " + f.n : "");
   $("pCargando").hidden = false; $("pNegro").hidden = true;
@@ -288,7 +302,7 @@ const CastNativo = (() => {
     if (i >= urls.length) return Promise.reject("fallo");
     const f = urls[i];
     if (i > 0) aviso(`Probando otra señal en la tele (${i + 1}/${urls.length})…`, 4000);
-    const link = f.subir ? P.subir({ url: f.subir, ref: f.ref, ua: f.ua }).then(r => r.url)
+    const link = f.subir ? resolverOficial(f.subir).then(u2 => P.subir({ url: u2, ref: f.ref, ua: f.ua })).then(r => r.url)
                : f.relevo ? P.relevo({ url: f.relevo, ref: f.ref, ua: f.ua }).then(r => r.url) : Promise.resolve(f.url);
     return link.catch(() => null).then(u => u ? P.cargar({ url: u, titulo: c.n, sub: c.sub || NOMBRE_GRUPO[c.g] || "En vivo", imagen: c.l || "", tipo: f.tipo || c.tipo || "" })
       .then(e => { est = e; })
