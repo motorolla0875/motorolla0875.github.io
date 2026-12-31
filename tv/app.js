@@ -21,7 +21,7 @@ let enTele = null;                                  // canal que se está viendo
 let elegido = null;                                 // canal de la hoja abierta
 
 // ---------- arranque ----------
-fetch("canales.json?v=2").then(r => r.json()).then(d => {
+fetch("canales.json?v=3").then(r => r.json()).then(d => {
   CANALES = d; d.forEach(c => POR_ID[c.id] = c);
   pintar();
 });
@@ -128,7 +128,7 @@ function fuentes(c, paraTele) {
     const malVideo = (e && e[0] && !VIDEO_OK.test(e[2])) || sinVideo[c.id + "|" + i];
     let base = !e ? 2 : e[0] ? 0 : 3;                  // 0 anda, 2 sin probar, 3 caída
     const ms = e && e[0] ? e[1] : 9e9;
-    const add = (url, tipo, extra) => cand.push({ url, key: i + ":" + tipo, i, tipo, orden: base + extra, ms });
+    const add = (url, tipo, extra) => cand.push({ url, key: i + ":" + tipo, i, tipo, orden: base + extra, ms, n: u.n });
     if (malVideo) { if (pasadorOK) add(conv, "conv", 0.5); return; }
     const directo = !u.p && u.t !== "yt" && u.u.startsWith("https://");
     if (paraTele) { if (pasadorOK) add(prox, "prox", 0); else if (directo) add(u.u, "dir", 0); if (pasadorOK) add(conv, "conv", 4); }
@@ -154,6 +154,7 @@ function probar() {
   if (intento >= lista.length) return fallo();
   const f = lista[intento];
   $("pSenal").textContent = `Señal ${intento + 1}/${lista.length}`;
+  $("pNom").textContent = actual.n + (f.n ? " · " + f.n : "");
   $("pCargando").hidden = false; $("pNegro").hidden = true;
   clearTimeout(vigia); vigia = setTimeout(siguiente, f.tipo === "conv" ? 35000 : 15000);
   if (vid.canPlayType("application/vnd.apple.mpegurl")) { vid.src = f.url; vid.play().catch(() => {}); }
