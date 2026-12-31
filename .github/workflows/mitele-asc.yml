@@ -1,0 +1,22 @@
+name: App Store Connect - Mi Tele
+on:
+  workflow_dispatch:
+    inputs:
+      que:
+        description: "etapas: bundle, findapp, grupo, build"
+        default: "bundle"
+permissions:
+  contents: read
+jobs:
+  asc:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          sparse-checkout: mitele-ios
+      - run: pip install pyjwt cryptography requests
+      - env:
+          ASC_KEY_ID: ${{ secrets.ASC_KEY_ID }}
+          ASC_ISSUER_ID: ${{ secrets.ASC_ISSUER_ID }}
+          ASC_KEY_P8: ${{ secrets.ASC_KEY_P8 }}
+        run: python3 mitele-ios/asc.py "${{ github.event.inputs.que }}"
