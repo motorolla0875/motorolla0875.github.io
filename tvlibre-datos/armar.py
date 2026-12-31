@@ -225,19 +225,40 @@ def texto(x):
     return re.sub(r"\s+", " ", x).strip()
 
 
+PERSONAJES = [("popeye", "Popeye"), ("betty boop", "Betty Boop"), ("superman", "Superman"),
+              ("bugs bunny", "Looney Tunes"), ("daffy", "Looney Tunes"), ("porky", "Looney Tunes"),
+              ("looney", "Looney Tunes"), ("merrie melod", "Looney Tunes"), ("felix", "El Gato Félix"),
+              ("mighty mouse", "Super Ratón"), ("woody", "El Pájaro Loco"), ("casper", "Casper"),
+              ("little lulu", "La Pequeña Lulú"), ("tom and jerry", "Tom y Jerry (Van Beuren)"),
+              ("color classic", "Color Classics"), ("private snafu", "Private Snafu")]
+
+
 def peliculas():
     docs = []
     vistos = set()
+    M = "mediatype:movies"
+    ES = "(language:spa OR language:spanish OR language:español OR language:espanol OR language:castellano)"
+    DIB = "(collection:classic_cartoons OR collection:animationandcartoons)"
     consultas = [
-        ("collection:feature_films AND mediatype:movies", 900, None),
-        ("collection:silent_films AND mediatype:movies", 150, "mudo"),
-        ("collection:classic_cartoons AND mediatype:movies", 150, "dibujos"),
-        ("collection:film_noir AND mediatype:movies", 120, "policial"),
-        ("collection:SciFi_Horror AND mediatype:movies", 150, None),
+        # cine en español (colecciones curadas de dominio público)
+        (f"{ES} AND (collection:feature_films OR collection:silent_films OR collection:film_noir OR collection:SciFi_Horror OR collection:classic_tv) AND {M}", 400, None),
+        (f"{ES} AND collection:moviesandfilms AND {M} AND year:[1900 TO 1959]", 200, None),
+        # cine en inglés
+        (f"collection:feature_films AND {M}", 1200, None),
+        (f"collection:silent_films AND {M}", 200, "mudo"),
+        (f"collection:film_noir AND {M}", 150, "policial"),
+        (f"collection:SciFi_Horror AND {M}", 200, None),
+        # dibujos animados clásicos, de todo tipo
+        (f"collection:classic_cartoons AND {M}", 1000, "dibujos"),
     ]
+    for personaje in ["popeye", "betty boop", "superman", "bugs bunny", "daffy duck", "porky pig", "felix the cat",
+                      "mighty mouse", "woody woodpecker", "casper", "little lulu", "tom and jerry", "color classics",
+                      "merrie melodies", "looney tunes", "fleischer", "van beuren", "noveltoons", "terrytoons",
+                      "gabby", "raggedy ann", "andy panda", "heckle and jeckle", "private snafu", "ub iwerks", "flip the frog"]:
+        consultas.append((f'{DIB} AND {M} AND (title:"{personaje}" OR subject:"{personaje}")', 120, "dibujos"))
     for q, n, forz in consultas:
         try:
-            for d in ia_buscar(q, n):
+            for d in ia_buscar(q, n, "identifier,title,year,description,downloads,subject,collection,runtime,language"):
                 if d["identifier"] in vistos: continue
                 vistos.add(d["identifier"]); d["_forz"] = forz; docs.append(d)
         except Exception as e:
@@ -261,13 +282,19 @@ def peliculas():
         if not gen and y.isdigit() and int(y) < 1929: gen = "mudo"
         desc = texto(d.get("description"))
         if len(desc) > 420: desc = desc[:417].rsplit(" ", 1)[0] + "…"
-        return {"id": d["identifier"], "n": texto(d.get("title"))[:90], "y": y, "g": gen or "drama",
-                "d": desc, "a": a, "dl": int(d.get("downloads") or 0)}
+        lg = texto(d.get("language")).lower()
+        idioma = "es" if re.search(r"\b(spa|spanish|español|espanol|castellano)\b", lg) else ("en" if (not lg or re.search(r"\b(eng|english|en)\b", lg)) else "otro")
+        r = {"id": d["identifier"], "n": texto(d.get("title"))[:90], "y": y, "g": gen or "drama",
+             "d": desc, "a": a, "dl": int(d.get("downloads") or 0), "l": idioma}
+        if gen == "dibujos":
+            for clave, nombre in PERSONAJES:
+                if clave in suj: r["s"] = nombre; break
+        return r
 
     with ThreadPoolExecutor(16) as ex:
         res = [r for r in ex.map(armar, docs) if r]
     res.sort(key=lambda r: -r["dl"])
-    print("películas que se pueden ver:", len(res))
+    print("películas que se pueden ver:", len(res), "| español:", sum(r["l"] == "es" for r in res), "| dibujos:", sum(r["g"] == "dibujos" for r in res))
     return res
 
 
