@@ -231,7 +231,9 @@ const PREM_STK=["corona","diamante","perla","gatito"];
 const GEMS=[],PREM_GEMS=[]; // se completan si están las imágenes de gemas
 const PRICE_C=60,PRICE_F=80,PRICE_S=50;
 const isPremColor=c=>!!SPECIAL[c];
-const owns=id=>S.own.includes(id)||(G&&G.tmp&&G.tmp.has(id));
+// en la versión web (no en la app) todo está desbloqueado: niveles, colores, acabados y stickers
+const ES_WEB=!(window.Capacitor&&window.Capacitor.isNativePlatform&&window.Capacitor.isNativePlatform());
+const owns=id=>ES_WEB||S.own.includes(id)||(G&&G.tmp&&G.tmp.has(id));
 
 /* mano: posición de cada uña en la imagen (base = cutícula, ángulo hacia la punta, ancho, largo natural) */
 const THUMB=[[0.638, 0.53], [0.633, 0.544], [0.557, 0.73], [0.245, 0.939], [0.143, 0.984], [0.104, 0.996], [0.05, 1.0], [0.015, 0.998], [-0.121, 0.928], [-0.188, 0.861], [-0.214, 0.832], [-0.272, 0.737], [-0.369, 0.542], [-0.395, 0.4], [-0.403, 0.315], [-0.403, 0.203], [-0.396, 0.126], [-0.392, 0.112], [-0.351, 0.036], [-0.322, 0.003], [-0.234, 0.0], [0.044, 0.014], [0.128, 0.025], [0.262, 0.046], [0.327, 0.063], [0.554, 0.181], [0.586, 0.246], [0.61, 0.338], [0.636, 0.48]];
@@ -723,7 +725,8 @@ function texts(){
 }
 function renderLevels(){
   const g=$("#grid");g.innerHTML="";
-  LEVELS.forEach((L,i)=>{const n=i+1,lock=n>S.unlocked;const b=document.createElement("button");b.className="lv"+(lock?" lock":"");
+  const UNL=ES_WEB?LEVELS.length:S.unlocked;
+  LEVELS.forEach((L,i)=>{const n=i+1,lock=n>UNL;const b=document.createElement("button");b.className="lv"+(lock?" lock":"");
     const early=lock&&n%10===1&&n===Math.ceil((S.unlocked+1)/10)*10+1&&n-S.unlocked<=10;
     b.innerHTML=early?`<img class="vid" src="img/u-video.webp" alt=""><small>${n}</small>`:lock?"🔒":`${n}<small>${"★".repeat(S.stars[n]||0)}${"☆".repeat(3-(S.stars[n]||0))}</small>`;
     if(early)b.onclick=()=>{SND.pop();modal(`<img class="ico" src="img/u-cofre.webp" alt=""><h3>${T.zoneT}</h3><p>${T.zoneD}</p><div class="col" id="m-c"></div>`);
