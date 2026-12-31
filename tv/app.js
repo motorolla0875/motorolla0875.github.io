@@ -154,7 +154,7 @@ function probar() {
   if (intento >= lista.length) return fallo();
   const f = lista[intento];
   $("pSenal").textContent = `Señal ${intento + 1}/${lista.length}`;
-  $("pCargando").hidden = false;
+  $("pCargando").hidden = false; $("pNegro").hidden = true;
   clearTimeout(vigia); vigia = setTimeout(siguiente, f.tipo === "conv" ? 35000 : 15000);
   if (vid.canPlayType("application/vnd.apple.mpegurl")) { vid.src = f.url; vid.play().catch(() => {}); }
   else if (window.Hls && Hls.isSupported()) {
@@ -167,14 +167,12 @@ function siguiente() { if ($("player").hidden) return; intento++; probar(); }
 vid.addEventListener("playing", () => {
   clearTimeout(vigia); $("pCargando").hidden = true;
   const f = lista[intento]; if (!f || !actual) return;
+  $("pNegro").hidden = false;
   // ¿se escucha pero se ve negro? el iPhone no puede mostrar ese video: pasar a la versión convertida
   clearTimeout(chequeoNegro);
   chequeoNegro = setTimeout(() => {
     if (!vid.paused && vid.videoWidth === 0 && f.tipo !== "conv") {
-      sinVideo[actual.id + "|" + f.i] = true; guardado.set("sinvideo", sinVideo);
-      const conv = `${PASADOR}/t?id=${encodeURIComponent(actual.id)}&i=${f.i}`;
-      lista.splice(intento + 1, 0, { url: conv, key: f.i + ":conv", i: f.i, tipo: "conv" });
-      aviso("Se veía negro, pruebo otra forma…"); siguiente();
+      pasarAConvertida("Se veía negro, lo arreglo…");
     }
   }, 4000);
   // si anda bien un rato, la recordamos para la próxima
@@ -201,6 +199,16 @@ function pararVideo() { clearTimeout(chequeoNegro); clearTimeout(recordar); if (
 function cerrarPlayer() { clearTimeout(vigia); pararVideo(); $("player").hidden = true; pintar(); }
 $("pCerrar").onclick = cerrarPlayer;
 $("pCast").onclick = () => { const c = actual; cerrarPlayer(); transmitir(c); };
+// botón "¿Se ve negro?": usa la versión convertida de esta misma señal
+function pasarAConvertida(msg) {
+  const f = lista[intento]; if (!f || !actual) return;
+  if (f.tipo === "conv") { aviso("Pruebo otra señal…"); return siguiente(); }
+  sinVideo[actual.id + "|" + f.i] = true; guardado.set("sinvideo", sinVideo);
+  if (buenas[actual.id] === f.key) { delete buenas[actual.id]; guardado.set("buenas", buenas); }
+  lista.splice(intento + 1, 0, { url: `${PASADOR}/t?id=${encodeURIComponent(actual.id)}&i=${f.i}`, key: f.i + ":conv", i: f.i, tipo: "conv" });
+  aviso(msg || "Arreglando la imagen… tarda unos segundos"); siguiente();
+}
+$("pNegro").onclick = () => pasarAConvertida();
 $("pSenal").onclick = () => { if (lista.length > 1) { aviso("Cambiando de señal…"); siguiente(); } };
 
 // ---------- transmitir a la tele ----------
