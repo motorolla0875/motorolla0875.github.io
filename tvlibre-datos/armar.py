@@ -86,24 +86,41 @@ def yt_vivo(url):
              or re.search(r'"videoDetails":\{"videoId":"([\w-]{11})"', s)
              or re.search(r'"currentVideoEndpoint":\{[^{}]*?"videoId":"([\w-]{11})"', s)
              or re.compile(r'"videoId":"([\w-]{11})"').search(s, max(0, s.find("ytInitialPlayerResponse"))))
-        if len(YT_DEBUG) < 3 and vivo:
-            i = s.find("canonical"); YT_DEBUG.append(("snip", s[i-20:i+160], s[s.find("ytInitialPlayerResponse"):][:200]))
-        if len(YT_DEBUG) < 14 and any(k in url for k in ('todonoticias','c5n','TVPublica','Euronews','A24','LaNacion')): YT_DEBUG.append((url, r.geturl()[:80], len(s), vivo, bool(m), "consent" in r.geturl()))
         if not (vivo and m): return None
         if '"playableInEmbed":false' in s: return None
         return m.group(1)
     except Exception as e:
-        if len(YT_DEBUG) < 6: YT_DEBUG.append((url, "error", str(e)[:80]))
         return None
 
 
+def _cors(r):
+    return r.headers.get("Access-Control-Allow-Origin", "") in ("*", ORIGEN)
+
+
 def probar_hls(url):
-    """La señal anda si responde una lista m3u8. Anota si se puede ver desde la web (CORS)."""
+    """La señal anda si responde una lista m3u8. Anota si se puede ver desde la web:
+    el navegador necesita permiso (CORS) en la lista, en la sublista y en los pedacitos de video."""
     try:
-        r, d = bajar(url, 12, {"Origin": ORIGEN}, 4096)
+        r, d = bajar(url, 12, {"Origin": ORIGEN}, 65536)
         if b"#EXTM3U" not in d: return None
-        acao = r.headers.get("Access-Control-Allow-Origin", "")
-        return {"web": acao in ("*", ORIGEN)}
+        web = _cors(r)
+        base = r.geturl()
+        txt = d.decode("utf-8", "replace")
+        if web and "#EXT-X-STREAM-INF" in txt:
+            sub = next((l.strip() for l in txt.splitlines() if l.strip() and not l.startswith("#")), None)
+            if sub:
+                base = urllib.parse.urljoin(base, sub)
+                r2, d2 = bajar(base, 12, {"Origin": ORIGEN}, 65536)
+                web = _cors(r2); base = r2.geturl(); txt = d2.decode("utf-8", "replace")
+        if web:
+            seg = next((l.strip() for l in txt.splitlines() if l.strip() and not l.startswith("#")), None)
+            if seg:
+                try:
+                    r3, _ = bajar(urllib.parse.urljoin(base, seg), 12, {"Origin": ORIGEN, "Range": "bytes=0-1023"}, 1024)
+                    web = _cors(r3)
+                except Exception:
+                    web = False
+        return {"web": web}
     except Exception:
         return None
 
@@ -160,7 +177,6 @@ def canales():
         if r["t"] == "yt": item["v"] = r["v"]
         else: item["u"] = c["url"]
         out.append(item)
-    for x in YT_DEBUG: print("yt:", x)
     print(f"canales: {len(lista)} en Free-TV, {len(cand)} pasan el filtro, {len(out)} andan")
     return out
 
