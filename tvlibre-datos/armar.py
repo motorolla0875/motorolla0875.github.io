@@ -84,7 +84,10 @@ def yt_vivo(url):
         m = (re.search(r'rel="canonical" href="https://(?:www|m)\.youtube\.com/watch\?v=([\w-]{11})', s)
              or re.search(r'og:url" content="https://(?:www|m)\.youtube\.com/watch\?v=([\w-]{11})', s)
              or re.search(r'"videoDetails":\{"videoId":"([\w-]{11})"', s)
-             or re.search(r'"currentVideoEndpoint":\{[^{}]*?"videoId":"([\w-]{11})"', s))
+             or re.search(r'"currentVideoEndpoint":\{[^{}]*?"videoId":"([\w-]{11})"', s)
+             or re.compile(r'"videoId":"([\w-]{11})"').search(s, max(0, s.find("ytInitialPlayerResponse"))))
+        if len(YT_DEBUG) < 3 and vivo:
+            i = s.find("canonical"); YT_DEBUG.append(("snip", s[i-20:i+160], s[s.find("ytInitialPlayerResponse"):][:200]))
         if len(YT_DEBUG) < 14 and any(k in url for k in ('todonoticias','c5n','TVPublica','Euronews','A24','LaNacion')): YT_DEBUG.append((url, r.geturl()[:80], len(s), vivo, bool(m), "consent" in r.geturl()))
         if not (vivo and m): return None
         if '"playableInEmbed":false' in s: return None

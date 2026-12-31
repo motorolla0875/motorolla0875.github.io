@@ -55,10 +55,11 @@ main{padding:8px 0 30px;max-width:1500px;margin:0 auto}
 .carril>*{scroll-snap-align:start;flex:none}
 
 /* tarjetas de canal */
+.can,.peli{align-items:stretch}
 .can{width:156px;text-align:left;display:flex;flex-direction:column;gap:8px}
-.can .lg{position:relative;aspect-ratio:16/10;border-radius:var(--r);background:#F4F6F9;display:grid;place-items:center;overflow:hidden;transition:transform .15s}
+.can .lg{width:100%;position:relative;aspect-ratio:16/10;border-radius:var(--r);background:#F4F6F9;display:grid;place-items:center;overflow:hidden;transition:transform .15s}
 .can:hover .lg{transform:translateY(-2px)}
-.can .lg img{max-width:74%;max-height:66%;object-fit:contain}
+.can .lg img{position:absolute;inset:17% 13%;width:74%;height:66%;object-fit:contain}
 .can .lg .ini{font:800 26px "Bricolage Grotesque";color:#26405F}
 .can .lg .hd{position:absolute;right:7px;top:7px;font:700 10px Figtree;background:#0F1B2D;color:#fff;padding:2px 5px;border-radius:5px}
 .can b{font-weight:600;font-size:14px;line-height:1.25;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
@@ -66,7 +67,7 @@ main{padding:8px 0 30px;max-width:1500px;margin:0 auto}
 
 /* tarjetas de película */
 .peli{width:150px;text-align:left;display:flex;flex-direction:column;gap:7px}
-.peli .pst{aspect-ratio:2/3;border-radius:var(--r);background:var(--panel) center/cover no-repeat;position:relative;overflow:hidden;transition:transform .15s}
+.peli .pst{width:100%;aspect-ratio:2/3;border-radius:var(--r);background:var(--panel) center/cover no-repeat;position:relative;overflow:hidden;transition:transform .15s}
 .peli:hover .pst{transform:translateY(-2px)}
 .peli .pst img{width:100%;height:100%;object-fit:cover;display:block}
 .peli b{font-weight:600;font-size:14px;line-height:1.25;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
