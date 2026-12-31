@@ -1,0 +1,256 @@
+#!/usr/bin/env python3
+"""Robot de datos de la app de TV y cine gratis (versión pública y legal).
+
+Corre en GitHub Actions todos los días:
+  1. Canales: toma la lista Free-TV (solo canales gratis y oficiales), saca lo dudoso,
+     prueba cada señal y averigua el video en vivo de los canales de YouTube.
+  2. Películas: arma el catálogo de cine de dominio público de Internet Archive.
+Escribe tvlibre/datos/canales.json y tvlibre/datos/peliculas.json.
+"""
+import json, re, os, sys, time, urllib.request, urllib.parse, ipaddress
+from concurrent.futures import ThreadPoolExecutor
+
+RAIZ = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+SALIDA = os.path.join(RAIZ, "tvlibre", "datos")
+os.makedirs(SALIDA, exist_ok=True)
+UA = "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131 Safari/537.36"
+ORIGEN = "https://motorolla0875.github.io"
+
+
+def bajar(url, t=15, cab=None, n=None):
+    h = {"User-Agent": UA}
+    if cab: h.update(cab)
+    r = urllib.request.urlopen(urllib.request.Request(url, headers=h), timeout=t)
+    return r, (r.read(n) if n else r.read())
+
+
+def leer_excluir():
+    p = os.path.join(os.path.dirname(os.path.abspath(__file__)), "excluir.txt")
+    if not os.path.exists(p): return []
+    return [l.strip().lower() for l in open(p, encoding="utf-8") if l.strip() and not l.startswith("#")]
+
+
+# ---------------------------------------------------------------- canales
+def leer_freetv():
+    _, d = bajar("https://raw.githubusercontent.com/Free-TV/IPTV/master/playlist.m3u8", 30)
+    lineas = d.decode("utf-8", "replace").splitlines()
+    out = []
+    for i, l in enumerate(lineas):
+        if not l.startswith("#EXTINF") or i + 1 >= len(lineas): continue
+        url = lineas[i + 1].strip()
+        at = dict(re.findall(r'([\w-]+)="([^"]*)"', l))
+        nombre = l.rsplit(",", 1)[-1].strip()
+        out.append({
+            "nombre": re.sub(r"\s*[ⓈⒼⓎⓉ]", "", nombre).strip(),
+            "hd": "Ⓢ" not in nombre, "geo": "Ⓖ" in nombre,
+            "logo": at.get("tvg-logo", ""), "tid": at.get("tvg-id", ""),
+            "pais": (at.get("tvg-country", "") or "").upper()[:2],
+            "grupo": at.get("group-title", ""), "url": url,
+        })
+    return out
+
+
+def base_iptvorg():
+    """Categorías e idiomas de cada canal (base de datos abierta de iptv-org)."""
+    cats, idi = {}, {}
+    try:
+        _, d = bajar("https://iptv-org.github.io/api/channels.json", 60)
+        for c in json.loads(d):
+            cats[c["id"].lower()] = c.get("categories") or []
+            if c.get("is_nsfw"): cats[c["id"].lower()] = ["xxx"]
+    except Exception as e:
+        print("sin base iptv-org:", e)
+    try:
+        _, d = bajar("https://iptv-org.github.io/api/feeds.json", 60)
+        for f in json.loads(d):
+            if f.get("languages"): idi.setdefault(f["channel"].lower(), f["languages"])
+    except Exception as e:
+        print("sin feeds iptv-org:", e)
+    return cats, idi
+
+
+def es_ip(host):
+    try: ipaddress.ip_address(host); return True
+    except ValueError: return False
+
+
+def yt_vivo(url):
+    """Devuelve el id del video en vivo de un canal de YouTube (o None)."""
+    try:
+        _, d = bajar(url, 15, {"Accept-Language": "es-AR,es;q=0.9", "Cookie": "CONSENT=YES+1; SOCS=CAI"})
+        s = d.decode("utf-8", "replace")
+        if '"isLiveNow":true' not in s and '"isLive":true' not in s: return None
+        m = re.search(r'<link rel="canonical" href="https://www\.youtube\.com/watch\?v=([\w-]{11})"', s)
+        if not m: return None
+        if '"playableInEmbed":false' in s: return None
+        return m.group(1)
+    except Exception:
+        return None
+
+
+def probar_hls(url):
+    """La señal anda si responde una lista m3u8. Anota si se puede ver desde la web (CORS)."""
+    try:
+        r, d = bajar(url, 12, {"Origin": ORIGEN}, 4096)
+        if b"#EXTM3U" not in d: return None
+        acao = r.headers.get("Access-Control-Allow-Origin", "")
+        return {"web": acao in ("*", ORIGEN)}
+    except Exception:
+        return None
+
+
+CATS_OK = {"general", "news", "sports", "documentary", "kids", "animation", "music", "movies",
+           "entertainment", "culture", "education", "science", "travel", "cooking", "lifestyle",
+           "series", "comedy", "classic", "family", "outdoor", "weather", "business", "auto",
+           "relax", "legislative"}
+CATS_NO = {"religious", "xxx", "shop"}
+
+
+def canales():
+    lista = leer_freetv()
+    cats, idi = base_iptvorg()
+    excl = leer_excluir()
+    cand = []
+    for c in lista:
+        g = c["grupo"]
+        u = c["url"]
+        host = urllib.parse.urlparse(u).hostname or ""
+        if g.lower().startswith(("vod", "invalid")): continue
+        if not u.startswith("https://"): continue  # sin https no se puede ver de forma segura
+        if es_ip(host): continue                    # señales desde IP sueltas = retransmisiones no oficiales
+        if "twitch.tv" in host: continue
+        if any(x in (c["nombre"].lower() + " " + u.lower()) for x in excl): continue
+        cc = [x for x in cats.get(c["tid"].lower(), [])]
+        if any(x in CATS_NO for x in cc): continue
+        c["cats"] = [x for x in cc if x in CATS_OK] or (["news"] if "news" in g.lower() else ["general"])
+        c["idiomas"] = idi.get(c["tid"].lower(), [])
+        if not c["pais"] and "(" in g: c["pais"] = ""
+        cand.append(c)
+
+    def chequear(c):
+        h = urllib.parse.urlparse(c["url"]).hostname or ""
+        if "youtube.com" in h:
+            v = yt_vivo(c["url"])
+            if not v: return None
+            return {"t": "yt", "v": v, "web": True}
+        if ".m3u8" in c["url"] or "m3u8" in c["url"]:
+            p = probar_hls(c["url"])
+            if not p: return None
+            return {"t": "hls", "web": p["web"]}
+        return None
+
+    with ThreadPoolExecutor(40) as ex:
+        res = list(ex.map(chequear, cand))
+    out = []
+    for c, r in zip(cand, res):
+        if not r: continue
+        item = {"n": c["nombre"], "l": c["logo"], "p": c["pais"], "c": c["cats"], "hd": c["hd"],
+                "t": r["t"], "w": r["web"]}
+        if c["idiomas"]: item["i"] = c["idiomas"][:2]
+        if c["geo"]: item["g"] = 1
+        if r["t"] == "yt": item["v"] = r["v"]
+        else: item["u"] = c["url"]
+        out.append(item)
+    print(f"canales: {len(lista)} en Free-TV, {len(cand)} pasan el filtro, {len(out)} andan")
+    return out
+
+
+# ---------------------------------------------------------------- películas
+GENEROS = [
+    ("terror", ["horror", "terror", "zombie", "vampire", "monster", "ghost"]),
+    ("ciencia_ficcion", ["science fiction", "sci-fi", "sci fi", "space", "alien"]),
+    ("western", ["western", "cowboy"]),
+    ("policial", ["film noir", "noir", "crime", "detective", "mystery", "gangster", "thriller"]),
+    ("comedia", ["comedy", "comedies", "funny"]),
+    ("aventura", ["adventure", "action", "war", "swashbuckler"]),
+    ("romance", ["romance", "romantic"]),
+    ("drama", ["drama"]),
+]
+
+
+def ia_buscar(q, filas, campos="identifier,title,year,description,downloads,subject,collection,runtime"):
+    url = "https://archive.org/advancedsearch.php?" + urllib.parse.urlencode(
+        {"q": q, "fl[]": campos.split(","), "sort[]": "downloads desc", "rows": filas, "page": 1, "output": "json"}, doseq=True)
+    _, d = bajar(url, 60)
+    return json.loads(d)["response"]["docs"]
+
+
+def ia_archivo(ident):
+    """Elige el mejor archivo de video que se pueda ver en el navegador (mp4 h.264)."""
+    try:
+        _, d = bajar(f"https://archive.org/metadata/{ident}/files", 20)
+        fs = json.loads(d).get("result", [])
+    except Exception:
+        return None
+    mp4 = [f for f in fs if f.get("name", "").lower().endswith(".mp4")]
+    if not mp4: return None
+    def puntaje(f):
+        n = f["name"].lower(); s = int(f.get("size", 0) or 0)
+        pref = 0 if ("512kb" in n or "h.264" in (f.get("format", "").lower())) else 1
+        return (pref, -s if pref else s)
+    # preferimos el h.264 de calidad media (carga rápido) y si no, el mp4 más chico
+    f = sorted(mp4, key=puntaje)[0]
+    return f["name"]
+
+
+def texto(x):
+    if isinstance(x, list): x = " ".join(map(str, x))
+    x = re.sub(r"<[^>]+>", " ", str(x or ""))
+    return re.sub(r"\s+", " ", x).strip()
+
+
+def peliculas():
+    docs = []
+    vistos = set()
+    consultas = [
+        ("collection:feature_films AND mediatype:movies", 900, None),
+        ("collection:silent_films AND mediatype:movies", 150, "mudo"),
+        ("collection:classic_cartoons AND mediatype:movies", 150, "dibujos"),
+        ("collection:film_noir AND mediatype:movies", 120, "policial"),
+        ("collection:SciFi_Horror AND mediatype:movies", 150, None),
+    ]
+    for q, n, forz in consultas:
+        try:
+            for d in ia_buscar(q, n):
+                if d["identifier"] in vistos: continue
+                vistos.add(d["identifier"]); d["_forz"] = forz; docs.append(d)
+        except Exception as e:
+            print("falló búsqueda", q, e)
+    print("películas candidatas:", len(docs))
+
+    def armar(d):
+        a = ia_archivo(d["identifier"])
+        if not a: return None
+        suj = texto(d.get("subject")).lower() + " " + texto(d.get("title")).lower()
+        gen = d["_forz"]
+        if not gen:
+            for g, claves in GENEROS:
+                if any(k in suj for k in claves): gen = g; break
+        y = str(d.get("year") or "")[:4]
+        if not gen and y.isdigit() and int(y) < 1929: gen = "mudo"
+        desc = texto(d.get("description"))
+        if len(desc) > 420: desc = desc[:417].rsplit(" ", 1)[0] + "…"
+        return {"id": d["identifier"], "n": texto(d.get("title"))[:90], "y": y, "g": gen or "drama",
+                "d": desc, "a": a, "dl": int(d.get("downloads") or 0)}
+
+    with ThreadPoolExecutor(16) as ex:
+        res = [r for r in ex.map(armar, docs) if r]
+    res.sort(key=lambda r: -r["dl"])
+    print("películas que se pueden ver:", len(res))
+    return res
+
+
+if __name__ == "__main__":
+    que = sys.argv[1:] or ["canales", "peliculas"]
+    t0 = time.time()
+    if "canales" in que:
+        cs = canales()
+        if len(cs) > 50:
+            json.dump({"actualizado": time.strftime("%Y-%m-%d"), "canales": cs},
+                      open(os.path.join(SALIDA, "canales.json"), "w"), ensure_ascii=False, separators=(",", ":"))
+    if "peliculas" in que:
+        ps = peliculas()
+        if len(ps) > 50:
+            json.dump({"actualizado": time.strftime("%Y-%m-%d"), "peliculas": ps},
+                      open(os.path.join(SALIDA, "peliculas.json"), "w"), ensure_ascii=False, separators=(",", ":"))
+    print(f"listo en {time.time()-t0:.0f}s")

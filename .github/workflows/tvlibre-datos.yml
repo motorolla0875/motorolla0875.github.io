@@ -1,0 +1,35 @@
+name: TV Libre - actualizar canales y películas
+
+# Robot diario: prueba qué canales andan y arma el catálogo de películas de dominio público.
+on:
+  schedule:
+    - cron: "17 8 * * *"
+  workflow_dispatch:
+    inputs:
+      que:
+        description: "canales, peliculas o las dos"
+        default: "canales peliculas"
+
+permissions:
+  contents: write
+
+concurrency:
+  group: tvlibre-datos
+  cancel-in-progress: false
+
+jobs:
+  datos:
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v4
+      - name: Armar datos
+        run: python3 tvlibre-datos/armar.py ${{ github.event.inputs.que || 'canales peliculas' }}
+      - name: Guardar
+        run: |
+          git config user.name "robot-tvlibre"
+          git config user.email "actions@github.com"
+          git add tvlibre/datos
+          git diff --cached --quiet && { echo "sin cambios"; exit 0; }
+          git commit -qm "TV Libre: datos del $(date +%F)"
+          for i in 1 2 3; do git pull -q --rebase && git push -q && break; sleep 5; done

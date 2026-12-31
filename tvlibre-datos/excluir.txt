@@ -1,0 +1,2 @@
+# Canales o direcciones que NO van en la app (una palabra o parte de la dirección por línea).
+# Sirve para sacar rápido un canal si alguien reclama por derechos.
