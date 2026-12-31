@@ -225,6 +225,12 @@ def texto(x):
     return re.sub(r"\s+", " ", x).strip()
 
 
+SUBS = r"(spanish subtitles|subt[ií]tulos en espa|subtitulad|subs? (en )?espa|vose|v\.o\.s\.e)"
+# películas y series conocidas que tienen dueño aunque alguien las haya subido
+CON_DUENO = ("frankenstein", "dracula", "drácula", "invisible man", "hombre invisible", "wolf man", "hombre lobo",
+             "the mummy", "la momia", "king kong", "gilda", "farscape", "star wars", "sabrina", "doblada", "doblaje",
+             "1080p", "night of the living dead (colorized", "casablanca", "wizard of oz", "mago de oz")
+
 CURADAS = {"feature_films", "silent_films", "film_noir", "SciFi_Horror", "classic_cartoons", "classic_tv"}
 
 PERSONAJES = [("popeye", "Popeye"), ("betty boop", "Betty Boop"), ("superman", "Superman"),
@@ -281,13 +287,22 @@ def peliculas():
         libre = "publicdomain" in lic or "creativecommons" in lic
         cols = set(d.get("collection") or []) if isinstance(d.get("collection"), list) else {texto(d.get("collection"))}
         curada = bool(cols & CURADAS)
-        if curada:
-            # colecciones revisadas por Internet Archive: hasta 1964, sin año (cortos viejos) o con licencia libre
+        suj0 = texto(d.get("subject")).lower() + " " + texto(d.get("title")).lower()
+        if any(x in suj0 for x in CON_DUENO): return None
+        if d["_forz"] == "dibujos":
+            pers = any(k in suj0 for k, _ in PERSONAJES)
             if anio.isdigit() and int(anio) > 1964 and not libre: return None
+            if not anio and not (curada or pers): return None
+            if anio.isdigit() and int(anio) > 1950 and not curada and not pers: return None
         else:
-            # subidas de usuarios: solo dibujos de antes de 1951
-            if not (d["_forz"] == "dibujos" and anio.isdigit() and int(anio) <= 1950): return None
-        if not anio and not curada: return None
+            if not anio.isdigit(): return None
+            if int(anio) > 1964 and not libre: return None
+            if not curada: return None
+        tt0 = (texto(d.get("title")) + " " + texto(d.get("description"))).lower()
+        lg0 = texto(d.get("language")).lower()
+        # películas habladas en español después de 1929 casi siempre siguen con dueño: solo van las subtituladas
+        if re.search(r"\b(spa|spanish|español|espanol|castellano)\b", lg0) and not re.search(SUBS, tt0) and not (anio.isdigit() and int(anio) < 1929):
+            return None
         a = ia_archivo(d["identifier"])
         if not a: return None
         suj = texto(d.get("subject")).lower() + " " + texto(d.get("title")).lower()
@@ -301,7 +316,7 @@ def peliculas():
         if len(desc) > 420: desc = desc[:417].rsplit(" ", 1)[0] + "…"
         lg = texto(d.get("language")).lower()
         tt = (texto(d.get("title")) + " " + texto(d.get("description"))).lower()
-        subt = bool(re.search(r"(spanish subtitles|subt[ií]tulos en espa|subtitulad|subs? (en )?espa|vose|v\.o\.s\.e)", tt))
+        subt = bool(re.search(SUBS, tt))
         idioma = "es" if re.search(r"\b(spa|spanish|español|espanol|castellano)\b", lg) else ("en" if (not lg or re.search(r"\b(eng|english|en)\b", lg)) else "otro")
         r = {"id": d["identifier"], "n": texto(d.get("title"))[:90], "y": y, "g": gen or "drama",
              "d": desc, "a": a, "dl": int(d.get("downloads") or 0), "l": "es" if subt else idioma}
