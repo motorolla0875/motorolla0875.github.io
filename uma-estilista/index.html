@@ -327,15 +327,16 @@ const ADS={premio:"ca-app-pub-2217401957684585/7870222785",inter:"ca-app-pub-221
 const AM=()=>{const C=window.Capacitor;return C&&C.isNativePlatform&&C.isNativePlatform()&&C.getPlatform()==="android"&&C.Plugins&&C.Plugins.AdMob?C.Plugins.AdMob:null};
 let premioCargado=false,adsListos=false;
 function cargarPremio(){const M=AM();if(!M||!adsListos)return;M.prepareRewardVideoAd({adId:ADS.premio}).then(()=>{premioCargado=true}).catch(()=>{premioCargado=false;setTimeout(cargarPremio,30000)})}
+// igual que en Uma Uñas (donde el banner anda bien): primero se inicia AdMob, después el consentimiento, y se reserva el lugar del banner enseguida
+function setBH(px){document.documentElement.style.setProperty("--banner",px+"px");setTimeout(resize,50)}
 async function arrancarAnuncios(){const M=AM();if(!M)return;
+  try{await M.initialize({})}catch(e){}
   try{const ci=await M.requestConsentInfo();if(ci&&ci.isConsentFormAvailable&&ci.status==="REQUIRED")await M.showConsentForm()}catch(e){}
-  try{await M.initialize({tagForChildDirectedTreatment:true,tagForUnderAgeOfConsent:true,maxAdContentRating:"G"})}catch(e){return}
-  adsListos=true;
-  // banner abajo todo el tiempo: el juego se achica para que no lo tape
-  try{M.addListener("bannerAdSizeChanged",z=>{document.documentElement.style.setProperty("--banner",(z&&z.height?z.height:0)+"px");setTimeout(resize,50)})}catch(e){}
+  adsListos=true;setBH(60);
+  try{M.addListener("bannerAdSizeChanged",sz=>{if(sz&&sz.height)setBH(sz.height)})}catch(e){}
   const ponerBanner=()=>M.showBanner({adId:ADS.banner,adSize:"ADAPTIVE_BANNER",position:"BOTTOM_CENTER",margin:0}).catch(()=>setTimeout(ponerBanner,60000));
   try{M.addListener("bannerAdFailedToLoad",()=>setTimeout(ponerBanner,60000))}catch(e){}
-  ponerBanner();
+  try{await ponerBanner()}catch(e){}
   cargarPremio();cargarInter()}
 /* ============ intersticial ============ */
 // Sale siempre: al tocar Jugar, al elegir un nivel, al terminar el pedido y al tocar Siguiente o Repetir.
