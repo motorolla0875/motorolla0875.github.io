@@ -304,6 +304,7 @@ const SFX={};["toque","llega","listo","gana","monedas","mal","ingrediente","comp
 function sfx(n,vol=.8){const a=SFX[n];if(!a)return;try{const c=a.cloneNode();c.volume=vol;c.play().catch(()=>{})}catch(e){}}
 const MUS={menu:new Audio("snd/salon-menu.mp3"),game:new Audio("snd/salon-juego.mp3")};Object.values(MUS).forEach(m=>{m.loop=true;m.volume=.35});
 let musOn=S.music!==false,musNow=null;
+document.addEventListener("pointerdown",()=>{const m=musNow&&MUS[musNow];if(musOn&&m&&m.paused&&!enInter)m.play().catch(()=>{})},true);
 function music(k){musNow=k;Object.entries(MUS).forEach(([n,m])=>{if(n===k&&musOn){m.play().catch(()=>{})}else m.pause()})}
 const LOOP={};["espuma","secador","tijera"].forEach(n=>{const a=new Audio(`snd/${n}.mp3`);a.loop=true;a.preload="auto";a.volume=.55;LOOP[n]=a});
 let loopNow=null;
@@ -332,17 +333,19 @@ async function arrancarAnuncios(){const M=AM();if(!M)return;
   adsListos=true;
   // banner abajo todo el tiempo: el juego se achica para que no lo tape
   try{M.addListener("bannerAdSizeChanged",z=>{document.documentElement.style.setProperty("--banner",(z&&z.height?z.height:0)+"px");setTimeout(resize,50)})}catch(e){}
-  M.showBanner({adId:ADS.banner,adSize:"ADAPTIVE_BANNER",position:"BOTTOM_CENTER",margin:0}).catch(()=>{});
+  const ponerBanner=()=>M.showBanner({adId:ADS.banner,adSize:"ADAPTIVE_BANNER",position:"BOTTOM_CENTER",margin:0}).catch(()=>setTimeout(ponerBanner,60000));
+  try{M.addListener("bannerAdFailedToLoad",()=>setTimeout(ponerBanner,60000))}catch(e){}
+  ponerBanner();
   cargarPremio();cargarInter()}
 /* ============ intersticial ============ */
-// Sale al tocar Jugar, al elegir un nivel, al terminar el pedido y al tocar Siguiente o Repetir,
-// pero nunca dos seguidos: tiene que pasar al menos ESPERA_INTER entre uno y otro (regla de AdMob).
-const ESPERA_INTER=45000;
+// Sale siempre: al tocar Jugar, al elegir un nivel, al terminar el pedido y al tocar Siguiente o Repetir.
+const ESPERA_INTER=0;
 let interCargado=false,enInter=false,ultInter=0;
 function cargarInter(){const M=AM();if(!M||!adsListos)return;M.prepareInterstitial({adId:ADS.inter}).then(()=>{interCargado=true}).catch(()=>{interCargado=false;setTimeout(cargarInter,30000)})}
 async function conAnuncio(seguir){
   const M=AM();
-  if(!M||!adsListos||enInter||Date.now()-ultInter<ESPERA_INTER||!interCargado){if(M&&adsListos&&!interCargado)cargarInter();seguir();return}
+  if(M&&adsListos&&!enInter&&!interCargado){cargarInter();for(let k=0;k<12&&!interCargado;k++)await new Promise(r=>setTimeout(r,250))}
+  if(!M||!adsListos||enInter||Date.now()-ultInter<ESPERA_INTER||!interCargado){seguir();return}
   enInter=true;const was=musNow;Object.values(MUS).forEach(m=>m.pause());
   let fin=false;const hs=[];
   const terminar=()=>{if(fin)return;fin=true;hs.forEach(h=>{try{h.remove()}catch(e){}});enInter=false;ultInter=Date.now();interCargado=false;cargarInter();if(was)music(was);seguir()};
@@ -361,7 +364,7 @@ function rewardVideo(){
     const t=setInterval(()=>{n--;$("#adv-n").textContent=n;if(n<=0){clearInterval(t);v.classList.remove("on");if(was)music(was);res(true)}},1000)});
   return new Promise(async ok=>{
     let dado=false,fin=false;const hs=[];
-    const terminar=r=>{if(fin)return;fin=true;ultInter=Date.now();hs.forEach(h=>{try{h.remove()}catch(e){}});premioCargado=false;cargarPremio();if(was)music(was);ok(r)};
+    const terminar=r=>{if(fin)return;fin=true;hs.forEach(h=>{try{h.remove()}catch(e){}});premioCargado=false;cargarPremio();if(was)music(was);ok(r)};
     try{
       if(!premioCargado)await M.prepareRewardVideoAd({adId:ADS.premio});
       hs.push(await M.addListener("onRewardedVideoAdReward",()=>{dado=true}));
