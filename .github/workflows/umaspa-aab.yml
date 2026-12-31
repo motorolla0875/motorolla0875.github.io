@@ -1,0 +1,134 @@
+name: AAB para Google Play - Uma Spa
+
+# Solo a mano. El número de versión sale de uma-spa-nativo/version.txt.
+# Toma el juego de motorolla0875.github.io/uma-spa, lo envuelve con Capacitor y arma el AAB
+# firmado con la misma clave de subida que Voxelium (secretos ANDROID_KEYSTORE_B64 y ANDROID_KEYSTORE_PASSWORD).
+# El AAB queda en la rama "aab-uma-spa".
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 21
+      - name: Armar el proyecto
+        run: |
+          VER=$(tr -dc '0-9' < uma-spa-nativo/version.txt); echo "VER=$VER" >> $GITHUB_ENV
+          mkdir -p $RUNNER_TEMP/app && cd $RUNNER_TEMP/app
+          npm init -y > /dev/null
+          npm install --no-audit --no-fund @capacitor/core@^8.5.2 @capacitor/cli@^8.5.2 @capacitor/android@^8.5.2 @capacitor-community/admob@8.4.2 @capacitor-community/in-app-review@8.0.0
+          mkdir www && cp -r $GITHUB_WORKSPACE/uma-spa/. www/ && rm -rf www/privacy
+          cat > capacitor.config.json <<JSON
+          { "appId": "com.dmithbuilds.umaspa", "appName": "Uma Spa", "webDir": "www", "android": { "backgroundColor": "#F3C4DE" } }
+          JSON
+          npx cap add android
+          # ícono (normal y redondo); sin el adaptable para que use estos
+          rm -rf android/app/src/main/res/mipmap-anydpi-v26
+          cp -r $GITHUB_WORKSPACE/uma-spa-nativo/icono/. android/app/src/main/res/
+          # nombre del ícono según el idioma del teléfono (inglés por defecto)
+          for L in "es:Uma Spa" "pt:Uma Spa"; do mkdir -p android/app/src/main/res/values-${L%%:*}
+            printf '<?xml version="1.0" encoding="utf-8"?>\n<resources>\n    <string name="app_name">%s</string>\n    <string name="title_activity_main">%s</string>\n</resources>\n' "${L#*:}" "${L#*:}" > android/app/src/main/res/values-${L%%:*}/strings.xml; done
+          # se juega parado (vertical)
+          sed -i 's/android:theme="@style\/AppTheme.NoActionBarLaunch"/android:theme="@style\/AppTheme.NoActionBarLaunch" android:screenOrientation="portrait"/' android/app/src/main/AndroidManifest.xml
+          # que la orientación no sea obligatoria (si no, Play la restringe en algunos equipos)
+          sed -i 's#<application#<uses-feature android:name="android.hardware.screen.landscape" android:required="false" />\n    <uses-feature android:name="android.hardware.screen.portrait" android:required="false" />\n    <application#' android/app/src/main/AndroidManifest.xml
+          grep -n "uses-feature" android/app/src/main/AndroidManifest.xml
+          # AdMob: ID de la app. AHORA ES EL DE PRUEBA DE GOOGLE; para producción va el de la app real en AdMob
+          sed -i 's#</application>#    <meta-data android:name="com.google.android.gms.ads.APPLICATION_ID" android:value="ca-app-pub-2217401957684585~4191841385"/>\n    </application>#' android/app/src/main/AndroidManifest.xml
+          grep -n "APPLICATION_ID" android/app/src/main/AndroidManifest.xml
+          # pantalla completa, sin barras, y la pantalla no se apaga mientras jugás
+          cat > android/app/src/main/java/com/dmithbuilds/umaspa/MainActivity.java <<'JAVA'
+          package com.dmithbuilds.umaspa;
+
+          import android.os.Build;
+          import android.os.Bundle;
+          import android.view.WindowManager;
+          import androidx.core.view.WindowCompat;
+          import androidx.core.view.WindowInsetsCompat;
+          import androidx.core.view.WindowInsetsControllerCompat;
+          import com.getcapacitor.BridgeActivity;
+
+          public class MainActivity extends BridgeActivity {
+              @Override
+              public void onCreate(Bundle savedInstanceState) {
+                  super.onCreate(savedInstanceState);
+                  // que la música de fondo pueda sonar también después de un anuncio
+                  try { getBridge().getWebView().getSettings().setMediaPlaybackRequiresUserGesture(false); } catch (Exception e) {}
+                  if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.P) {
+                      getWindow().getAttributes().layoutInDisplayCutoutMode = WindowManager.LayoutParams.LAYOUT_IN_DISPLAY_CUTOUT_MODE_SHORT_EDGES;
+                  }
+                  getWindow().addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON);
+                  pantallaCompleta();
+              }
+
+              @Override
+              public void onWindowFocusChanged(boolean hasFocus) {
+                  super.onWindowFocusChanged(hasFocus);
+                  if (hasFocus) pantallaCompleta();
+              }
+
+              private void pantallaCompleta() {
+                  WindowCompat.setDecorFitsSystemWindows(getWindow(), false);
+                  WindowInsetsControllerCompat c = WindowCompat.getInsetsController(getWindow(), getWindow().getDecorView());
+                  c.hide(WindowInsetsCompat.Type.systemBars());
+                  c.setSystemBarsBehavior(WindowInsetsControllerCompat.BEHAVIOR_SHOW_TRANSIENT_BARS_BY_SWIPE);
+              }
+          }
+          JAVA
+      - name: Firma y número de versión
+        working-directory: ${{ runner.temp }}/app/android
+        env:
+          KS: ${{ secrets.ANDROID_KEYSTORE_B64 }}
+          KP: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+        run: |
+          if [ -z "$KS" ] || [ -z "$KP" ]; then echo "::error::Faltan los secretos ANDROID_KEYSTORE_B64 o ANDROID_KEYSTORE_PASSWORD"; exit 1; fi
+          echo "$KS" | base64 -d > app/upload.jks
+          ALIAS=$(keytool -list -keystore app/upload.jks -storepass "$KP" 2>/dev/null | grep -i "PrivateKeyEntry" | head -1 | cut -d, -f1)
+          echo "Huella SHA-1 de la clave de subida:"; keytool -list -v -keystore app/upload.jks -storepass "$KP" 2>/dev/null | grep -m1 "SHA1"
+          echo "alias: $ALIAS"
+          printf 'BR_STORE=upload.jks\nBR_PASS=%s\nBR_ALIAS=%s\n' "$KP" "${ALIAS:-upload}" >> gradle.properties
+          python3 - <<'PY'
+          import re, os
+          v=os.environ["VER"]
+          p='app/build.gradle'; s=open(p).read()
+          s=re.sub(r'versionCode \d+', 'versionCode '+v, s)
+          s=re.sub(r'versionName "[^"]*"', 'versionName "1.0.'+v+'"', s)
+          s=s.replace('buildTypes {', '''signingConfigs {
+                  release {
+                      storeFile file(BR_STORE)
+                      storePassword BR_PASS
+                      keyAlias BR_ALIAS
+                      keyPassword BR_PASS
+                  }
+              }
+              buildTypes {''', 1)
+          s=s.replace('release {\n            minifyEnabled false', 'release {\n            signingConfig signingConfigs.release\n            minifyEnabled false', 1)
+          open(p,'w').write(s)
+          PY
+          grep -n "versionCode\|versionName\|signingConfig" app/build.gradle
+      - name: Compilar el AAB
+        working-directory: ${{ runner.temp }}/app/android
+        run: |
+          chmod +x gradlew
+          ./gradlew bundleRelease --no-daemon > $RUNNER_TEMP/g.log 2>&1 || { grep -E "error:|FAILURE|What went wrong" -A6 $RUNNER_TEMP/g.log | head -40; exit 1; }
+          ls -lh app/build/outputs/bundle/release/
+      - name: Guardar el AAB en la rama aab-uma-spa
+        run: |
+          mkdir -p $RUNNER_TEMP/out
+          cp $RUNNER_TEMP/app/android/app/build/outputs/bundle/release/*.aab $RUNNER_TEMP/out/UmaSpa-1.0.$VER.aab
+          cd $RUNNER_TEMP/out
+          git init -q && git checkout -q -b aab-uma-spa && git add .
+          git -c user.name="compilacion" -c user.email="actions@github.com" commit -qm "UmaSpa AAB $VER"
+          git push -q -f "https://x-access-token:${{ secrets.GITHUB_TOKEN }}@github.com/${{ github.repository }}.git" aab-uma-spa
+          ls -lh

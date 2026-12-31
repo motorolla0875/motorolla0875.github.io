@@ -279,9 +279,9 @@ const SND={pop:()=>sfx("toque",.7),done:()=>sfx("listo"),star:i=>sndOn&&tone(700
 /* =================== anuncios (AdMob) =================== */
 // AHORA SON LOS BLOQUES DE PRUEBA DE GOOGLE. Para producción: poner los bloques reales de AdMob.
 // Bloques reales de AdMob (cuenta dmith.builds, app Uma Spa ca-app-pub-2217401957684585~4191841385)
-const ADS={banner:"ca-app-pub-2217401957684585/2553482772",inter:"ca-app-pub-2217401957684585/1795944034",premio:"ca-app-pub-2217401957684585/7958861854",last:Date.now(),gap:120000};
+const ADS={banner:"ca-app-pub-2217401957684585/2553482772",inter:"ca-app-pub-2217401957684585/1795944034",premio:"ca-app-pub-2217401957684585/7958861854",last:0,gap:0};
 const AM=()=>{try{const C=window.Capacitor;return C&&C.isNativePlatform&&C.isNativePlatform()&&C.Plugins&&C.Plugins.AdMob?C.Plugins.AdMob:null}catch(e){return null}};
-let premioCargado=false,adsListos=false,interCargado=false;
+let premioCargado=false,adsListos=false,interCargado=false,enInter=false;
 function setBH(px){document.documentElement.style.setProperty("--bh",px+"px");setTimeout(resize,50)}
 function cargarPremio(){const M=AM();if(!M||!adsListos)return;M.prepareRewardVideoAd({adId:ADS.premio}).then(()=>{premioCargado=true}).catch(()=>{premioCargado=false;setTimeout(cargarPremio,30000)})}
 function cargarInter(){const M=AM();if(!M||!adsListos)return;M.prepareInterstitial({adId:ADS.inter}).then(()=>{interCargado=true}).catch(()=>{interCargado=false;setTimeout(cargarInter,30000)})}
@@ -296,20 +296,25 @@ async function arrancarAnuncios(){
   cargarPremio();cargarInter();
 }
 arrancarAnuncios();
-// anuncio de pantalla completa: al empezar una partida, como máximo uno cada 2 minutos
+// anuncio de pantalla completa: siempre, al tocar jugar y al terminar cada partida (como Uma Uñas)
 function showInterstitial(){
-  if(Date.now()-ADS.last<ADS.gap)return Promise.resolve();
-  ADS.last=Date.now();stopLoop();
   const M=AM();
-  if(!M)return fakeVideo(2);
-  return new Promise(ok=>{
-    pauseMusic();let fin=false;const done=()=>{if(fin)return;fin=true;interCargado=false;cargarInter();if(musNow)music(musNow);ok()};
-    const go=()=>M.showInterstitial().then(()=>{}).catch(done);
-    try{M.addListener("interstitialAdDismissed",done);M.addListener("interstitialAdFailedToShow",done)}catch(e){}
-    (interCargado?go():M.prepareInterstitial({adId:ADS.inter}).then(go)).catch(done);
-    setTimeout(done,60000);
+  if(!M||!adsListos||enInter)return Promise.resolve();
+  enInter=true;stopLoop();
+  return new Promise(async ok=>{
+    pauseMusic();let fin=false;const hs=[];
+    const done=()=>{if(fin)return;fin=true;enInter=false;hs.forEach(h=>{try{h.remove()}catch(e){}});interCargado=false;cargarInter();if(musNow)music(musNow);ok()};
+    try{
+      if(!interCargado){cargarInter();for(let k=0;k<12&&!interCargado;k++)await new Promise(r=>setTimeout(r,250))}
+      if(!interCargado){done();return}
+      hs.push(await M.addListener("interstitialAdDismissed",done));
+      hs.push(await M.addListener("interstitialAdFailedToShow",done));
+      M.showInterstitial().catch(done);
+    }catch(e){done()}
+    setTimeout(done,90000);
   });
 }
+function interFin(){setTimeout(()=>{if($("#result").classList.contains("on")&&!$("#modal").classList.contains("on"))showInterstitial()},2000)}
 function fakeVideo(n){pauseMusic();return new Promise(res=>{const v=$("#adv");$("#adv-t").textContent=T.adT+" (test)";$("#adv-n").textContent=n;v.classList.add("on");
   const t=setInterval(()=>{n--;$("#adv-n").textContent=n;if(n<=0){clearInterval(t);v.classList.remove("on");if(musNow)music(musNow);res(true)}},1000)})}
 function rewardVideo(){
@@ -493,7 +498,7 @@ function orderHTML(L){let h=`<div class="w"><i style="background:${swBg(LIPC[L.l
 function renderOrder(){const f=$("#ordf");f.src=faceThumb(G.ch);f.style.objectPosition="50% 30%";f.style.objectFit="cover";$("#ordw").innerHTML=orderHTML(G.L)}
 async function startGame(n,free){
   const L=free?null:LEVELS[n-1];
-  if((S.plays||0)>0)await showInterstitial();
+  await showInterstitial();
   if(free){await Promise.all(CHARS.map(loadChar))}else await loadChar(L.ch);
   newGame(n,free)}
 const step=()=>G.steps[G.si];
@@ -714,7 +719,7 @@ function finishLevel(){
     $("#r-title").textContent=T.beautiful;$("#r-coins").innerHTML=coinTxt("+5");
     [...$("#r-stars").children].forEach(s=>s.classList.add("on"));$("#r-x2").style.display="none";$("#r-fix").style.display="none";
     $("#r-retry").textContent=T.menu;$("#r-next").textContent=T.free;$("#r-next").style.display="";
-    show("result",true);sfx("gana");return}
+    show("result",true);sfx("gana");interFin();return}
   const lipOk=G.lips.key===L.lip&&G.lips.cov>.4,shOk=G.shadow.key===L.sh&&G.shadow.cov>.3;
   const accOk=L.acc?(G.head===L.acc||G.bow===L.acc):(G.liner>=0||G.lash>=0||G.stk.length>0||G.head||G.bow||G.ear);
   let st=(lipOk?1:0)+(shOk?1:0)+(accOk&&(lipOk||shOk)?1:0);
@@ -727,7 +732,7 @@ function finishLevel(){
   $("#r-retry").textContent=T.retry;$("#r-next").textContent=T.cont;
   resultExtras();if(st>=2)maybeRate();
   const sp=[...$("#r-stars").children];sp.forEach(x=>x.classList.remove("on"));
-  show("result",true);
+  show("result",true);interFin();
   sp.forEach((x,i)=>setTimeout(()=>{if(i<st){x.classList.add("on");SND.star(i)}},300+i*350));
   if(st===0)SND.bad();else{sfx("gana");setTimeout(()=>sfx("monedas"),300+st*350)}
   $("#r-next").style.display=st>0&&G.n<LEVELS.length?"":"none";
