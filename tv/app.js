@@ -259,13 +259,14 @@ function barraTele() {
 }
 function zapping(paso) {
   if (!enTele) return;
+  if (enTele.radio) return Radios.zap(paso);
   const g = ordenGrupo(enTele.g), i = g.findIndex(c => c.id === enTele.id);
   const c = g[(i + paso + g.length) % g.length];
   aviso("Cambiando a " + c.n); transmitir(c);
 }
 $("tAnt").onclick = () => zapping(-1);
 $("tSig").onclick = () => zapping(1);
-$("tStop").onclick = () => { Cast.cortar(); enTele = null; barraTele(); marcarTele(); };
+$("tStop").onclick = () => { Cast.cortar(); enTele = null; barraTele(); marcarTele(); if (window.Radios) Radios.marcar(); };
 $("btnCast").onclick = () => {
   if (!Cast.disponible()) return transmitir(POR_ID[guardado.get("ultimo", "Telefe.ar")] || CANALES[0]);
   Cast.elegirTele().then(() => barraTele()).catch(() => {});
@@ -287,7 +288,7 @@ const CastNativo = (() => {
     if (i > 0) aviso(`Probando otra señal en la tele (${i + 1}/${urls.length})…`, 4000);
     const link = f.subir ? P.subir({ url: f.subir, ref: f.ref, ua: f.ua }).then(r => r.url)
                : f.relevo ? P.relevo({ url: f.relevo, ref: f.ref, ua: f.ua }).then(r => r.url) : Promise.resolve(f.url);
-    return link.catch(() => null).then(u => u ? P.cargar({ url: u, titulo: c.n, sub: NOMBRE_GRUPO[c.g] || "En vivo", imagen: c.l || "" })
+    return link.catch(() => null).then(u => u ? P.cargar({ url: u, titulo: c.n, sub: c.sub || NOMBRE_GRUPO[c.g] || "En vivo", imagen: c.l || "", tipo: f.tipo || c.tipo || "" })
       .then(e => { est = e; })
       .catch(err => (String(err && err.message || err).includes("cancel") ? Promise.reject("cancel") : mandar(c, urls, i + 1, t))) : mandar(c, urls, i + 1, t));
   }
@@ -317,11 +318,11 @@ const CastWeb = (() => {
   const sesion = () => ctx && ctx.getCurrentSession();
   function mandar(c, urls, i) {
     if (i >= urls.length) return Promise.reject("fallo");
-    const info = new chrome.cast.media.MediaInfo(urls[i], "application/x-mpegurl");
+    const info = new chrome.cast.media.MediaInfo(urls[i], c.tipo || "application/x-mpegurl");
     info.streamType = chrome.cast.media.StreamType.LIVE;
-    info.hlsSegmentFormat = chrome.cast.media.HlsSegmentFormat.TS;
+    if (!c.tipo) info.hlsSegmentFormat = chrome.cast.media.HlsSegmentFormat.TS;
     const md = new chrome.cast.media.GenericMediaMetadata();
-    md.title = c.n; md.subtitle = NOMBRE_GRUPO[c.g] || "En vivo";
+    md.title = c.n; md.subtitle = c.sub || NOMBRE_GRUPO[c.g] || "En vivo";
     if (c.l) md.images = [new chrome.cast.Image(c.l)];
     info.metadata = md;
     const req = new chrome.cast.media.LoadRequest(info); req.autoplay = true;
@@ -346,6 +347,12 @@ $("btnBuscar").onclick = () => { $("buscar").hidden = false; $("q").focus(); };
 $("qx").onclick = () => { $("buscar").hidden = true; $("q").value = ""; mostrarBusqueda(""); };
 $("q").oninput = e => mostrarBusqueda(e.target.value);
 function mostrarBusqueda(t) {
+  if (typeof modo !== "undefined" && modo === "radio") {
+    const r = $("resultados"), q = t.trim();
+    $("radios").hidden = q.length >= 2; r.hidden = q.length < 2;
+    if (q.length >= 2) Radios.buscar(q, r);
+    return;
+  }
   const norm = s => s.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase();
   t = norm(t.trim());
   const r = $("resultados");

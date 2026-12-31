@@ -9,11 +9,12 @@
 <title>Mi Tele</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wght@500;700;800&family=Inter:wght@400;500;600&display=swap">
-<link rel="stylesheet" href="style.css?v=3">
+<link rel="stylesheet" href="style.css?v=4">
 </head>
 <body>
 <header id="top">
   <div class="brand"><span class="dot"></span>Mi Tele</div>
+  <nav id="tabs"><button data-m="tv" class="on">TV</button><button data-m="radio">Radios</button></nav>
   <div class="topbtns">
     <button id="btnBuscar" aria-label="Buscar"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/></svg></button>
     <button id="btnCast" aria-label="Transmitir"><svg viewBox="0 0 24 24"><path d="M2 16a5 5 0 0 1 5 5M2 12a9 9 0 0 1 9 9M2 8.5V6a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2h-6"/><circle cx="2.5" cy="20.5" r=".5"/></svg></button>
@@ -24,8 +25,35 @@
 <main id="main">
   <section id="hero"></section>
   <div id="filas"></div>
+  <div id="radios" hidden></div>
   <div id="resultados" hidden></div>
 </main>
+
+<!-- hoja al tocar una radio -->
+<div id="hojaR" class="hoja" hidden>
+  <div class="hlogo" id="hrLogo"></div>
+  <div class="hinfo"><h2 id="hrNom"></h2><p id="hrSub"></p></div>
+  <button class="b1" id="hrEsc"><svg viewBox="0 0 24 24"><path d="M7 4v16l13-8z"/></svg>Escuchar en el celular</button>
+  <button class="b2" id="hrCast"><svg viewBox="0 0 24 24"><path d="M2 16a5 5 0 0 1 5 5M2 12a9 9 0 0 1 9 9M2 8.5V6a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2h-6"/></svg>Transmitir a la tele</button>
+  <button class="b3" id="hrFav"></button>
+</div>
+
+<!-- elegir país de las radios -->
+<div id="paisSheet" class="hoja" hidden>
+  <h2>Radios de…</h2>
+  <input id="pBuscar" type="search" placeholder="Buscar país…" autocomplete="off">
+  <div id="pLista"></div>
+</div>
+
+<!-- radio sonando en el celular -->
+<audio id="aud" playsinline></audio>
+<div id="miniR" hidden>
+  <img id="mrImg" alt="">
+  <div class="tTxt"><small id="mrEst">En vivo</small><b id="mrNom"></b></div>
+  <button id="mrPlay" aria-label="Pausa">❚❚</button>
+  <button id="mrCast" aria-label="Pasar a la tele"><svg viewBox="0 0 24 24"><path d="M2 16a5 5 0 0 1 5 5M2 12a9 9 0 0 1 9 9M2 8.5V6a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2h-6"/></svg></button>
+  <button id="mrStop" aria-label="Parar">■</button>
+</div>
 
 <!-- hoja al tocar un canal -->
 <div id="velo" hidden></div>
@@ -61,7 +89,8 @@
 <div id="toast" hidden></div>
 
 <script src="https://cdn.jsdelivr.net/npm/hls.js@1.5.7/dist/hls.min.js"></script>
-<script src="app.js?v=6"></script>
+<script src="app.js?v=7"></script>
+<script src="radios.js?v=1"></script>
 <script src="https://www.gstatic.com/cv/js/sender/v1/cast_sender.js?loadCastFramework=1"></script>
 </body>
 </html>

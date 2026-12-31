@@ -107,9 +107,14 @@ public class TeleCastPlugin: CAPPlugin, CAPBridgedPlugin, GCKSessionManagerListe
             meta.addImage(GCKImage(url: iu, width: 480, height: 270))
         }
         let b = GCKMediaInformationBuilder(contentURL: url)
-        b.contentType = "application/x-mpegurl"
+        let tipo = call.getString("tipo") ?? ""
+        if tipo.hasPrefix("audio") {          // radio en vivo (mp3 / aac)
+            b.contentType = tipo
+        } else {                               // canal de tele (HLS)
+            b.contentType = "application/x-mpegurl"
+            b.hlsSegmentFormat = .TS
+        }
         b.streamType = .live
-        b.hlsSegmentFormat = .TS
         b.metadata = meta
         let op = GCKMediaLoadOptions()
         op.autoplay = true

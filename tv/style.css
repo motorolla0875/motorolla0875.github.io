@@ -112,3 +112,51 @@ svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2;stroke-l
 @keyframes gira{to{transform:rotate(360deg)}}
 
 #pNegro{position:absolute;left:50%;transform:translateX(-50%);bottom:calc(70px + var(--sab));background:#ffffffe8;color:#111;padding:10px 16px;border-radius:22px;font-weight:600;font-size:14px;white-space:nowrap}
+
+/* pestañas TV / Radios */
+#top{gap:10px}
+#tabs{display:flex;gap:4px;background:#ffffff14;border-radius:20px;padding:3px;margin-right:auto;margin-left:6px}
+#tabs button{padding:6px 14px;border-radius:16px;font-weight:600;font-size:14px;color:var(--tx2)}
+#tabs button.on{background:#fff;color:#111}
+@media (max-width:380px){.brand{font-size:20px}#tabs button{padding:6px 10px}}
+
+/* radios */
+#radios{padding:calc(var(--sat) + 72px) 0 calc(120px + var(--sab))}
+.rhead{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:0 16px 14px}
+.rhead h2{font-family:Archivo,system-ui,sans-serif;font-size:26px;margin:0;letter-spacing:-.5px}
+#rPais{background:var(--bg2);border:1px solid #2a303c;border-radius:20px;padding:8px 14px;font-weight:600;white-space:nowrap}
+#rPais span{color:var(--tx2);margin-left:2px}
+.rad{flex:0 0 auto;width:124px;text-align:left;scroll-snap-align:start}
+.rad .rbox{position:relative;display:grid;place-items:center;aspect-ratio:1;border-radius:14px;background:var(--card);overflow:hidden;transition:transform .15s}
+.rad:active .rbox{transform:scale(.95)}
+.rad .rbox img{max-width:74%;max-height:74%;object-fit:contain}
+.rad .ini{font-family:Archivo,system-ui,sans-serif;font-weight:800;font-size:17px;color:#2b3445;text-align:center;padding:8px;line-height:1.1}
+.rad .rvivo{position:absolute;left:6px;bottom:6px;background:#0d0f14cc;color:#fff;font-size:9px;font-weight:700;padding:2px 6px;border-radius:3px;letter-spacing:.05em}
+.rad .nom{display:block;font-size:13px;margin-top:6px;color:#e3e7ee;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.rad .sub{display:block;font-size:11px;color:var(--tx2);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.rad.suena .rbox{outline:3px solid var(--acc2);outline-offset:-3px}
+.rad.ontv .rbox{outline:3px solid var(--acc);outline-offset:-3px}
+.cargando{color:var(--tx2);font-size:14px;padding:10px 0}
+#resultados .rad{width:auto}
+
+/* hojas extra */
+.hoja{position:fixed;left:0;right:0;bottom:0;z-index:41;background:var(--bg2);border-radius:18px 18px 0 0;
+  padding:18px 18px calc(18px + var(--sab));display:grid;gap:10px;animation:sube .22s ease-out;max-width:560px;margin:0 auto}
+.hoja button.b1,.hoja button.b2,.hoja button.b3{display:flex;align-items:center;justify-content:center;gap:10px;padding:14px;border-radius:10px;font-weight:600;font-size:16px}
+.hoja .b1{background:#fff;color:#111}.hoja .b1 svg{fill:#111;stroke:none}
+.hoja .b2{background:var(--acc);color:#06202c}.hoja .b3{color:var(--tx2);font-weight:500}
+#paisSheet{max-height:75vh;grid-template-rows:auto auto 1fr}
+#paisSheet h2{font-family:Archivo,system-ui,sans-serif;margin:0}
+#pBuscar{background:var(--bg);border:1px solid #2a303c;color:var(--tx);border-radius:10px;padding:10px 14px;font:inherit;font-size:16px;outline:none}
+#pLista{overflow-y:auto;display:grid;gap:2px;min-height:0}
+#pLista button{text-align:left;padding:12px 10px;border-radius:8px;font-size:16px}
+#pLista button.on{background:#ffffff14;font-weight:600}
+
+/* mini reproductor de radio */
+#miniR{position:fixed;left:10px;right:10px;bottom:calc(10px + var(--sab));z-index:31;display:flex;align-items:center;gap:10px;
+  background:#2a2418f2;backdrop-filter:blur(14px);border:1px solid #4a3f22;border-radius:14px;padding:8px;max-width:560px;margin:0 auto;box-shadow:0 10px 30px #0008}
+#miniR img{width:42px;height:42px;object-fit:contain;background:var(--card);border-radius:8px;padding:3px}
+#miniR small{color:var(--acc2)}
+#miniR button{width:38px;height:38px;border-radius:50%;background:#ffffff14;font-size:13px;display:grid;place-items:center}
+#miniR button svg{width:18px;height:18px}
+#enTele:not([hidden]) ~ #miniR{bottom:calc(76px + var(--sab))}
