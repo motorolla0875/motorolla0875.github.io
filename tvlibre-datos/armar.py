@@ -229,7 +229,7 @@ SUBS = r"(spanish subtitles|subt[ií]tulos en espa|subtitulad|subs? (en )?espa|v
 # películas y series conocidas que tienen dueño aunque alguien las haya subido
 CON_DUENO = ("frankenstein", "dracula", "drácula", "invisible man", "hombre invisible", "wolf man", "hombre lobo",
              "the mummy", "la momia", "king kong", "gilda", "farscape", "star wars", "sabrina", "doblada", "doblaje",
-             "1080p", "night of the living dead (colorized", "casablanca", "wizard of oz", "mago de oz")
+             "1080p", "night of the hunter", "noche del cazador", "night of the living dead (colorized", "casablanca", "wizard of oz", "mago de oz")
 
 CURADAS = {"feature_films", "silent_films", "film_noir", "SciFi_Horror", "classic_cartoons", "classic_tv"}
 
