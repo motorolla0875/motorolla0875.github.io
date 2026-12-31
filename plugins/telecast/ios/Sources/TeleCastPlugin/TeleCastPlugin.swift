@@ -110,7 +110,6 @@ public class TeleCastPlugin: CAPPlugin, CAPBridgedPlugin, GCKSessionManagerListe
         b.contentType = "application/x-mpegurl"
         b.streamType = .live
         b.hlsSegmentFormat = .TS
-        b.hlsVideoSegmentFormat = .MPEG2TS
         b.metadata = meta
         let op = GCKMediaLoadOptions()
         op.autoplay = true
