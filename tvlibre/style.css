@@ -50,7 +50,7 @@ main{padding:8px 0 30px;max-width:1500px;margin:0 auto}
 .fila{margin:26px 0 0}
 .fila h2{font-size:21px;padding:0 20px;margin-bottom:12px;display:flex;align-items:baseline;gap:12px}
 .fila h2 button{font:600 14px Figtree;color:var(--senal);margin-left:auto}
-.carril{display:flex;gap:12px;overflow-x:auto;padding:2px 20px 10px;scroll-snap-type:x proximity;scrollbar-width:none}
+.carril{display:flex;gap:12px;overflow-x:auto;padding:2px 20px 10px;scroll-padding-inline:20px;scroll-snap-type:x proximity;scrollbar-width:none}
 .carril::-webkit-scrollbar{display:none}
 .carril>*{scroll-snap-align:start;flex:none}
 
@@ -135,6 +135,7 @@ main{padding:8px 0 30px;max-width:1500px;margin:0 auto}
   .hero .hlogos{order:-1;grid-template-columns:repeat(5,1fr);padding:18px 10px 6px;transform:rotate(-5deg) scale(1.1)}
   .hero .htxt{padding:18px 20px 24px}
   .fila h2,.carril,.grilla,.barra{padding-left:14px;padding-right:14px}
+  .carril{scroll-padding-inline:14px}
   .can{width:132px}.peli{width:124px}
   .grilla{grid-template-columns:repeat(auto-fill,minmax(130px,1fr))}
   #ficha{grid-template-columns:110px 1fr;gap:14px}
