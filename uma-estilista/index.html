@@ -678,8 +678,11 @@ function texts(){
 function renderLevels(){
   const g=$("#grid");g.innerHTML="";
   const zoneStart=[9,17];
-  LEVELS.forEach((L,i)=>{const n=i+1,lock=n>S.unlocked;const b=document.createElement("button");b.className="lv"+(lock?" lock":"");
-    const early=lock&&zoneStart.includes(n)&&zoneStart.filter(z=>z>S.unlocked)[0]===n;
+  // en la versión web (no en la app) todos los niveles están abiertos
+  const ES_WEB=!(window.Capacitor&&window.Capacitor.isNativePlatform&&window.Capacitor.isNativePlatform());
+  const UNL=ES_WEB?LEVELS.length:S.unlocked;
+  LEVELS.forEach((L,i)=>{const n=i+1,lock=n>UNL;const b=document.createElement("button");b.className="lv"+(lock?" lock":"");
+    const early=lock&&zoneStart.includes(n)&&zoneStart.filter(z=>z>UNL)[0]===n;
     b.innerHTML=early?`<img class="vid" src="img/u-video.webp" alt=""><small>${n}</small>`:lock?"🔒":`${n}<small>${"★".repeat(S.stars[n]||0)}${"☆".repeat(3-(S.stars[n]||0))}</small>`;
     if(early)b.onclick=()=>{SND.pop();modal(`<img class="ico" src="img/${ZONE(n)}.webp" alt="" style="width:130px;height:190px;object-fit:cover;border-radius:16px"><h3>${T.zoneT}</h3><p>${T.zoneD}</p><div class="col" id="m-c"></div>`);
       $("#m-c").appendChild(vbtn(T.watch,async()=>{closeModal();if(await rewardVideo()){S.unlocked=n;save();sfx("compra");toast(T.unlocked);renderLevels()}}))};
