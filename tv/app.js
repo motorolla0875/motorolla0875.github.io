@@ -22,7 +22,8 @@ let enTele = null;                                  // canal que se está viendo
 let elegido = null;                                 // canal de la hoja abierta
 
 // ---------- arranque ----------
-fetch("canales.json?v=3").then(r => r.json()).then(d => {
+(NATIVO ? fetch("https://motorolla0875.github.io/tv/canales.json?t=" + Date.now()).then(r => { if (!r.ok) throw 0; return r.json(); }).catch(() => fetch("canales.json").then(r => r.json()))
+        : fetch("canales.json?v=4").then(r => r.json())).then(d => {
   CANALES = d; d.forEach(c => POR_ID[c.id] = c);
   pintar();
 });
@@ -113,8 +114,8 @@ $("hFav").onclick = () => {
 // 3) las que no se probaron, 4) las caídas. Si una señal tiene un video que el iPhone no muestra (pantalla negra),
 // se usa la versión convertida por el servidor.
 let ESTADO = {};
-let buenas = guardado.get("buenas", {});            // id -> clave de la señal que anduvo
-let sinVideo = guardado.get("sinvideo", {});        // "id|i" -> true si dio pantalla negra
+let buenas = guardado.get("buenas2", {});         // id -> link|tipo de la señal que anduvo            // id -> clave de la señal que anduvo
+let sinVideo = guardado.get("sinvideo2", {});        // "id|i" -> true si dio pantalla negra
 let estadoListo = null;
 function cargarEstado() { return estadoListo = fetch(PASADOR + "/estado", { cache: "no-store" }).then(r => r.json()).then(j => { ESTADO = j; pasadorOK = true; }).catch(() => {}); }
 cargarEstado(); setInterval(cargarEstado, 5 * 60e3);
@@ -126,10 +127,10 @@ function fuentes(c, paraTele) {
     const e = est[i];                                  // [ok, ms, codec, ancho, fecha]
     const prox = `${PASADOR}/c?id=${encodeURIComponent(c.id)}&i=${i}`;
     const conv = `${PASADOR}/t?id=${encodeURIComponent(c.id)}&i=${i}`;
-    const malVideo = (e && e[0] && !VIDEO_OK.test(e[2])) || sinVideo[c.id + "|" + i];
+    const malVideo = (e && e[0] && !VIDEO_OK.test(e[2])) || sinVideo[c.id + "|" + u.u];
     let base = !e ? 2 : e[0] ? 0 : 3;                  // 0 anda, 2 sin probar, 3 caída
     const ms = e && e[0] ? e[1] : 9e9;
-    const add = (url, tipo, extra) => cand.push({ url, key: i + ":" + tipo, i, tipo, orden: base + extra, ms, n: u.n });
+    const add = (url, tipo, extra) => cand.push({ url, key: u.u + "|" + tipo, src: u.u, i, tipo, orden: base + extra, ms, n: u.n });
     if (malVideo) { if (pasadorOK) add(conv, "conv", 0.5); return; }
     // en la app del iPhone también se abren directo las señales http (y las que solo andan desde Argentina)
     const directo = u.t !== "yt" && !u.r && !u.a && (u.u.startsWith("https://") || (NATIVO && u.u.startsWith("http://")));
@@ -146,16 +147,16 @@ function fuentes(c, paraTele) {
 function fuentesTeleNativo(c) {
   // El Chromecast solo acepta links seguros: el celular baja el canal (desde Argentina) y lo sube a dmith.app.
   const est = ESTADO[c.id] || [], out = [], buena = buenas[c.id];
-  const iBuena = buena ? +buena.split(":")[0] : -1;
+  const srcBuena = buena ? buena.replace(/\|[a-z]+$/, "") : "";
   const servidorOK = i => est[i] && est[i][0];
   c.u.forEach((u, i) => {
     const prox = `${PASADOR}/c?id=${encodeURIComponent(c.id)}&i=${i}`;
     const conv = `${PASADOR}/t?id=${encodeURIComponent(c.id)}&i=${i}`;
-    const malVideo = (est[i] && est[i][0] && !VIDEO_OK.test(est[i][2])) || sinVideo[c.id + "|" + i];
+    const malVideo = (est[i] && est[i][0] && !VIDEO_OK.test(est[i][2])) || sinVideo[c.id + "|" + u.u];
     const sube = u.t !== "yt" ? { subir: u.u, ref: u.r || "", ua: u.a || "" } : null;
-    if (i === iBuena && sube) out.push({ ...sube, prio: 0 });
+    if (u.u === srcBuena && sube) out.push({ ...sube, prio: 0 });
     if (servidorOK(i)) out.push({ url: malVideo ? conv : prox, prio: malVideo ? 2 : 1 });
-    if (sube && i !== iBuena && !servidorOK(i)) out.push({ ...sube, prio: 3 });
+    if (sube && u.u !== srcBuena && !servidorOK(i)) out.push({ ...sube, prio: 3 });
   });
   out.sort((a, b) => a.prio - b.prio);
   return out.slice(0, 6);
@@ -190,7 +191,7 @@ function siguiente() { if ($("player").hidden) return; intento++; probar(); }
 vid.addEventListener("playing", () => {
   clearTimeout(vigia); $("pCargando").hidden = true;
   const f = lista[intento]; if (!f || !actual) return;
-  $("pNegro").hidden = false;
+  if (f.tipo !== "conv" && !negroCerrado) { $("pNegro").hidden = false; clearTimeout(tNegro); tNegro = setTimeout(() => $("pNegro").hidden = true, 10000); }
   // ¿se escucha pero se ve negro? el iPhone no puede mostrar ese video: pasar a la versión convertida
   clearTimeout(chequeoNegro);
   chequeoNegro = setTimeout(() => {
@@ -202,7 +203,7 @@ vid.addEventListener("playing", () => {
   clearTimeout(recordar);
   recordar = setTimeout(() => {
     if (!vid.paused && (vid.videoWidth > 0 || f.tipo === "conv")) {
-      buenas[actual.id] = f.key; guardado.set("buenas", buenas);
+      buenas[actual.id] = f.key; guardado.set("buenas2", buenas);
       if (malos[actual.id]) { delete malos[actual.id]; guardado.set("malos", malos); }
     }
   }, 8000);
@@ -213,7 +214,7 @@ vid.addEventListener("stalled", () => { clearTimeout(vigia); vigia = setTimeout(
 function fallo() {
   clearTimeout(vigia); $("pCargando").hidden = true;
   malos[actual.id] = Date.now(); guardado.set("malos", malos);
-  if (buenas[actual.id]) { delete buenas[actual.id]; guardado.set("buenas", buenas); }
+  if (buenas[actual.id]) { delete buenas[actual.id]; guardado.set("buenas2", buenas); }
   $("pMsg").innerHTML = `<b>Este canal no anda ahora</b>Probé las ${lista.length} señales que tengo. A veces se cortan un rato: probá otro canal o volvé más tarde.<br><button id="pOtro">Volver a los canales</button>`;
   $("pMsg").hidden = false;
   $("pOtro").onclick = cerrarPlayer;
@@ -226,12 +227,13 @@ $("pCast").onclick = () => { const c = actual; cerrarPlayer(); transmitir(c); };
 function pasarAConvertida(msg) {
   const f = lista[intento]; if (!f || !actual) return;
   if (f.tipo === "conv") { aviso("Pruebo otra señal…"); return siguiente(); }
-  sinVideo[actual.id + "|" + f.i] = true; guardado.set("sinvideo", sinVideo);
-  if (buenas[actual.id] === f.key) { delete buenas[actual.id]; guardado.set("buenas", buenas); }
-  lista.splice(intento + 1, 0, { url: `${PASADOR}/t?id=${encodeURIComponent(actual.id)}&i=${f.i}`, key: f.i + ":conv", i: f.i, tipo: "conv" });
+  sinVideo[actual.id + "|" + f.src] = true; guardado.set("sinvideo2", sinVideo);
+  if (buenas[actual.id] === f.key) { delete buenas[actual.id]; guardado.set("buenas2", buenas); }
+  lista.splice(intento + 1, 0, { url: `${PASADOR}/t?id=${encodeURIComponent(actual.id)}&i=${f.i}`, key: f.src + "|conv", src: f.src, i: f.i, tipo: "conv" });
   aviso(msg || "Arreglando la imagen… tarda unos segundos"); siguiente();
 }
-$("pNegro").onclick = () => pasarAConvertida();
+let tNegro = null, negroCerrado = false;
+$("pNegro").onclick = e => { if (e.target.id === "pNegroX") { negroCerrado = true; $("pNegro").hidden = true; return; } $("pNegro").hidden = true; pasarAConvertida(); };
 $("pSenal").onclick = () => { if (lista.length > 1) { aviso("Cambiando de señal…"); siguiente(); } };
 
 // ---------- transmitir a la tele ----------
