@@ -282,6 +282,7 @@ const LOOP={};["espuma","secador"].forEach(n=>{const a=new Audio(`snd/${n}.mp3`)
 let loopNow=null,sndOn=S.snd!==false;
 const MUS={menu:new Audio("snd/musica-menu.mp3"),game:new Audio("snd/musica-juego.mp3")};Object.values(MUS).forEach(m=>{m.loop=true;m.volume=.35;m.preload="auto"});
 let musOn=S.music!==false,musNow=null;
+document.addEventListener("pointerdown",()=>{const m=musNow&&MUS[musNow];if(musOn&&m&&m.paused&&!enInter)m.play().catch(()=>{})},true);
 function music(k){musNow=k;Object.entries(MUS).forEach(([n,m])=>{if(n===k&&musOn)m.play().catch(()=>{});else m.pause()})}
 function pauseMusic(){Object.values(MUS).forEach(m=>m.pause())}
 document.addEventListener("visibilitychange",()=>{if(document.hidden)pauseMusic();else if(musNow)music(musNow)});
@@ -298,7 +299,7 @@ const SND={
 /* =================== anuncios (AdMob) =================== */
 // AHORA SON LOS BLOQUES DE PRUEBA DE GOOGLE. Para producción: poner los bloques reales de AdMob.
 // Bloques reales de AdMob (cuenta dmith.builds, app Uma Nails ca-app-pub-2217401957684585~1969002729)
-const ADS={banner:"ca-app-pub-2217401957684585/8879906331",inter:"ca-app-pub-2217401957684585/7566824660",premio:"ca-app-pub-2217401957684585/3627579654",last:Date.now(),gap:120000};
+const ADS={banner:"ca-app-pub-2217401957684585/8879906331",inter:"ca-app-pub-2217401957684585/7566824660",premio:"ca-app-pub-2217401957684585/3627579654",last:0,gap:0};
 const AM=()=>{try{const C=window.Capacitor;return C&&C.isNativePlatform&&C.isNativePlatform()&&C.Plugins&&C.Plugins.AdMob?C.Plugins.AdMob:null}catch(e){return null}};
 let premioCargado=false,adsListos=false,interCargado=false;
 function setBH(px){document.documentElement.style.setProperty("--bh",px+"px");setTimeout(resize,50)}
@@ -315,18 +316,24 @@ async function arrancarAnuncios(){
   cargarPremio();cargarInter();
 }
 arrancarAnuncios();
-// anuncio de pantalla completa: al empezar una partida, como máximo uno cada 2 minutos
+// anuncio de pantalla completa: sale siempre al tocar Jugar, Libre, un nivel, Siguiente o Repetir, y al terminar el pedido
+// (en la versión web no sale nada)
+let enInter=false;
 function showInterstitial(){
-  if(Date.now()-ADS.last<ADS.gap)return Promise.resolve();
-  ADS.last=Date.now();stopLoop();
   const M=AM();
-  if(!M)return fakeVideo(2);
-  return new Promise(ok=>{
-    pauseMusic();let fin=false;const done=()=>{if(fin)return;fin=true;interCargado=false;cargarInter();if(musNow)music(musNow);ok()};
-    const go=()=>M.showInterstitial().then(()=>{}).catch(done);
-    try{M.addListener("interstitialAdDismissed",done);M.addListener("interstitialAdFailedToShow",done)}catch(e){}
-    (interCargado?go():M.prepareInterstitial({adId:ADS.inter}).then(go)).catch(done);
-    setTimeout(done,60000);
+  if(!M||!adsListos||enInter)return Promise.resolve();
+  enInter=true;stopLoop();
+  return new Promise(async ok=>{
+    pauseMusic();let fin=false;const hs=[];
+    const done=()=>{if(fin)return;fin=true;enInter=false;hs.forEach(h=>{try{h.remove()}catch(e){}});interCargado=false;cargarInter();if(musNow)music(musNow);ok()};
+    try{
+      if(!interCargado){cargarInter();for(let k=0;k<12&&!interCargado;k++)await new Promise(r=>setTimeout(r,250))}
+      if(!interCargado){done();return}
+      hs.push(await M.addListener("interstitialAdDismissed",done));
+      hs.push(await M.addListener("interstitialAdFailedToShow",done));
+      M.showInterstitial().catch(done);
+    }catch(e){done()}
+    setTimeout(done,90000);
   });
 }
 function fakeVideo(n){pauseMusic();return new Promise(res=>{const v=$("#adv");$("#adv-t").textContent=T.adT+" (test)";$("#adv-n").textContent=n;v.classList.add("on");
@@ -488,7 +495,7 @@ function newGame(n,free){
     $("#m-c").appendChild(btn(T.noThanks,()=>{SND.pop();closeModal()},true));
   },900);
 }
-async function startGame(n,free){if((S.plays||0)>0)await showInterstitial();newGame(n,free)}
+async function startGame(n,free){await showInterstitial();newGame(n,free)}
 function orderText(L){let s=`${T.shapes[L.shape]} · ${T.lens[L.len]}<br>${T.colors[L.color]}`;if(L.finish!=="normal")s+=` · ${T.finishes[L.finish]}`;return s}
 const step=()=>G.steps[G.si];
 function enterStep(){
@@ -644,6 +651,7 @@ window.addEventListener("pointercancel",()=>{pointer=null;lastP=null;stopLoop()}
 /* =================== fin del nivel =================== */
 function majority(f){const c={};G.nails.forEach(s=>{const v=f(s);c[v]=(c[v]||0)+1});return Object.entries(c).sort((a,b)=>b[1]-a[1])[0]}
 function lastCoat(s){return s.coats[s.coats.length-1]||{}}
+function interFin(){setTimeout(()=>{if($("#result").classList.contains("on")&&!$("#modal").classList.contains("on"))showInterstitial()},2000)}
 function finishLevel(){
   stopLoop();
   if(G.free){
@@ -652,7 +660,7 @@ function finishLevel(){
     drawHandShot($("#r-hand"));$("#r-coins").innerHTML=coinTxt("+5");
     [...$("#r-stars").children].forEach(s=>s.classList.add("on"));$("#r-x2").style.display="none";$("#r-fix").style.display="none";
     $("#r-retry").textContent=T.menu;$("#r-next").textContent=T.free;$("#r-next").style.display="";
-    show("result",true);sfx("gana");return}
+    show("result",true);sfx("gana");interFin();return}
   const L=G.L;
   const shapeOk=G.nails.filter(s=>s.shape===L.shape&&s.len===L.len).length>=4;
   const colorOk=G.nails.filter(s=>lastCoat(s).color===L.color).length>=4;
@@ -671,7 +679,7 @@ function finishLevel(){
   $("#r-retry").textContent=T.retry;$("#r-next").textContent=T.cont;
   resultExtras();if(st===3)maybeRate();
   const sp=[...$("#r-stars").children];sp.forEach(x=>x.classList.remove("on"));
-  show("result",true);
+  show("result",true);interFin();
   sp.forEach((x,i)=>setTimeout(()=>{if(i<st){x.classList.add("on");SND.star(i)}},300+i*350));
   if(st===0)SND.bad();else{sfx("gana");setTimeout(()=>sfx("monedas"),300+st*350)}
   $("#r-next").style.display=st>0&&G.n<LEVELS.length?"":"none";

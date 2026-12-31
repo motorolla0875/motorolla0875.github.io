@@ -351,8 +351,8 @@ async function conAnuncio(seguir){
   let fin=false;const hs=[];
   const terminar=()=>{if(fin)return;fin=true;hs.forEach(h=>{try{h.remove()}catch(e){}});enInter=false;ultInter=Date.now();interCargado=false;cargarInter();if(was)music(was);seguir()};
   try{
-    hs.push(await M.addListener("onInterstitialAdDismissed",terminar));
-    hs.push(await M.addListener("onInterstitialAdFailedToShow",terminar));
+    hs.push(await M.addListener("interstitialAdDismissed",terminar));
+    hs.push(await M.addListener("interstitialAdFailedToShow",terminar));
     M.showInterstitial().catch(terminar);
   }catch(e){terminar()}
   setTimeout(terminar,90000);
