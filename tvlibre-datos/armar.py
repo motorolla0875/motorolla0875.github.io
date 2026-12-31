@@ -225,6 +225,8 @@ def texto(x):
     return re.sub(r"\s+", " ", x).strip()
 
 
+CURADAS = {"feature_films", "silent_films", "film_noir", "SciFi_Horror", "classic_cartoons", "classic_tv"}
+
 PERSONAJES = [("popeye", "Popeye"), ("betty boop", "Betty Boop"), ("superman", "Superman"),
               ("bugs bunny", "Looney Tunes"), ("daffy", "Looney Tunes"), ("porky", "Looney Tunes"),
               ("looney", "Looney Tunes"), ("merrie melod", "Looney Tunes"), ("felix", "El Gato Félix"),
@@ -244,7 +246,6 @@ def peliculas():
         (f'(collection:feature_films OR collection:film_noir OR collection:SciFi_Horror OR collection:silent_films) AND {M} AND (title:"spanish subtitles" OR title:subtitulada OR title:"subtitulos" OR title:"subtítulos" OR description:"subtítulos en español" OR description:"spanish subtitles")', 400, None),
         # cine en español (colecciones curadas de dominio público)
         (f"{ES} AND (collection:feature_films OR collection:silent_films OR collection:film_noir OR collection:SciFi_Horror OR collection:classic_tv) AND {M}", 400, None),
-        (f"{ES} AND (collection:moviesandfilms OR collection:opensource_movies) AND {M} AND year:[1900 TO 1964]", 300, None),
         # cine en inglés
         (f"collection:feature_films AND {M}", 1200, None),
         (f"collection:silent_films AND {M}", 200, "mudo"),
@@ -267,7 +268,7 @@ def peliculas():
             print("falló búsqueda", q, e)
     print("películas candidatas:", len(docs))
 
-    PROHIBIDO = ("sex", "nudis", "nude", "burlesque", "strip", "erotic", "marihuana", "marijuana", "reefer",
+    PROHIBIDO = ("sex", "pleasure", "nudis", "nude", "burlesque", "strip", "erotic", "marihuana", "marijuana", "reefer",
                  "cocaine", "narcotic", "dope", "hitler", "nazi", "propaganda", "triumph of the will", "kkk")
 
     def armar(d):
@@ -278,7 +279,15 @@ def peliculas():
         lic = texto(d.get("licenseurl")).lower()
         anio = str(d.get("year") or "")[:4]
         libre = "publicdomain" in lic or "creativecommons" in lic
-        if not libre and not (anio.isdigit() and int(anio) <= 1964): return None
+        cols = set(d.get("collection") or []) if isinstance(d.get("collection"), list) else {texto(d.get("collection"))}
+        curada = bool(cols & CURADAS)
+        if curada:
+            # colecciones revisadas por Internet Archive: hasta 1964, sin año (cortos viejos) o con licencia libre
+            if anio.isdigit() and int(anio) > 1964 and not libre: return None
+        else:
+            # subidas de usuarios: solo dibujos de antes de 1951
+            if not (d["_forz"] == "dibujos" and anio.isdigit() and int(anio) <= 1950): return None
+        if not anio and not curada: return None
         a = ia_archivo(d["identifier"])
         if not a: return None
         suj = texto(d.get("subject")).lower() + " " + texto(d.get("title")).lower()
@@ -296,7 +305,7 @@ def peliculas():
         idioma = "es" if re.search(r"\b(spa|spanish|español|espanol|castellano)\b", lg) else ("en" if (not lg or re.search(r"\b(eng|english|en)\b", lg)) else "otro")
         r = {"id": d["identifier"], "n": texto(d.get("title"))[:90], "y": y, "g": gen or "drama",
              "d": desc, "a": a, "dl": int(d.get("downloads") or 0), "l": "es" if subt else idioma}
-        if subt and idioma != "es": r["sub"] = 1
+        if subt: r["sub"] = 1
         if gen == "dibujos":
             for clave, nombre in PERSONAJES:
                 if clave in suj: r["s"] = nombre; break
