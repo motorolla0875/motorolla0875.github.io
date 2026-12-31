@@ -8,6 +8,7 @@ const GRUPOS = [
 ];
 const NOMBRE_GRUPO = Object.fromEntries(GRUPOS);
 const $ = id => document.getElementById(id);
+const NATIVO = !!(window.Capacitor && Capacitor.isNativePlatform && Capacitor.isNativePlatform());
 
 const guardado = {
   get(k, d) { try { return JSON.parse(localStorage.getItem("mitele_" + k)) ?? d; } catch (e) { return d; } },
@@ -130,7 +131,8 @@ function fuentes(c, paraTele) {
     const ms = e && e[0] ? e[1] : 9e9;
     const add = (url, tipo, extra) => cand.push({ url, key: i + ":" + tipo, i, tipo, orden: base + extra, ms, n: u.n });
     if (malVideo) { if (pasadorOK) add(conv, "conv", 0.5); return; }
-    const directo = !u.p && u.t !== "yt" && u.u.startsWith("https://");
+    // en la app del iPhone también se abren directo las señales http (y las que solo andan desde Argentina)
+    const directo = u.t !== "yt" && !u.r && !u.a && (u.u.startsWith("https://") || (NATIVO && u.u.startsWith("http://")));
     if (paraTele) { if (pasadorOK) add(prox, "prox", 0); else if (directo) add(u.u, "dir", 0); if (pasadorOK) add(conv, "conv", 4); }
     else { if (directo) add(u.u, "dir", 0); if (pasadorOK) add(prox, "prox", 0.1); if (pasadorOK && e && e[0]) add(conv, "conv", 4); }
   });
@@ -248,8 +250,32 @@ $("btnCast").onclick = () => {
   Cast.elegirTele().then(() => barraTele()).catch(() => {});
 };
 
+// Chromecast en la app del iPhone (plugin propio TeleCast)
+const CastNativo = (() => {
+  const P = NATIVO && Capacitor.Plugins.TeleCast;
+  let est = { conectado: false, nombre: "" };
+  if (P) {
+    P.addListener("sesion", e => { est = e; if (!e.conectado) { enTele = null; marcarTele(); } barraTele(); });
+    P.estado().then(e => { est = e; if (e.conectado) { const ult = POR_ID[guardado.get("ultimo")]; if (ult) enTele = ult; } barraTele(); }).catch(() => {});
+  }
+  function mandar(c, urls, i) {
+    if (i >= urls.length) return Promise.reject("fallo");
+    return P.cargar({ url: urls[i], titulo: c.n, sub: NOMBRE_GRUPO[c.g] || "En vivo", imagen: c.l || "" })
+      .then(e => { est = e; })
+      .catch(err => (String(err && err.message || err).includes("cancel") ? Promise.reject("cancel") : mandar(c, urls, i + 1)));
+  }
+  return {
+    disponible: () => !!P,
+    conectado: () => est.conectado,
+    nombreTele: () => est.nombre,
+    elegirTele: () => P.elegir(),
+    cargar: (c, urls) => mandar(c, urls, 0),
+    cortar: () => { P.cortar(); est = { conectado: false, nombre: "" }; }
+  };
+})();
+
 // Chromecast en el navegador (Chrome en la compu o en Android).
-const Cast = (() => {
+const CastWeb = (() => {
   let ctx = null;
   window.__onGCastApiAvailable = ok => {
     if (!ok || !window.cast) return;
@@ -286,6 +312,7 @@ const Cast = (() => {
     cortar: () => { if (ctx) ctx.endCurrentSession(true); }
   };
 })();
+const Cast = NATIVO ? CastNativo : CastWeb;
 
 // ---------- buscar ----------
 $("btnBuscar").onclick = () => { $("buscar").hidden = false; $("q").focus(); };

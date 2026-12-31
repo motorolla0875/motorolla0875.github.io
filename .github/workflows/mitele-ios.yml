@@ -1,0 +1,140 @@
+name: iPhone - Mi Tele (TestFlight)
+
+# App personal de Diego: canales gratis en vivo + Chromecast nativo (Google Cast SDK). Solo TestFlight (uso propio).
+# Toma la carpeta tv/, la envuelve con Capacitor, la firma y la sube a TestFlight.
+# Usa la clave de App Store Connect (secretos ASC_KEY_ID, ASC_ISSUER_ID, ASC_KEY_P8).
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  ios:
+    runs-on: macos-15-intel
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - name: Elegir la versión más nueva de Xcode
+        run: |
+          XC=$(ls -d /Applications/Xcode*.app | sort -V | tail -1)
+          sudo xcode-select -s "$XC"
+          xcodebuild -version
+
+      - name: Bajar el SDK de Google Cast
+        run: |
+          cd $RUNNER_TEMP
+          for V in 4.8.4 4.8.3 4.8.1 4.8.0; do
+            if curl -sfL -o cast.zip "https://dl.google.com/dl/chromecast/sdk/ios/GoogleCastSDK-ios-${V}_dynamic_xcframework.zip"; then echo "Google Cast $V"; break; fi
+          done
+          [ -s cast.zip ] || { echo "::error::No se pudo bajar el SDK de Google Cast"; exit 1; }
+          unzip -q cast.zip -d cast
+          XF=$(find cast -name "GoogleCast.xcframework" -type d | head -1)
+          [ -n "$XF" ] || { echo "::error::No encontré GoogleCast.xcframework"; find cast -maxdepth 3; exit 1; }
+          mkdir -p $GITHUB_WORKSPACE/plugins/telecast/ios/Frameworks
+          cp -R "$XF" $GITHUB_WORKSPACE/plugins/telecast/ios/Frameworks/
+          ls $GITHUB_WORKSPACE/plugins/telecast/ios/Frameworks/GoogleCast.xcframework
+
+      - name: Armar el proyecto
+        run: |
+          mkdir -p $RUNNER_TEMP/app && cd $RUNNER_TEMP/app
+          npm init -y > /dev/null
+          npm install --no-audit --no-fund @capacitor/core@^8.5.2 @capacitor/cli@^8.5.2 @capacitor/ios@^8.5.2 @capacitor/app@^8
+          mkdir -p plugins && cp -R $GITHUB_WORKSPACE/plugins/telecast plugins/
+          npm install --no-audit --no-fund ./plugins/telecast
+          mkdir www && cp -R $GITHUB_WORKSPACE/tv/. www/
+          # en el iPhone no hace falta el Chromecast de la web
+          sed -i '' 's#<script src="https://www.gstatic.com/cv/js/sender/v1/cast_sender.js?loadCastFramework=1"></script>##' www/index.html
+          cat > capacitor.config.json <<JSON
+          { "appId": "com.dmithbuilds.mitele", "appName": "Mi Tele", "webDir": "www", "backgroundColor": "#0d0f14",
+            "ios": { "backgroundColor": "#0d0f14", "contentInset": "never", "allowsLinkPreview": false } }
+          JSON
+          npx cap add ios
+          npx cap sync ios
+          grep -i "telecast" ios/App/CapApp-SPM/Package.swift || { echo "::error::El plugin telecast no quedó en el proyecto"; exit 1; }
+          P=ios/App/App/Info.plist
+          B=/usr/libexec/PlistBuddy
+          $B -c "Set :CFBundleDisplayName Mi Tele" $P || $B -c "Add :CFBundleDisplayName string Mi Tele" $P
+          $B -c "Add :ITSAppUsesNonExemptEncryption bool false" $P || true
+          # canales por http (uso personal)
+          $B -c "Delete :NSAppTransportSecurity" $P || true
+          $B -c "Add :NSAppTransportSecurity dict" $P
+          $B -c "Add :NSAppTransportSecurity:NSAllowsArbitraryLoads bool true" $P
+          $B -c "Add :NSAppTransportSecurity:NSAllowsArbitraryLoadsForMedia bool true" $P
+          $B -c "Add :NSAppTransportSecurity:NSAllowsArbitraryLoadsInWebContent bool true" $P
+          # Chromecast: buscar la tele en el wifi
+          $B -c "Add :NSLocalNetworkUsageDescription string Mi Tele busca tu Chromecast en el wifi para pasar los canales a la tele." $P
+          $B -c "Add :NSBonjourServices array" $P || true
+          $B -c "Add :NSBonjourServices:0 string _googlecast._tcp" $P
+          $B -c "Add :NSBonjourServices:1 string _CC1AD845._googlecast._tcp" $P
+          # seguir sonando con la pantalla bloqueada
+          $B -c "Add :UIBackgroundModes array" $P || true
+          $B -c "Add :UIBackgroundModes:0 string audio" $P || true
+          ICON=$(ls ios/App/App/Assets.xcassets/AppIcon.appiconset/*.png | head -1)
+          cp $GITHUB_WORKSPACE/mitele-ios/ios-1024.png "$ICON"
+
+      - name: Preparar la clave de App Store Connect
+        env:
+          ASC_KEY_P8: ${{ secrets.ASC_KEY_P8 }}
+          ASC_KEY_ID: ${{ secrets.ASC_KEY_ID }}
+        run: |
+          if [ -z "$ASC_KEY_ID" ] || [ -z "$ASC_KEY_P8" ]; then echo "::error::Faltan los secretos ASC_KEY_ID o ASC_KEY_P8 en este repo"; exit 1; fi
+          mkdir -p ~/private_keys
+          echo "$ASC_KEY_P8" > ~/private_keys/AuthKey_${ASC_KEY_ID}.p8
+
+      - name: Compilar y firmar
+        working-directory: ${{ runner.temp }}/app/ios/App
+        run: |
+          if [ -d App.xcworkspace ]; then SRC="-workspace App.xcworkspace"; else SRC="-project App.xcodeproj"; fi
+          VER=$(cat $GITHUB_WORKSPACE/mitele-ios/version.txt); VER=${VER:-1.0}
+          echo "Versión $VER (build ${{ github.run_number }})"
+          xcodebuild $SRC -scheme App -configuration Release \
+            -destination 'generic/platform=iOS' -archivePath $RUNNER_TEMP/MiTele.xcarchive \
+            DEVELOPMENT_TEAM=Q677EFH8H6 CODE_SIGNING_ALLOWED=YES CODE_SIGNING_REQUIRED=NO CODE_SIGN_IDENTITY="-" \
+            CODE_SIGN_STYLE=Manual PROVISIONING_PROFILE_SPECIFIER="" AD_HOC_CODE_SIGNING_ALLOWED=YES CODE_SIGN_INJECT_BASE_ENTITLEMENTS=NO \
+            MARKETING_VERSION=$VER CURRENT_PROJECT_VERSION=${{ github.run_number }} TARGETED_DEVICE_FAMILY=1 \
+            archive > $RUNNER_TEMP/archive.log 2>&1 || {
+              grep -E "error:|Error |No profiles|No signing|No Account|requires a provisioning|Code Signing" $RUNNER_TEMP/archive.log | sort -u | head -15 | while read -r l; do echo "::error::$l"; done
+              tail -25 $RUNNER_TEMP/archive.log | while read -r l; do echo "::warning::$l"; done
+              exit 1; }
+          tail -5 $RUNNER_TEMP/archive.log
+
+      - name: Subir a TestFlight
+        working-directory: ${{ runner.temp }}/app/ios/App
+        env:
+          ASC_KEY_ID: ${{ secrets.ASC_KEY_ID }}
+          ASC_ISSUER_ID: ${{ secrets.ASC_ISSUER_ID }}
+        run: |
+          cat > $RUNNER_TEMP/export.plist <<PLIST
+          <?xml version="1.0" encoding="UTF-8"?>
+          <!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+          <plist version="1.0"><dict>
+            <key>method</key><string>app-store-connect</string>
+            <key>destination</key><string>upload</string>
+            <key>teamID</key><string>Q677EFH8H6</string>
+            <key>signingStyle</key><string>automatic</string>
+            <key>manageAppVersionAndBuildNumber</key><false/>
+          </dict></plist>
+          PLIST
+          xcodebuild -exportArchive -archivePath $RUNNER_TEMP/MiTele.xcarchive \
+            -exportOptionsPlist $RUNNER_TEMP/export.plist -exportPath $RUNNER_TEMP/export \
+            -allowProvisioningUpdates \
+            -authenticationKeyPath ~/private_keys/AuthKey_${ASC_KEY_ID}.p8 \
+            -authenticationKeyID "$ASC_KEY_ID" -authenticationKeyIssuerID "$ASC_ISSUER_ID" > $RUNNER_TEMP/export.log 2>&1 || {
+              grep -E "error:|Error |No profiles|No signing|No Account|upload|Upload" $RUNNER_TEMP/export.log | sort -u | head -15 | while read -r l; do echo "::error::$l"; done
+              tail -25 $RUNNER_TEMP/export.log | while read -r l; do echo "::warning::$l"; done
+              exit 1; }
+          tail -8 $RUNNER_TEMP/export.log
+
+      - name: Guardar el registro si falla
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: mitele-ios-registro
+          path: |
+            ${{ runner.temp }}/archive.log
+            ${{ runner.temp }}/export.log
+          retention-days: 3

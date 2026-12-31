@@ -1,0 +1,9 @@
+{
+  "name": "capacitor-telecast-local",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Plugin propio (dmith.builds): mandar canales en vivo al Chromecast desde el iPhone (Mi Tele).",
+  "main": "index.js",
+  "files": ["index.js", "ios/Sources", "ios/Frameworks", "Package.swift"],
+  "capacitor": { "ios": { "src": "ios" } }
+}
