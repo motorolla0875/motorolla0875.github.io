@@ -55,7 +55,7 @@ const poster = id => `https://archive.org/services/img/${encodeURIComponent(id)}
 function tPeli(p) {
   const b = el("button", "peli");
   const pr = ST.prog[p.id];
-  b.innerHTML = `<div class="pst"><img loading="lazy" alt="" src="${poster(p.id)}"></div><b>${esc(p.n)}</b><small>${esc(p.y || "")}${pr && pr.t > 60 ? " · seguir viendo" : ""}</small>`;
+  b.innerHTML = `<div class="pst"><img loading="lazy" alt="" src="${poster(p.id)}"></div><b>${esc(p.n)}</b><small>${esc(p.y || "")}${p.l === "es" && p.g !== "dibujos" ? (p.sub ? " · Subtitulada" : " · Español") : ""}${pr && pr.t > 60 ? " · seguir viendo" : ""}</small>`;
   b.onclick = () => ficha(p);
   return b;
 }
@@ -86,12 +86,16 @@ function vInicio() {
     fila("Seguir viendo", seguir, tPeli),
     fila(`En vivo en ${nomPais(ST.pais === "todos" ? "AR" : ST.pais)}`, loc, tCanal, () => { ST.cat = "todas"; ir("tv") }),
     fila("Noticias del mundo", deCat(CAN, ["news"]).filter(x => x.p !== ST.pais), tCanal, () => irCat("news")),
-    fila("Cine clásico: lo más visto", PEL, tPeli, () => ir("cine")),
+    fila("Cine en español", esp(), tPeli, () => vGrupo("Cine en español", esp())),
+    fila("Cine en inglés: lo más visto", ing(), tPeli, () => vGrupo("Cine en inglés", ing())),
     fila("Deportes", deCat(CAN, ["sports", "outdoor", "auto"]), tCanal, () => irCat("sports")),
     fila("Documentales, ciencia y viajes", deCat(CAN, ["documentary", "science", "travel", "culture", "education"]), tCanal, () => irCat("documentary")),
     fila("Comedia clásica", PEL.filter(p => p.g === "comedia"), tPeli),
     fila("Para los chicos", deCat(CAN, ["kids", "animation", "family"]), tCanal, () => irCat("kids")),
-    fila("Dibujos animados clásicos", PEL.filter(p => p.g === "dibujos"), tPeli),
+    fila("Dibujos animados clásicos", dib(), tPeli, () => vGrupo("Dibujos animados clásicos", dib())),
+    fila("Popeye", dib().filter(p => p.s === "Popeye"), tPeli),
+    fila("Looney Tunes", dib().filter(p => p.s === "Looney Tunes"), tPeli),
+    fila("Superman", dib().filter(p => p.s === "Superman"), tPeli),
     fila("Música", deCat(CAN, ["music"]), tCanal, () => irCat("music")),
     fila("Terror y ciencia ficción", PEL.filter(p => p.g === "terror" || p.g === "ciencia_ficcion"), tPeli),
     fila("Cine y series en vivo", deCat(CAN, ["movies", "series", "classic", "comedy"]), tCanal, () => irCat("movies")),
@@ -116,14 +120,24 @@ function vTv() {
   lista.forEach(c => g.appendChild(tCanal(c, lista)));
 }
 
+const esp = () => PEL.filter(p => p.l === "es");
+const ing = () => PEL.filter(p => p.l === "en" && p.g !== "dibujos" && p.g !== "mudo");
+const dib = () => PEL.filter(p => p.g === "dibujos");
 function vCine() {
   const v = $("#v-cine"); v.innerHTML = `<h1 class="titv">Cine clásico</h1>`;
-  v.appendChild(fila("Lo más visto", PEL, tPeli));
-  Object.keys(GEN).forEach(g => { const f = fila(GEN[g], PEL.filter(p => p.g === g), tPeli, () => vGenero(g)); if (f) v.appendChild(f) });
+  const add = f => f && v.appendChild(f);
+  add(fila("Cine en español", esp(), tPeli, () => vGrupo("Cine en español", esp())));
+  add(fila("Cine en inglés: lo más visto", ing(), tPeli, () => vGrupo("Cine en inglés", ing())));
+  add(fila("Dibujos animados clásicos", dib(), tPeli, () => vGrupo("Dibujos animados clásicos", dib())));
+  const pers = {}; dib().forEach(p => { if (p.s) (pers[p.s] = pers[p.s] || []).push(p) });
+  Object.keys(pers).sort((a, b) => pers[b].length - pers[a].length).forEach(n => { if (pers[n].length >= 4) add(fila(n, pers[n], tPeli, () => vGrupo(n, pers[n]))) });
+  Object.keys(GEN).filter(g => g !== "dibujos").forEach(g => { const l = PEL.filter(p => p.g === g); add(fila(GEN[g], l, tPeli, () => vGrupo(GEN[g], l))) });
 }
-function vGenero(g) {
-  const v = $("#v-cine"); v.innerHTML = `<h1 class="titv">${esc(GEN[g])}</h1>`;
-  const gr = el("div", "grilla"); PEL.filter(p => p.g === g).forEach(p => gr.appendChild(tPeli(p))); v.appendChild(gr);
+function vGrupo(titulo, lista) {
+  ir("cine", true);
+  const v = $("#v-cine"); v.innerHTML = `<h1 class="titv"><button class="volver" aria-label="Volver">‹</button>${esc(titulo)} <small>${lista.length}</small></h1>`;
+  v.querySelector(".volver").onclick = () => ir("cine");
+  const gr = el("div", "grilla"); lista.forEach(p => gr.appendChild(tPeli(p))); v.appendChild(gr);
   scrollTo(0, 0);
 }
 
@@ -147,11 +161,11 @@ function vBuscar(q) {
   if (rp.length) { v.appendChild(el("h2", "titv", `Películas (${rp.length})`)); const g = el("div", "grilla"); rp.slice(0, 120).forEach(p => g.appendChild(tPeli(p))); v.appendChild(g) }
 }
 
-function ir(v) {
+function ir(v, sinPintar) {
   ST.vista = v;
   document.querySelectorAll(".vista").forEach(s => s.hidden = s.id !== "v-" + v);
   document.querySelectorAll("#nav button").forEach(b => b.classList.toggle("on", b.dataset.ir === v));
-  ({ inicio: vInicio, tv: vTv, cine: vCine, favs: vFavs, buscar: () => vBuscar($("#q").value) })[v]();
+  if (!sinPintar) ({ inicio: vInicio, tv: vTv, cine: vCine, favs: vFavs, buscar: () => vBuscar($("#q").value) })[v]();
   if (v !== "buscar") { $("#buscar").hidden = true }
   scrollTo(0, 0);
 }
@@ -185,7 +199,7 @@ function toast(t) { const e = $("#toast"); e.textContent = t; e.hidden = false; 
 /* ---------------- ficha de película ---------------- */
 function ficha(p) {
   $("#fImg").src = poster(p.id); $("#fNom").textContent = p.n;
-  $("#fMeta").textContent = [p.y, GEN[p.g], "Dominio público"].filter(Boolean).join(" · ");
+  $("#fMeta").textContent = [p.y, p.s || GEN[p.g], p.g === "dibujos" || p.g === "mudo" ? "" : (p.sub ? "Subtitulada al español" : ({ es: "Hablada en español", en: "En inglés" })[p.l]), "Dominio público"].filter(Boolean).join(" · ");
   $("#fDesc").textContent = p.d || "";
   const pr = ST.prog[p.id];
   $("#fVer").lastChild.textContent = pr && pr.t > 60 ? "Seguir viendo" : "Ver película";

@@ -240,9 +240,11 @@ def peliculas():
     ES = "(language:spa OR language:spanish OR language:español OR language:espanol OR language:castellano)"
     DIB = "(collection:classic_cartoons OR collection:animationandcartoons)"
     consultas = [
+        # clásicos subtitulados al español
+        (f'(collection:feature_films OR collection:film_noir OR collection:SciFi_Horror OR collection:silent_films) AND {M} AND (title:"spanish subtitles" OR title:subtitulada OR title:"subtitulos" OR title:"subtítulos" OR description:"subtítulos en español" OR description:"spanish subtitles")', 400, None),
         # cine en español (colecciones curadas de dominio público)
         (f"{ES} AND (collection:feature_films OR collection:silent_films OR collection:film_noir OR collection:SciFi_Horror OR collection:classic_tv) AND {M}", 400, None),
-        (f"{ES} AND collection:moviesandfilms AND {M} AND year:[1900 TO 1959]", 200, None),
+        (f"{ES} AND (collection:moviesandfilms OR collection:opensource_movies) AND {M} AND year:[1900 TO 1964]", 300, None),
         # cine en inglés
         (f"collection:feature_films AND {M}", 1200, None),
         (f"collection:silent_films AND {M}", 200, "mudo"),
@@ -258,7 +260,7 @@ def peliculas():
         consultas.append((f'{DIB} AND {M} AND (title:"{personaje}" OR subject:"{personaje}")', 120, "dibujos"))
     for q, n, forz in consultas:
         try:
-            for d in ia_buscar(q, n, "identifier,title,year,description,downloads,subject,collection,runtime,language"):
+            for d in ia_buscar(q, n, "identifier,title,year,description,downloads,subject,collection,runtime,language,licenseurl"):
                 if d["identifier"] in vistos: continue
                 vistos.add(d["identifier"]); d["_forz"] = forz; docs.append(d)
         except Exception as e:
@@ -271,6 +273,12 @@ def peliculas():
     def armar(d):
         t = (texto(d.get("title")) + " " + texto(d.get("subject"))).lower()
         if any(x in t for x in PROHIBIDO): return None
+        # derechos: con licencia libre declarada (dominio público o Creative Commons) va siempre;
+        # si no, solo películas hasta 1964 (las de EE.UU. de esa época que no se renovaron son de dominio público)
+        lic = texto(d.get("licenseurl")).lower()
+        anio = str(d.get("year") or "")[:4]
+        libre = "publicdomain" in lic or "creativecommons" in lic
+        if not libre and not (anio.isdigit() and int(anio) <= 1964): return None
         a = ia_archivo(d["identifier"])
         if not a: return None
         suj = texto(d.get("subject")).lower() + " " + texto(d.get("title")).lower()
@@ -283,9 +291,12 @@ def peliculas():
         desc = texto(d.get("description"))
         if len(desc) > 420: desc = desc[:417].rsplit(" ", 1)[0] + "…"
         lg = texto(d.get("language")).lower()
+        tt = (texto(d.get("title")) + " " + texto(d.get("description"))).lower()
+        subt = bool(re.search(r"(spanish subtitles|subt[ií]tulos en espa|subtitulad|subs? (en )?espa|vose|v\.o\.s\.e)", tt))
         idioma = "es" if re.search(r"\b(spa|spanish|español|espanol|castellano)\b", lg) else ("en" if (not lg or re.search(r"\b(eng|english|en)\b", lg)) else "otro")
         r = {"id": d["identifier"], "n": texto(d.get("title"))[:90], "y": y, "g": gen or "drama",
-             "d": desc, "a": a, "dl": int(d.get("downloads") or 0), "l": idioma}
+             "d": desc, "a": a, "dl": int(d.get("downloads") or 0), "l": "es" if subt else idioma}
+        if subt and idioma != "es": r["sub"] = 1
         if gen == "dibujos":
             for clave, nombre in PERSONAJES:
                 if clave in suj: r["s"] = nombre; break

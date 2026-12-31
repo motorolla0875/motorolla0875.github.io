@@ -141,3 +141,5 @@ main{padding:8px 0 30px;max-width:1500px;margin:0 auto}
   #ficha{grid-template-columns:110px 1fr;gap:14px}
 }
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+.titv small{font:600 15px Figtree;color:var(--suave);margin-left:6px}
+.volver{font:400 34px/1 Figtree;color:var(--suave);margin-right:10px;vertical-align:-3px}
