@@ -12,7 +12,8 @@ public class TeleCastPlugin: CAPPlugin, CAPBridgedPlugin, GCKSessionManagerListe
         CAPPluginMethod(name: "estado", returnType: CAPPluginReturnPromise),
         CAPPluginMethod(name: "elegir", returnType: CAPPluginReturnPromise),
         CAPPluginMethod(name: "cargar", returnType: CAPPluginReturnPromise),
-        CAPPluginMethod(name: "cortar", returnType: CAPPluginReturnPromise)
+        CAPPluginMethod(name: "cortar", returnType: CAPPluginReturnPromise),
+        CAPPluginMethod(name: "relevo", returnType: CAPPluginReturnPromise)
     ]
 
     private var listo = false
@@ -67,7 +68,17 @@ public class TeleCastPlugin: CAPPlugin, CAPBridgedPlugin, GCKSessionManagerListe
         }
     }
 
+    // link del pasador local (el celular le pasa la señal al Chromecast por el wifi)
+    @objc func relevo(_ call: CAPPluginCall) {
+        guard let u = call.getString("url") else { call.reject("sin url"); return }
+        DispatchQueue.global().async {
+            if let l = Relevo.shared.link(u, ref: call.getString("ref"), ua: call.getString("ua")) { call.resolve(["url": l]) }
+            else { call.reject("sin wifi") }
+        }
+    }
+
     @objc func cortar(_ call: CAPPluginCall) {
+        Relevo.shared.dormir()
         DispatchQueue.main.async {
             GCKCastContext.sharedInstance().sessionManager.endSessionAndStopCasting(true)
             call.resolve()
@@ -99,7 +110,18 @@ public class TeleCastPlugin: CAPPlugin, CAPBridgedPlugin, GCKSessionManagerListe
 
     // ---- respuestas de la tele ----
     public func requestDidComplete(_ request: GCKRequest) {
-        pedidos.removeValue(forKey: ObjectIdentifier(request))?.resolve(info())
+        guard let call = pedidos.removeValue(forKey: ObjectIdentifier(request)) else { return }
+        verificar(call, 0)
+    }
+    // Esperar a que la tele de verdad muestre el canal (si queda en azul, avisar para probar otra señal)
+    private func verificar(_ call: CAPPluginCall, _ vueltas: Int) {
+        let st = sesion?.remoteMediaClient?.mediaStatus
+        if let st = st {
+            if st.playerState == .playing || st.playerState == .paused { call.resolve(info()); return }
+            if st.playerState == .idle && st.idleReason == .error { call.reject("la tele no pudo abrir esta señal"); return }
+        }
+        if vueltas >= 40 { call.reject("la tele no arrancó"); return }   // 20 segundos
+        DispatchQueue.main.asyncAfter(deadline: .now() + 0.5) { self.verificar(call, vueltas + 1) }
     }
     public func request(_ request: GCKRequest, didFailWithError error: GCKError) {
         pedidos.removeValue(forKey: ObjectIdentifier(request))?.reject(error.localizedDescription)
@@ -117,6 +139,7 @@ public class TeleCastPlugin: CAPPlugin, CAPBridgedPlugin, GCKSessionManagerListe
         notifyListeners("sesion", data: info())
     }
     public func sessionManager(_ sessionManager: GCKSessionManager, didEnd session: GCKCastSession, withError error: Error?) {
+        Relevo.shared.dormir()
         notifyListeners("sesion", data: info())
     }
     public func sessionManager(_ sessionManager: GCKSessionManager, didFailToStart session: GCKCastSession, withError error: Error) {

@@ -141,6 +141,26 @@ function fuentes(c, paraTele) {
   return cand;
 }
 
+// Lista para la tele en la app del iPhone: primero la señal que te anduvo en el celu pasada por el propio celular
+// (así el Chromecast ve lo mismo que vos, desde Argentina), después las del servidor, después el resto por el celular.
+function fuentesTeleNativo(c) {
+  const est = ESTADO[c.id] || [], out = [], buena = buenas[c.id];
+  const iBuena = buena ? +buena.split(":")[0] : -1;
+  const servidorOK = i => est[i] && est[i][0];
+  const add = (o, prio) => out.push({ ...o, prio });
+  c.u.forEach((u, i) => {
+    const prox = `${PASADOR}/c?id=${encodeURIComponent(c.id)}&i=${i}`;
+    const conv = `${PASADOR}/t?id=${encodeURIComponent(c.id)}&i=${i}`;
+    const malVideo = (est[i] && est[i][0] && !VIDEO_OK.test(est[i][2])) || sinVideo[c.id + "|" + i];
+    const local = u.t !== "yt" ? { relevo: u.u, ref: u.r || "", ua: u.a || "" } : null;
+    if (i === iBuena && local) add(local, 0);
+    if (servidorOK(i)) add({ url: malVideo ? conv : prox }, malVideo ? 2 : 1);
+    if (local && i !== iBuena) add(local, servidorOK(i) ? 3 : 4);
+  });
+  out.sort((a, b) => a.prio - b.prio);
+  return out.slice(0, 12);
+}
+
 // ---------- ver en el celular ----------
 let hls = null, intento = 0, lista = [], vigia = null, actual = null, chequeoNegro = null, recordar = null;
 const vid = $("vid");
@@ -222,11 +242,12 @@ async function transmitir(c) {
                   : "No encuentro el Chromecast. Abrí esto en Chrome y fijate que la tele esté en el mismo wifi.", 5000);
     return;
   }
-  const urls = fuentes(c, true).map(f => f.url);
+  const urls = NATIVO ? fuentesTeleNativo(c) : fuentes(c, true).map(f => f.url);
   if (!urls.length) { aviso("Este canal todavía no se puede mandar a la tele"); return; }
   guardado.set("ultimo", c.id);
+  aviso("Pasando " + c.n + " a la tele…", 4000);
   Cast.cargar(c, urls).then(() => {
-    enTele = c; barraTele(); marcarTele();
+    enTele = c; barraTele(); marcarTele(); aviso(c.n + " en la tele");
   }).catch(e => { if (e !== "cancel") aviso("No se pudo pasar a la tele. Probá otro canal."); });
 }
 function barraTele() {
@@ -258,18 +279,23 @@ const CastNativo = (() => {
     P.addListener("sesion", e => { est = e; if (!e.conectado) { enTele = null; marcarTele(); } barraTele(); });
     P.estado().then(e => { est = e; if (e.conectado) { const ult = POR_ID[guardado.get("ultimo")]; if (ult) enTele = ult; } barraTele(); }).catch(() => {});
   }
-  function mandar(c, urls, i) {
+  let turno = 0; // si cambiás de canal mientras prueba señales, deja de probar las del canal anterior
+  function mandar(c, urls, i, t) {
+    if (t !== turno) return Promise.reject("cancel");
     if (i >= urls.length) return Promise.reject("fallo");
-    return P.cargar({ url: urls[i], titulo: c.n, sub: NOMBRE_GRUPO[c.g] || "En vivo", imagen: c.l || "" })
+    const f = urls[i];
+    if (i > 0) aviso(`Probando otra señal en la tele (${i + 1}/${urls.length})…`, 4000);
+    const link = f.relevo ? P.relevo({ url: f.relevo, ref: f.ref, ua: f.ua }).then(r => r.url) : Promise.resolve(f.url);
+    return link.catch(() => null).then(u => u ? P.cargar({ url: u, titulo: c.n, sub: NOMBRE_GRUPO[c.g] || "En vivo", imagen: c.l || "" })
       .then(e => { est = e; })
-      .catch(err => (String(err && err.message || err).includes("cancel") ? Promise.reject("cancel") : mandar(c, urls, i + 1)));
+      .catch(err => (String(err && err.message || err).includes("cancel") ? Promise.reject("cancel") : mandar(c, urls, i + 1, t))) : mandar(c, urls, i + 1, t));
   }
   return {
     disponible: () => !!P,
     conectado: () => est.conectado,
     nombreTele: () => est.nombre,
     elegirTele: () => P.elegir(),
-    cargar: (c, urls) => mandar(c, urls, 0),
+    cargar: (c, urls) => mandar(c, urls, 0, ++turno),
     cortar: () => { P.cortar(); est = { conectado: false, nombre: "" }; }
   };
 })();
