@@ -94,7 +94,7 @@ function tocar(c) {
   box.innerHTML = c.l ? `<img alt="" src="${c.l}">` : `<span class="ini">${esc(c.n)}</span>`;
   const im = box.querySelector("img"); if (im) im.onerror = () => box.innerHTML = `<span class="ini">${esc(c.n)}</span>`;
   $("hNom").textContent = c.n;
-  $("hCat").textContent = (NOMBRE_GRUPO[c.g] || "") + ` · ${c.u.length} ${c.u.length > 1 ? "señales" : "señal"}` + (malos[c.id] ? " · la última vez no anduvo" : "");
+  $("hCat").textContent = (NOMBRE_GRUPO[c.g] || "") + (c.web ? " · página oficial en vivo" : ` · ${c.u.length} ${c.u.length > 1 ? "señales" : "señal"}`) + (malos[c.id] ? " · la última vez no anduvo" : "");
   $("hFav").textContent = favs.has(c.id) ? "★ Quitar de favoritos" : "☆ Agregar a favoritos";
   $("velo").hidden = $("hoja").hidden = false;
 }
@@ -165,7 +165,15 @@ function fuentesTeleNativo(c) {
 // ---------- ver en el celular ----------
 let hls = null, intento = 0, lista = [], vigia = null, actual = null, chequeoNegro = null, recordar = null;
 const vid = $("vid");
+// Canales cuya señal oficial solo se ve dentro de su propia página (Telefe): se abre la página oficial.
+async function abrirWeb(c) {
+  const B = NATIVO && Capacitor.Plugins && Capacitor.Plugins.Browser;
+  guardado.set("ultimo", c.id);
+  if (B) { try { await B.open({ url: c.web, presentationStyle: "fullscreen", toolbarColor: "#0d0f14" }); return; } catch (e) { } }
+  window.open(c.web, "_blank", "noopener");
+}
 async function ver(c) {
+  if (c.web) return abrirWeb(c);
   if (!pasadorOK && estadoListo) await Promise.race([estadoListo, new Promise(r => setTimeout(r, 3000))]);
   actual = c; guardado.set("ultimo", c.id);
   $("player").hidden = false; $("pNom").textContent = c.n; $("pMsg").hidden = true;
@@ -252,6 +260,7 @@ $("pSenal").onclick = () => { if (lista.length > 1) { aviso("Cambiando de señal
 
 // ---------- transmitir a la tele ----------
 async function transmitir(c) {
+  if (c.web) { aviso("Telefe solo se ve en su página oficial. Para la tele, poné el video en pantalla completa y tocá el ícono de AirPlay, o usá la app oficial Mi Telefe en el Smart TV.", 6000); return; }
   if (!pasadorOK && estadoListo) await Promise.race([estadoListo, new Promise(r => setTimeout(r, 3000))]);
   if (!Cast.disponible()) {
     aviso(esIOS() ? "En el iPhone, Chromecast va a andar en la app (cuando la compilemos). En la web probalo desde Chrome en la compu o en Android."

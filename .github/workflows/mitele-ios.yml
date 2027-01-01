@@ -42,7 +42,7 @@ jobs:
         run: |
           mkdir -p $RUNNER_TEMP/app && cd $RUNNER_TEMP/app
           npm init -y > /dev/null
-          npm install --no-audit --no-fund @capacitor/core@^8.5.2 @capacitor/cli@^8.5.2 @capacitor/ios@^8.5.2 @capacitor/app@^8
+          npm install --no-audit --no-fund @capacitor/core@^8.5.2 @capacitor/cli@^8.5.2 @capacitor/ios@^8.5.2 @capacitor/app@^8 @capacitor/browser@^8
           mkdir -p plugins && cp -R $GITHUB_WORKSPACE/plugins/telecast plugins/
           npm install --no-audit --no-fund ./plugins/telecast
           mkdir www && cp -R $GITHUB_WORKSPACE/tv/. www/
