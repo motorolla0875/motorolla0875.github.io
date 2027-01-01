@@ -167,8 +167,10 @@ let hls = null, intento = 0, lista = [], vigia = null, actual = null, chequeoNeg
 const vid = $("vid");
 // Canales cuya señal oficial solo se ve dentro de su propia página (Telefe): se abre la página oficial.
 async function abrirWeb(c) {
+  const T = NATIVO && Capacitor.Plugins && Capacitor.Plugins.TeleCast;
   const B = NATIVO && Capacitor.Plugins && Capacitor.Plugins.Browser;
   guardado.set("ultimo", c.id);
+  if (T && T.abrirPagina) { try { await T.abrirPagina({ url: c.web, titulo: c.n }); return; } catch (e) { } }
   if (B) { try { await B.open({ url: c.web, presentationStyle: "fullscreen", toolbarColor: "#0d0f14" }); return; } catch (e) { } }
   window.open(c.web, "_blank", "noopener");
 }
@@ -260,7 +262,7 @@ $("pSenal").onclick = () => { if (lista.length > 1) { aviso("Cambiando de señal
 
 // ---------- transmitir a la tele ----------
 async function transmitir(c) {
-  if (c.web) { aviso("Telefe solo se ve en su página oficial. Para la tele, poné el video en pantalla completa y tocá el ícono de AirPlay, o usá la app oficial Mi Telefe en el Smart TV.", 6000); return; }
+  if (c.web) { if (NATIVO) { aviso("Abrí " + c.n + " y tocá «A la tele» arriba a la derecha", 4000); return abrirWeb(c); } aviso(c.n + " solo se ve en su página oficial. Desde la app del iPhone podés mandarlo a la tele.", 5000); return; }
   if (!pasadorOK && estadoListo) await Promise.race([estadoListo, new Promise(r => setTimeout(r, 3000))]);
   if (!Cast.disponible()) {
     aviso(esIOS() ? "En el iPhone, Chromecast va a andar en la app (cuando la compilemos). En la web probalo desde Chrome en la compu o en Android."

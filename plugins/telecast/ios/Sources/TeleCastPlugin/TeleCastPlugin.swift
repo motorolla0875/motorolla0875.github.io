@@ -14,7 +14,8 @@ public class TeleCastPlugin: CAPPlugin, CAPBridgedPlugin, GCKSessionManagerListe
         CAPPluginMethod(name: "cargar", returnType: CAPPluginReturnPromise),
         CAPPluginMethod(name: "cortar", returnType: CAPPluginReturnPromise),
         CAPPluginMethod(name: "relevo", returnType: CAPPluginReturnPromise),
-        CAPPluginMethod(name: "subir", returnType: CAPPluginReturnPromise)
+        CAPPluginMethod(name: "subir", returnType: CAPPluginReturnPromise),
+        CAPPluginMethod(name: "abrirPagina", returnType: CAPPluginReturnPromise)
     ]
 
     private var listo = false
@@ -86,7 +87,79 @@ public class TeleCastPlugin: CAPPlugin, CAPBridgedPlugin, GCKSessionManagerListe
         }
     }
 
+    // ---- página oficial dentro de la app + duplicar pantalla a la tele ----
+    private weak var nav: Navegador?
+    private var esperaTele: (() -> Void)?
+
+    @objc func abrirPagina(_ call: CAPPluginCall) {
+        guard let t = call.getString("url"), let u = URL(string: t) else { call.reject("sin url"); return }
+        DispatchQueue.main.async {
+            self.preparar()
+            let n = Navegador(url: u, titulo: call.getString("titulo") ?? "En vivo")
+            n.modalPresentationStyle = .fullScreen
+            n.alMandar = { [weak self] nv in self?.mandarPantalla(nv, titulo: call.getString("titulo") ?? "Mi Tele") }
+            n.alCortar = { [weak self] in self?.cortarPantalla() }
+            self.nav = n
+            self.bridge?.viewController?.present(n, animated: true)
+            call.resolve()
+        }
+    }
+
+    private func mandarPantalla(_ n: Navegador, titulo: String) {
+        guard sesion != nil else {
+            esperaTele = { [weak self, weak n] in if let n = n { self?.mandarPantalla(n, titulo: titulo) } }
+            GCKCastContext.sharedInstance().presentCastDialog()
+            return
+        }
+        n.estado("Preparando la imagen para la tele…", enTele: true)
+        Espejo.shared.arrancar { [weak self, weak n] link in
+            guard let self = self else { return }
+            guard let l = link, let url = URL(string: l) else {
+                Espejo.shared.parar()
+                n?.estado("No pude mandar la pantalla. Fijate que el video esté andando y probá de nuevo.", enTele: false)
+                DispatchQueue.main.asyncAfter(deadline: .now() + 5) { n?.estado(nil) }
+                return
+            }
+            n?.estado("Abriendo en la tele…")
+            self.cargarEspejo(url, titulo: titulo) { ok in
+                if ok { n?.estado("En la tele ✓ (va unos segundos atrasado)"); DispatchQueue.main.asyncAfter(deadline: .now() + 5) { if n?.enTele == true { n?.estado(nil) } } }
+                else { Espejo.shared.parar(); n?.estado("La tele no pudo abrir la imagen. Probá de nuevo.", enTele: false) }
+            }
+        }
+    }
+
+    private func cortarPantalla() {
+        Espejo.shared.parar()
+        DispatchQueue.main.async { GCKCastContext.sharedInstance().sessionManager.currentCastSession?.remoteMediaClient?.stop() }
+    }
+
+    private var avisoEspejo: ((Bool) -> Void)?
+    private func cargarEspejo(_ url: URL, titulo: String, listo: @escaping (Bool) -> Void) {
+        guard let cliente = sesion?.remoteMediaClient else { listo(false); return }
+        let meta = GCKMediaMetadata(metadataType: .generic)
+        meta.setString(titulo, forKey: kGCKMetadataKeyTitle)
+        meta.setString("Desde Mi Tele", forKey: kGCKMetadataKeySubtitle)
+        let b = GCKMediaInformationBuilder(contentURL: url)
+        b.contentType = "application/x-mpegurl"
+        b.hlsSegmentFormat = .FMP4
+        b.hlsVideoSegmentFormat = .FMP4
+        b.streamType = .live
+        b.metadata = meta
+        let op = GCKMediaLoadOptions(); op.autoplay = true
+        _ = cliente.loadMedia(b.build(), with: op)
+        esperarEspejo(listo, 0)
+    }
+    private func esperarEspejo(_ listo: @escaping (Bool) -> Void, _ vueltas: Int) {
+        if let st = sesion?.remoteMediaClient?.mediaStatus {
+            if st.playerState == .playing || st.playerState == .buffering && vueltas > 20 { listo(true); return }
+            if st.playerState == .idle && st.idleReason == .error { listo(false); return }
+        }
+        if vueltas >= 60 { listo(false); return }
+        DispatchQueue.main.asyncAfter(deadline: .now() + 0.5) { self.esperarEspejo(listo, vueltas + 1) }
+    }
+
     @objc func cortar(_ call: CAPPluginCall) {
+        Espejo.shared.parar()
         Subida.shared.parar()
         Relevo.shared.dormir()
         DispatchQueue.main.async {
@@ -149,17 +222,20 @@ public class TeleCastPlugin: CAPPlugin, CAPBridgedPlugin, GCKSessionManagerListe
     public func sessionManager(_ sessionManager: GCKSessionManager, didStart session: GCKCastSession) {
         notifyListeners("sesion", data: info())
         if let p = pendiente { pendiente = nil; mandar(p) }
+        if let e = esperaTele { esperaTele = nil; e() }
     }
     public func sessionManager(_ sessionManager: GCKSessionManager, didResumeCastSession session: GCKCastSession) {
         notifyListeners("sesion", data: info())
     }
     public func sessionManager(_ sessionManager: GCKSessionManager, didEnd session: GCKCastSession, withError error: Error?) {
+        Espejo.shared.parar()
+        nav?.estado(nil, enTele: false)
         Subida.shared.parar()
         Relevo.shared.dormir()
         notifyListeners("sesion", data: info())
     }
     public func sessionManager(_ sessionManager: GCKSessionManager, didFailToStart session: GCKCastSession, withError error: Error) {
-        pendiente?.reject("no se pudo conectar"); pendiente = nil
+        pendiente?.reject("no se pudo conectar"); pendiente = nil; esperaTele = nil
         notifyListeners("sesion", data: info())
     }
 }
