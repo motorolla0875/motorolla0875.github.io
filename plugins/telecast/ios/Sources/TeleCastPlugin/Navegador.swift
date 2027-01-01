@@ -27,26 +27,30 @@ final class Navegador: UIViewController, WKNavigationDelegate, WKUIDelegate, WKS
     private let ajuste = """
     (function(){
       if (window.__mt) return; window.__mt = 1;
+      var ultimoClic = 0;
+      function reproductor(){ return Array.prototype.find.call(document.querySelectorAll('iframe'), function(x){ return /mdstrm\\.com\\/live-stream/.test(x.src); }); }
       function tocarVivo(){
+        if (Date.now() - ultimoClic < 4000) return;
         var t = document.querySelector('[data-player-url*="live-stream"]');
-        if (t && t.getAttribute('aria-selected') !== 'true') { try { t.click(); } catch(e){} }
+        if (t) { ultimoClic = Date.now(); try { t.click(); } catch(e){} }
       }
       function grande(){
-        var f = document.querySelector('iframe[src*="mdstrm.com/live-stream"]') || document.querySelector('iframe[src*="live-stream"]');
+        var f = reproductor();
         if (!f) { tocarVivo(); return; }
+        var p = f.parentElement;
+        while (p && p !== document.documentElement) {
+          ['transform','filter','contain','will-change','perspective'].forEach(function(k){ p.style.setProperty(k, k === 'will-change' ? 'auto' : 'none', 'important'); });
+          p.style.setProperty('overflow', 'visible', 'important');
+          p.style.setProperty('z-index', '2147483647', 'important');
+          p = p.parentElement;
+        }
         var w = window.innerWidth, h = Math.round(w * 9 / 16);
         if (h > window.innerHeight) { h = window.innerHeight; w = Math.round(h * 16 / 9); }
         var top = Math.max(0, Math.round((window.innerHeight - h) / 2)), left = Math.round((window.innerWidth - w) / 2);
-        f.style.cssText = 'position:fixed!important;top:'+top+'px!important;left:'+left+'px!important;width:'+w+'px!important;height:'+h+'px!important;z-index:2147483647!important;border:0!important;background:#000!important;max-width:none!important;max-height:none!important;transform:none!important;';
-        if (!document.getElementById('__mtfondo')) {
-          var d = document.createElement('div'); d.id = '__mtfondo';
-          d.style.cssText = 'position:fixed;inset:0;background:#000;z-index:2147483646;';
-          document.body.appendChild(d);
-        }
+        f.style.cssText = 'position:fixed!important;top:'+top+'px!important;left:'+left+'px!important;width:'+w+'px!important;height:'+h+'px!important;z-index:2147483647!important;border:0!important;background:#000!important;max-width:none!important;max-height:none!important;transform:none!important;box-shadow:0 0 0 200vmax #000!important;';
         document.documentElement.style.overflow = 'hidden';
         try { window.webkit.messageHandlers.recuadro.postMessage({x:left, y:top, w:w, h:h}); } catch(e){}
       }
-      tocarVivo(); grande();
       setInterval(grande, 1500);
       window.addEventListener('resize', grande);
     })();
