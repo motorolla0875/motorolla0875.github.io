@@ -550,11 +550,15 @@
       n.lane = lane; n.judged = null; n.holding = null; n.holdDone = false; n.hitAt = 0;
       prev = n;
     });
-    // fácil: las notas muy seguidas las toca el piano solo; normal: igual pero con menos separación
-    const gapMin = diff === 'easy' ? 0.45 : diff === 'normal' ? 0.2 : 0;
-    if (!gapMin) return notes;
-    const keep = [], auto = []; let last = -9;
-    notes.forEach(n => { if (n.t - last >= gapMin) { keep.push(n); last = n.t; } else auto.push(n); });
+    // adornos (notitas de apoyatura pegadas a la nota principal): los toca el piano solo, justo a tiempo;
+    // así el jugador toca la nota principal, que es la que cae en el pulso
+    const auto = [], main = [];
+    notes.forEach((n, i) => { const nx = notes[i + 1];
+      if (nx && n.dur <= 0.1 && nx.t - n.t <= 0.075 && nx.dur >= n.dur * 1.5) auto.push(n); else main.push(n); });
+    // fácil: las notas muy seguidas las toca el piano solo; normal: igual pero con menos separación; difícil: solo las imposibles
+    const gapMin = diff === 'easy' ? 0.45 : diff === 'normal' ? 0.2 : 0.07;
+    const keep = []; let last = -9;
+    main.forEach(n => { if (n.t - last >= gapMin) { keep.push(n); last = n.t; } else auto.push(n); });
     keep.auto = auto;
     return keep;
   }
@@ -681,6 +685,7 @@
     }
     const notes = song.band ? gtrChart(song, diff) : chart(song, diff);
     const end = Math.max(song.dur || 0, ...notes.map(n => n.t + n.dur)) + 1.6;
+    clk = null; // el reloj se recalcula (Piano y Ritmo miden distinto la demora)
     G = { wbg: worldBg(song), wdT: performance.now() + 3000, song, diff, daily: !!(opts && opts.daily), notes, t0: Tone.now() + 0.15 + LEAD, end, score: 0, combo: 0, maxCombo: 0, health: 100,
       cnt: { perfect: 0, great: 0, good: 0, miss: 0 }, fx: [], pops: [], keyGlow: [0, 0, 0, 0], laneErr: [0, 0, 0, 0],
       travel: travelFor(notes) * (diff === 'hard' ? 0.85 : diff === 'easy' ? 1.12 : 1), gap: minGap(notes), over: false, pulse: 0, lastBeat: -1, shake: 0,
@@ -1167,7 +1172,9 @@
   // ---------- toques ----------
   const touches = new Map();
   function heardNow() { // el momento que realmente se está escuchando (descuenta la demora del parlante)
-    const r = Tone.getContext().rawContext; return r.currentTime - (r.outputLatency || r.baseLatency || 0);
+    // en la sección Piano la música la hacés vos: el reloj va sin descontar la demora, así lo que tocás
+    // sale del parlante junto con el acompañamiento (los dos tienen la misma demora)
+    const r = Tone.getContext().rawContext; return r.currentTime - (G && G.piano ? 0 : (r.outputLatency || r.baseLatency || 0));
   }
   let clk = null;
   function smoothNow() {
@@ -1201,7 +1208,11 @@
     if (best && bd <= WIN.good * wk) {
       const j = bd <= WIN.perfect * wk ? 'perfect' : bd <= WIN.great * wk ? 'great' : 'good';
       judge(best, j);
-      if (best.name) lead.triggerAttackRelease(best.name, Math.max(best.dur, 0.35) + 0.4, Tone.now(), j === 'good' ? 0.7 : 0.95);
+      if (best.name) { // la nota suena YA (sin el margen de programación de Tone) y, si tocaste un poquito antes, justo en su lugar
+        const now = Tone.getContext().rawContext.currentTime, at = noteAt(best);
+        const when = at > now && at - now <= 0.12 ? at : now;
+        lead.triggerAttackRelease(best.name, Math.max(best.dur, 0.35) + 0.4, when, j === 'good' ? 0.75 : 0.95);
+      }
       
       if (best.hold) { best.holding = id; touches.set(id, best); holdStart(best); } else playKick(noteAt(best));
     } else {
